@@ -30,6 +30,19 @@ npx @modelcontextprotocol/inspector@2.18.0 .venv/bin/python -m mcp_server.server
 
 The Inspector prints a local URL. Open it, connect, and use the Tools tab. Record `1027` is one of the FIGO 2015 pathological reference cases.
 
+## Agent
+
+Copy `.env.example` to `.env` and set the key for the provider named in `config.yaml`. The current provider is Groq, so the key is `GROQ_API_KEY`. Anthropic remains configured for later. Model names and prices are in `config.yaml`.
+
+```bash
+python -m agent.run --record 1001
+python -m agent.run --smoke
+```
+
+`--smoke` writes one assessment per record under `evals/results/m4_smoke/`. Those files are the source for any later cost or latency numbers.
+
+Before a tool result is shown to the model, outcome fields are removed: umbilical artery pH, blood gases, Apgar scores, delivery type, and later newborn outcomes. The agent has to judge the trace. It cannot read the label.
+
 ## Data
 
 CTU-UHB: Chudáček et al., *Open access intrapartum CTG database*, BMC Pregnancy and Childbirth, 2014. 552 records, fetal heart rate and uterine contraction sampled at 4 Hz.

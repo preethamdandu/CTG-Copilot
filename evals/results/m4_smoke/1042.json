@@ -1,0 +1,49 @@
+{
+  "record_id": "1042",
+  "figo_category": "suspicious",
+  "pattern_interpretation": "The baseline heart rate is 117 bpm, within the normal 110‑160 bpm range. Variability is moderate to marked at 19.5 bpm. No accelerations were observed in the 10‑minute window. Three variable decelerations were counted, with no early, late, or prolonged decelerations. The signal quality is good (invalid fraction 0). According to FIGO 2015, absent accelerations together with occasional variable decelerations places the trace in the suspicious range, even though variability is reassuring.",
+  "likely_pathophysiology": "Variable decelerations are most commonly due to intermittent cord compression. The absence of accelerations may reflect the current stage of labour or maternal factors (e.g., medication, sleep) rather than hypoxia. Because variability remains adequate, severe placental insufficiency is less likely at this moment.",
+  "risk_level": "medium",
+  "recommended_actions": [
+    {
+      "action": "Turn the mother to a lateral (left) position to relieve possible cord compression.",
+      "urgency": "urgent",
+      "guideline_ids": [
+        "FIGO-2015-ACT-POSITION"
+      ]
+    },
+    {
+      "action": "Continue close monitoring of the trace, looking for any increase in the frequency, depth, or duration of variable decelerations and for any loss of variability.",
+      "urgency": "urgent",
+      "guideline_ids": [
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-DEC-VARIABLE-CONCERN"
+      ]
+    },
+    {
+      "action": "Document the absence of accelerations and consider gentle fetal stimulation if decelerations persist, to differentiate true hypoxia from a quiet sleep state.",
+      "urgency": "routine",
+      "guideline_ids": [
+        "FIGO-2015-ACCEL-ABSENT",
+        "FIGO-2015-VAR-SLEEP"
+      ]
+    }
+  ],
+  "citations": [
+    "FIGO-2015-DEC-VARIABLE",
+    "FIGO-2015-DEC-VARIABLE-CONCERN",
+    "FIGO-2015-ACCEL-ABSENT",
+    "FIGO-2015-ACT-POSITION"
+  ],
+  "uncertainty_notes": "The reference category supplied by compute_features is pathological, but the observed features (normal baseline, good variability, only occasional variable decelerations, and absent accelerations) align more closely with a suspicious classification per FIGO 2015. The 10‑minute window does not show the duration or evolution of the decelerations, which could affect the final category. Maternal clinical data (temperature, medications, uterine activity) are not available.",
+  "disclaimer": "Research and education only — not medical advice.",
+  "meta": {
+    "model": "openai/gpt-oss-120b",
+    "prompt_version": "v1",
+    "tokens_in": 11972,
+    "tokens_out": 1324,
+    "cost_usd": 0.0048908,
+    "latency_ms": 44063,
+    "cache_hit": false
+  }
+}

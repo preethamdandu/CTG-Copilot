@@ -1,0 +1,92 @@
+{
+  "prompt_version": "v1",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "records": [
+    {
+      "record_id": "1001",
+      "figo_category": "suspicious",
+      "reference_category": "suspicious",
+      "risk_level": "medium",
+      "citations_kept": [
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-BASELINE-MATERNAL",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-ACT-POSITION",
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-ACT-SCALP-SAMPLE"
+      ],
+      "citations_dropped": [],
+      "tokens_in": 22133,
+      "tokens_out": 1994,
+      "cost_usd": 0.00871963,
+      "latency_ms": 24305
+    },
+    {
+      "record_id": "1027",
+      "figo_category": "suspicious",
+      "reference_category": "pathological",
+      "risk_level": "high",
+      "citations_kept": [
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-DEC-VARIABLE-CONCERN",
+        "FIGO-2015-CLASS-SUSPICIOUS"
+      ],
+      "citations_dropped": [],
+      "tokens_in": 21363,
+      "tokens_out": 1977,
+      "cost_usd": 0.00845346,
+      "latency_ms": 65212
+    },
+    {
+      "record_id": "1042",
+      "figo_category": "suspicious",
+      "reference_category": "pathological",
+      "risk_level": "medium",
+      "citations_kept": [
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-DEC-VARIABLE-CONCERN",
+        "FIGO-2015-ACCEL-ABSENT",
+        "FIGO-2015-ACT-POSITION"
+      ],
+      "citations_dropped": [],
+      "tokens_in": 11972,
+      "tokens_out": 1324,
+      "cost_usd": 0.0048908,
+      "latency_ms": 44063
+    },
+    {
+      "record_id": "2019",
+      "figo_category": "pathological",
+      "reference_category": "pathological",
+      "risk_level": "high",
+      "citations_kept": [
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-DEC-VARIABLE-CONCERN",
+        "FIGO-2015-ACT-POSITION",
+        "FIGO-2015-CLASS-PATHOLOGICAL"
+      ],
+      "citations_dropped": [],
+      "tokens_in": 12003,
+      "tokens_out": 1531,
+      "cost_usd": 0.005048,
+      "latency_ms": 71111
+    },
+    {
+      "record_id": "2045",
+      "figo_category": "pathological",
+      "reference_category": "pathological",
+      "risk_level": "high",
+      "citations_kept": [
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-BASELINE-MATERNAL"
+      ],
+      "citations_dropped": [],
+      "tokens_in": 11547,
+      "tokens_out": 1225,
+      "cost_usd": 0.00468026,
+      "latency_ms": 43330
+    }
+  ],
+  "disclaimer": "Research and education only \u2014 not medical advice."
+}

@@ -21,6 +21,34 @@ acidosis:
   # Umbilical artery pH at or below this value is the positive class.
   ph_threshold: 7.15
 
+agent:
+  prompt_version: v1
+  # Switch providers here. Anthropic stays configured for later.
+  provider: groq
+  max_tool_calls: 6
+  # Free-tier Groq limits can require a pause, so the hard timeout is longer
+  # than a single fast call.
+  timeout_seconds: 180
+  max_tokens: 4096
+  anthropic:
+    # Claude API id and list prices from Anthropic's pricing page, checked 2026-12-20.
+    model: claude-sonnet-5-5
+    thinking: adaptive
+    prices:
+      claude-sonnet-5-5:
+        input_per_million_usd: 2.0
+        output_per_million_usd: 10.0
+  groq:
+    # Production model with tool calling and public list prices.
+    # Prices from Groq's supported-models page, checked 2026-12-20.
+    model: openai/gpt-oss-120b
+    base_url: https://api.groq.com/openai/v1
+    reasoning_effort: medium
+    prices:
+      openai/gpt-oss-120b:
+        input_per_million_usd: 0.33
+        output_per_million_usd: 0.71
+
 risk_model:
   version: acidosis-logreg-v2
   estimator: sklearn.linear_model.LogisticRegression

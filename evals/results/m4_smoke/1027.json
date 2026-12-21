@@ -1,0 +1,46 @@
+{
+  "record_id": "1027",
+  "figo_category": "suspicious",
+  "pattern_interpretation": "The 10‑minute window shows a baseline heart rate of ~132 bpm, which is within the normal 110–160 bpm range. Variability is 19 bpm (normal 5–25 bpm) and three accelerations are present, indicating good fetal reserve. Four variable decelerations were counted; they are V‑shaped with rapid fall and recovery, but no information on depth or duration suggests they are not clearly pathological.",
+  "likely_pathophysiology": "Variable decelerations most commonly arise from intermittent cord compression; the normal baseline, variability and accelerations make a primary placental gas‑exchange problem less likely. Other non‑hypoxic contributors (e.g., fetal movement, maternal position) cannot be excluded without more detail.",
+  "risk_level": "high",
+  "recommended_actions": [
+    {
+      "action": "Change maternal position (e.g., left lateral) to relieve possible cord compression.",
+      "urgency": "urgent",
+      "guideline_ids": [
+        "FIGO-2015-DEC-VARIABLE"
+      ]
+    },
+    {
+      "action": "Continue close monitoring; if variable decelerations become deeper, longer, or are accompanied by reduced variability, treat as pathological and act promptly.",
+      "urgency": "urgent",
+      "guideline_ids": [
+        "FIGO-2015-DEC-VARIABLE-CONCERN"
+      ]
+    },
+    {
+      "action": "Consider additional testing (e.g., fetal scalp pH, ST analysis) and senior review if the pattern persists or worsens.",
+      "urgency": "urgent",
+      "guideline_ids": [
+        "FIGO-2015-CLASS-SUSPICIOUS"
+      ]
+    }
+  ],
+  "citations": [
+    "FIGO-2015-DEC-VARIABLE",
+    "FIGO-2015-DEC-VARIABLE-CONCERN",
+    "FIGO-2015-CLASS-SUSPICIOUS"
+  ],
+  "uncertainty_notes": "The reference category from compute_features is pathological, but the observed features (normal baseline, good variability, accelerations) align more with a suspicious classification. Details on deceleration depth, duration, and loss of variability are missing, limiting certainty about their severity. No guideline entry for maternal position change was explicitly retrieved, but the variable‑deceleration entry mentions position change as a reversible‑cause step.",
+  "disclaimer": "Research and education only — not medical advice.",
+  "meta": {
+    "model": "openai/gpt-oss-120b",
+    "prompt_version": "v1",
+    "tokens_in": 21363,
+    "tokens_out": 1977,
+    "cost_usd": 0.00845346,
+    "latency_ms": 65212,
+    "cache_hit": false
+  }
+}

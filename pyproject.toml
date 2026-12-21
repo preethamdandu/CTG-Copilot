@@ -16,13 +16,16 @@ dependencies = [
     "scikit-learn>=1.4",
     "wfdb>=4.1",
     "mcp==1.30.0",
+    "anthropic==2.23.0",
+    "openai==3.74.1",
+    "pydantic==2.14.4",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0"]
 
 [tool.setuptools.packages.find]
-include = ["ctg*", "kb*", "mcp_server*"]
+include = ["ctg*", "kb*", "mcp_server*", "agent*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,38 @@
+{
+  "record_id": "2045",
+  "figo_category": "pathological",
+  "pattern_interpretation": "The 10‑minute window shows a markedly low baseline of ~69 bpm, well below the FIGO normal range (110–160 bpm). Variability is within the normal band (≈9 bpm) and three accelerations are present. No early, variable, late, or prolonged decelerations were counted. The reference FIGO 2015 category for the 60‑minute window is pathological.",
+  "likely_pathophysiology": "A baseline below 100 bpm is classified as pathological and may reflect true fetal bradycardia due to hypoxia, drug effect, or other compromise. However, a baseline around 70 bpm could also represent recording of the maternal heart rate, which commonly lies in the 60–80 bpm range. Both possibilities are plausible; further assessment is needed to differentiate them.",
+  "risk_level": "high",
+  "recommended_actions": [
+    {
+      "action": "Confirm that the trace is fetal and not maternal by comparing with the maternal pulse or using a scalp electrode/ultrasound check.",
+      "urgency": "immediate",
+      "guideline_ids": [
+        "FIGO-2015-BASELINE-MATERNAL"
+      ]
+    },
+    {
+      "action": "If fetal bradycardia is confirmed (baseline < 100 bpm), treat as pathological: reposition the mother, provide maternal oxygen, stop uterotonics, and prepare for possible expedited delivery.",
+      "urgency": "immediate",
+      "guideline_ids": [
+        "FIGO-2015-BASELINE-BRADY"
+      ]
+    }
+  ],
+  "citations": [
+    "FIGO-2015-BASELINE-BRADY",
+    "FIGO-2015-BASELINE-MATERNAL"
+  ],
+  "uncertainty_notes": "The analysis is limited to a single 10‑minute segment; longer observation could reveal additional decelerations or changes in variability. Gestational age and signal‑quality details were not retrieved, so the possibility of maternal heart‑rate capture cannot be ruled out. The research acidosis probability (0.32) is moderate and does not override the pattern assessment.",
+  "disclaimer": "Research and education only — not medical advice.",
+  "meta": {
+    "model": "openai/gpt-oss-120b",
+    "prompt_version": "v1",
+    "tokens_in": 11547,
+    "tokens_out": 1225,
+    "cost_usd": 0.00468026,
+    "latency_ms": 43330,
+    "cache_hit": false
+  }
+}

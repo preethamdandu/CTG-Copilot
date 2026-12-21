@@ -1,0 +1,52 @@
+{
+  "record_id": "1001",
+  "figo_category": "suspicious",
+  "pattern_interpretation": "The 10‑minute window shows a low baseline of ~94 bpm (below the 110 bpm lower limit for normal and under 100 bpm, which is often considered pathological). Variability is good (≈17 bpm) and two accelerations are present, which are reassuring. One variable deceleration was counted; no early or late decelerations were seen. The invalid‑fraction is high (≈0.49), indicating many missing samples. The reference FIGO category computed from the longer 60‑minute segment is also suspicious.",
+  "likely_pathophysiology": "A baseline below 100 bpm may reflect true fetal bradycardia, possible recording of the maternal heart rate, or a transient fetal sleep state. The isolated variable deceleration is most commonly linked to intermittent cord compression, but with only a single event and preserved variability it is not definitively hypoxic. The high proportion of invalid data limits confidence in the exact pattern.",
+  "risk_level": "medium",
+  "recommended_actions": [
+    {
+      "action": "Confirm that the trace is fetal and not maternal heart rate, for example by checking the maternal pulse or using a scalp electrode.",
+      "urgency": "urgent",
+      "guideline_ids": [
+        "FIGO-2015-BASELINE-MATERNAL",
+        "FIGO-2015-BASELINE-BRADY"
+      ]
+    },
+    {
+      "action": "Perform a maternal position change (e.g., lateral tilt) to relieve possible cord compression.",
+      "urgency": "urgent",
+      "guideline_ids": [
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-ACT-POSITION"
+      ]
+    },
+    {
+      "action": "Continue close surveillance of the trace and consider fetal scalp blood sampling if the suspicious pattern persists or worsens.",
+      "urgency": "routine",
+      "guideline_ids": [
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-ACT-SCALP-SAMPLE"
+      ]
+    }
+  ],
+  "citations": [
+    "FIGO-2015-BASELINE-BRADY",
+    "FIGO-2015-BASELINE-MATERNAL",
+    "FIGO-2015-DEC-VARIABLE",
+    "FIGO-2015-ACT-POSITION",
+    "FIGO-2015-CLASS-SUSPICIOUS",
+    "FIGO-2015-ACT-SCALP-SAMPLE"
+  ],
+  "uncertainty_notes": "Nearly half of the signal samples are missing, so the exact baseline and variability may be affected. Only a single variable deceleration was observed; the duration and repeatability are unknown. The reference FIGO category is suspicious, but the low baseline (<100 bpm) could be pathological if sustained, which cannot be confirmed from this short window.",
+  "disclaimer": "Research and education only — not medical advice.",
+  "meta": {
+    "model": "openai/gpt-oss-120b",
+    "prompt_version": "v1",
+    "tokens_in": 22133,
+    "tokens_out": 1994,
+    "cost_usd": 0.00871963,
+    "latency_ms": 24305,
+    "cache_hit": false
+  }
+}

@@ -130,7 +130,7 @@ Target: **6 weeks** part-time. Each milestone ends with a working, tested state 
 
 ### Milestone 4 — Agent (Week 3)
 
-- [ ] **4.1 Output schema** (`agent/schema.py`, Pydantic):
+- [x] **4.1 Output schema** (`agent/schema.py`, Pydantic):
   ```
   Assessment {
     record_id, figo_category, pattern_interpretation,
@@ -140,10 +140,10 @@ Target: **6 weeks** part-time. Each milestone ends with a working, tested state 
     meta: {model, prompt_version, tokens_in, tokens_out, cost_usd, latency_ms, cache_hit}
   }
   ```
-- [ ] **4.2 Agent loop** (`agent/run.py`): the model calls MCP tools (features → risk → guidelines), then returns an `Assessment` via structured output. Max 6 tool calls; hard timeout.
+- [x] **4.2 Agent loop** (`agent/run.py`): the model calls MCP tools (features → risk → guidelines), then returns an `Assessment` via structured output. Max 6 tool calls; hard timeout.
   - *Accept:* runs end to end on 5 records; output always validates against the schema.
-- [ ] **4.3 Prompt v1** in `agent/prompts/v1.md`, ported from the thesis (role, CoT steps, few-shot exemplars, uncertainty-aware language). Prompts are versioned files, never inline strings.
-- [ ] **4.4 Citation guard**: after generation, verify every cited ID exists in the KB and was returned by a tool call in this run; drop or flag anything else.
+- [x] **4.3 Prompt v1** in `agent/prompts/v1.md`, ported from the thesis (role, CoT steps, few-shot exemplars, uncertainty-aware language). Prompts are versioned files, never inline strings.
+- [x] **4.4 Citation guard**: after generation, verify every cited ID exists in the KB and was returned by a tool call in this run; drop or flag anything else.
   - *Accept:* test with a fake citation shows it is caught.
 
 ### Milestone 5 — Eval suite (Week 3–4) ← the most important milestone
@@ -172,6 +172,10 @@ Target: **6 weeks** part-time. Each milestone ends with a working, tested state 
 - [ ] **6.3 Cost controls**: per-request token cap and a daily budget cap from `config.yaml`; log cost per request.
 - [ ] **6.4 FastAPI** `POST /assess {record_id}` and `GET /records/{id}`; rate limiting; input validation; disclaimer in every response.
   - *Accept:* API tests pass; OpenAPI docs render.
+- [ ] **6.5 Migrate to mcp 2.x**: replace FastMCP (`mcp.server.fastmcp`, pinned at `mcp==1.30.0`) with `MCPServer` from `mcp.server.mcpserver`. Keep the same five tools, schemas, and error behavior.
+  - *Accept:* existing MCP tests pass on the 2.x SDK; Inspector still lists and calls each tool.
+- [ ] **6.6 Prompt caching**: cache the system prompt and the few-shot examples, which are identical on every call. Cached input is billed at the cache-read rate in `config.yaml`.
+  - *Accept:* a before-and-after cost comparison on the same records is saved under `evals/results/`.
 
 ### Milestone 7 — CI gates (Week 5)
 

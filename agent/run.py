@@ -1,0 +1,341 @@
+"""Run the CTG assessment agent against the local MCP server.
+
+Research and education only — not medical advice.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import time
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from agent.citations import guard_citations, retrieved_ids_from_tool
+from agent.mcp_tools import open_mcp_tools
+from agent.providers import ProviderError, build_complete, require_provider_key
+from agent.schema import Assessment, AssessmentDraft, AssessmentMeta
+from ctg import DISCLAIMER
+from ctg.config import load_config, repo_root
+from kb.retrieve import load_guidelines
+
+SMOKE_RECORDS = ("1001", "1027", "1042", "2019", "2045")
+
+CompleteFn = Callable[[list[dict[str, Any]], list[dict[str, Any]], bool], Awaitable["ModelTurn"]]
+
+
+class AgentError(RuntimeError):
+    """The run could not produce a valid assessment."""
+
+
+@dataclass
+class ModelTurn:
+    """One provider response, already reduced to the fields the loop needs."""
+
+    content: list[dict[str, Any]]
+    stop_reason: str
+    tokens_in: int
+    tokens_out: int
+
+
+def require_api_key() -> None:
+    """Fail before any tool or model call if the selected provider key is missing."""
+    load_dotenv()
+    provider = str(load_config().get("agent", {}).get("provider", ""))
+    try:
+        require_provider_key(provider)
+    except ProviderError as exc:
+        raise AgentError(str(exc)) from exc
+
+
+def load_dotenv(path: Path | None = None) -> None:
+    """Load KEY=VALUE lines from .env without overriding the process environment."""
+    env_path = path if path is not None else repo_root() / ".env"
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip("'").strip('"')
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+def load_prompt(version: str) -> str:
+    """Read a versioned prompt file. Prompts are never inline strings."""
+    path = repo_root() / "agent" / "prompts" / f"{version}.md"
+    if not path.is_file():
+        raise AgentError(f"prompt file is missing: {path.name}")
+    return path.read_text()
+
+
+def agent_settings(config: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Return the agent block and check that the model and prices are present."""
+    loaded = config if config is not None else load_config()
+    agent = loaded.get("agent")
+    if not isinstance(agent, dict):
+        raise AgentError("config.yaml is missing the agent section")
+    provider = agent.get("provider")
+    if not isinstance(provider, str) or not provider:
+        raise AgentError("config.yaml agent.provider is missing")
+    block = agent.get(provider)
+    if not isinstance(block, dict):
+        raise AgentError(f"config.yaml is missing the {provider} section")
+    model = block.get("model")
+    prices = block.get("prices")
+    if not isinstance(model, str) or not model:
+        raise AgentError(f"config.yaml {provider}.model is missing")
+    if not isinstance(prices, dict) or model not in prices:
+        raise AgentError(f"config.yaml has no prices for model {model}")
+    price = prices[model]
+    if not isinstance(price, dict):
+        raise AgentError(f"prices for {model} must be a mapping")
+    for key in ("input_per_million_usd", "output_per_million_usd"):
+        if key not in price:
+            raise AgentError(f"prices for {model} are missing {key}")
+    merged = dict(agent)
+    merged.update(block)
+    merged["provider"] = provider
+    merged["model"] = model
+    merged["prices"] = prices
+    return merged
+
+
+def cost_usd(tokens_in: int, tokens_out: int, price: dict[str, Any]) -> float:
+    """Price one run from the per-million rates in config.yaml."""
+    return (
+        tokens_in * float(price["input_per_million_usd"])
+        + tokens_out * float(price["output_per_million_usd"])
+    ) / 1_000_000
+
+
+def _text_from_content(content: list[dict[str, Any]]) -> str:
+    parts = [block.get("text", "") for block in content if block.get("type") == "text"]
+    return "\n".join(part for part in parts if isinstance(part, str)).strip()
+
+
+def _tool_uses(content: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [block for block in content if block.get("type") == "tool_use"]
+
+
+def parse_draft(text: str, record_id: str) -> AssessmentDraft:
+    """Parse the model JSON and require the requested record id."""
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        stripped = stripped.strip("`")
+        if stripped.startswith("json"):
+            stripped = stripped[4:]
+        stripped = stripped.strip()
+    try:
+        loaded = json.loads(stripped)
+    except json.JSONDecodeError as exc:
+        raise AgentError("model output was not valid JSON") from exc
+    if not isinstance(loaded, dict):
+        raise AgentError("model output must be a JSON object")
+    loaded["record_id"] = record_id
+    loaded["disclaimer"] = DISCLAIMER
+    try:
+        return AssessmentDraft.model_validate(loaded)
+    except Exception as exc:
+        raise AgentError("model output did not match the assessment schema") from exc
+
+
+async def assess_record(
+    record_id: str,
+    *,
+    complete: CompleteFn | None = None,
+    tools_client: Any | None = None,
+) -> Assessment:
+    """Assess one record with MCP tools, a tool-call cap, and a hard timeout."""
+    assessment, _dropped = await assess_record_with_guard(
+        record_id, complete=complete, tools_client=tools_client
+    )
+    return assessment
+
+
+async def assess_record_with_guard(
+    record_id: str,
+    *,
+    complete: CompleteFn | None = None,
+    tools_client: Any | None = None,
+) -> tuple[Assessment, list[str]]:
+    """Same as ``assess_record``, and also return the citation ids the guard dropped."""
+    if complete is None:
+        require_api_key()
+    config = load_config()
+    agent = agent_settings(config)
+    timeout_s = float(agent["timeout_seconds"])
+    max_calls = int(agent["max_tool_calls"])
+    started = time.monotonic()
+
+    async def run_with(client: Any) -> tuple[Assessment, list[str]]:
+        caller = (
+            complete
+            if complete is not None
+            else build_complete(agent, timeout_s, load_prompt(str(agent["prompt_version"])))
+        )
+        tools = await client.list_anthropic_tools()
+        messages: list[dict[str, Any]] = [
+            {
+                "role": "user",
+                "content": (
+                    f"Assess CTU-UHB record {record_id}. "
+                    "Call the tools, then return the assessment JSON."
+                ),
+            }
+        ]
+        retrieved: set[str] = set()
+        tokens_in = 0
+        tokens_out = 0
+        calls = 0
+        draft: AssessmentDraft | None = None
+
+        while True:
+            if time.monotonic() - started > timeout_s:
+                raise AgentError(f"assessment timed out after {timeout_s:.0f} seconds")
+            turn = await caller(messages, tools, False)
+            tokens_in += turn.tokens_in
+            tokens_out += turn.tokens_out
+            messages.append({"role": "assistant", "content": turn.content})
+            uses = _tool_uses(turn.content)
+            if not uses:
+                draft = parse_draft(_text_from_content(turn.content), record_id)
+                break
+            results = []
+            for use in uses:
+                name = str(use.get("name", ""))
+                arguments = use.get("input") if isinstance(use.get("input"), dict) else {}
+                if calls >= max_calls:
+                    payload = {
+                        "ok": False,
+                        "error": f"tool call limit of {max_calls} reached; return the assessment JSON",
+                        "disclaimer": DISCLAIMER,
+                    }
+                else:
+                    payload = await client.call(name, arguments)
+                    calls += 1
+                    retrieved |= retrieved_ids_from_tool(name, payload)
+                results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": use.get("id"),
+                        "content": json.dumps(payload),
+                    }
+                )
+            messages.append({"role": "user", "content": results})
+
+        if draft is None:
+            raise AgentError("model did not return an assessment")
+
+        kb_ids = {entry["id"] for entry in load_guidelines()}
+        draft, dropped = guard_citations(draft, retrieved_ids=retrieved, kb_ids=kb_ids)
+        price = agent["prices"][agent["model"]]
+        latency_ms = int((time.monotonic() - started) * 1000)
+        assessment = Assessment(
+            **draft.model_dump(),
+            meta=AssessmentMeta(
+                model=str(agent["model"]),
+                prompt_version=str(agent["prompt_version"]),
+                tokens_in=tokens_in,
+                tokens_out=tokens_out,
+                cost_usd=cost_usd(tokens_in, tokens_out, price),
+                latency_ms=latency_ms,
+                cache_hit=False,
+            ),
+        )
+        return assessment, dropped
+
+    async def bounded() -> tuple[Assessment, list[str]]:
+        if tools_client is not None:
+            return await run_with(tools_client)
+        async with open_mcp_tools() as client:
+            return await run_with(client)
+
+    try:
+        return await asyncio.wait_for(bounded(), timeout=timeout_s)
+    except TimeoutError as exc:
+        raise AgentError(f"assessment timed out after {timeout_s:.0f} seconds") from exc
+    except ProviderError as exc:
+        raise AgentError(str(exc)) from exc
+
+
+def write_assessment(assessment: Assessment, path: Path) -> None:
+    """Write one assessment as JSON."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(assessment.model_dump_json(indent=2) + "\n")
+
+
+async def run_smoke(out_dir: Path) -> dict[str, Any]:
+    """Run the five smoke records and save outputs plus a cost summary."""
+    from mcp_server.server import compute_features
+
+    rows = []
+    for record_id in SMOKE_RECORDS:
+        assessment, dropped = await assess_record_with_guard(record_id)
+        write_assessment(assessment, out_dir / f"{record_id}.json")
+        reference = compute_features(record_id)
+        rows.append(
+            {
+                "record_id": record_id,
+                "figo_category": assessment.figo_category,
+                "reference_category": reference.get("figo_category"),
+                "risk_level": assessment.risk_level,
+                "citations_kept": assessment.citations,
+                "citations_dropped": dropped,
+                "tokens_in": assessment.meta.tokens_in,
+                "tokens_out": assessment.meta.tokens_out,
+                "cost_usd": assessment.meta.cost_usd,
+                "latency_ms": assessment.meta.latency_ms,
+            }
+        )
+    settings = agent_settings()
+    summary = {
+        "prompt_version": settings["prompt_version"],
+        "provider": settings["provider"],
+        "model": settings["model"],
+        "records": rows,
+        "disclaimer": DISCLAIMER,
+    }
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    return summary
+
+
+def main() -> None:
+    """CLI: assess one record, or run the Milestone 4 smoke set."""
+    parser = argparse.ArgumentParser(description="Run the CTG Copilot agent.")
+    parser.add_argument("--record", help="4-digit CTU-UHB record id")
+    parser.add_argument("--smoke", action="store_true", help="run the five Milestone 4 records")
+    parser.add_argument(
+        "--out",
+        default="evals/results/m4_smoke",
+        help="directory for smoke outputs",
+    )
+    args = parser.parse_args()
+    try:
+        require_api_key()
+        if args.smoke:
+            summary = asyncio.run(run_smoke(repo_root() / args.out))
+            print(json.dumps(summary, indent=2))
+            return
+        if not args.record:
+            parser.error("pass --record or --smoke")
+        assessment = asyncio.run(assess_record(args.record))
+        print(assessment.model_dump_json(indent=2))
+    except AgentError as exc:
+        raise SystemExit(str(exc)) from exc
+    except BaseExceptionGroup as exc:
+        agent_errors = [item for item in exc.exceptions if isinstance(item, AgentError)]
+        if len(agent_errors) == 1 and len(exc.exceptions) == 1:
+            raise SystemExit(str(agent_errors[0])) from agent_errors[0]
+        raise
+
+
+if __name__ == "__main__":
+    main()
