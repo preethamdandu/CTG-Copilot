@@ -20,6 +20,16 @@ pytest
 
 The download is idempotent: records already present under `data/raw/` are not fetched again. Raw signals and processed tables are git-ignored.
 
+## MCP server
+
+From the repository root, with this project's virtualenv active:
+
+```bash
+npx @modelcontextprotocol/inspector@2.18.0 .venv/bin/python -m mcp_server.server
+```
+
+The Inspector prints a local URL. Open it, connect, and use the Tools tab. Record `1027` is one of the FIGO 2015 pathological reference cases.
+
 ## Data
 
 CTU-UHB: Chudáček et al., *Open access intrapartum CTG database*, BMC Pregnancy and Childbirth, 2014. 552 records, fetal heart rate and uterine contraction sampled at 4 Hz.

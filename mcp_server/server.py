@@ -1,0 +1,225 @@
+"""FastMCP server for CTG Copilot.
+
+Research and education only — not medical advice.
+
+Tools return a dictionary. Failures set ``ok`` to false and put a short
+message in ``error``. They do not raise, so a client never receives a
+stack trace.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from mcp.server.fastmcp import FastMCP
+
+from ctg import DISCLAIMER
+from ctg.config import load_config, repo_root
+from ctg.features import compute_features as features_for_record
+from ctg.features import compute_model_features
+from ctg.load import load_record
+from ctg.risk_model import load_model, predict_probability
+from kb.retrieve import load_guidelines
+from kb.retrieve import search as search_guideline_entries
+
+mcp = FastMCP(
+    "ctg-copilot",
+    instructions=(
+        "Research and education only — not medical advice. "
+        "Tools read the public CTU-UHB dataset and return research outputs."
+    ),
+)
+
+_RECORD_ID = re.compile(r"^\d{4}$")
+_DOWNSAMPLE = 4
+_MAX_K = 10
+
+
+def _ok(payload: dict[str, Any]) -> dict[str, Any]:
+    body = {"ok": True, "disclaimer": DISCLAIMER}
+    body.update(payload)
+    return body
+
+
+def _error(message: str) -> dict[str, Any]:
+    return {"ok": False, "error": message, "disclaimer": DISCLAIMER}
+
+
+def _raw_dir() -> Path:
+    config = load_config()
+    path = Path(config["data"]["raw_dir"])
+    return path if path.is_absolute() else repo_root() / path
+
+
+def _model_path() -> Path:
+    config = load_config()
+    path = Path(config["risk_model"]["model_path"])
+    return path if path.is_absolute() else repo_root() / path
+
+
+def _require_record(record_id: str) -> Path:
+    if not isinstance(record_id, str) or not _RECORD_ID.fullmatch(record_id.strip()):
+        raise ValueError("record_id must be a 4-digit CTU-UHB id, for example 1001")
+    record_id = record_id.strip()
+    base = _raw_dir() / record_id
+    if not base.with_suffix(".hea").is_file() or not base.with_suffix(".dat").is_file():
+        raise ValueError(f"unknown record id: {record_id}")
+    return base
+
+
+def _json_safe(value: object) -> object:
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, np.generic):
+        return value.item()
+    if isinstance(value, float) and not np.isfinite(value):
+        return None
+    return value
+
+
+def _downsample(signal: np.ndarray, factor: int = _DOWNSAMPLE) -> list[float | None]:
+    sampled = np.asarray(signal, dtype=float)[::factor]
+    return [None if not np.isfinite(value) else float(value) for value in sampled]
+
+
+def _call(action):
+    try:
+        return action()
+    except ValueError as exc:
+        return _error(str(exc))
+    except Exception:
+        return _error("The request could not be completed.")
+
+
+@mcp.tool()
+def get_record(record_id: str) -> dict[str, Any]:
+    """Return header metadata and a downsampled FHR and UC trace.
+
+    The trace keeps every 4th sample, so 4 Hz becomes 1 Hz. Missing FHR
+    samples are null. ``record_id`` is a 4-digit CTU-UHB id such as 1001.
+    """
+
+    def run() -> dict[str, Any]:
+        record = load_record(_require_record(record_id))
+        return _ok(
+            {
+                "record_id": record.record_id,
+                "fs_hz": record.fs,
+                "trace_fs_hz": record.fs / _DOWNSAMPLE,
+                "n_samples": int(record.fhr.size),
+                "metadata": _json_safe(record.metadata),
+                "fhr": _downsample(record.fhr),
+                "uc": _downsample(record.uc),
+            }
+        )
+
+    return _call(run)
+
+
+@mcp.tool()
+def compute_features(record_id: str) -> dict[str, Any]:
+    """Return 10-minute trace features and the 60-minute FIGO 2015 reference.
+
+    Features are baseline, STV, variability, accelerations, and the
+    deceleration counts on the last usable 10-minute window. ``figo_category``
+    is normal, suspicious, or pathological, computed on up to 60 minutes of
+    usable signal ending with that window. It is an eval reference, not a
+    diagnosis.
+    """
+
+    def run() -> dict[str, Any]:
+        record = load_record(_require_record(record_id))
+        features = features_for_record(record.fhr, record.uc, record.fs)
+        payload = features.as_dict()
+        payload["record_id"] = record.record_id
+        payload["feature_window_minutes"] = 10
+        payload["reference_window_minutes"] = 60
+        payload["reference_scheme"] = "FIGO 2015"
+        return _ok(_json_safe(payload))
+
+    return _call(run)
+
+
+@mcp.tool()
+def predict_risk(record_id: str) -> dict[str, Any]:
+    """Return the acidosis probability and the saved model version.
+
+    The probability is for umbilical artery pH at or below the configured
+    threshold. Features are the mean of up to three 10-minute windows plus
+    Shannon entropy, matching the trained model. This is not a clinical
+    risk score.
+    """
+
+    def run() -> dict[str, Any]:
+        record = load_record(_require_record(record_id))
+        model_path = _model_path()
+        if not model_path.is_file():
+            raise ValueError("risk model file is missing; train it with python -m ctg.risk_model")
+        model = load_model(model_path)
+        features = compute_model_features(record.fhr, record.uc, record.fs)
+        probability = predict_probability(model, features)
+        config = load_config()
+        return _ok(
+            {
+                "record_id": record.record_id,
+                "probability_acidosis": probability,
+                "ph_threshold": float(model["ph_threshold"]),
+                "model_version": str(config["risk_model"]["version"]),
+                "estimator": str(model["estimator"]),
+            }
+        )
+
+    return _call(run)
+
+
+@mcp.tool()
+def search_guidelines(query: str, k: int = 5) -> dict[str, Any]:
+    """Search the guideline summaries with BM25 and return up to ``k`` entries.
+
+    ``query`` must be non-empty. ``k`` must be an integer from 1 to 10.
+    Each hit includes the entry id.
+    """
+
+    def run() -> dict[str, Any]:
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("query must be a non-empty string")
+        if not isinstance(k, int) or isinstance(k, bool) or k < 1 or k > _MAX_K:
+            raise ValueError(f"k must be an integer from 1 to {_MAX_K}")
+        hits = search_guideline_entries(query.strip(), k=k)
+        return _ok({"query": query.strip(), "k": k, "entries": hits})
+
+    return _call(run)
+
+
+@mcp.tool()
+def get_guideline(id: str) -> dict[str, Any]:
+    """Return one guideline entry by its id.
+
+    Unknown ids return an error. The id is the ``id`` field in the
+    knowledge base, for example FIGO-2015-DEC-LATE.
+    """
+
+    def run() -> dict[str, Any]:
+        if not isinstance(id, str) or not id.strip():
+            raise ValueError("id must be a non-empty guideline id")
+        wanted = id.strip()
+        for entry in load_guidelines():
+            if entry["id"] == wanted:
+                return _ok({"entry": entry})
+        raise ValueError(f"unknown guideline id: {wanted}")
+
+    return _call(run)
+
+
+def main() -> None:
+    """Run the server on stdio for the MCP Inspector or another client."""
+    mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

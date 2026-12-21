@@ -118,14 +118,14 @@ Target: **6 weeks** part-time. Each milestone ends with a working, tested state 
 
 ### Milestone 3 — MCP server (Week 2)
 
-- [ ] **3.1 Build `mcp_server/server.py` with FastMCP** exposing tools:
+- [x] **3.1 Build `mcp_server/server.py` with FastMCP** exposing tools:
   - `get_record(record_id)` → metadata + downsampled trace
   - `compute_features(record_id)` → features + FIGO reference category
   - `predict_risk(record_id)` → probability of acidosis + model version
   - `search_guidelines(query, k)` → guideline entries with IDs
   - `get_guideline(id)` → one entry
   - *Accept:* each tool has a typed schema, a docstring, and a test; server runs locally and can be inspected with the MCP Inspector.
-- [ ] **3.2 Input validation and errors**: unknown record IDs and bad inputs return clear errors, never stack traces.
+- [x] **3.2 Input validation and errors**: unknown record IDs and bad inputs return clear errors, never stack traces.
   - *Accept:* tests for each error path.
 
 ### Milestone 4 — Agent (Week 3)
