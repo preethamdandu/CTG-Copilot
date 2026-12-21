@@ -1,0 +1,31 @@
+# Placeholder entries only. Replace these with original summaries before
+# retrieval is scored. Each summary must be 60 words or fewer and written
+# in the author's own words. Do not paste FIGO or NICHD text.
+#
+# Required fields: id, source, section, pattern, summary, recommended_actions
+# Category names, when used, are the FIGO 2015 labels:
+# normal, suspicious, pathological.
+
+- id: PLACEHOLDER-BASELINE
+  source: PLACEHOLDER
+  section: "0"
+  pattern: Placeholder baseline entry
+  summary: Placeholder only. Replace this text with an original summary of baseline findings before the knowledge base is used.
+  recommended_actions:
+    - Replace this placeholder action.
+
+- id: PLACEHOLDER-DECEL
+  source: PLACEHOLDER
+  section: "0"
+  pattern: Placeholder deceleration entry
+  summary: Placeholder only. Replace this text with an original summary of deceleration findings before the knowledge base is used.
+  recommended_actions:
+    - Replace this placeholder action.
+
+- id: PLACEHOLDER-CATEGORY
+  source: PLACEHOLDER
+  section: "0"
+  pattern: Placeholder category entry
+  summary: Placeholder only. Replace this text with an original summary of the FIGO 2015 categories before the knowledge base is used.
+  recommended_actions:
+    - Replace this placeholder action.

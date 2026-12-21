@@ -1,0 +1,6 @@
+# The author writes the 15 retrieval queries after the real guideline
+# entries exist. Each item is:
+#   query: <text>
+#   expected_ids: [<guideline id>, ...]
+# recall@5 must be at least 0.8 before milestone 2 is tagged.
+queries: []
