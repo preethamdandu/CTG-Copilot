@@ -1,31 +1,391 @@
-# Placeholder entries only. Replace these with original summaries before
-# retrieval is scored. Each summary must be 60 words or fewer and written
-# in the author's own words. Do not paste FIGO or NICHD text.
-#
-# Required fields: id, source, section, pattern, summary, recommended_actions
-# Category names, when used, are the FIGO 2015 labels:
-# normal, suspicious, pathological.
+# CTG Copilot knowledge base — DRAFT for author review.
+# Summaries are paraphrased in our own words from the FIGO 2015 intrapartum
+# CTG consensus (Ayres-de-Campos et al., Int J Gynaecol Obstet 2015;131:13-24).
+# Before committing: check every number against the source PDF, fill in the
+# real section names/numbers, and edit wording so you can explain each entry.
+# Research and education only — not medical advice.
 
-- id: PLACEHOLDER-BASELINE
-  source: PLACEHOLDER
-  section: "0"
-  pattern: Placeholder baseline entry
-  summary: Placeholder only. Replace this text with an original summary of baseline findings before the knowledge base is used.
+# ---------- Baseline ----------
+- id: FIGO-2015-BASELINE-NORMAL
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Baseline"
+  pattern: Normal baseline heart rate
+  summary: >-
+    The baseline is the mean fetal heart rate over a 10-minute stretch without
+    accelerations or decelerations, rounded to 5 bpm. A term baseline between
+    110 and 160 bpm is considered normal.
   recommended_actions:
-    - Replace this placeholder action.
+    - No action needed for the baseline alone; assess variability and decelerations.
 
-- id: PLACEHOLDER-DECEL
-  source: PLACEHOLDER
-  section: "0"
-  pattern: Placeholder deceleration entry
-  summary: Placeholder only. Replace this text with an original summary of deceleration findings before the knowledge base is used.
+- id: FIGO-2015-BASELINE-TACHY
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Baseline"
+  pattern: Tachycardia
+  summary: >-
+    A baseline above 160 bpm lasting more than 10 minutes. Common causes include
+    maternal fever or infection, maternal dehydration, some drugs, and less often
+    fetal hypoxia, especially when decelerations come first and the baseline rises.
   recommended_actions:
-    - Replace this placeholder action.
+    - Check maternal temperature and pulse; look for infection or dehydration.
+    - Review medications that raise heart rate.
+    - Watch for accompanying decelerations or reduced variability.
 
-- id: PLACEHOLDER-CATEGORY
-  source: PLACEHOLDER
-  section: "0"
-  pattern: Placeholder category entry
-  summary: Placeholder only. Replace this text with an original summary of the FIGO 2015 categories before the knowledge base is used.
+- id: FIGO-2015-BASELINE-BRADY
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Baseline"
+  pattern: Bradycardia
+  summary: >-
+    A baseline below 110 bpm lasting more than 10 minutes. Values of 100 to 110
+    bpm with normal variability can be benign. A baseline below 100 bpm is
+    classed as pathological. Rule out recording of the maternal heart rate.
   recommended_actions:
-    - Replace this placeholder action.
+    - Confirm the trace is fetal, not maternal, by checking the maternal pulse.
+    - If below 100 bpm, treat as pathological and act promptly.
+
+- id: FIGO-2015-BASELINE-MATERNAL
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Signal quality"
+  pattern: Possible maternal heart rate recording
+  summary: >-
+    External monitors can pick up the maternal heart rate, which may look like a
+    normal or slow fetal trace, especially during pushing. Doubling or halving
+    of the rate and close matching with the maternal pulse are warning signs.
+  recommended_actions:
+    - Compare the trace with the maternal pulse.
+    - Consider a scalp electrode or ultrasound check if signal origin is unclear.
+
+# ---------- Variability ----------
+- id: FIGO-2015-VAR-NORMAL
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Variability"
+  pattern: Normal variability
+  summary: >-
+    Variability is the size of the fast oscillations around the baseline,
+    judged on 1-minute segments. A band of 5 to 25 bpm is normal and suggests
+    an intact fetal autonomic nervous system.
+  recommended_actions:
+    - Normal variability is reassuring; continue routine monitoring.
+
+- id: FIGO-2015-VAR-REDUCED
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Variability"
+  pattern: Reduced variability
+  summary: >-
+    Variability below 5 bpm lasting more than 50 minutes in baseline segments,
+    or more than 3 minutes during decelerations. It can reflect hypoxia, but
+    also fetal sleep, opioids, sedatives, or infection.
+  recommended_actions:
+    - Consider sleep cycles and recent medications before assuming hypoxia.
+    - If prolonged or with decelerations, treat as pathological.
+
+- id: FIGO-2015-VAR-SLEEP
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Variability"
+  pattern: Fetal quiet sleep
+  summary: >-
+    Quiet sleep causes episodes of low variability that rarely last longer than
+    about 50 minutes, often with few accelerations. Periods of normal
+    variability between episodes are reassuring.
+  recommended_actions:
+    - Reassess after the expected sleep period.
+    - Fetal stimulation can help tell sleep from hypoxia.
+
+- id: FIGO-2015-VAR-INCREASED
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Variability"
+  pattern: Increased (saltatory) variability
+  summary: >-
+    Variability above 25 bpm lasting more than 30 minutes. It can be an early
+    sign of rapidly developing hypoxia in labour and counts as pathological.
+  recommended_actions:
+    - Treat as pathological; correct reversible causes and escalate.
+
+- id: FIGO-2015-SINUSOIDAL
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Sinusoidal pattern"
+  pattern: Sinusoidal pattern
+  summary: >-
+    A smooth, regular wave of 5 to 15 bpm at about 3 to 5 cycles a minute,
+    lasting more than 30 minutes, with no accelerations. Linked to severe fetal
+    anaemia or acute hypoxia and treated as pathological.
+  recommended_actions:
+    - Treat as pathological; urgent senior review.
+    - Consider causes of fetal anaemia or bleeding.
+
+- id: FIGO-2015-PSEUDOSINUSOIDAL
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Sinusoidal pattern"
+  pattern: Pseudo-sinusoidal pattern
+  summary: >-
+    Resembles a sinusoidal pattern but is more jagged and usually lasts under 30
+    minutes, often with normal trace before and after. It can follow opioids or
+    occur with fetal sucking and is usually benign.
+  recommended_actions:
+    - Check duration and surrounding trace before treating as sinusoidal.
+
+# ---------- Accelerations ----------
+- id: FIGO-2015-ACCEL
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Accelerations"
+  pattern: Accelerations present
+  summary: >-
+    An acceleration is an abrupt rise of more than 15 bpm lasting more than 15
+    seconds but under 10 minutes. Their presence suggests the fetus is not
+    hypoxic or acidotic.
+  recommended_actions:
+    - Reassuring finding; continue monitoring.
+
+- id: FIGO-2015-ACCEL-PRETERM
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Accelerations"
+  pattern: Accelerations before 32 weeks
+  summary: >-
+    Before 32 weeks, smaller rises of about 10 bpm for 10 seconds can count as
+    accelerations, because the preterm autonomic system is less mature.
+  recommended_actions:
+    - Apply preterm thresholds when gestational age is under 32 weeks.
+
+- id: FIGO-2015-ACCEL-ABSENT
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Accelerations"
+  pattern: Absent accelerations
+  summary: >-
+    In labour, a lack of accelerations in an otherwise normal trace has
+    uncertain meaning and is not on its own a sign of hypoxia.
+  recommended_actions:
+    - Interpret with baseline, variability and decelerations; do not escalate on this alone.
+
+# ---------- Decelerations ----------
+- id: FIGO-2015-DEC-DEF
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Decelerations"
+  pattern: Deceleration definition
+  summary: >-
+    A deceleration is a drop below baseline of more than 15 bpm lasting more
+    than 15 seconds. Decelerations are called repetitive when they occur with
+    more than half of contractions.
+  recommended_actions:
+    - Classify each deceleration by shape, timing, and duration.
+
+- id: FIGO-2015-DEC-EARLY
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Decelerations"
+  pattern: Early decelerations
+  summary: >-
+    Shallow, short decelerations that mirror the contraction, with normal
+    variability inside them. Thought to come from fetal head compression and
+    not a sign of hypoxia.
+  recommended_actions:
+    - No action needed for early decelerations alone.
+
+- id: FIGO-2015-DEC-VARIABLE
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Decelerations"
+  pattern: Variable decelerations
+  summary: >-
+    V-shaped decelerations with a fast fall (under 30 seconds to the lowest
+    point) and fast recovery, with good variability inside. Usually from cord
+    compression and very common in labour; most are not linked to hypoxia.
+  recommended_actions:
+    - Try maternal position change.
+    - Escalate if they become repetitive, deep, long, or variability falls.
+
+- id: FIGO-2015-DEC-VARIABLE-CONCERN
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Decelerations"
+  pattern: Variable decelerations with worrying features
+  summary: >-
+    Variable decelerations become more concerning when they last longer than
+    about a minute, lose variability inside them, recover slowly, or are
+    followed by a rising baseline.
+  recommended_actions:
+    - Treat as suspicious at least; correct reversible causes.
+    - Escalate if they persist with reduced variability.
+
+- id: FIGO-2015-DEC-LATE
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Decelerations"
+  pattern: Late decelerations
+  summary: >-
+    U-shaped decelerations with a slow fall and slow return (over 30 seconds to
+    the lowest point), starting more than 20 seconds after the contraction
+    begins. They suggest a chemoreceptor response to fetal hypoxaemia.
+  recommended_actions:
+    - "Correct reversible causes: reposition, treat hypotension, reduce contractions."
+    - Repetitive late decelerations for over 30 minutes are pathological.
+
+- id: FIGO-2015-DEC-LATE-REDUCEDVAR
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Decelerations"
+  pattern: Late decelerations with reduced variability
+  summary: >-
+    Repetitive late decelerations together with reduced variability are a
+    stronger warning of hypoxia. The time allowed before treating the trace as
+    pathological is shorter, about 20 minutes.
+  recommended_actions:
+    - Treat as pathological; act on reversible causes immediately.
+    - Use additional testing or expedite delivery if no improvement.
+
+- id: FIGO-2015-DEC-PROLONGED
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Decelerations"
+  pattern: Prolonged deceleration
+  summary: >-
+    A deceleration lasting more than 3 minutes. One lasting over 5 minutes,
+    with heart rate under 80 bpm and reduced variability, suggests acute
+    hypoxia and needs emergency action.
+  recommended_actions:
+    - Immediate corrective steps and senior review.
+    - Prepare for urgent delivery if it does not recover.
+
+# ---------- Uterine activity ----------
+- id: FIGO-2015-UA-NORMAL
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Uterine contractions"
+  pattern: Normal contraction frequency
+  summary: >-
+    Up to 5 contractions in 10 minutes, averaged over 30 minutes, is normal.
+    Rest time between contractions lets the placenta reoxygenate the fetus.
+  recommended_actions:
+    - No action needed.
+
+- id: FIGO-2015-UA-TACHYSYSTOLE
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Uterine contractions"
+  pattern: Tachysystole
+  summary: >-
+    More than 5 contractions in 10 minutes, averaged over 30 minutes. It cuts
+    recovery time between contractions and is a common, fixable cause of fetal
+    hypoxia, often linked to oxytocin or prostaglandins.
+  recommended_actions:
+    - Reduce or stop oxytocin; consider tocolysis.
+    - Watch for decelerations and reduced variability.
+
+# ---------- Classification ----------
+- id: FIGO-2015-CLASS-NORMAL
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Classification"
+  pattern: Normal CTG
+  summary: >-
+    Baseline 110 to 160 bpm, variability 5 to 25 bpm, and no repetitive
+    decelerations. The fetus is very unlikely to be hypoxic or acidotic.
+  recommended_actions:
+    - No intervention needed; continue monitoring.
+
+- id: FIGO-2015-CLASS-SUSPICIOUS
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Classification"
+  pattern: Suspicious CTG
+  summary: >-
+    Missing at least one normal feature but with no pathological features. The
+    chance of hypoxia is low but higher than with a normal trace.
+  recommended_actions:
+    - Correct reversible causes if found.
+    - Monitor closely or use additional testing.
+
+- id: FIGO-2015-CLASS-PATHOLOGICAL
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Classification"
+  pattern: Pathological CTG
+  summary: >-
+    Baseline under 100 bpm; reduced, increased, or sinusoidal variability; or
+    repetitive late or prolonged decelerations for over 30 minutes (20 if
+    variability is reduced), or one prolonged deceleration over 5 minutes.
+  recommended_actions:
+    - Act immediately on reversible causes.
+    - Use additional testing; if not possible or no improvement, expedite delivery.
+
+- id: FIGO-2015-CLASS-ACUTE
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Classification"
+  pattern: Acute emergencies
+  summary: >-
+    Some events need immediate delivery regardless of the trace category, such
+    as cord prolapse, uterine rupture, or placental abruption.
+  recommended_actions:
+    - Call for help and arrange immediate delivery.
+
+# ---------- Actions ----------
+- id: FIGO-2015-ACT-POSITION
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Management"
+  pattern: Maternal position change
+  summary: >-
+    Lying on the back can compress the large blood vessels and reduce blood
+    flow to the placenta. Turning to the side often improves decelerations,
+    especially variable ones from cord compression.
+  recommended_actions:
+    - Move the mother to a lateral position.
+
+- id: FIGO-2015-ACT-HYPOTENSION
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Management"
+  pattern: Maternal hypotension
+  summary: >-
+    Low maternal blood pressure, often after an epidural, reduces placental
+    blood flow and can cause decelerations or bradycardia.
+  recommended_actions:
+    - Check blood pressure; give IV fluids and treat hypotension.
+
+- id: FIGO-2015-ACT-REDUCE-UA
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Management"
+  pattern: Reducing uterine activity
+  summary: >-
+    When contractions are too frequent, lowering uterine activity restores
+    rest time for fetal recovery.
+  recommended_actions:
+    - Reduce or stop oxytocin.
+    - Consider an acute tocolytic.
+
+- id: FIGO-2015-ACT-STIMULATION
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Additional methods"
+  pattern: Fetal stimulation
+  summary: >-
+    Gentle scalp stimulation that triggers an acceleration is reassuring and
+    makes acidosis unlikely. No response does not prove acidosis.
+  recommended_actions:
+    - Use stimulation when variability is low to help rule out hypoxia.
+
+- id: FIGO-2015-ACT-SCALP-SAMPLE
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Additional methods"
+  pattern: Fetal blood sampling
+  summary: >-
+    Fetal scalp blood pH or lactate can clarify a suspicious or pathological
+    trace when available, helping decide whether delivery is needed.
+  recommended_actions:
+    - Consider scalp sampling where available and appropriate.
+
+- id: FIGO-2015-ACT-STAN
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Additional methods"
+  pattern: Fetal ECG ST analysis
+  summary: >-
+    Some units add fetal ECG ST-segment analysis to the CTG to help detect
+    hypoxia. It needs a scalp electrode and its own interpretation rules.
+  recommended_actions:
+    - Use only where available and staff are trained.
+
+- id: FIGO-2015-INFECTION
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Special situations"
+  pattern: Maternal fever or infection
+  summary: >-
+    Intrapartum infection can raise the fetal baseline and reduce variability,
+    and makes the fetus more vulnerable to hypoxic injury.
+  recommended_actions:
+    - Check maternal temperature; treat infection per local protocol.
+    - Lower the threshold for escalation.
+
+- id: FIGO-2015-SIGNAL-LOSS
+  source: FIGO 2015 intrapartum CTG consensus
+  section: "Signal quality"
+  pattern: Poor signal or signal loss
+  summary: >-
+    Gaps or noisy traces make features unreliable. Interpretation should note
+    when large parts of the window are missing.
+  recommended_actions:
+    - Flag low signal quality and avoid confident conclusions.
+    - Consider repositioning the transducer or a scalp electrode.

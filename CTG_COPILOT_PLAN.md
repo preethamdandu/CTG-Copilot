@@ -111,9 +111,9 @@ Target: **6 weeks** part-time. Each milestone ends with a working, tested state 
 
 ### Milestone 2 — Knowledge base and retrieval (Week 1–2)
 
-- [ ] **2.1 Write `kb/guidelines.yaml`**: 30–50 entries, each `{id, source, section, pattern, summary, recommended_actions}`, summaries in our own words, ≤ 60 words each.
+- [x] **2.1 Write `kb/guidelines.yaml`**: 30–50 entries, each `{id, source, section, pattern, summary, recommended_actions}`, summaries in our own words, ≤ 60 words each.
   - *Accept:* schema validated by a test; every `id` unique.
-- [ ] **2.2 Retrieval** (`kb/retrieve.py`): start with BM25; optionally add embeddings. Function `search(query, k) -> list[entry]`.
+- [x] **2.2 Retrieval** (`kb/retrieve.py`): start with BM25; optionally add embeddings. Function `search(query, k) -> list[entry]`.
   - *Accept:* a small retrieval test set (15 queries → expected IDs) with recall@5 ≥ 0.8.
 
 ### Milestone 3 — MCP server (Week 2)

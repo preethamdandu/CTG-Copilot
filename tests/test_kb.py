@@ -11,11 +11,11 @@ from kb.retrieve import load_guidelines, recall_at_k, search, validate_guideline
 QUERIES = repo_root() / "kb" / "retrieval_queries.yaml"
 
 
-def test_placeholder_guidelines_match_the_schema() -> None:
+def test_guideline_entries_match_the_schema() -> None:
     entries = load_guidelines()
-    assert len(entries) == 3
-    assert len({entry["id"] for entry in entries}) == 3
-    assert all(entry["source"] == "PLACEHOLDER" for entry in entries)
+    assert len(entries) >= 30
+    assert len({entry["id"] for entry in entries}) == len(entries)
+    assert all(entry["source"] != "PLACEHOLDER" for entry in entries)
 
 
 def test_duplicate_ids_are_rejected() -> None:
@@ -32,16 +32,19 @@ def test_summary_over_sixty_words_is_rejected() -> None:
         validate_guidelines([entry])
 
 
-def test_search_ranks_the_matching_placeholder_first() -> None:
-    hits = search("placeholder deceleration", k=3)
-    assert hits[0]["id"] == "PLACEHOLDER-DECEL"
+def test_search_returns_late_deceleration_entry() -> None:
+    hits = search("late decelerations", k=5)
+    assert "FIGO-2015-DEC-LATE" in {entry["id"] for entry in hits}
 
 
 def test_recall_gate_waits_for_fifteen_author_queries() -> None:
     loaded = yaml.safe_load(QUERIES.read_text())
     queries = loaded["queries"]
-    if len(queries) < 15:
-        pytest.skip("author has not written the 15 retrieval queries yet")
+    assert len(queries) == 15
+    known = {entry["id"] for entry in load_guidelines()}
+    for item in queries:
+        missing = set(item["expected_ids"]) - known
+        assert not missing, f"{item['query']!r} expects unknown ids {sorted(missing)}"
     assert recall_at_k(queries, k=5) >= 0.8
 
 

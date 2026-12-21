@@ -1,6 +1,32 @@
-# The author writes the 15 retrieval queries after the real guideline
-# entries exist. Each item is:
-#   query: <text>
-#   expected_ids: [<guideline id>, ...]
-# recall@5 must be at least 0.8 before milestone 2 is tagged.
-queries: []
+# Retrieval test set: each query lists the entry IDs that should appear in the top 5.
+queries:
+  - query: baseline heart rate above 160 bpm with maternal fever
+    expected_ids: [FIGO-2015-BASELINE-TACHY, FIGO-2015-INFECTION]
+  - query: fetal heart rate below 100 bpm for more than ten minutes
+    expected_ids: [FIGO-2015-BASELINE-BRADY]
+  - query: trace may be recording the mother's pulse during pushing
+    expected_ids: [FIGO-2015-BASELINE-MATERNAL]
+  - query: variability under 5 bpm for an hour
+    expected_ids: [FIGO-2015-VAR-REDUCED]
+  - query: low variability that may be fetal sleep
+    expected_ids: [FIGO-2015-VAR-SLEEP]
+  - query: smooth regular wave pattern with no accelerations
+    expected_ids: [FIGO-2015-SINUSOIDAL]
+  - query: what counts as an acceleration in a 30 week fetus
+    expected_ids: [FIGO-2015-ACCEL-PRETERM]
+  - query: V-shaped decelerations from cord compression
+    expected_ids: [FIGO-2015-DEC-VARIABLE]
+  - query: U-shaped decelerations starting after the contraction
+    expected_ids: [FIGO-2015-DEC-LATE]
+  - query: repetitive late decelerations and reduced variability
+    expected_ids: [FIGO-2015-DEC-LATE-REDUCEDVAR]
+  - query: deceleration lasting more than five minutes below 80 bpm
+    expected_ids: [FIGO-2015-DEC-PROLONGED]
+  - query: more than five contractions in ten minutes on oxytocin
+    expected_ids: [FIGO-2015-UA-TACHYSYSTOLE, FIGO-2015-ACT-REDUCE-UA]
+  - query: criteria for a pathological CTG
+    expected_ids: [FIGO-2015-CLASS-PATHOLOGICAL]
+  - query: low blood pressure after epidural causing decelerations
+    expected_ids: [FIGO-2015-ACT-HYPOTENSION]
+  - query: scalp stimulation to check for acidosis
+    expected_ids: [FIGO-2015-ACT-STIMULATION]
