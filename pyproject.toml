@@ -11,14 +11,14 @@ requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.1",
-    "pyarrow>=14",
-    "pyyaml>=6",
+    "pyarrow==26.0.1",
+    "pyyaml==6.0.5",
     "scikit-learn>=1.4",
     "wfdb>=4.1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest==9.2.0"]
 
 [tool.setuptools.packages.find]
 include = ["ctg*"]

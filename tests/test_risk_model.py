@@ -32,6 +32,21 @@ def test_config_threshold_matches_the_plan() -> None:
     assert load_config()["acidosis"]["ph_threshold"] == 7.15
 
 
+def test_delivery_type_never_enters_the_model_features() -> None:
+    from ctg.risk_model import DELIVERY_COLUMNS
+
+    for column in DELIVERY_COLUMNS:
+        assert column not in FEATURE_COLUMNS
+    frame = _toy_frame()
+    frame["deliv_type"] = 1
+    frame["delivery_type"] = "vaginal"
+    first = design_matrix(frame)
+    frame["deliv_type"] = 2
+    frame["delivery_type"] = "cesarean"
+    second = design_matrix(frame)
+    pd.testing.assert_frame_equal(first, second)
+
+
 def test_design_matrix_ignores_ph() -> None:
     frame = _toy_frame()
     frame["ph"] = 7.4
@@ -46,7 +61,7 @@ def test_design_matrix_ignores_ph() -> None:
 def test_outcome_column_in_the_feature_list_is_rejected() -> None:
     from ctg.risk_model import assert_no_outcome_features
 
-    with pytest.raises(ValueError, match="outcome columns"):
+    with pytest.raises(ValueError, match="cannot be model features"):
         assert_no_outcome_features(["baseline_bpm", "ph"])
 
 

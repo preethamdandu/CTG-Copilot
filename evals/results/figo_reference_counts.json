@@ -1,0 +1,34 @@
+{
+  "scheme": "FIGO 2015",
+  "labels": [
+    "normal",
+    "suspicious",
+    "pathological"
+  ],
+  "reference_window": "up to 60 minutes of usable signal ending with the 10-minute feature window",
+  "n_records": 552,
+  "counts": {
+    "suspicious": 513,
+    "pathological": 21,
+    "normal": 18
+  },
+  "by_label": {
+    "normal": {
+      "n": 18,
+      "ph_le_7_15": 0,
+      "ph_lt_7_05": 0
+    },
+    "suspicious": {
+      "n": 513,
+      "ph_le_7_15": 102,
+      "ph_lt_7_05": 34
+    },
+    "pathological": {
+      "n": 21,
+      "ph_le_7_15": 11,
+      "ph_lt_7_05": 6
+    }
+  },
+  "severe_acidosis_backup_added": false,
+  "backup_reason": "21 records landed in pathological, so the safety check can use that group"
+}

@@ -26,7 +26,7 @@ from sklearn.preprocessing import StandardScaler
 from ctg import DISCLAIMER
 from ctg.config import load_config, repo_root
 from ctg.download import local_record_ids
-from ctg.features import FeatureSet, compute_features
+from ctg.features import FeatureSet, compute_model_features
 from ctg.load import load_record
 
 FEATURE_COLUMNS = [
@@ -39,7 +39,12 @@ FEATURE_COLUMNS = [
     "n_variable",
     "n_prolonged",
     "invalid_fraction",
+    "entropy_bits",
 ]
+
+# Header fields that describe the delivery, not the trace. They must never
+# enter FEATURE_COLUMNS.
+DELIVERY_COLUMNS = ("deliv_type", "delivery_type")
 
 OUTCOME_COLUMNS = ("ph", "bdecf", "pco2", "be", "apgar1", "apgar5")
 
@@ -48,9 +53,9 @@ ESTIMATOR_NAME = "sklearn.linear_model.LogisticRegression"
 
 def assert_no_outcome_features(columns: list[str] | tuple[str, ...]) -> None:
     """Raise if a label column is being used as a feature."""
-    banned = sorted(set(columns) & set(OUTCOME_COLUMNS))
+    banned = sorted(set(columns) & (set(OUTCOME_COLUMNS) | set(DELIVERY_COLUMNS)))
     if banned:
-        raise ValueError(f"outcome columns cannot be model features: {banned}")
+        raise ValueError(f"outcome or delivery columns cannot be model features: {banned}")
 
 
 def design_matrix(frame: pd.DataFrame) -> pd.DataFrame:
@@ -159,11 +164,11 @@ def featurize_directory(raw_dir: Path) -> tuple[pd.DataFrame, list[dict[str, str
     for record_id in local_record_ids(raw_dir):
         try:
             record = load_record(raw_dir / record_id)
-            features = compute_features(record.fhr, record.uc, record.fs)
+            features = compute_model_features(record.fhr, record.uc, record.fs)
         except (OSError, ValueError) as exc:
             excluded.append({"record_id": record_id, "reason": str(exc)})
             continue
-        row = features.as_dict()
+        row = dict(features)
         ph = record.metadata.get("ph")
         if not isinstance(ph, (int, float)) or not np.isfinite(row["stv_ms"]):
             excluded.append({"record_id": record_id, "reason": "missing pH or STV"})
@@ -315,6 +320,11 @@ def run_training(config: dict | None = None) -> dict[str, object]:
     metrics["n_records_on_disk"] = len(on_disk)
     metrics["n_excluded"] = len(excluded)
     metrics["excluded"] = excluded
+    metrics["feature_recipe"] = (
+        "mean of up to three consecutive 10-minute windows, "
+        "plus Shannon entropy of the FHR histogram"
+    )
+    metrics["reference_category_window"] = "up to 60 minutes ending with the feature window"
     results_path.parent.mkdir(parents=True, exist_ok=True)
     results_path.write_text(json.dumps(metrics, indent=2) + "\n")
     save_model(

@@ -14,9 +14,13 @@ import wfdb
 from ctg.config import load_config, repo_root
 from ctg.download import local_record_ids
 
-# Header integers. Records 2001–2046 are the 46 cesarean deliveries in the
-# published database and use code 2. Code 1 is vaginal delivery. The files
-# do not publish a separate integer for operative vaginal delivery.
+# PhysioNet's CTU-UHB description lists three delivery types in words
+# (vaginal, operative vaginal, cesarean) and does not print the integer
+# legend. In the v1.0.0 headers, every one of the 506 records in the
+# published vaginal block is code 1, and every one of the 46 records in
+# the cesarean block (2001–2046) is code 2. Operative vaginal deliveries
+# sit in the vaginal block and share code 1. The files do not use a
+# third integer.
 DELIVERY_TYPE_LABELS = {1: "vaginal", 2: "cesarean"}
 
 # Comment key (as written in the .hea file) -> column name.

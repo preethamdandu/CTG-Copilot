@@ -26,4 +26,8 @@ CTU-UHB: Chudáček et al., *Open access intrapartum CTG database*, BMC Pregnanc
 
 ## Milestone 1
 
-Header fields are parsed into `data/processed/records.parquet`. Acidosis-model metrics, once trained, are written to `evals/results/risk_model.json`. This README does not restate those numbers; read them from that file.
+Header fields are parsed into `data/processed/records.parquet`. The FIGO 2015 reference label is computed on up to 60 minutes of usable signal and counted in `evals/results/figo_reference_counts.json`.
+
+The first acidosis model used one 10-minute window and a plain logistic regression, with patient-level stratified 5-fold cross-validation. Its out-of-fold AUROC and 95% interval are in `evals/results/risk_model_single_window.json`. Two later changes, averaging the same features over up to three consecutive 10-minute windows and adding one Shannon-entropy feature, are scored in `evals/results/risk_model.json`. Both files use the same cross-validation setup. The model only supplies a probability to the later agent. It is not the evaluation suite.
+
+This README does not repeat those numbers. Read them from the result files.

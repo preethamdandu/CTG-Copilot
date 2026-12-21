@@ -46,6 +46,25 @@ def test_baseline_ignores_excursions_beyond_15_bpm() -> None:
     assert baseline_fhr(fhr) == pytest.approx(BASELINE, abs=0.05)
 
 
+def test_entropy_is_zero_on_a_flat_trace_and_higher_when_the_rate_varies() -> None:
+    from ctg.features import shannon_entropy_bpm
+
+    flat = np.full(2400, BASELINE)
+    varied = np.tile(np.array([130.0, 140.0, 150.0, 160.0]), 600)
+    assert shannon_entropy_bpm(flat) == pytest.approx(0.0)
+    assert shannon_entropy_bpm(varied) > 1.0
+
+
+def test_model_features_average_available_windows_and_include_entropy() -> None:
+    from ctg.features import compute_model_features
+
+    fhr = np.full(2400 * 3, BASELINE)
+    model = compute_model_features(fhr, uc=np.zeros_like(fhr), fs=FS)
+    assert model["baseline_bpm"] == pytest.approx(BASELINE, abs=0.5)
+    assert model["entropy_bits"] == pytest.approx(0.0)
+    assert "delivery_type" not in model
+
+
 def test_flat_trace_has_near_zero_variability() -> None:
     from ctg.features import variability_bpm
 
@@ -84,7 +103,9 @@ def test_two_accelerations_are_counted_and_a_short_bump_is_not() -> None:
     features = compute_features(fhr, uc=np.zeros_like(fhr), fs=FS)
     assert features.n_accelerations == 2
     assert features.baseline_bpm == pytest.approx(BASELINE, abs=0.5)
+    assert features.figo_category in {"normal", "suspicious", "pathological"}
     assert "ph" not in features.as_dict()
+    assert "delivery_type" not in features.as_dict()
 
 
 def test_one_of_each_deceleration_type() -> None:

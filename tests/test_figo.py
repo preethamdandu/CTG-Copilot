@@ -1,31 +1,63 @@
-"""One clear synthetic example of each reference category."""
+"""Clear examples of the FIGO 2015 reference labels."""
 
 from ctg.figo import figo_category
 
 
-def test_category_i_normal_baseline_and_variability_without_late_or_variable() -> None:
-    assert figo_category(baseline_bpm=140, variability_bpm=10, n_early=2) == "I"
+def test_normal_baseline_variability_and_no_concerning_decelerations() -> None:
+    assert figo_category(baseline_bpm=140, variability_bpm=10, n_early=2) == "normal"
 
 
-def test_category_ii_tachycardia_with_otherwise_normal_features() -> None:
-    assert figo_category(baseline_bpm=175, variability_bpm=10) == "II"
+def test_suspicious_tachycardia_without_a_pathological_finding() -> None:
+    assert figo_category(baseline_bpm=175, variability_bpm=10) == "suspicious"
 
 
-def test_category_ii_when_variability_is_present_and_there_is_a_late_deceleration() -> None:
-    assert figo_category(baseline_bpm=140, variability_bpm=10, n_late=1) == "II"
+def test_suspicious_when_one_late_deceleration_is_not_repetitive_for_30_minutes() -> None:
+    assert (
+        figo_category(
+            baseline_bpm=140,
+            variability_bpm=10,
+            n_late=1,
+            repetitive_late_or_prolonged=False,
+            late_or_prolonged_span_minutes=2,
+        )
+        == "suspicious"
+    )
 
 
-def test_category_iii_absent_variability_with_late_decelerations() -> None:
-    assert figo_category(baseline_bpm=140, variability_bpm=1, n_late=2) == "III"
+def test_pathological_baseline_under_100() -> None:
+    assert figo_category(baseline_bpm=90, variability_bpm=10) == "pathological"
 
 
-def test_category_iii_absent_variability_with_bradycardia() -> None:
-    assert figo_category(baseline_bpm=90, variability_bpm=0) == "III"
+def test_pathological_reduced_variability_for_more_than_50_minutes() -> None:
+    assert (
+        figo_category(
+            baseline_bpm=140,
+            variability_bpm=3,
+            reduced_variability_minutes=55,
+        )
+        == "pathological"
+    )
 
 
-def test_bradycardia_with_moderate_variability_is_not_category_iii() -> None:
-    assert figo_category(baseline_bpm=90, variability_bpm=10) == "II"
+def test_pathological_repetitive_late_decelerations_spanning_more_than_30_minutes() -> None:
+    assert (
+        figo_category(
+            baseline_bpm=140,
+            variability_bpm=10,
+            n_late=8,
+            repetitive_late_or_prolonged=True,
+            late_or_prolonged_span_minutes=40,
+        )
+        == "pathological"
+    )
 
 
-def test_absent_variability_alone_is_category_ii() -> None:
-    assert figo_category(baseline_bpm=140, variability_bpm=1) == "II"
+def test_reduced_variability_under_50_minutes_is_suspicious_not_pathological() -> None:
+    assert (
+        figo_category(
+            baseline_bpm=140,
+            variability_bpm=3,
+            reduced_variability_minutes=20,
+        )
+        == "suspicious"
+    )

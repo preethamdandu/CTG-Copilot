@@ -140,7 +140,7 @@ def variability_bpm(
     the remaining samples. Minutes with too few in-band samples are skipped.
     The returned value is the median of those minute amplitudes.
 
-    This is the amplitude the Category I/II/III reference compares with the
+    This is the amplitude the FIGO 2015 reference compares with the
     5–25 bpm band. It is not the same quantity as :func:`short_term_variability_ms`.
     """
     if fs <= 0:
@@ -320,14 +320,7 @@ def compute_features(
     variability = variability_bpm(fhr_window, fs, baseline=baseline)
     if not np.isfinite(variability):
         raise ValueError("variability could not be computed on the analysis window")
-    category = figo_category(
-        baseline_bpm=baseline,
-        variability_bpm=variability,
-        n_early=counts["early"],
-        n_late=counts["late"],
-        n_variable=counts["variable"],
-        n_prolonged=counts["prolonged"],
-    )
+    category = reference_category(fhr, uc, fs, end=end, max_gap_seconds=max_gap_seconds)
     return FeatureSet(
         baseline_bpm=baseline,
         stv_ms=short_term_variability_ms(fhr_window),
@@ -340,3 +333,182 @@ def compute_features(
         invalid_fraction=invalid,
         figo_category=category,
     )
+
+
+def minute_variability_bpm(
+    fhr: np.ndarray,
+    fs: float,
+    baseline: float,
+    band_bpm: float = 20.0,
+) -> list[float]:
+    """Per-minute variability amplitudes, skipping minutes with too little signal."""
+    values = np.asarray(fhr, dtype=float)
+    minute = max(1, int(round(fs * 60.0)))
+    amplitudes: list[float] = []
+    for start in range(0, values.size - minute + 1, minute):
+        segment = values[start : start + minute]
+        segment = segment[np.isfinite(segment) & (np.abs(segment - baseline) <= band_bpm)]
+        if segment.size < minute * 0.4:
+            continue
+        amplitudes.append(float(np.percentile(segment, 90) - np.percentile(segment, 10)))
+    return amplitudes
+
+
+def deceleration_events(
+    fhr: np.ndarray,
+    uc: np.ndarray | None,
+    fs: float,
+    baseline: float,
+) -> list[tuple[int, int, str]]:
+    """Return ``(start, end, kind)`` for each deceleration on ``fhr``."""
+    values = np.asarray(fhr, dtype=float)
+    below = np.isfinite(values) & (values <= baseline - ACCEL_DECEL_BPM)
+    contractions = [] if uc is None else detect_contractions(uc, fs)
+    events: list[tuple[int, int, str]] = []
+    for start, end in _runs(below):
+        duration = (end - start) / fs
+        if duration < MIN_EVENT_SECONDS or duration >= BASELINE_CHANGE_SECONDS:
+            continue
+        segment = values[start:end]
+        nadir = start + int(np.nanargmin(segment))
+        onset_to_nadir = (nadir - start) / fs
+        if duration >= PROLONGED_SECONDS:
+            kind = "prolonged"
+        elif onset_to_nadir < ABRUPT_SECONDS:
+            kind = "variable"
+        else:
+            kind = _kind_from_timing(nadir, contractions, fs)
+        events.append((start, end, kind))
+    return events
+
+
+def reference_category(
+    fhr: np.ndarray,
+    uc: np.ndarray | None,
+    fs: float,
+    end: int | None = None,
+    max_minutes: float = 60.0,
+    max_gap_seconds: float = 15.0,
+) -> Category:
+    """FIGO 2015 reference label on up to ``max_minutes`` of signal ending at ``end``.
+
+    Features stay on the last 10-minute window. The reference uses the longer
+    segment so duration checks (reduced variability, repeated decelerations)
+    can actually be met. If fewer than 30 minutes are available, the label
+    uses whatever usable signal ends at the same point.
+    """
+    filled = fill_short_gaps(fhr, fs=fs, max_gap_seconds=max_gap_seconds)
+    if end is None:
+        _window, end = extract_last_complete_window(filled, fs=fs, minutes=10.0)
+    max_samples = int(round(max_minutes * 60.0 * fs))
+    start = max(0, end - max_samples)
+    segment = filled[start:end]
+    if segment.size == 0 or not np.isfinite(segment).any():
+        raise ValueError("reference segment has no finite FHR samples")
+    if uc is None:
+        uc_segment = None
+    else:
+        uc_values = np.asarray(uc, dtype=float)
+        uc_segment = uc_values[start:end]
+    baseline = baseline_fhr(segment)
+    variability = variability_bpm(segment, fs, baseline=baseline)
+    minutes = minute_variability_bpm(segment, fs, baseline)
+    reduced = float(sum(1 for value in minutes if value < 5.0))
+    increased = float(sum(1 for value in minutes if value > 25.0))
+    events = deceleration_events(segment, uc_segment, fs, baseline)
+    concerning = [event for event in events if event[2] in {"late", "prolonged"}]
+    contractions = [] if uc_segment is None else detect_contractions(uc_segment, fs)
+    repetitive = bool(contractions) and len(concerning) > 0.5 * len(contractions)
+    if concerning:
+        span = (concerning[-1][1] - concerning[0][0]) / fs / 60.0
+    else:
+        span = 0.0
+    longest = max(((event[1] - event[0]) / fs / 60.0 for event in events), default=0.0)
+    counts = {"early": 0, "late": 0, "variable": 0, "prolonged": 0}
+    for _start, _end, kind in events:
+        counts[kind] += 1
+    return figo_category(
+        baseline_bpm=baseline,
+        variability_bpm=variability,
+        reduced_variability_minutes=reduced,
+        increased_variability_minutes=increased,
+        n_early=counts["early"],
+        n_late=counts["late"],
+        n_variable=counts["variable"],
+        n_prolonged=counts["prolonged"],
+        repetitive_late_or_prolonged=repetitive,
+        late_or_prolonged_span_minutes=span,
+        longest_decel_minutes=longest,
+    )
+
+
+def shannon_entropy_bpm(fhr: np.ndarray) -> float:
+    """Shannon entropy, in bits, of finite FHR samples rounded to 1 bpm bins."""
+    finite = np.asarray(fhr, dtype=float)
+    finite = finite[np.isfinite(finite)]
+    if finite.size == 0:
+        return float("nan")
+    _bins, counts = np.unique(np.rint(finite).astype(int), return_counts=True)
+    probability = counts / counts.sum()
+    return float(-np.sum(probability * np.log2(probability)))
+
+
+def _window_feature_row(fhr_window: np.ndarray, uc_window: np.ndarray | None, fs: float) -> dict[str, float]:
+    baseline = baseline_fhr(fhr_window)
+    counts = deceleration_counts(fhr_window, uc_window, fs, baseline)
+    variability = variability_bpm(fhr_window, fs, baseline=baseline)
+    stv = short_term_variability_ms(fhr_window)
+    entropy = shannon_entropy_bpm(fhr_window)
+    if not np.isfinite(stv) or not np.isfinite(variability) or not np.isfinite(entropy):
+        raise ValueError("window features are incomplete")
+    return {
+        "baseline_bpm": baseline,
+        "stv_ms": stv,
+        "variability_bpm": variability,
+        "n_accelerations": float(count_accelerations(fhr_window, fs, baseline)),
+        "n_early": float(counts["early"]),
+        "n_late": float(counts["late"]),
+        "n_variable": float(counts["variable"]),
+        "n_prolonged": float(counts["prolonged"]),
+        "invalid_fraction": float(np.mean(~np.isfinite(fhr_window))),
+        "entropy_bits": entropy,
+    }
+
+
+def compute_model_features(
+    fhr: np.ndarray,
+    uc: np.ndarray | None,
+    fs: float,
+    n_windows: int = 3,
+    minutes: float = 10.0,
+    max_gap_seconds: float = 15.0,
+) -> dict[str, float]:
+    """Average model features over up to ``n_windows`` consecutive 10-minute windows.
+
+    The last window is the same one used by :func:`compute_features`. Earlier
+    windows are included only when they have more than half of their FHR
+    samples finite. Counts are averaged, not summed, so a record with one
+    usable window stays on the same scale as a record with three.
+    """
+    filled = fill_short_gaps(fhr, fs=fs, max_gap_seconds=max_gap_seconds)
+    _last, end = extract_last_complete_window(filled, fs=fs, minutes=minutes)
+    width = int(round(minutes * 60.0 * fs))
+    rows: list[dict[str, float]] = []
+    uc_values = None if uc is None else np.asarray(uc, dtype=float)
+    for index in range(n_windows):
+        window_end = end - index * width
+        window_start = window_end - width
+        if window_start < 0:
+            break
+        fhr_window = filled[window_start:window_end]
+        if float(np.mean(np.isfinite(fhr_window))) <= 0.5:
+            continue
+        uc_window = None if uc_values is None else uc_values[window_start:window_end]
+        try:
+            rows.append(_window_feature_row(fhr_window, uc_window, fs))
+        except ValueError:
+            continue
+    if not rows:
+        raise ValueError("no usable 10-minute window for model features")
+    keys = rows[0].keys()
+    return {key: float(np.mean([row[key] for row in rows])) for key in keys}

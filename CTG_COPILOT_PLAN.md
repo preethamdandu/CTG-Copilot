@@ -241,7 +241,9 @@ Target: **6 weeks** part-time. Each milestone ends with a working, tested state 
 These are implementation choices made while checking the public files. They do not change the milestone order.
 
 - 52 records end with a long FHR dropout, so the final 2,400 samples can be entirely missing. The analysis window is the latest 10-minute window that ends at or before the last finite FHR sample and has more than half of its samples finite. UC is sliced on the same indices. UC zeros are kept, because 0 is a resting contraction value.
-- Variability used by the Category I/II/III reference is the median one-minute 90th-minus-10th percentile of samples within 20 bpm of the baseline. Raw peak-to-peak range is dominated by accelerations and decelerations.
+- The reference label uses FIGO 2015 names: normal, suspicious, pathological. It is computed on up to 60 minutes of usable signal. The feature window stays 10 minutes. Counts are in `evals/results/figo_reference_counts.json`.
+- Variability is the median one-minute 90th-minus-10th percentile of samples within 20 bpm of the baseline. Raw peak-to-peak range is dominated by accelerations and decelerations.
+- The first risk-model score is in `evals/results/risk_model_single_window.json`. The later score, after window averaging and one entropy feature, is in `evals/results/risk_model.json`.
 - Header delivery codes on this download: `1` on all 506 records numbered below 2000, and `2` on all 46 records numbered 2001–2046. Those are stored as vaginal and cesarean. Sex, presentation, and recording type stay as the header integers, because the files do not include a legend.
 - `pyarrow`, `pyyaml`, and `pytest` were added because the acceptance criteria require parquet, `config.yaml`, and tests. They were not in the original dependency list.
 - Thesis Appendix A was not in the repo, so the feature definitions are the ones documented in `ctg/features.py`.
