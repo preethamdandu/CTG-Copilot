@@ -1,0 +1,31 @@
+# Model names, prices, and thresholds. Do not hard-code these in Python.
+
+disclaimer: "Research and education only — not medical advice."
+
+data:
+  database: ctu-uhb-ctgdb
+  expected_records: 552
+  raw_dir: data/raw/ctu-uhb-ctgdb
+  records_parquet: data/processed/records.parquet
+  features_parquet: data/processed/features.parquet
+
+preprocess:
+  window_minutes: 10
+  max_gap_seconds: 15
+  # A window must have more than this fraction of finite FHR samples.
+  # 0.5 matches the CTU-UHB inclusion rule that signal was available
+  # for more than half of each quality window.
+  min_valid_fraction: 0.5
+
+acidosis:
+  # Umbilical artery pH at or below this value is the positive class.
+  ph_threshold: 7.15
+
+risk_model:
+  estimator: sklearn.linear_model.LogisticRegression
+  class_weight: balanced
+  n_splits: 5
+  random_state: 0
+  n_bootstrap: 2000
+  results_json: evals/results/risk_model.json
+  model_path: evals/results/risk_model.joblib
