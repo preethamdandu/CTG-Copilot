@@ -127,9 +127,11 @@ def compute_features(record_id: str) -> dict[str, Any]:
 
     Features are baseline, STV, variability, accelerations, and the
     deceleration counts on the last usable 10-minute window. The 60-minute
-    fields cover reduced-variability minutes, repetitive late or prolonged
-    decelerations, and minutes of tachycardia or bradycardia. ``figo_category``
-    is the eval reference on that longer window. It is not a diagnosis.
+    fields cover baseline, variability, variable-deceleration count,
+    reduced-variability minutes, repetitive late or prolonged decelerations,
+    the span of those decelerations, the longest deceleration, and minutes
+    of tachycardia or bradycardia. ``figo_category`` is the eval reference
+    on that longer window. It is not a diagnosis.
     """
 
     def run() -> dict[str, Any]:
@@ -141,11 +143,17 @@ def compute_features(record_id: str) -> dict[str, Any]:
         payload["feature_window_minutes"] = 10
         payload["reference_window_minutes"] = 60
         payload["reference_scheme"] = "FIGO 2015"
+        payload["baseline_bpm_60min"] = summary["baseline_bpm"]
+        payload["variability_bpm_60min"] = summary["variability_bpm"]
         payload["reduced_variability_minutes"] = summary["reduced_variability_minutes"]
         payload["increased_variability_minutes"] = summary["increased_variability_minutes"]
         payload["n_late_60min"] = summary["n_late"]
+        payload["n_variable_60min"] = summary["n_variable"]
         payload["n_prolonged_60min"] = summary["n_prolonged"]
         payload["n_repetitive_late_or_prolonged"] = summary["n_repetitive_late_or_prolonged"]
+        payload["repetitive_late_or_prolonged"] = int(summary["n_repetitive_late_or_prolonged"]) > 0
+        payload["late_or_prolonged_span_minutes"] = summary["late_or_prolonged_span_minutes"]
+        payload["longest_decel_minutes"] = summary["longest_decel_minutes"]
         payload["tachycardia_minutes"] = summary["tachycardia_minutes"]
         payload["bradycardia_minutes"] = summary["bradycardia_minutes"]
         return _ok(_json_safe(payload))

@@ -48,6 +48,12 @@ def test_compute_features_returns_window_features_and_reference_category() -> No
         "n_repetitive_late_or_prolonged",
         "tachycardia_minutes",
         "bradycardia_minutes",
+        "baseline_bpm_60min",
+        "variability_bpm_60min",
+        "n_variable_60min",
+        "repetitive_late_or_prolonged",
+        "late_or_prolonged_span_minutes",
+        "longest_decel_minutes",
     ):
         assert key in result
 
@@ -56,6 +62,27 @@ def test_compute_features_on_a_pathological_reference_record() -> None:
     result = compute_features("1027")
     assert result["ok"] is True
     assert result["figo_category"] == "pathological"
+
+
+def test_compute_features_includes_missing_figo_rule_inputs() -> None:
+    from ctg.config import load_config, repo_root
+    from ctg.features import reference_summary
+    from ctg.load import load_record
+
+    result = compute_features("1027")
+    config = load_config()
+    record = load_record(repo_root() / config["data"]["raw_dir"] / "1027")
+    summary = reference_summary(record.fhr, record.uc, record.fs)
+    assert result["baseline_bpm_60min"] == summary["baseline_bpm"]
+    assert result["variability_bpm_60min"] == summary["variability_bpm"]
+    assert result["n_variable_60min"] == summary["n_variable"]
+    assert result["late_or_prolonged_span_minutes"] == summary["late_or_prolonged_span_minutes"]
+    assert result["longest_decel_minutes"] == summary["longest_decel_minutes"]
+    assert result["repetitive_late_or_prolonged"] is (
+        int(summary["n_repetitive_late_or_prolonged"]) > 0
+    )
+    assert "rule" not in result
+    assert "fired_rule" not in result
 
 
 def test_predict_risk_returns_probability_and_model_version() -> None:

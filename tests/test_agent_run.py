@@ -241,3 +241,9 @@ def test_mcp_client_can_compute_features_for_1001() -> None:
     assert result["ok"] is True
     assert "figo_category" not in result
     assert "reduced_variability_minutes" in result
+    assert "longest_decel_minutes" in result
+    assert "late_or_prolonged_span_minutes" in result
+    assert "baseline_bpm_60min" in result
+    assert "variability_bpm_60min" in result
+    assert "n_variable_60min" in result
+    assert "repetitive_late_or_prolonged" in result
