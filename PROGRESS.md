@@ -28,4 +28,18 @@ Unsafe cases after the floor fix: v1 0, v2 0.
 
 Historical v1 and v2 checkpoints store only total `latency_ms`. Model time, tool time, and retry waiting were not logged for those runs. Later live assessments record the breakdown.
 
-The reading-desk source files were missing after an earlier reboot and are still not restored.
+## Missing reading-desk files
+
+These source files were lost in the reboot and have not been recreated.
+
+- `api/__init__.py`: package marker for the viewer API.
+- `api/main.py`: FastAPI app for `/`, `/records`, `/guidelines`, and `/assess`.
+- `api/records.py`: chart, feature, and hidden-outcome payload for one record.
+- `web/index.html`: reading-desk page.
+- `web/app.js`: chart, record loading, and assessment rendering.
+- `web/styles.css`: reading-desk layout.
+- `tests/test_api.py`: API tests for the viewer.
+
+Still present: `web/vendor/plotly.min.js` and `api/__pycache__` bytecode.
+
+The agent, MCP tools, and evals do not need these files. The README viewer cannot start without `api/main.py` and the web sources. Current pytest does not collect the missing API tests.
