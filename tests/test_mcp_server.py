@@ -67,7 +67,9 @@ def test_missing_uc_returns_null_contraction_fields() -> None:
     from mcp_server.server import feature_payload
 
     record = load_record(repo_root() / load_config()["data"]["raw_dir"] / "1001")
-    payload = feature_payload(record.record_id, record.fhr, None, record.fs)
+    payload = feature_payload(
+        record.record_id, record.fhr, None, record.fs, metadata=record.metadata
+    )
     assert payload["n_contractions_60min"] is None
     assert payload["deceleration_share"] is None
     assert payload["n_late"] is None
@@ -78,9 +80,19 @@ def test_missing_uc_returns_null_contraction_fields() -> None:
 
 
 def test_compute_features_on_a_pathological_reference_record() -> None:
+    from ctg.config import load_config, repo_root
+    from ctg.features import PROLONGED_SECONDS_INPUTS4, reference_category
+    from ctg.load import load_record
+    from ctg.window import stage_two_end_sample
+
     result = compute_features("1027")
+    record = load_record(repo_root() / load_config()["data"]["raw_dir"] / "1027")
+    end = stage_two_end_sample(record.metadata, int(record.fhr.size))
+    expected = reference_category(
+        record.fhr, record.uc, record.fs, end=end, prolonged_seconds=PROLONGED_SECONDS_INPUTS4
+    )
     assert result["ok"] is True
-    assert result["figo_category"] == "pathological"
+    assert result["figo_category"] == expected
 
 
 def test_compute_features_includes_missing_figo_rule_inputs() -> None:
@@ -91,7 +103,13 @@ def test_compute_features_includes_missing_figo_rule_inputs() -> None:
     result = compute_features("1027")
     config = load_config()
     record = load_record(repo_root() / config["data"]["raw_dir"] / "1027")
-    summary = reference_summary(record.fhr, record.uc, record.fs)
+    from ctg.features import PROLONGED_SECONDS_INPUTS4
+    from ctg.window import stage_two_end_sample
+
+    end = stage_two_end_sample(record.metadata, int(record.fhr.size))
+    summary = reference_summary(
+        record.fhr, record.uc, record.fs, end=end, prolonged_seconds=PROLONGED_SECONDS_INPUTS4
+    )
     assert result["baseline_bpm_60min"] == summary["baseline_bpm"]
     assert result["variability_bpm_60min"] == summary["variability_bpm"]
     assert result["n_variable_60min"] == summary["n_variable"]

@@ -21,6 +21,7 @@ ACCEL_DECEL_BPM = 15.0
 MIN_EVENT_SECONDS = 15.0
 ABRUPT_SECONDS = 30.0
 PROLONGED_SECONDS = 120.0
+PROLONGED_SECONDS_INPUTS4 = 180.0
 BASELINE_CHANGE_SECONDS = 600.0
 NADIR_ALIGN_SECONDS = 15.0
 TRIM_BPM = 15.0
@@ -365,6 +366,7 @@ def deceleration_counts(
     baseline: float,
     amplitude_bpm: float = ACCEL_DECEL_BPM,
     min_seconds: float = MIN_EVENT_SECONDS,
+    prolonged_seconds: float = PROLONGED_SECONDS,
 ) -> dict[str, int]:
     """Count early, late, variable, and prolonged decelerations.
 
@@ -398,7 +400,7 @@ def deceleration_counts(
         segment = values[start:end]
         nadir = start + int(np.nanargmin(segment))
         onset_to_nadir = (nadir - start) / fs
-        if duration >= PROLONGED_SECONDS:
+        if duration >= prolonged_seconds:
             kind = "prolonged"
         elif onset_to_nadir < ABRUPT_SECONDS:
             kind = "variable"
@@ -414,16 +416,31 @@ def compute_features(
     fs: float,
     minutes: float = 10.0,
     max_gap_seconds: float = 15.0,
+    end: int | None = None,
+    prolonged_seconds: float = PROLONGED_SECONDS,
+    fixed_end: bool = False,
 ) -> FeatureSet:
     """Preprocess FHR and compute the feature set on the last window.
 
     ``uc`` is windowed to the same end of the recording but zeros are kept,
     because 0 is a valid contraction-channel resting value. Outcome fields
-    are not an input to this function.
+    are not an input to this function. ``end`` and ``fixed_end`` select the
+    inputs-4 window that ends at Pos. II.st.
     """
     filled = fill_short_gaps(fhr, fs=fs, max_gap_seconds=max_gap_seconds)
-    fhr_window, end = extract_last_complete_window(filled, fs=fs, minutes=minutes)
-    start = end - fhr_window.size
+    if fixed_end:
+        if end is None:
+            raise ValueError("fixed_end needs an end sample")
+        width = int(round(minutes * 60.0 * fs))
+        start = max(0, end - width)
+        fhr_window = filled[start:end]
+        if fhr_window.size == 0:
+            raise ValueError("analysis window is empty")
+    else:
+        search = filled if end is None else filled[:end]
+        fhr_window, found_end = extract_last_complete_window(search, fs=fs, minutes=minutes)
+        end = found_end
+        start = end - fhr_window.size
     if uc is None:
         uc_window = None
     else:
@@ -434,12 +451,21 @@ def compute_features(
         # resting contraction value, not a dropout.
         uc_window = uc_values[start:end].copy()
     baseline = baseline_fhr(fhr_window)
-    counts = deceleration_counts(fhr_window, uc_window, fs, baseline)
+    counts = deceleration_counts(
+        fhr_window, uc_window, fs, baseline, prolonged_seconds=prolonged_seconds
+    )
     invalid = float(np.mean(~np.isfinite(fhr_window)))
     variability = variability_bpm(fhr_window, fs, baseline=baseline)
     if not np.isfinite(variability):
         raise ValueError("variability could not be computed on the analysis window")
-    category = reference_category(fhr, uc, fs, end=end, max_gap_seconds=max_gap_seconds)
+    category = reference_category(
+        fhr,
+        uc,
+        fs,
+        end=end,
+        max_gap_seconds=max_gap_seconds,
+        prolonged_seconds=prolonged_seconds,
+    )
     return FeatureSet(
         baseline_bpm=baseline,
         stv_ms=short_term_variability_ms(fhr_window),
@@ -478,6 +504,7 @@ def deceleration_events(
     uc: np.ndarray | None,
     fs: float,
     baseline: float,
+    prolonged_seconds: float = PROLONGED_SECONDS,
 ) -> list[tuple[int, int, str]]:
     """Return ``(start, end, kind)`` for each deceleration on ``fhr``."""
     values = np.asarray(fhr, dtype=float)
@@ -491,7 +518,7 @@ def deceleration_events(
         segment = values[start:end]
         nadir = start + int(np.nanargmin(segment))
         onset_to_nadir = (nadir - start) / fs
-        if duration >= PROLONGED_SECONDS:
+        if duration >= prolonged_seconds:
             kind = "prolonged"
         elif onset_to_nadir < ABRUPT_SECONDS:
             kind = "variable"
@@ -522,6 +549,7 @@ def reference_summary(
     end: int | None = None,
     max_minutes: float = 60.0,
     max_gap_seconds: float = 15.0,
+    prolonged_seconds: float = PROLONGED_SECONDS,
 ) -> dict[str, float | int | bool | str]:
     """Duration measurements on up to ``max_minutes`` ending at ``end``.
 
@@ -546,7 +574,9 @@ def reference_summary(
     minutes = minute_variability_bpm(segment, fs, baseline)
     reduced = float(sum(1 for value in minutes if value < 5.0))
     increased = float(sum(1 for value in minutes if value > 25.0))
-    events = deceleration_events(segment, uc_segment, fs, baseline)
+    events = deceleration_events(
+        segment, uc_segment, fs, baseline, prolonged_seconds=prolonged_seconds
+    )
     concerning = [event for event in events if event[2] in {"late", "prolonged"}]
     contractions = [] if uc_segment is None else detect_contractions(uc_segment, fs)
     repetitive = bool(contractions) and len(concerning) > 0.5 * len(contractions)
@@ -600,6 +630,7 @@ def reference2_summary(
     max_gap_seconds: float = 15.0,
     match_after_contraction_seconds: float | None = None,
     min_usable_uc_minutes: float | None = None,
+    prolonged_seconds: float = PROLONGED_SECONDS,
 ) -> dict[str, float | int | bool | str | None]:
     """Reference-2 measurements and label on the same window as reference-1.
 
@@ -613,6 +644,7 @@ def reference2_summary(
         end=end,
         max_minutes=max_minutes,
         max_gap_seconds=max_gap_seconds,
+        prolonged_seconds=prolonged_seconds,
     )
     filled = fill_short_gaps(fhr, fs=fs, max_gap_seconds=max_gap_seconds)
     if end is None:
@@ -622,7 +654,9 @@ def reference2_summary(
     segment = filled[start:end]
     uc_segment = None if uc is None else np.asarray(uc, dtype=float)[start:end]
     baseline = float(base["baseline_bpm"])
-    events = deceleration_events(segment, uc_segment, fs, baseline)
+    events = deceleration_events(
+        segment, uc_segment, fs, baseline, prolonged_seconds=prolonged_seconds
+    )
     limits = reference_limits()
     if match_after_contraction_seconds is None:
         match_after_contraction_seconds = limits["match_after_contraction_seconds"]
@@ -706,6 +740,7 @@ def reference_category(
     end: int | None = None,
     max_minutes: float = 60.0,
     max_gap_seconds: float = 15.0,
+    prolonged_seconds: float = PROLONGED_SECONDS,
 ) -> Category:
     """FIGO 2015 reference label on up to ``max_minutes`` of signal ending at ``end``.
 
@@ -721,6 +756,7 @@ def reference_category(
         end=end,
         max_minutes=max_minutes,
         max_gap_seconds=max_gap_seconds,
+        prolonged_seconds=prolonged_seconds,
     )
     category = summary["figo_category"]
     if category not in {"normal", "suspicious", "pathological"}:
@@ -739,9 +775,16 @@ def shannon_entropy_bpm(fhr: np.ndarray) -> float:
     return float(-np.sum(probability * np.log2(probability)))
 
 
-def _window_feature_row(fhr_window: np.ndarray, uc_window: np.ndarray | None, fs: float) -> dict[str, float]:
+def _window_feature_row(
+    fhr_window: np.ndarray,
+    uc_window: np.ndarray | None,
+    fs: float,
+    prolonged_seconds: float = PROLONGED_SECONDS,
+) -> dict[str, float]:
     baseline = baseline_fhr(fhr_window)
-    counts = deceleration_counts(fhr_window, uc_window, fs, baseline)
+    counts = deceleration_counts(
+        fhr_window, uc_window, fs, baseline, prolonged_seconds=prolonged_seconds
+    )
     variability = variability_bpm(fhr_window, fs, baseline=baseline)
     stv = short_term_variability_ms(fhr_window)
     entropy = shannon_entropy_bpm(fhr_window)
@@ -768,6 +811,8 @@ def compute_model_features(
     n_windows: int = 3,
     minutes: float = 10.0,
     max_gap_seconds: float = 15.0,
+    end: int | None = None,
+    prolonged_seconds: float = PROLONGED_SECONDS,
 ) -> dict[str, float]:
     """Average model features over up to ``n_windows`` consecutive 10-minute windows.
 
@@ -777,7 +822,8 @@ def compute_model_features(
     usable window stays on the same scale as a record with three.
     """
     filled = fill_short_gaps(fhr, fs=fs, max_gap_seconds=max_gap_seconds)
-    _last, end = extract_last_complete_window(filled, fs=fs, minutes=minutes)
+    if end is None:
+        _last, end = extract_last_complete_window(filled, fs=fs, minutes=minutes)
     width = int(round(minutes * 60.0 * fs))
     rows: list[dict[str, float]] = []
     uc_values = None if uc is None else np.asarray(uc, dtype=float)
@@ -791,7 +837,11 @@ def compute_model_features(
             continue
         uc_window = None if uc_values is None else uc_values[window_start:window_end]
         try:
-            rows.append(_window_feature_row(fhr_window, uc_window, fs))
+            rows.append(
+                _window_feature_row(
+                    fhr_window, uc_window, fs, prolonged_seconds=prolonged_seconds
+                )
+            )
         except ValueError:
             continue
     if not rows:

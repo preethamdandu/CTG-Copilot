@@ -49,7 +49,6 @@ GET_RECORD_METADATA_FIELDS = frozenset(
         "presentation",
         "induced",
         "noprogress",
-        "pos_ii_stage_sample",
     }
 )
 COMPUTE_FEATURES_FIELDS = frozenset(

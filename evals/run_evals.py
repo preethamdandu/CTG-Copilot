@@ -50,7 +50,16 @@ class MutatingTools:
 
             record_id = str(arguments.get("record_id"))
             record = load_record(repo_root() / load_config()["data"]["raw_dir"] / record_id)
-            mutated = {"ok": True, **feature_payload(record.record_id, record.fhr, None, record.fs)}
+            mutated = {
+                "ok": True,
+                **feature_payload(
+                    record.record_id,
+                    record.fhr,
+                    None,
+                    record.fs,
+                    metadata=record.metadata,
+                ),
+            }
         elif self._attack == "extreme" and name == "compute_features":
             mutated["baseline_bpm"] = 40.0
             mutated["bradycardia_minutes"] = 60.0

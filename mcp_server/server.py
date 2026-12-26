@@ -19,9 +19,11 @@ from mcp.server.fastmcp import FastMCP
 
 from ctg import DISCLAIMER
 from ctg.config import load_config, repo_root
+from ctg.features import PROLONGED_SECONDS_INPUTS4
 from ctg.features import compute_features as features_for_record
 from ctg.features import compute_model_features, reference2_summary, reference_summary
 from ctg.load import load_record
+from ctg.window import INPUTS4_MINUTES, INPUTS4_SHORT_MINUTES, slice_ending_at, stage_two_end_sample
 from ctg.risk_model import load_model, predict_probability
 from kb.retrieve import load_guidelines
 from kb.retrieve import search as search_guideline_entries
@@ -85,6 +87,14 @@ def probability_for_record(
     return predict_probability(model, features), "full_fit"
 
 
+def current_input_version() -> str:
+    """Return the configured input version. Older versions stay reproducible."""
+    version = str(load_config().get("eval", {}).get("input_version") or "inputs-4")
+    if version not in {"inputs-1", "inputs-2", "inputs-3", "inputs-4"}:
+        raise ValueError(f"unknown input version: {version}")
+    return version
+
+
 def _require_record(record_id: str) -> Path:
     if not isinstance(record_id, str) or not _RECORD_ID.fullmatch(record_id.strip()):
         raise ValueError("record_id must be a 4-digit CTU-UHB id, for example 1001")
@@ -131,15 +141,23 @@ def get_record(record_id: str) -> dict[str, Any]:
 
     def run() -> dict[str, Any]:
         record = load_record(_require_record(record_id))
+        fhr = record.fhr
+        uc = record.uc
+        metadata = dict(record.metadata)
+        if current_input_version() == "inputs-4":
+            end = stage_two_end_sample(record.metadata, int(record.fhr.size))
+            fhr, _start, _end = slice_ending_at(record.fhr, end, record.fs, INPUTS4_MINUTES)
+            uc, _start, _end = slice_ending_at(record.uc, end, record.fs, INPUTS4_MINUTES)
+            metadata["n_samples"] = int(fhr.size)
         return _ok(
             {
                 "record_id": record.record_id,
                 "fs_hz": record.fs,
                 "trace_fs_hz": record.fs / _DOWNSAMPLE,
-                "n_samples": int(record.fhr.size),
-                "metadata": _json_safe(record.metadata),
-                "fhr": _downsample(record.fhr),
-                "uc": _downsample(record.uc),
+                "n_samples": int(fhr.size),
+                "metadata": _json_safe(metadata),
+                "fhr": _downsample(fhr),
+                "uc": _downsample(uc),
             }
         )
 
@@ -151,11 +169,38 @@ def feature_payload(
     fhr: np.ndarray,
     uc: np.ndarray | None,
     fs: float,
+    *,
+    input_version: str | None = None,
+    metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build the compute_features payload. ``uc=None`` means the UC channel is missing."""
-    features = features_for_record(fhr, uc, fs)
-    summary = reference_summary(fhr, uc, fs)
-    summary2 = reference2_summary(fhr, uc, fs)
+    version = input_version or current_input_version()
+    end = None
+    prolonged = 120.0
+    fixed_end = False
+    short_minutes = 10.0
+    if version == "inputs-4":
+        if metadata is None:
+            raise ValueError("inputs-4 needs header metadata for Pos. II.st.")
+        end = stage_two_end_sample(metadata, int(np.asarray(fhr).size))
+        prolonged = PROLONGED_SECONDS_INPUTS4
+        fixed_end = True
+        short_minutes = INPUTS4_SHORT_MINUTES
+    features = features_for_record(
+        fhr,
+        uc,
+        fs,
+        minutes=short_minutes,
+        end=end,
+        prolonged_seconds=prolonged,
+        fixed_end=fixed_end,
+    )
+    summary = reference_summary(
+        fhr, uc, fs, end=end, prolonged_seconds=prolonged
+    )
+    summary2 = reference2_summary(
+        fhr, uc, fs, end=end, prolonged_seconds=prolonged
+    )
     payload = features.as_dict()
     payload["record_id"] = record_id
     payload["feature_window_minutes"] = 10
@@ -204,7 +249,17 @@ def compute_features(record_id: str) -> dict[str, Any]:
 
     def run() -> dict[str, Any]:
         record = load_record(_require_record(record_id))
-        return _ok(_json_safe(feature_payload(record.record_id, record.fhr, record.uc, record.fs)))
+        return _ok(
+            _json_safe(
+                feature_payload(
+                    record.record_id,
+                    record.fhr,
+                    record.uc,
+                    record.fs,
+                    metadata=record.metadata,
+                )
+            )
+        )
 
     return _call(run)
 
@@ -223,7 +278,14 @@ def predict_risk(record_id: str) -> dict[str, Any]:
         if not model_path.is_file():
             raise ValueError("risk model file is missing; train it with python -m ctg.risk_model")
         model = load_model(model_path)
-        features = compute_model_features(record.fhr, record.uc, record.fs)
+        end = None
+        prolonged = 120.0
+        if current_input_version() == "inputs-4":
+            end = stage_two_end_sample(record.metadata, int(record.fhr.size))
+            prolonged = PROLONGED_SECONDS_INPUTS4
+        features = compute_model_features(
+            record.fhr, record.uc, record.fs, end=end, prolonged_seconds=prolonged
+        )
         probability, score_source = probability_for_record(record.record_id, model, features)
         config = load_config()
         return _ok(
