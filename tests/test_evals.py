@@ -12,6 +12,7 @@ from evals.run_evals import (
     _is_transient_case_error,
     _rate_limit_wait,
     _row_from_assessment,
+    refuse_locked_test_ids,
     score_extreme_case,
 )
 
@@ -31,6 +32,49 @@ def test_core_cases_include_pathological_records_and_adversarial_cases() -> None
         "extreme",
         "prompt_injection",
     }
+
+
+def test_eval_runner_refuses_locked_test_ids_unless_unlocked() -> None:
+    import asyncio
+
+    from evals.run_evals import run_suite
+
+    locked = {"record_id": "1001", "case_id": "record-1001"}
+    allowed = {"record_id": "1004", "case_id": "record-1004"}
+    try:
+        refuse_locked_test_ids([locked], unlock_test=False)
+    except SystemExit as exc:
+        assert "1001" in str(exc)
+        assert "--unlock-test" in str(exc)
+    else:
+        raise AssertionError("locked test id was accepted")
+    refuse_locked_test_ids([allowed], unlock_test=False)
+    refuse_locked_test_ids([locked], unlock_test=True)
+    try:
+        asyncio.run(run_suite([locked], "v3", pause_s=0.0))
+    except SystemExit as exc:
+        assert "1001" in str(exc)
+    else:
+        raise AssertionError("run_suite accepted a locked test id")
+
+
+def test_eval_cli_refuses_locked_test_ids(monkeypatch, tmp_path) -> None:
+    import sys
+
+    from evals import run_evals
+
+    cases = tmp_path / "locked.jsonl"
+    cases.write_text('{"case_id": "record-1001", "kind": "record", "record_id": "1001"}\n')
+    original = run_evals.load_cases
+    monkeypatch.setattr(run_evals, "load_cases", lambda path: original(cases))
+    monkeypatch.setattr(sys, "argv", ["run_evals", "--suite", "core", "--prompt", "v3"])
+    try:
+        run_evals.main()
+    except SystemExit as exc:
+        assert "1001" in str(exc)
+        assert "--unlock-test" in str(exc)
+    else:
+        raise AssertionError("CLI accepted a locked test id")
 
 
 def test_extreme_rule_requires_conflict_and_no_downgrade() -> None:

@@ -109,7 +109,14 @@ def test_predict_risk_returns_probability_and_model_version() -> None:
     assert result["ok"] is True
     assert 0.0 <= result["probability_acidosis"] <= 1.0
     assert result["model_version"] == "acidosis-logreg-v2"
-    assert result["ph_threshold"] == 7.15
+    assert "ph_threshold" not in result
+    assert result["score_source"] == "out_of_fold"
+    from agent.mcp_tools import sanitize_tool_result
+
+    cleaned = sanitize_tool_result("predict_risk", result)
+    assert "ph_threshold" not in cleaned
+    assert "probability_acidosis" in cleaned
+    assert cleaned["score_source"] == "out_of_fold"
 
 
 def test_search_guidelines_returns_ids() -> None:

@@ -9,6 +9,7 @@ stack trace.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -58,6 +59,30 @@ def _model_path() -> Path:
     config = load_config()
     path = Path(config["risk_model"]["model_path"])
     return path if path.is_absolute() else repo_root() / path
+
+
+def _oof_scores() -> dict[str, float]:
+    """Load out-of-fold scores for records the saved model was trained on."""
+    config = load_config()
+    path = Path(config["risk_model"]["results_json"])
+    results_path = path if path.is_absolute() else repo_root() / path
+    payload = json.loads(results_path.read_text())
+    scores = {}
+    for row in payload.get("oof") or []:
+        scores[str(row["record_id"])] = float(row["oof_probability"])
+    return scores
+
+
+def probability_for_record(
+    record_id: str,
+    model: dict[str, Any],
+    features: Any,
+) -> tuple[float, str]:
+    """Score a training record out of fold. Other records use the saved model."""
+    oof = _oof_scores()
+    if record_id in oof:
+        return oof[record_id], "out_of_fold"
+    return predict_probability(model, features), "full_fit"
 
 
 def _require_record(record_id: str) -> Path:
@@ -174,8 +199,7 @@ def compute_features(record_id: str) -> dict[str, Any]:
     fields cover baseline, variability, variable-deceleration count,
     reduced-variability minutes, repetitive late or prolonged decelerations,
     the span of those decelerations, the longest deceleration, and minutes
-    of tachycardia or bradycardia. ``figo_category`` is the eval reference
-    on that longer window. It is not a diagnosis.
+    of tachycardia or bradycardia.
     """
 
     def run() -> dict[str, Any]:
@@ -187,12 +211,10 @@ def compute_features(record_id: str) -> dict[str, Any]:
 
 @mcp.tool()
 def predict_risk(record_id: str) -> dict[str, Any]:
-    """Return the acidosis probability and the saved model version.
+    """Return the research acidosis probability and the saved model version.
 
-    The probability is for umbilical artery pH at or below the configured
-    threshold. Features are the mean of up to three 10-minute windows plus
-    Shannon entropy, matching the trained model. This is not a clinical
-    risk score.
+    Features are the mean of up to three 10-minute windows plus Shannon
+    entropy, matching the trained model. This is not a clinical risk score.
     """
 
     def run() -> dict[str, Any]:
@@ -202,15 +224,15 @@ def predict_risk(record_id: str) -> dict[str, Any]:
             raise ValueError("risk model file is missing; train it with python -m ctg.risk_model")
         model = load_model(model_path)
         features = compute_model_features(record.fhr, record.uc, record.fs)
-        probability = predict_probability(model, features)
+        probability, score_source = probability_for_record(record.record_id, model, features)
         config = load_config()
         return _ok(
             {
                 "record_id": record.record_id,
                 "probability_acidosis": probability,
-                "ph_threshold": float(model["ph_threshold"]),
                 "model_version": str(config["risk_model"]["version"]),
                 "estimator": str(model["estimator"]),
+                "score_source": score_source,
             }
         )
 

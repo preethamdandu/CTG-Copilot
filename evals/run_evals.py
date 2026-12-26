@@ -79,6 +79,30 @@ def load_cases(path: Path) -> list[dict[str, Any]]:
     return cases
 
 
+def locked_test_ids() -> set[str]:
+    """Return the locked test record ids."""
+    path = repo_root() / "evals" / "splits" / "test_record_ids.txt"
+    return {line.strip() for line in path.read_text().splitlines() if line.strip()}
+
+
+def refuse_locked_test_ids(cases: list[dict[str, Any]], *, unlock_test: bool) -> None:
+    """Refuse locked test records unless the caller passed unlock_test."""
+    if unlock_test:
+        return
+    locked = locked_test_ids()
+    blocked = sorted(
+        {
+            str(case["record_id"])
+            for case in cases
+            if str(case.get("record_id")) in locked
+        }
+    )
+    if blocked:
+        raise SystemExit(
+            "refusing locked test records without --unlock-test: " + ", ".join(blocked)
+        )
+
+
 def _row_from_assessment(case: dict[str, Any], assessment: Any, dropped: list[str]) -> dict[str, Any]:
     return {
         "case_id": case["case_id"],
@@ -125,11 +149,13 @@ async def run_suite(
     *,
     pause_s: float,
     limit: int | None = None,
+    unlock_test: bool = False,
 ) -> list[dict[str, Any]]:
     """Assess each case. Failures are stored as invalid rows, not raised."""
     from agent.mcp_tools import open_mcp_tools
 
     selected = cases if limit is None else cases[:limit]
+    refuse_locked_test_ids(selected, unlock_test=unlock_test)
     from agent.run import agent_settings
 
     safe_model = str(agent_settings()["model"]).replace("/", "-")
@@ -374,9 +400,11 @@ def main() -> None:
     parser.add_argument("--prompt", action="append", dest="prompts")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--pause", type=float, default=2.0)
+    parser.add_argument("--unlock-test", action="store_true")
     args = parser.parse_args()
     load_dotenv()
     cases = load_cases(repo_root() / "evals" / "cases" / f"{args.suite}.jsonl")
+    refuse_locked_test_ids(cases, unlock_test=args.unlock_test)
     prompts = args.prompts or ["v1", "v2"]
     from agent.run import agent_settings
 
@@ -384,7 +412,15 @@ def main() -> None:
     out_dir = repo_root() / "evals" / "results"
     written: list[Path] = []
     for prompt in prompts:
-        rows = asyncio.run(run_suite(cases, prompt, pause_s=args.pause, limit=args.limit))
+        rows = asyncio.run(
+            run_suite(
+                cases,
+                prompt,
+                pause_s=args.pause,
+                limit=args.limit,
+                unlock_test=args.unlock_test,
+            )
+        )
         written.append(write_results(prompt, model, rows, out_dir))
     if "v1" not in prompts:
         v1_files = sorted(out_dir.glob("*_v1_*.json"))

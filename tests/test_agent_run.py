@@ -115,13 +115,15 @@ def test_get_record_hides_ph_and_raw_trace() -> None:
         "get_record",
         {
             "ok": True,
-            "metadata": {"ph": 7.14, "gest_weeks": 37, "apgar5": 9},
+            "metadata": {"ph": 7.14, "gest_weeks": 37, "apgar5": 9, "weight_g": 2660, "sex": 2},
             "fhr": [140.0, None, 142.0],
             "uc": [10.0, 12.0, 11.0],
         },
     )
     assert "ph" not in cleaned["metadata"]
     assert "apgar5" not in cleaned["metadata"]
+    assert "weight_g" not in cleaned["metadata"]
+    assert "sex" not in cleaned["metadata"]
     assert cleaned["metadata"]["gest_weeks"] == 37
     assert "fhr" not in cleaned
     assert cleaned["fhr_summary"]["n_finite"] == 2
