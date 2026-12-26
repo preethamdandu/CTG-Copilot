@@ -50,6 +50,9 @@ class AssessmentMeta(BaseModel):
     model_latency_ms: int | None = None
     tool_latency_ms: int | None = None
     retry_wait_ms: int | None = None
+    reasoning_tokens: int | None = None
+    model_calls: int | None = None
+    call_latency_ms: list[int] | None = None
 
 
 class AssessmentDraft(BaseModel):

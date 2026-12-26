@@ -115,6 +115,19 @@ def to_openai_messages(system: str, messages: list[dict[str, Any]]) -> list[dict
     return converted
 
 
+def _reasoning_tokens(usage: Any) -> int | None:
+    """Return provider reasoning-token count when the usage object includes it."""
+    if usage is None:
+        return None
+    details = getattr(usage, "completion_tokens_details", None)
+    value = getattr(details, "reasoning_tokens", None) if details is not None else None
+    if value is None:
+        value = getattr(usage, "reasoning_tokens", None)
+    if value is None:
+        return None
+    return int(value)
+
+
 def turn_from_openai_message(message: Any, tokens_in: int, tokens_out: int) -> dict[str, Any]:
     """Reduce one OpenAI-style assistant message to the agent's turn fields."""
     content: list[dict[str, Any]] = []
@@ -326,6 +339,7 @@ def groq_complete(
         tokens_in = int(getattr(usage, "prompt_tokens", 0) or 0)
         tokens_out = int(getattr(usage, "completion_tokens", 0) or 0)
         payload = turn_from_openai_message(choice.message, tokens_in, tokens_out)
+        payload["reasoning_tokens"] = _reasoning_tokens(usage)
         return ModelTurn(**payload)
 
     return complete
@@ -430,6 +444,7 @@ def nvidia_complete(
             tokens_in = int(getattr(usage, "prompt_tokens", 0) or 0)
             tokens_out = int(getattr(usage, "completion_tokens", 0) or 0)
             payload = turn_from_openai_message(choice.message, tokens_in, tokens_out)
+            payload["reasoning_tokens"] = _reasoning_tokens(usage)
             has_answer = any(block.get("type") in {"text", "tool_use"} for block in payload["content"])
             if not has_answer:
                 if transient_attempt < 3 and time.monotonic() + 2.0 < deadline:

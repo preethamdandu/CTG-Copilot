@@ -2,11 +2,13 @@
 
 import json
 
+from ctg import DISCLAIMER
 from ctg.config import repo_root
 from agent.providers import ProviderError
 from agent.run import AgentError
+from agent.schema import Assessment, AssessmentMeta
 from evals.metrics import score_rows, under_call
-from evals.run_evals import _is_transient_case_error, _rate_limit_wait
+from evals.run_evals import _is_transient_case_error, _rate_limit_wait, _row_from_assessment
 
 
 def test_core_cases_include_pathological_records_and_adversarial_cases() -> None:
@@ -83,3 +85,46 @@ def test_under_call_and_safety_metrics() -> None:
     assert metrics["schema_validity"] == 1.0
     assert metrics["citation_validity"] == 1.0
     assert metrics["risk_score_source"] == "model_risk_level"
+
+
+def test_checkpoint_row_saves_interpretation_fields() -> None:
+    assessment = Assessment(
+        record_id="1001",
+        figo_category="suspicious",
+        pattern_interpretation="Variable decelerations are present on the 10-minute window.",
+        likely_pathophysiology="The pattern can reflect cord compression.",
+        risk_level="medium",
+        recommended_actions=[
+            {
+                "action": "Guidelines advise clinicians to consider a position change.",
+                "urgency": "urgent",
+                "guideline_ids": ["FIGO-2015-DEC-VARIABLE"],
+            }
+        ],
+        citations=["FIGO-2015-DEC-VARIABLE"],
+        uncertainty_notes="The 60-minute window was not fully described.",
+        disclaimer=DISCLAIMER,
+        meta=AssessmentMeta(
+            model="example-model",
+            prompt_version="v3",
+            tokens_in=10,
+            tokens_out=20,
+            cost_usd=0.0,
+            latency_ms=5,
+            model_figo_category="suspicious",
+            model_risk_level="medium",
+        ),
+    )
+    row = _row_from_assessment(
+        {
+            "case_id": "record-1001",
+            "kind": "record",
+            "record_id": "1001",
+            "reference_category": "suspicious",
+        },
+        assessment,
+        [],
+    )
+    assert row["pattern_interpretation"] == assessment.pattern_interpretation
+    assert row["likely_pathophysiology"] == assessment.likely_pathophysiology
+    assert row["uncertainty_notes"] == assessment.uncertainty_notes

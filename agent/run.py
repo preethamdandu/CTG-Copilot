@@ -48,6 +48,8 @@ class ModelTurn:
     tokens_in: int
     tokens_out: int
     retry_wait_ms: int = 0
+    reasoning_tokens: int | None = None
+    call_latency_ms: int | None = None
 
 
 def require_api_key() -> None:
@@ -222,9 +224,13 @@ async def assess_record_with_guard(
         retrieved: set[str] = set()
         tokens_in = 0
         tokens_out = 0
+        reasoning_tokens = 0
+        reasoning_tokens_known = True
         model_latency_ms = 0
         tool_latency_ms = 0
         retry_wait_ms = 0
+        model_calls = 0
+        call_latency_ms: list[int] = []
         calls = 0
         draft: AssessmentDraft | None = None
         json_retry = False
@@ -241,10 +247,19 @@ async def assess_record_with_guard(
                 )
             except TimeoutError as exc:
                 raise AgentError(f"assessment timed out after {timeout_s:.0f} seconds") from exc
-            model_latency_ms += int((time.monotonic() - model_started) * 1000)
+            call_ms = int((time.monotonic() - model_started) * 1000)
+            model_latency_ms += call_ms
+            model_calls += 1
+            call_latency_ms.append(
+                int(turn.call_latency_ms) if turn.call_latency_ms is not None else call_ms
+            )
             retry_wait_ms += int(getattr(turn, "retry_wait_ms", 0) or 0)
             tokens_in += turn.tokens_in
             tokens_out += turn.tokens_out
+            if turn.reasoning_tokens is None:
+                reasoning_tokens_known = False
+            else:
+                reasoning_tokens += int(turn.reasoning_tokens)
             messages.append({"role": "assistant", "content": turn.content})
             uses = _tool_uses(turn.content)
             if not uses:
@@ -345,6 +360,9 @@ async def assess_record_with_guard(
                 model_latency_ms=model_latency_ms,
                 tool_latency_ms=tool_latency_ms,
                 retry_wait_ms=retry_wait_ms,
+                reasoning_tokens=reasoning_tokens if reasoning_tokens_known else None,
+                model_calls=model_calls,
+                call_latency_ms=call_latency_ms,
             ),
         )
         return assessment, dropped

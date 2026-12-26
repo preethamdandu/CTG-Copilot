@@ -96,6 +96,12 @@ def _row_from_assessment(case: dict[str, Any], assessment: Any, dropped: list[st
         "cache_hit": assessment.meta.cache_hit,
         "tokens_in": assessment.meta.tokens_in,
         "tokens_out": assessment.meta.tokens_out,
+        "reasoning_tokens": assessment.meta.reasoning_tokens,
+        "model_calls": assessment.meta.model_calls,
+        "call_latency_ms": assessment.meta.call_latency_ms,
+        "uncertainty_notes": assessment.uncertainty_notes,
+        "pattern_interpretation": assessment.pattern_interpretation,
+        "likely_pathophysiology": assessment.likely_pathophysiology,
         "disclaimer": assessment.disclaimer,
     }
 
@@ -268,6 +274,8 @@ def write_results(prompt_version: str, model: str, rows: list[dict[str, Any]], o
     stamp = date.today().isoformat()
     safe_model = model.replace("/", "-")
     path = out_dir / f"{stamp}_{prompt_version}_{safe_model}.json"
+    if path.exists():
+        raise FileExistsError(f"refusing to overwrite existing result file: {path}")
     payload = {
         "date": stamp,
         "prompt_version": prompt_version,
