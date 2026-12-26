@@ -85,3 +85,6 @@ risk_model:
   n_bootstrap: 2000
   results_json: evals/results/risk_model.json
   model_path: evals/results/risk_model.joblib
+  inputs4_version: acidosis-logreg-inputs4
+  inputs4_results_json: evals/results/risk_model_inputs4.json
+  inputs4_model_path: evals/results/risk_model_inputs4.joblib

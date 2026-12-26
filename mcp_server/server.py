@@ -59,14 +59,16 @@ def _raw_dir() -> Path:
 
 def _model_path() -> Path:
     config = load_config()
-    path = Path(config["risk_model"]["model_path"])
+    key = "inputs4_model_path" if current_input_version() == "inputs-4" else "model_path"
+    path = Path(config["risk_model"][key])
     return path if path.is_absolute() else repo_root() / path
 
 
 def _oof_scores() -> dict[str, float]:
     """Load out-of-fold scores for records the saved model was trained on."""
     config = load_config()
-    path = Path(config["risk_model"]["results_json"])
+    key = "inputs4_results_json" if current_input_version() == "inputs-4" else "results_json"
+    path = Path(config["risk_model"][key])
     results_path = path if path.is_absolute() else repo_root() / path
     payload = json.loads(results_path.read_text())
     scores = {}
@@ -292,7 +294,11 @@ def predict_risk(record_id: str) -> dict[str, Any]:
             {
                 "record_id": record.record_id,
                 "probability_acidosis": probability,
-                "model_version": str(config["risk_model"]["version"]),
+                "model_version": str(
+                    config["risk_model"]["inputs4_version"]
+                    if current_input_version() == "inputs-4"
+                    else config["risk_model"]["version"]
+                ),
                 "estimator": str(model["estimator"]),
                 "score_source": score_source,
             }

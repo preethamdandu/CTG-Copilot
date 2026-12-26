@@ -26,8 +26,9 @@ from sklearn.preprocessing import StandardScaler
 from ctg import DISCLAIMER
 from ctg.config import load_config, repo_root
 from ctg.download import local_record_ids
-from ctg.features import FeatureSet, compute_model_features
+from ctg.features import PROLONGED_SECONDS_INPUTS4, FeatureSet, compute_model_features
 from ctg.load import load_record
+from ctg.window import stage_two_end_sample
 
 FEATURE_COLUMNS = [
     "baseline_bpm",
@@ -291,6 +292,87 @@ def load_model(path: Path) -> dict[str, object]:
 
 def _resolve(path: Path) -> Path:
     return path if path.is_absolute() else repo_root() / path
+
+
+def featurize_inputs4_directory(raw_dir: Path) -> tuple[pd.DataFrame, list[dict[str, str]]]:
+    """Compute inputs-4 risk features on the 60 minutes ending at Pos. II.st."""
+    rows: list[dict[str, object]] = []
+    excluded: list[dict[str, str]] = []
+    for record_id in local_record_ids(raw_dir):
+        try:
+            record = load_record(raw_dir / record_id)
+            end = stage_two_end_sample(record.metadata, int(record.fhr.size))
+            features = compute_model_features(
+                record.fhr,
+                record.uc,
+                record.fs,
+                end=end,
+                prolonged_seconds=PROLONGED_SECONDS_INPUTS4,
+            )
+        except (OSError, ValueError) as exc:
+            excluded.append({"record_id": record_id, "reason": str(exc)})
+            continue
+        row = dict(features)
+        ph = record.metadata.get("ph")
+        if not isinstance(ph, (int, float)) or not np.isfinite(row["stv_ms"]):
+            excluded.append({"record_id": record_id, "reason": "missing pH or STV"})
+            continue
+        row["record_id"] = record_id
+        row["ph"] = float(ph)
+        rows.append(row)
+    frame = pd.DataFrame(rows)
+    if not frame.empty:
+        frame = frame.sort_values("record_id").reset_index(drop=True)
+    return frame, excluded
+
+
+def run_inputs4_training(config: dict | None = None) -> dict[str, object]:
+    """Train the inputs-4 acidosis model and write new result files."""
+    cfg = config if config is not None else load_config()
+    raw_dir = _resolve(Path(cfg["data"]["raw_dir"]))
+    results_path = _resolve(Path(cfg["risk_model"]["inputs4_results_json"]))
+    model_path = _resolve(Path(cfg["risk_model"]["inputs4_model_path"]))
+    if results_path.exists() or model_path.exists():
+        raise FileExistsError("refusing to overwrite existing inputs-4 risk-model files")
+    frame, excluded = featurize_inputs4_directory(raw_dir)
+    if frame.empty:
+        raise RuntimeError(f"no usable inputs-4 records under {raw_dir}")
+    trained = train_from_frame(
+        frame,
+        ph_threshold=float(cfg["acidosis"]["ph_threshold"]),
+        n_splits=int(cfg["risk_model"]["n_splits"]),
+        random_state=int(cfg["risk_model"]["random_state"]),
+        n_bootstrap=int(cfg["risk_model"]["n_bootstrap"]),
+        class_weight=cfg["risk_model"]["class_weight"],
+        estimator_name=str(cfg["risk_model"]["estimator"]),
+    )
+    metrics = trained["metrics"]
+    assert isinstance(metrics, dict)
+    metrics["n_excluded"] = len(excluded)
+    metrics["excluded"] = excluded
+    metrics["input_version"] = "inputs-4"
+    metrics["model_version"] = str(cfg["risk_model"]["inputs4_version"])
+    metrics["feature_recipe"] = (
+        "mean of up to three consecutive 10-minute windows ending at Pos. II.st., "
+        "plus Shannon entropy of the FHR histogram"
+    )
+    metrics["auroc_source"] = "out_of_fold_predictions"
+    for row in metrics.get("oof") or []:
+        row.pop("ph", None)
+    results_path.parent.mkdir(parents=True, exist_ok=True)
+    results_path.write_text(json.dumps(metrics, indent=2) + "\n")
+    save_model(
+        {
+            "pipeline": trained["pipeline"],
+            "feature_columns": list(FEATURE_COLUMNS),
+            "ph_threshold": float(cfg["acidosis"]["ph_threshold"]),
+            "estimator": str(cfg["risk_model"]["estimator"]),
+            "input_version": "inputs-4",
+            "auroc_source": "not this file; see risk_model_inputs4.json out-of-fold AUROC",
+        },
+        model_path,
+    )
+    return metrics
 
 
 def run_training(config: dict | None = None) -> dict[str, object]:

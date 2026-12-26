@@ -1,0 +1,3274 @@
+{
+  "disclaimer": "Research and education only \u2014 not medical advice.",
+  "task": "acidosis",
+  "positive_definition": "umbilical_artery_ph <= 7.15",
+  "ph_threshold": 7.15,
+  "estimator": "sklearn.linear_model.LogisticRegression",
+  "class_weight": "balanced",
+  "features": [
+    "baseline_bpm",
+    "stv_ms",
+    "variability_bpm",
+    "n_accelerations",
+    "n_early",
+    "n_late",
+    "n_variable",
+    "n_prolonged",
+    "invalid_fraction",
+    "entropy_bits"
+  ],
+  "outcome_columns_not_used_as_features": [
+    "ph",
+    "bdecf",
+    "pco2",
+    "be",
+    "apgar1",
+    "apgar5"
+  ],
+  "patient_level": "one row per CTU-UHB record (one delivery)",
+  "cv": {
+    "type": "StratifiedKFold",
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 0
+  },
+  "n_used": 506,
+  "n_positive": 98,
+  "n_negative": 408,
+  "auroc": 0.6328531412565026,
+  "auroc_ci95": [
+    0.5709712986691436,
+    0.691763065824263
+  ],
+  "auroc_source": "out_of_fold_predictions",
+  "n_bootstrap": 2000,
+  "bootstrap_seed": 0,
+  "oof": [
+    {
+      "record_id": "1001",
+      "label": 1,
+      "oof_probability": 0.5592263668377816,
+      "fold": 1
+    },
+    {
+      "record_id": "1002",
+      "label": 1,
+      "oof_probability": 0.7115777654744359,
+      "fold": 4
+    },
+    {
+      "record_id": "1003",
+      "label": 0,
+      "oof_probability": 0.2673042974019373,
+      "fold": 0
+    },
+    {
+      "record_id": "1004",
+      "label": 0,
+      "oof_probability": 0.3399389986271565,
+      "fold": 0
+    },
+    {
+      "record_id": "1005",
+      "label": 0,
+      "oof_probability": 0.281624736528512,
+      "fold": 1
+    },
+    {
+      "record_id": "1006",
+      "label": 0,
+      "oof_probability": 0.369601351330064,
+      "fold": 3
+    },
+    {
+      "record_id": "1007",
+      "label": 0,
+      "oof_probability": 0.42373868154451805,
+      "fold": 1
+    },
+    {
+      "record_id": "1008",
+      "label": 0,
+      "oof_probability": 0.6492880833047113,
+      "fold": 1
+    },
+    {
+      "record_id": "1009",
+      "label": 0,
+      "oof_probability": 0.9781383136671643,
+      "fold": 1
+    },
+    {
+      "record_id": "1010",
+      "label": 0,
+      "oof_probability": 0.22879913095440807,
+      "fold": 3
+    },
+    {
+      "record_id": "1011",
+      "label": 0,
+      "oof_probability": 0.6081248739043363,
+      "fold": 1
+    },
+    {
+      "record_id": "1012",
+      "label": 0,
+      "oof_probability": 0.35719133890485116,
+      "fold": 3
+    },
+    {
+      "record_id": "1013",
+      "label": 0,
+      "oof_probability": 0.42368778185973344,
+      "fold": 1
+    },
+    {
+      "record_id": "1014",
+      "label": 1,
+      "oof_probability": 0.3575577843108266,
+      "fold": 0
+    },
+    {
+      "record_id": "1015",
+      "label": 0,
+      "oof_probability": 0.4137224669754346,
+      "fold": 2
+    },
+    {
+      "record_id": "1016",
+      "label": 0,
+      "oof_probability": 0.5993781575160945,
+      "fold": 0
+    },
+    {
+      "record_id": "1017",
+      "label": 1,
+      "oof_probability": 0.6641103932637831,
+      "fold": 2
+    },
+    {
+      "record_id": "1018",
+      "label": 1,
+      "oof_probability": 0.6655034110672494,
+      "fold": 3
+    },
+    {
+      "record_id": "1019",
+      "label": 1,
+      "oof_probability": 0.53397814069897,
+      "fold": 4
+    },
+    {
+      "record_id": "1020",
+      "label": 0,
+      "oof_probability": 0.23877545937379635,
+      "fold": 2
+    },
+    {
+      "record_id": "1021",
+      "label": 0,
+      "oof_probability": 0.25260627340207104,
+      "fold": 4
+    },
+    {
+      "record_id": "1022",
+      "label": 0,
+      "oof_probability": 0.4987494318626757,
+      "fold": 1
+    },
+    {
+      "record_id": "1023",
+      "label": 0,
+      "oof_probability": 0.42757504812283176,
+      "fold": 2
+    },
+    {
+      "record_id": "1024",
+      "label": 0,
+      "oof_probability": 0.43819274083421245,
+      "fold": 4
+    },
+    {
+      "record_id": "1025",
+      "label": 0,
+      "oof_probability": 0.26611000346401303,
+      "fold": 4
+    },
+    {
+      "record_id": "1026",
+      "label": 0,
+      "oof_probability": 0.6046536466632455,
+      "fold": 3
+    },
+    {
+      "record_id": "1027",
+      "label": 0,
+      "oof_probability": 0.6363816193376468,
+      "fold": 4
+    },
+    {
+      "record_id": "1028",
+      "label": 0,
+      "oof_probability": 0.6898064448071591,
+      "fold": 2
+    },
+    {
+      "record_id": "1029",
+      "label": 1,
+      "oof_probability": 0.4912342615057673,
+      "fold": 0
+    },
+    {
+      "record_id": "1030",
+      "label": 0,
+      "oof_probability": 0.7266971271922457,
+      "fold": 1
+    },
+    {
+      "record_id": "1031",
+      "label": 0,
+      "oof_probability": 0.29364567289061955,
+      "fold": 0
+    },
+    {
+      "record_id": "1032",
+      "label": 0,
+      "oof_probability": 0.5886069376070484,
+      "fold": 0
+    },
+    {
+      "record_id": "1033",
+      "label": 0,
+      "oof_probability": 0.4993283339344423,
+      "fold": 4
+    },
+    {
+      "record_id": "1034",
+      "label": 0,
+      "oof_probability": 0.5587510145512378,
+      "fold": 2
+    },
+    {
+      "record_id": "1035",
+      "label": 0,
+      "oof_probability": 0.6279383891306441,
+      "fold": 3
+    },
+    {
+      "record_id": "1036",
+      "label": 1,
+      "oof_probability": 0.6804787120880629,
+      "fold": 3
+    },
+    {
+      "record_id": "1037",
+      "label": 1,
+      "oof_probability": 0.35702262686184855,
+      "fold": 2
+    },
+    {
+      "record_id": "1038",
+      "label": 0,
+      "oof_probability": 0.4290511454749,
+      "fold": 1
+    },
+    {
+      "record_id": "1039",
+      "label": 1,
+      "oof_probability": 0.6435234277001907,
+      "fold": 3
+    },
+    {
+      "record_id": "1040",
+      "label": 0,
+      "oof_probability": 0.32494531900520707,
+      "fold": 3
+    },
+    {
+      "record_id": "1041",
+      "label": 1,
+      "oof_probability": 0.3433582787313114,
+      "fold": 2
+    },
+    {
+      "record_id": "1042",
+      "label": 1,
+      "oof_probability": 0.5540936342329366,
+      "fold": 4
+    },
+    {
+      "record_id": "1043",
+      "label": 0,
+      "oof_probability": 0.43905134774469845,
+      "fold": 3
+    },
+    {
+      "record_id": "1044",
+      "label": 1,
+      "oof_probability": 0.4525857844451486,
+      "fold": 3
+    },
+    {
+      "record_id": "1045",
+      "label": 0,
+      "oof_probability": 0.7975747849415821,
+      "fold": 1
+    },
+    {
+      "record_id": "1046",
+      "label": 0,
+      "oof_probability": 0.29956341580157236,
+      "fold": 3
+    },
+    {
+      "record_id": "1047",
+      "label": 0,
+      "oof_probability": 0.52048879297607,
+      "fold": 4
+    },
+    {
+      "record_id": "1048",
+      "label": 0,
+      "oof_probability": 0.43738846842038603,
+      "fold": 4
+    },
+    {
+      "record_id": "1049",
+      "label": 0,
+      "oof_probability": 0.4595975008174809,
+      "fold": 3
+    },
+    {
+      "record_id": "1050",
+      "label": 0,
+      "oof_probability": 0.21139002355163655,
+      "fold": 3
+    },
+    {
+      "record_id": "1051",
+      "label": 0,
+      "oof_probability": 0.3830441725865413,
+      "fold": 2
+    },
+    {
+      "record_id": "1052",
+      "label": 0,
+      "oof_probability": 0.2302348901223786,
+      "fold": 1
+    },
+    {
+      "record_id": "1053",
+      "label": 0,
+      "oof_probability": 0.6233044124337014,
+      "fold": 0
+    },
+    {
+      "record_id": "1054",
+      "label": 0,
+      "oof_probability": 0.7363049582203144,
+      "fold": 4
+    },
+    {
+      "record_id": "1055",
+      "label": 0,
+      "oof_probability": 0.27791320790010904,
+      "fold": 1
+    },
+    {
+      "record_id": "1056",
+      "label": 0,
+      "oof_probability": 0.35461752728646273,
+      "fold": 0
+    },
+    {
+      "record_id": "1057",
+      "label": 0,
+      "oof_probability": 0.3679238752542521,
+      "fold": 4
+    },
+    {
+      "record_id": "1058",
+      "label": 1,
+      "oof_probability": 0.5137113202210511,
+      "fold": 0
+    },
+    {
+      "record_id": "1059",
+      "label": 1,
+      "oof_probability": 0.503832977240992,
+      "fold": 0
+    },
+    {
+      "record_id": "1060",
+      "label": 0,
+      "oof_probability": 0.36959216627659736,
+      "fold": 4
+    },
+    {
+      "record_id": "1061",
+      "label": 0,
+      "oof_probability": 0.383402946479715,
+      "fold": 1
+    },
+    {
+      "record_id": "1062",
+      "label": 1,
+      "oof_probability": 0.5665993031245831,
+      "fold": 1
+    },
+    {
+      "record_id": "1063",
+      "label": 0,
+      "oof_probability": 0.5733612243641494,
+      "fold": 1
+    },
+    {
+      "record_id": "1064",
+      "label": 0,
+      "oof_probability": 0.45487129952140626,
+      "fold": 1
+    },
+    {
+      "record_id": "1065",
+      "label": 1,
+      "oof_probability": 0.6936811126141101,
+      "fold": 1
+    },
+    {
+      "record_id": "1066",
+      "label": 0,
+      "oof_probability": 0.41832014809035867,
+      "fold": 2
+    },
+    {
+      "record_id": "1067",
+      "label": 1,
+      "oof_probability": 0.7886141804328594,
+      "fold": 1
+    },
+    {
+      "record_id": "1068",
+      "label": 0,
+      "oof_probability": 0.3745953151998366,
+      "fold": 0
+    },
+    {
+      "record_id": "1069",
+      "label": 0,
+      "oof_probability": 0.5726590508422594,
+      "fold": 3
+    },
+    {
+      "record_id": "1070",
+      "label": 1,
+      "oof_probability": 0.4064315583862042,
+      "fold": 1
+    },
+    {
+      "record_id": "1071",
+      "label": 1,
+      "oof_probability": 0.2735360871956794,
+      "fold": 0
+    },
+    {
+      "record_id": "1072",
+      "label": 0,
+      "oof_probability": 0.6606247539145024,
+      "fold": 1
+    },
+    {
+      "record_id": "1073",
+      "label": 1,
+      "oof_probability": 0.6485052988146054,
+      "fold": 2
+    },
+    {
+      "record_id": "1074",
+      "label": 0,
+      "oof_probability": 0.43814917494844435,
+      "fold": 1
+    },
+    {
+      "record_id": "1075",
+      "label": 1,
+      "oof_probability": 0.35467470300638576,
+      "fold": 3
+    },
+    {
+      "record_id": "1076",
+      "label": 0,
+      "oof_probability": 0.5580690012310816,
+      "fold": 3
+    },
+    {
+      "record_id": "1077",
+      "label": 0,
+      "oof_probability": 0.3514571680419812,
+      "fold": 1
+    },
+    {
+      "record_id": "1078",
+      "label": 0,
+      "oof_probability": 0.28129806211448466,
+      "fold": 3
+    },
+    {
+      "record_id": "1079",
+      "label": 0,
+      "oof_probability": 0.5346295915703453,
+      "fold": 3
+    },
+    {
+      "record_id": "1080",
+      "label": 0,
+      "oof_probability": 0.7949323515910747,
+      "fold": 2
+    },
+    {
+      "record_id": "1081",
+      "label": 0,
+      "oof_probability": 0.36270053452439516,
+      "fold": 2
+    },
+    {
+      "record_id": "1082",
+      "label": 0,
+      "oof_probability": 0.31259788022007884,
+      "fold": 2
+    },
+    {
+      "record_id": "1083",
+      "label": 0,
+      "oof_probability": 0.564779290558665,
+      "fold": 4
+    },
+    {
+      "record_id": "1084",
+      "label": 0,
+      "oof_probability": 0.4755858185802328,
+      "fold": 3
+    },
+    {
+      "record_id": "1085",
+      "label": 1,
+      "oof_probability": 0.5942303541746177,
+      "fold": 0
+    },
+    {
+      "record_id": "1086",
+      "label": 0,
+      "oof_probability": 0.3864491127384245,
+      "fold": 3
+    },
+    {
+      "record_id": "1087",
+      "label": 0,
+      "oof_probability": 0.5479359491150426,
+      "fold": 2
+    },
+    {
+      "record_id": "1088",
+      "label": 0,
+      "oof_probability": 0.4307962126839329,
+      "fold": 4
+    },
+    {
+      "record_id": "1089",
+      "label": 0,
+      "oof_probability": 0.5123868420387722,
+      "fold": 2
+    },
+    {
+      "record_id": "1090",
+      "label": 0,
+      "oof_probability": 0.7689062653951789,
+      "fold": 0
+    },
+    {
+      "record_id": "1091",
+      "label": 0,
+      "oof_probability": 0.44461741287861134,
+      "fold": 1
+    },
+    {
+      "record_id": "1092",
+      "label": 0,
+      "oof_probability": 0.3849136916963441,
+      "fold": 0
+    },
+    {
+      "record_id": "1093",
+      "label": 0,
+      "oof_probability": 0.36501613265849636,
+      "fold": 4
+    },
+    {
+      "record_id": "1094",
+      "label": 0,
+      "oof_probability": 0.5025446199839065,
+      "fold": 4
+    },
+    {
+      "record_id": "1095",
+      "label": 0,
+      "oof_probability": 0.34206726437051127,
+      "fold": 3
+    },
+    {
+      "record_id": "1096",
+      "label": 0,
+      "oof_probability": 0.8283607453102775,
+      "fold": 3
+    },
+    {
+      "record_id": "1097",
+      "label": 0,
+      "oof_probability": 0.3117785862677562,
+      "fold": 3
+    },
+    {
+      "record_id": "1098",
+      "label": 0,
+      "oof_probability": 0.4409104106311848,
+      "fold": 4
+    },
+    {
+      "record_id": "1099",
+      "label": 1,
+      "oof_probability": 0.5865438339701613,
+      "fold": 4
+    },
+    {
+      "record_id": "1100",
+      "label": 0,
+      "oof_probability": 0.45097128736431996,
+      "fold": 1
+    },
+    {
+      "record_id": "1101",
+      "label": 0,
+      "oof_probability": 0.37022495931688015,
+      "fold": 2
+    },
+    {
+      "record_id": "1102",
+      "label": 0,
+      "oof_probability": 0.3475317700994016,
+      "fold": 0
+    },
+    {
+      "record_id": "1103",
+      "label": 0,
+      "oof_probability": 0.22372319771563312,
+      "fold": 2
+    },
+    {
+      "record_id": "1104",
+      "label": 1,
+      "oof_probability": 0.47790747271604744,
+      "fold": 2
+    },
+    {
+      "record_id": "1105",
+      "label": 0,
+      "oof_probability": 0.3463568348248883,
+      "fold": 2
+    },
+    {
+      "record_id": "1106",
+      "label": 0,
+      "oof_probability": 0.3295574298432821,
+      "fold": 0
+    },
+    {
+      "record_id": "1107",
+      "label": 0,
+      "oof_probability": 0.43039265008823485,
+      "fold": 0
+    },
+    {
+      "record_id": "1108",
+      "label": 1,
+      "oof_probability": 0.522460700601956,
+      "fold": 2
+    },
+    {
+      "record_id": "1109",
+      "label": 0,
+      "oof_probability": 0.38311476728652677,
+      "fold": 3
+    },
+    {
+      "record_id": "1110",
+      "label": 0,
+      "oof_probability": 0.16205761001060373,
+      "fold": 2
+    },
+    {
+      "record_id": "1111",
+      "label": 0,
+      "oof_probability": 0.4549152831891765,
+      "fold": 4
+    },
+    {
+      "record_id": "1112",
+      "label": 0,
+      "oof_probability": 0.6821541180311687,
+      "fold": 2
+    },
+    {
+      "record_id": "1113",
+      "label": 0,
+      "oof_probability": 0.48226720758534386,
+      "fold": 0
+    },
+    {
+      "record_id": "1114",
+      "label": 0,
+      "oof_probability": 0.4044978435888378,
+      "fold": 4
+    },
+    {
+      "record_id": "1115",
+      "label": 1,
+      "oof_probability": 0.7318710366029267,
+      "fold": 0
+    },
+    {
+      "record_id": "1116",
+      "label": 0,
+      "oof_probability": 0.2342201540693733,
+      "fold": 4
+    },
+    {
+      "record_id": "1117",
+      "label": 0,
+      "oof_probability": 0.319332839995335,
+      "fold": 1
+    },
+    {
+      "record_id": "1118",
+      "label": 1,
+      "oof_probability": 0.6269650484192898,
+      "fold": 4
+    },
+    {
+      "record_id": "1119",
+      "label": 0,
+      "oof_probability": 0.7272175177060881,
+      "fold": 1
+    },
+    {
+      "record_id": "1120",
+      "label": 0,
+      "oof_probability": 0.3706873298645367,
+      "fold": 3
+    },
+    {
+      "record_id": "1121",
+      "label": 1,
+      "oof_probability": 0.3615792293619996,
+      "fold": 4
+    },
+    {
+      "record_id": "1122",
+      "label": 0,
+      "oof_probability": 0.40864997313825546,
+      "fold": 2
+    },
+    {
+      "record_id": "1123",
+      "label": 0,
+      "oof_probability": 0.4093174177796338,
+      "fold": 2
+    },
+    {
+      "record_id": "1124",
+      "label": 0,
+      "oof_probability": 0.5449754125494769,
+      "fold": 1
+    },
+    {
+      "record_id": "1125",
+      "label": 0,
+      "oof_probability": 0.5184933604103781,
+      "fold": 0
+    },
+    {
+      "record_id": "1126",
+      "label": 0,
+      "oof_probability": 0.3396898540406335,
+      "fold": 0
+    },
+    {
+      "record_id": "1127",
+      "label": 0,
+      "oof_probability": 0.5018652579224665,
+      "fold": 4
+    },
+    {
+      "record_id": "1128",
+      "label": 0,
+      "oof_probability": 0.3230451899223218,
+      "fold": 3
+    },
+    {
+      "record_id": "1129",
+      "label": 0,
+      "oof_probability": 0.3438072502656627,
+      "fold": 2
+    },
+    {
+      "record_id": "1130",
+      "label": 1,
+      "oof_probability": 0.806750273674548,
+      "fold": 3
+    },
+    {
+      "record_id": "1131",
+      "label": 0,
+      "oof_probability": 0.510273775285844,
+      "fold": 3
+    },
+    {
+      "record_id": "1132",
+      "label": 0,
+      "oof_probability": 0.40588433130781126,
+      "fold": 3
+    },
+    {
+      "record_id": "1133",
+      "label": 1,
+      "oof_probability": 0.47051838998910595,
+      "fold": 3
+    },
+    {
+      "record_id": "1134",
+      "label": 0,
+      "oof_probability": 0.5253190041171297,
+      "fold": 4
+    },
+    {
+      "record_id": "1135",
+      "label": 0,
+      "oof_probability": 0.4845777597804987,
+      "fold": 1
+    },
+    {
+      "record_id": "1136",
+      "label": 0,
+      "oof_probability": 0.5965730689582952,
+      "fold": 0
+    },
+    {
+      "record_id": "1137",
+      "label": 0,
+      "oof_probability": 0.4108404640809134,
+      "fold": 4
+    },
+    {
+      "record_id": "1138",
+      "label": 0,
+      "oof_probability": 0.4762106105942264,
+      "fold": 1
+    },
+    {
+      "record_id": "1139",
+      "label": 0,
+      "oof_probability": 0.3757471270349432,
+      "fold": 2
+    },
+    {
+      "record_id": "1140",
+      "label": 0,
+      "oof_probability": 0.7352461192327163,
+      "fold": 2
+    },
+    {
+      "record_id": "1141",
+      "label": 0,
+      "oof_probability": 0.5058792741155529,
+      "fold": 0
+    },
+    {
+      "record_id": "1142",
+      "label": 0,
+      "oof_probability": 0.5249859229487727,
+      "fold": 3
+    },
+    {
+      "record_id": "1143",
+      "label": 0,
+      "oof_probability": 0.27592579454593785,
+      "fold": 2
+    },
+    {
+      "record_id": "1144",
+      "label": 0,
+      "oof_probability": 0.38334533526935693,
+      "fold": 0
+    },
+    {
+      "record_id": "1145",
+      "label": 0,
+      "oof_probability": 0.5316448341370243,
+      "fold": 1
+    },
+    {
+      "record_id": "1146",
+      "label": 0,
+      "oof_probability": 0.2290267676922514,
+      "fold": 1
+    },
+    {
+      "record_id": "1147",
+      "label": 1,
+      "oof_probability": 0.2671155074261201,
+      "fold": 4
+    },
+    {
+      "record_id": "1148",
+      "label": 0,
+      "oof_probability": 0.5272998882012437,
+      "fold": 4
+    },
+    {
+      "record_id": "1149",
+      "label": 0,
+      "oof_probability": 0.566552729593066,
+      "fold": 2
+    },
+    {
+      "record_id": "1150",
+      "label": 0,
+      "oof_probability": 0.596190870993253,
+      "fold": 4
+    },
+    {
+      "record_id": "1151",
+      "label": 0,
+      "oof_probability": 0.2766943653487677,
+      "fold": 4
+    },
+    {
+      "record_id": "1152",
+      "label": 0,
+      "oof_probability": 0.5794426862664581,
+      "fold": 4
+    },
+    {
+      "record_id": "1153",
+      "label": 0,
+      "oof_probability": 0.4342737715906998,
+      "fold": 0
+    },
+    {
+      "record_id": "1154",
+      "label": 0,
+      "oof_probability": 0.5767994129531928,
+      "fold": 3
+    },
+    {
+      "record_id": "1155",
+      "label": 0,
+      "oof_probability": 0.22000618218568807,
+      "fold": 0
+    },
+    {
+      "record_id": "1156",
+      "label": 1,
+      "oof_probability": 0.6428228941821431,
+      "fold": 4
+    },
+    {
+      "record_id": "1157",
+      "label": 1,
+      "oof_probability": 0.6502762025945853,
+      "fold": 4
+    },
+    {
+      "record_id": "1158",
+      "label": 1,
+      "oof_probability": 0.5890027520767555,
+      "fold": 2
+    },
+    {
+      "record_id": "1159",
+      "label": 0,
+      "oof_probability": 0.34320470607587933,
+      "fold": 2
+    },
+    {
+      "record_id": "1160",
+      "label": 0,
+      "oof_probability": 0.4474747873947509,
+      "fold": 2
+    },
+    {
+      "record_id": "1161",
+      "label": 1,
+      "oof_probability": 0.39203173485690473,
+      "fold": 1
+    },
+    {
+      "record_id": "1163",
+      "label": 0,
+      "oof_probability": 0.4541650881098002,
+      "fold": 2
+    },
+    {
+      "record_id": "1164",
+      "label": 1,
+      "oof_probability": 0.6887339343056391,
+      "fold": 0
+    },
+    {
+      "record_id": "1165",
+      "label": 0,
+      "oof_probability": 0.5173630654323526,
+      "fold": 0
+    },
+    {
+      "record_id": "1166",
+      "label": 0,
+      "oof_probability": 0.3882918858860486,
+      "fold": 2
+    },
+    {
+      "record_id": "1167",
+      "label": 0,
+      "oof_probability": 0.29035715093893605,
+      "fold": 0
+    },
+    {
+      "record_id": "1168",
+      "label": 0,
+      "oof_probability": 0.3611940513244807,
+      "fold": 0
+    },
+    {
+      "record_id": "1169",
+      "label": 0,
+      "oof_probability": 0.4720218884478496,
+      "fold": 3
+    },
+    {
+      "record_id": "1170",
+      "label": 0,
+      "oof_probability": 0.431594128295555,
+      "fold": 2
+    },
+    {
+      "record_id": "1171",
+      "label": 0,
+      "oof_probability": 0.3321858140825731,
+      "fold": 2
+    },
+    {
+      "record_id": "1172",
+      "label": 1,
+      "oof_probability": 0.3240161590725754,
+      "fold": 2
+    },
+    {
+      "record_id": "1173",
+      "label": 0,
+      "oof_probability": 0.40194524059206743,
+      "fold": 0
+    },
+    {
+      "record_id": "1174",
+      "label": 0,
+      "oof_probability": 0.6353514199587841,
+      "fold": 2
+    },
+    {
+      "record_id": "1175",
+      "label": 0,
+      "oof_probability": 0.16871855317536152,
+      "fold": 3
+    },
+    {
+      "record_id": "1176",
+      "label": 0,
+      "oof_probability": 0.3666992441498612,
+      "fold": 2
+    },
+    {
+      "record_id": "1177",
+      "label": 0,
+      "oof_probability": 0.3335071660959227,
+      "fold": 2
+    },
+    {
+      "record_id": "1178",
+      "label": 0,
+      "oof_probability": 0.7615586193776165,
+      "fold": 4
+    },
+    {
+      "record_id": "1179",
+      "label": 0,
+      "oof_probability": 0.32396242979423717,
+      "fold": 4
+    },
+    {
+      "record_id": "1180",
+      "label": 1,
+      "oof_probability": 0.6464608749359269,
+      "fold": 3
+    },
+    {
+      "record_id": "1181",
+      "label": 0,
+      "oof_probability": 0.8052569168072302,
+      "fold": 1
+    },
+    {
+      "record_id": "1182",
+      "label": 0,
+      "oof_probability": 0.3584701197496112,
+      "fold": 3
+    },
+    {
+      "record_id": "1183",
+      "label": 0,
+      "oof_probability": 0.28403691938843495,
+      "fold": 0
+    },
+    {
+      "record_id": "1184",
+      "label": 0,
+      "oof_probability": 0.19488462963984113,
+      "fold": 3
+    },
+    {
+      "record_id": "1185",
+      "label": 1,
+      "oof_probability": 0.5458386621027449,
+      "fold": 3
+    },
+    {
+      "record_id": "1186",
+      "label": 0,
+      "oof_probability": 0.47199168176099904,
+      "fold": 0
+    },
+    {
+      "record_id": "1187",
+      "label": 1,
+      "oof_probability": 0.433755430805027,
+      "fold": 0
+    },
+    {
+      "record_id": "1188",
+      "label": 0,
+      "oof_probability": 0.4521995345221361,
+      "fold": 0
+    },
+    {
+      "record_id": "1189",
+      "label": 0,
+      "oof_probability": 0.35534206983307,
+      "fold": 0
+    },
+    {
+      "record_id": "1190",
+      "label": 0,
+      "oof_probability": 0.43401355150067894,
+      "fold": 3
+    },
+    {
+      "record_id": "1191",
+      "label": 0,
+      "oof_probability": 0.3327026962952913,
+      "fold": 1
+    },
+    {
+      "record_id": "1192",
+      "label": 0,
+      "oof_probability": 0.3951811729054269,
+      "fold": 0
+    },
+    {
+      "record_id": "1193",
+      "label": 0,
+      "oof_probability": 0.4191388204930389,
+      "fold": 2
+    },
+    {
+      "record_id": "1194",
+      "label": 0,
+      "oof_probability": 0.3947299671190785,
+      "fold": 3
+    },
+    {
+      "record_id": "1195",
+      "label": 0,
+      "oof_probability": 0.2210081984692052,
+      "fold": 0
+    },
+    {
+      "record_id": "1196",
+      "label": 0,
+      "oof_probability": 0.6104516868250873,
+      "fold": 4
+    },
+    {
+      "record_id": "1197",
+      "label": 1,
+      "oof_probability": 0.5478398535379723,
+      "fold": 3
+    },
+    {
+      "record_id": "1198",
+      "label": 1,
+      "oof_probability": 0.0023745046692488217,
+      "fold": 2
+    },
+    {
+      "record_id": "1199",
+      "label": 1,
+      "oof_probability": 0.7109058603530115,
+      "fold": 2
+    },
+    {
+      "record_id": "1200",
+      "label": 0,
+      "oof_probability": 0.28542123506036654,
+      "fold": 3
+    },
+    {
+      "record_id": "1201",
+      "label": 0,
+      "oof_probability": 0.3948633230367765,
+      "fold": 2
+    },
+    {
+      "record_id": "1202",
+      "label": 1,
+      "oof_probability": 0.5487379513113912,
+      "fold": 0
+    },
+    {
+      "record_id": "1203",
+      "label": 0,
+      "oof_probability": 0.4106240625199089,
+      "fold": 2
+    },
+    {
+      "record_id": "1204",
+      "label": 0,
+      "oof_probability": 0.35510158036934236,
+      "fold": 0
+    },
+    {
+      "record_id": "1205",
+      "label": 0,
+      "oof_probability": 0.31213984006438583,
+      "fold": 0
+    },
+    {
+      "record_id": "1206",
+      "label": 0,
+      "oof_probability": 0.4518228608638296,
+      "fold": 0
+    },
+    {
+      "record_id": "1207",
+      "label": 0,
+      "oof_probability": 0.6369405839367059,
+      "fold": 2
+    },
+    {
+      "record_id": "1208",
+      "label": 0,
+      "oof_probability": 0.29815144730077403,
+      "fold": 0
+    },
+    {
+      "record_id": "1209",
+      "label": 0,
+      "oof_probability": 0.48447702936609083,
+      "fold": 4
+    },
+    {
+      "record_id": "1210",
+      "label": 0,
+      "oof_probability": 0.32431800762752233,
+      "fold": 3
+    },
+    {
+      "record_id": "1211",
+      "label": 1,
+      "oof_probability": 0.47403546689688686,
+      "fold": 0
+    },
+    {
+      "record_id": "1212",
+      "label": 0,
+      "oof_probability": 0.4142491263733991,
+      "fold": 4
+    },
+    {
+      "record_id": "1213",
+      "label": 0,
+      "oof_probability": 0.3665607118111771,
+      "fold": 0
+    },
+    {
+      "record_id": "1214",
+      "label": 0,
+      "oof_probability": 0.5495917213181614,
+      "fold": 1
+    },
+    {
+      "record_id": "1215",
+      "label": 1,
+      "oof_probability": 0.5373393892900721,
+      "fold": 0
+    },
+    {
+      "record_id": "1216",
+      "label": 0,
+      "oof_probability": 0.41080512052923074,
+      "fold": 3
+    },
+    {
+      "record_id": "1217",
+      "label": 0,
+      "oof_probability": 0.5995150659428937,
+      "fold": 1
+    },
+    {
+      "record_id": "1218",
+      "label": 0,
+      "oof_probability": 0.8109749540071325,
+      "fold": 3
+    },
+    {
+      "record_id": "1219",
+      "label": 1,
+      "oof_probability": 0.5297854105830339,
+      "fold": 2
+    },
+    {
+      "record_id": "1220",
+      "label": 0,
+      "oof_probability": 0.5622967092964205,
+      "fold": 1
+    },
+    {
+      "record_id": "1221",
+      "label": 0,
+      "oof_probability": 0.5383490848451269,
+      "fold": 0
+    },
+    {
+      "record_id": "1222",
+      "label": 0,
+      "oof_probability": 0.33544543188967496,
+      "fold": 0
+    },
+    {
+      "record_id": "1223",
+      "label": 0,
+      "oof_probability": 0.4032504814734007,
+      "fold": 0
+    },
+    {
+      "record_id": "1224",
+      "label": 0,
+      "oof_probability": 0.49050111567944515,
+      "fold": 3
+    },
+    {
+      "record_id": "1225",
+      "label": 0,
+      "oof_probability": 0.5827796715746045,
+      "fold": 0
+    },
+    {
+      "record_id": "1226",
+      "label": 0,
+      "oof_probability": 0.6418384941364303,
+      "fold": 2
+    },
+    {
+      "record_id": "1227",
+      "label": 0,
+      "oof_probability": 0.54315407053227,
+      "fold": 4
+    },
+    {
+      "record_id": "1228",
+      "label": 0,
+      "oof_probability": 0.54434201518477,
+      "fold": 3
+    },
+    {
+      "record_id": "1229",
+      "label": 1,
+      "oof_probability": 0.22802729271462138,
+      "fold": 1
+    },
+    {
+      "record_id": "1230",
+      "label": 0,
+      "oof_probability": 0.5314978714250502,
+      "fold": 2
+    },
+    {
+      "record_id": "1231",
+      "label": 0,
+      "oof_probability": 0.5044975717713147,
+      "fold": 0
+    },
+    {
+      "record_id": "1232",
+      "label": 0,
+      "oof_probability": 0.6248109239952206,
+      "fold": 4
+    },
+    {
+      "record_id": "1233",
+      "label": 0,
+      "oof_probability": 0.32039049521039753,
+      "fold": 1
+    },
+    {
+      "record_id": "1234",
+      "label": 0,
+      "oof_probability": 0.3100124212681174,
+      "fold": 0
+    },
+    {
+      "record_id": "1235",
+      "label": 0,
+      "oof_probability": 0.8199662706007551,
+      "fold": 4
+    },
+    {
+      "record_id": "1236",
+      "label": 0,
+      "oof_probability": 0.8457397002743203,
+      "fold": 3
+    },
+    {
+      "record_id": "1237",
+      "label": 0,
+      "oof_probability": 0.43117360466207166,
+      "fold": 2
+    },
+    {
+      "record_id": "1238",
+      "label": 0,
+      "oof_probability": 0.3880254931800047,
+      "fold": 0
+    },
+    {
+      "record_id": "1239",
+      "label": 1,
+      "oof_probability": 0.5074229268293184,
+      "fold": 0
+    },
+    {
+      "record_id": "1240",
+      "label": 0,
+      "oof_probability": 0.48342754782203784,
+      "fold": 1
+    },
+    {
+      "record_id": "1241",
+      "label": 1,
+      "oof_probability": 0.7198371542353176,
+      "fold": 4
+    },
+    {
+      "record_id": "1242",
+      "label": 0,
+      "oof_probability": 0.38970739279375766,
+      "fold": 1
+    },
+    {
+      "record_id": "1243",
+      "label": 0,
+      "oof_probability": 0.5244298183983144,
+      "fold": 1
+    },
+    {
+      "record_id": "1244",
+      "label": 1,
+      "oof_probability": 0.43198956622872386,
+      "fold": 2
+    },
+    {
+      "record_id": "1245",
+      "label": 1,
+      "oof_probability": 0.3305384523086404,
+      "fold": 0
+    },
+    {
+      "record_id": "1246",
+      "label": 0,
+      "oof_probability": 0.8683511285963167,
+      "fold": 4
+    },
+    {
+      "record_id": "1247",
+      "label": 0,
+      "oof_probability": 0.6013094252305673,
+      "fold": 3
+    },
+    {
+      "record_id": "1248",
+      "label": 0,
+      "oof_probability": 0.271106063178281,
+      "fold": 2
+    },
+    {
+      "record_id": "1249",
+      "label": 1,
+      "oof_probability": 0.4507964591964126,
+      "fold": 1
+    },
+    {
+      "record_id": "1250",
+      "label": 0,
+      "oof_probability": 0.3469058924444061,
+      "fold": 3
+    },
+    {
+      "record_id": "1251",
+      "label": 0,
+      "oof_probability": 0.5899511362190228,
+      "fold": 4
+    },
+    {
+      "record_id": "1252",
+      "label": 0,
+      "oof_probability": 0.3662338826713736,
+      "fold": 0
+    },
+    {
+      "record_id": "1253",
+      "label": 0,
+      "oof_probability": 0.44438370048822373,
+      "fold": 2
+    },
+    {
+      "record_id": "1254",
+      "label": 0,
+      "oof_probability": 0.39034472793329317,
+      "fold": 2
+    },
+    {
+      "record_id": "1255",
+      "label": 0,
+      "oof_probability": 0.3641204587740925,
+      "fold": 4
+    },
+    {
+      "record_id": "1256",
+      "label": 0,
+      "oof_probability": 0.4269939387821493,
+      "fold": 4
+    },
+    {
+      "record_id": "1257",
+      "label": 0,
+      "oof_probability": 0.2679857762427368,
+      "fold": 4
+    },
+    {
+      "record_id": "1258",
+      "label": 0,
+      "oof_probability": 0.6852356127624406,
+      "fold": 2
+    },
+    {
+      "record_id": "1259",
+      "label": 0,
+      "oof_probability": 0.3860534065082663,
+      "fold": 1
+    },
+    {
+      "record_id": "1260",
+      "label": 0,
+      "oof_probability": 0.3341428896440397,
+      "fold": 4
+    },
+    {
+      "record_id": "1261",
+      "label": 0,
+      "oof_probability": 0.6441644149459351,
+      "fold": 0
+    },
+    {
+      "record_id": "1262",
+      "label": 0,
+      "oof_probability": 0.4063546622145789,
+      "fold": 4
+    },
+    {
+      "record_id": "1263",
+      "label": 0,
+      "oof_probability": 0.4310214359952024,
+      "fold": 2
+    },
+    {
+      "record_id": "1264",
+      "label": 0,
+      "oof_probability": 0.2451166120781043,
+      "fold": 1
+    },
+    {
+      "record_id": "1265",
+      "label": 0,
+      "oof_probability": 0.44139089564013145,
+      "fold": 0
+    },
+    {
+      "record_id": "1266",
+      "label": 0,
+      "oof_probability": 0.43862273817571495,
+      "fold": 3
+    },
+    {
+      "record_id": "1267",
+      "label": 0,
+      "oof_probability": 0.31568130538300615,
+      "fold": 1
+    },
+    {
+      "record_id": "1268",
+      "label": 0,
+      "oof_probability": 0.3788462352567436,
+      "fold": 4
+    },
+    {
+      "record_id": "1269",
+      "label": 0,
+      "oof_probability": 0.6062809708774347,
+      "fold": 4
+    },
+    {
+      "record_id": "1270",
+      "label": 0,
+      "oof_probability": 0.42893465256857205,
+      "fold": 3
+    },
+    {
+      "record_id": "1271",
+      "label": 0,
+      "oof_probability": 0.3469550738525887,
+      "fold": 1
+    },
+    {
+      "record_id": "1272",
+      "label": 0,
+      "oof_probability": 0.43299233413163457,
+      "fold": 3
+    },
+    {
+      "record_id": "1273",
+      "label": 0,
+      "oof_probability": 0.27954992297800796,
+      "fold": 2
+    },
+    {
+      "record_id": "1275",
+      "label": 0,
+      "oof_probability": 0.4461553348208486,
+      "fold": 4
+    },
+    {
+      "record_id": "1276",
+      "label": 0,
+      "oof_probability": 0.5133588696724403,
+      "fold": 3
+    },
+    {
+      "record_id": "1277",
+      "label": 0,
+      "oof_probability": 0.6571690648129388,
+      "fold": 1
+    },
+    {
+      "record_id": "1278",
+      "label": 0,
+      "oof_probability": 0.882521764476155,
+      "fold": 0
+    },
+    {
+      "record_id": "1279",
+      "label": 0,
+      "oof_probability": 0.5252487330804968,
+      "fold": 3
+    },
+    {
+      "record_id": "1280",
+      "label": 0,
+      "oof_probability": 0.3918276091164409,
+      "fold": 2
+    },
+    {
+      "record_id": "1281",
+      "label": 0,
+      "oof_probability": 0.3188881971891557,
+      "fold": 1
+    },
+    {
+      "record_id": "1282",
+      "label": 0,
+      "oof_probability": 0.5710115613302882,
+      "fold": 1
+    },
+    {
+      "record_id": "1283",
+      "label": 0,
+      "oof_probability": 0.4443045239871682,
+      "fold": 1
+    },
+    {
+      "record_id": "1284",
+      "label": 0,
+      "oof_probability": 0.36312988637890037,
+      "fold": 2
+    },
+    {
+      "record_id": "1285",
+      "label": 0,
+      "oof_probability": 0.579267060372755,
+      "fold": 0
+    },
+    {
+      "record_id": "1286",
+      "label": 1,
+      "oof_probability": 0.7470690091185647,
+      "fold": 1
+    },
+    {
+      "record_id": "1287",
+      "label": 0,
+      "oof_probability": 0.35424592947214406,
+      "fold": 2
+    },
+    {
+      "record_id": "1288",
+      "label": 0,
+      "oof_probability": 0.40250049051024134,
+      "fold": 1
+    },
+    {
+      "record_id": "1289",
+      "label": 0,
+      "oof_probability": 0.3832254067249842,
+      "fold": 1
+    },
+    {
+      "record_id": "1290",
+      "label": 0,
+      "oof_probability": 0.411695325716952,
+      "fold": 3
+    },
+    {
+      "record_id": "1291",
+      "label": 1,
+      "oof_probability": 0.457834108251906,
+      "fold": 2
+    },
+    {
+      "record_id": "1292",
+      "label": 0,
+      "oof_probability": 0.36096896650091487,
+      "fold": 0
+    },
+    {
+      "record_id": "1293",
+      "label": 0,
+      "oof_probability": 0.5716659547767929,
+      "fold": 4
+    },
+    {
+      "record_id": "1294",
+      "label": 0,
+      "oof_probability": 0.4392997838598559,
+      "fold": 3
+    },
+    {
+      "record_id": "1295",
+      "label": 0,
+      "oof_probability": 0.38628371057020533,
+      "fold": 1
+    },
+    {
+      "record_id": "1296",
+      "label": 0,
+      "oof_probability": 0.8627002237049703,
+      "fold": 1
+    },
+    {
+      "record_id": "1297",
+      "label": 0,
+      "oof_probability": 0.30160731819569336,
+      "fold": 0
+    },
+    {
+      "record_id": "1298",
+      "label": 0,
+      "oof_probability": 0.3212397056633327,
+      "fold": 0
+    },
+    {
+      "record_id": "1299",
+      "label": 0,
+      "oof_probability": 0.42787638136971423,
+      "fold": 1
+    },
+    {
+      "record_id": "1300",
+      "label": 0,
+      "oof_probability": 0.35885817694016203,
+      "fold": 2
+    },
+    {
+      "record_id": "1301",
+      "label": 0,
+      "oof_probability": 0.27214903928897427,
+      "fold": 0
+    },
+    {
+      "record_id": "1302",
+      "label": 0,
+      "oof_probability": 0.8911552335790032,
+      "fold": 1
+    },
+    {
+      "record_id": "1303",
+      "label": 1,
+      "oof_probability": 0.41855519135634006,
+      "fold": 0
+    },
+    {
+      "record_id": "1304",
+      "label": 0,
+      "oof_probability": 0.49135693293319455,
+      "fold": 4
+    },
+    {
+      "record_id": "1305",
+      "label": 1,
+      "oof_probability": 0.4657275820769837,
+      "fold": 1
+    },
+    {
+      "record_id": "1306",
+      "label": 0,
+      "oof_probability": 0.6081932012059371,
+      "fold": 2
+    },
+    {
+      "record_id": "1307",
+      "label": 0,
+      "oof_probability": 0.2818482833766691,
+      "fold": 3
+    },
+    {
+      "record_id": "1308",
+      "label": 0,
+      "oof_probability": 0.3399679468143567,
+      "fold": 0
+    },
+    {
+      "record_id": "1309",
+      "label": 0,
+      "oof_probability": 0.4729900894500027,
+      "fold": 1
+    },
+    {
+      "record_id": "1310",
+      "label": 0,
+      "oof_probability": 0.6751175321334731,
+      "fold": 3
+    },
+    {
+      "record_id": "1311",
+      "label": 0,
+      "oof_probability": 0.5276144105975944,
+      "fold": 1
+    },
+    {
+      "record_id": "1312",
+      "label": 0,
+      "oof_probability": 0.3267245577294782,
+      "fold": 4
+    },
+    {
+      "record_id": "1313",
+      "label": 0,
+      "oof_probability": 0.5243453539809235,
+      "fold": 4
+    },
+    {
+      "record_id": "1314",
+      "label": 0,
+      "oof_probability": 0.5893953179274943,
+      "fold": 2
+    },
+    {
+      "record_id": "1315",
+      "label": 0,
+      "oof_probability": 0.3376019603955328,
+      "fold": 4
+    },
+    {
+      "record_id": "1316",
+      "label": 0,
+      "oof_probability": 0.5775960886662672,
+      "fold": 1
+    },
+    {
+      "record_id": "1317",
+      "label": 0,
+      "oof_probability": 0.2862730379490101,
+      "fold": 2
+    },
+    {
+      "record_id": "1318",
+      "label": 0,
+      "oof_probability": 0.665233428042506,
+      "fold": 4
+    },
+    {
+      "record_id": "1319",
+      "label": 0,
+      "oof_probability": 0.37908906214069255,
+      "fold": 3
+    },
+    {
+      "record_id": "1320",
+      "label": 0,
+      "oof_probability": 0.4891946894937042,
+      "fold": 3
+    },
+    {
+      "record_id": "1321",
+      "label": 0,
+      "oof_probability": 0.18998023410068274,
+      "fold": 1
+    },
+    {
+      "record_id": "1322",
+      "label": 0,
+      "oof_probability": 0.23040848341624937,
+      "fold": 4
+    },
+    {
+      "record_id": "1323",
+      "label": 0,
+      "oof_probability": 0.29187141556941154,
+      "fold": 3
+    },
+    {
+      "record_id": "1324",
+      "label": 0,
+      "oof_probability": 0.5143478502872919,
+      "fold": 3
+    },
+    {
+      "record_id": "1325",
+      "label": 1,
+      "oof_probability": 0.6184203795323682,
+      "fold": 1
+    },
+    {
+      "record_id": "1326",
+      "label": 0,
+      "oof_probability": 0.6955726793023707,
+      "fold": 3
+    },
+    {
+      "record_id": "1327",
+      "label": 0,
+      "oof_probability": 0.2760824879865408,
+      "fold": 4
+    },
+    {
+      "record_id": "1328",
+      "label": 1,
+      "oof_probability": 0.6180050704638557,
+      "fold": 2
+    },
+    {
+      "record_id": "1329",
+      "label": 1,
+      "oof_probability": 0.481003179058432,
+      "fold": 0
+    },
+    {
+      "record_id": "1330",
+      "label": 0,
+      "oof_probability": 0.5037238492704189,
+      "fold": 3
+    },
+    {
+      "record_id": "1331",
+      "label": 0,
+      "oof_probability": 0.5241424689274142,
+      "fold": 2
+    },
+    {
+      "record_id": "1332",
+      "label": 0,
+      "oof_probability": 0.5279246897186732,
+      "fold": 1
+    },
+    {
+      "record_id": "1333",
+      "label": 0,
+      "oof_probability": 0.46609154093240646,
+      "fold": 0
+    },
+    {
+      "record_id": "1334",
+      "label": 0,
+      "oof_probability": 0.4995162336274232,
+      "fold": 1
+    },
+    {
+      "record_id": "1335",
+      "label": 0,
+      "oof_probability": 0.46301843732092657,
+      "fold": 0
+    },
+    {
+      "record_id": "1336",
+      "label": 0,
+      "oof_probability": 0.5766372411235569,
+      "fold": 0
+    },
+    {
+      "record_id": "1337",
+      "label": 0,
+      "oof_probability": 0.3620865936204425,
+      "fold": 2
+    },
+    {
+      "record_id": "1338",
+      "label": 0,
+      "oof_probability": 0.4657247358273017,
+      "fold": 4
+    },
+    {
+      "record_id": "1339",
+      "label": 0,
+      "oof_probability": 0.26948141006170073,
+      "fold": 3
+    },
+    {
+      "record_id": "1340",
+      "label": 0,
+      "oof_probability": 0.4430249693543435,
+      "fold": 3
+    },
+    {
+      "record_id": "1341",
+      "label": 1,
+      "oof_probability": 0.5813451988615868,
+      "fold": 1
+    },
+    {
+      "record_id": "1342",
+      "label": 0,
+      "oof_probability": 0.5346596649175057,
+      "fold": 2
+    },
+    {
+      "record_id": "1343",
+      "label": 0,
+      "oof_probability": 0.38132675889343953,
+      "fold": 0
+    },
+    {
+      "record_id": "1344",
+      "label": 0,
+      "oof_probability": 0.3382063689810761,
+      "fold": 0
+    },
+    {
+      "record_id": "1345",
+      "label": 0,
+      "oof_probability": 0.5966653624723572,
+      "fold": 3
+    },
+    {
+      "record_id": "1346",
+      "label": 0,
+      "oof_probability": 0.4579894550543538,
+      "fold": 0
+    },
+    {
+      "record_id": "1347",
+      "label": 1,
+      "oof_probability": 0.44044168634477415,
+      "fold": 4
+    },
+    {
+      "record_id": "1348",
+      "label": 1,
+      "oof_probability": 0.4972072779106912,
+      "fold": 2
+    },
+    {
+      "record_id": "1349",
+      "label": 0,
+      "oof_probability": 0.28928746111831743,
+      "fold": 4
+    },
+    {
+      "record_id": "1350",
+      "label": 0,
+      "oof_probability": 0.3083712300602327,
+      "fold": 4
+    },
+    {
+      "record_id": "1351",
+      "label": 1,
+      "oof_probability": 0.42787299423567154,
+      "fold": 3
+    },
+    {
+      "record_id": "1352",
+      "label": 0,
+      "oof_probability": 0.6526141262340609,
+      "fold": 1
+    },
+    {
+      "record_id": "1353",
+      "label": 0,
+      "oof_probability": 0.5872939946547402,
+      "fold": 2
+    },
+    {
+      "record_id": "1354",
+      "label": 0,
+      "oof_probability": 0.43632773576932204,
+      "fold": 0
+    },
+    {
+      "record_id": "1355",
+      "label": 0,
+      "oof_probability": 0.6173487390409491,
+      "fold": 4
+    },
+    {
+      "record_id": "1357",
+      "label": 0,
+      "oof_probability": 0.7475619291372698,
+      "fold": 3
+    },
+    {
+      "record_id": "1358",
+      "label": 1,
+      "oof_probability": 0.48702235391138227,
+      "fold": 1
+    },
+    {
+      "record_id": "1359",
+      "label": 1,
+      "oof_probability": 0.7055653861411377,
+      "fold": 4
+    },
+    {
+      "record_id": "1360",
+      "label": 0,
+      "oof_probability": 0.5746331013044254,
+      "fold": 1
+    },
+    {
+      "record_id": "1361",
+      "label": 1,
+      "oof_probability": 0.4718721117858662,
+      "fold": 0
+    },
+    {
+      "record_id": "1362",
+      "label": 0,
+      "oof_probability": 0.4687360133337159,
+      "fold": 4
+    },
+    {
+      "record_id": "1363",
+      "label": 0,
+      "oof_probability": 0.5110798615354702,
+      "fold": 4
+    },
+    {
+      "record_id": "1364",
+      "label": 0,
+      "oof_probability": 0.21120251419890382,
+      "fold": 1
+    },
+    {
+      "record_id": "1365",
+      "label": 0,
+      "oof_probability": 0.513842380230441,
+      "fold": 2
+    },
+    {
+      "record_id": "1366",
+      "label": 0,
+      "oof_probability": 0.44292860026841174,
+      "fold": 1
+    },
+    {
+      "record_id": "1367",
+      "label": 0,
+      "oof_probability": 0.4207256140518536,
+      "fold": 4
+    },
+    {
+      "record_id": "1368",
+      "label": 0,
+      "oof_probability": 0.295094597501439,
+      "fold": 4
+    },
+    {
+      "record_id": "1369",
+      "label": 0,
+      "oof_probability": 0.4792852289434325,
+      "fold": 4
+    },
+    {
+      "record_id": "1370",
+      "label": 1,
+      "oof_probability": 0.4483957122002019,
+      "fold": 3
+    },
+    {
+      "record_id": "1371",
+      "label": 0,
+      "oof_probability": 0.286992426587873,
+      "fold": 2
+    },
+    {
+      "record_id": "1372",
+      "label": 0,
+      "oof_probability": 0.7605505871156045,
+      "fold": 2
+    },
+    {
+      "record_id": "1373",
+      "label": 1,
+      "oof_probability": 0.39994233594043305,
+      "fold": 0
+    },
+    {
+      "record_id": "1374",
+      "label": 0,
+      "oof_probability": 0.7585561964981311,
+      "fold": 2
+    },
+    {
+      "record_id": "1375",
+      "label": 0,
+      "oof_probability": 0.36904263740792503,
+      "fold": 2
+    },
+    {
+      "record_id": "1376",
+      "label": 0,
+      "oof_probability": 0.2945700390996114,
+      "fold": 3
+    },
+    {
+      "record_id": "1377",
+      "label": 0,
+      "oof_probability": 0.47953650907470513,
+      "fold": 2
+    },
+    {
+      "record_id": "1378",
+      "label": 0,
+      "oof_probability": 0.3562407584681988,
+      "fold": 2
+    },
+    {
+      "record_id": "1379",
+      "label": 0,
+      "oof_probability": 0.5413804291043333,
+      "fold": 3
+    },
+    {
+      "record_id": "1380",
+      "label": 0,
+      "oof_probability": 0.4433100872908495,
+      "fold": 0
+    },
+    {
+      "record_id": "1381",
+      "label": 0,
+      "oof_probability": 0.4957327441017876,
+      "fold": 0
+    },
+    {
+      "record_id": "1382",
+      "label": 1,
+      "oof_probability": 0.6400994520497941,
+      "fold": 1
+    },
+    {
+      "record_id": "1383",
+      "label": 0,
+      "oof_probability": 0.2567443124662754,
+      "fold": 2
+    },
+    {
+      "record_id": "1384",
+      "label": 0,
+      "oof_probability": 0.38831544996010675,
+      "fold": 3
+    },
+    {
+      "record_id": "1385",
+      "label": 0,
+      "oof_probability": 0.6958509361037788,
+      "fold": 2
+    },
+    {
+      "record_id": "1386",
+      "label": 0,
+      "oof_probability": 0.4104708319704901,
+      "fold": 1
+    },
+    {
+      "record_id": "1387",
+      "label": 0,
+      "oof_probability": 0.2319309807505397,
+      "fold": 1
+    },
+    {
+      "record_id": "1388",
+      "label": 0,
+      "oof_probability": 0.5237953305895041,
+      "fold": 2
+    },
+    {
+      "record_id": "1389",
+      "label": 0,
+      "oof_probability": 0.3805793287059276,
+      "fold": 3
+    },
+    {
+      "record_id": "1390",
+      "label": 0,
+      "oof_probability": 0.3713134750893367,
+      "fold": 2
+    },
+    {
+      "record_id": "1391",
+      "label": 0,
+      "oof_probability": 0.4076403345513537,
+      "fold": 0
+    },
+    {
+      "record_id": "1392",
+      "label": 0,
+      "oof_probability": 0.4717471342525231,
+      "fold": 3
+    },
+    {
+      "record_id": "1393",
+      "label": 0,
+      "oof_probability": 0.3662362776853723,
+      "fold": 4
+    },
+    {
+      "record_id": "1394",
+      "label": 0,
+      "oof_probability": 0.6585840459782155,
+      "fold": 0
+    },
+    {
+      "record_id": "1395",
+      "label": 0,
+      "oof_probability": 0.43523824879876555,
+      "fold": 4
+    },
+    {
+      "record_id": "1396",
+      "label": 0,
+      "oof_probability": 0.5213571974609802,
+      "fold": 4
+    },
+    {
+      "record_id": "1397",
+      "label": 0,
+      "oof_probability": 0.3351847003059652,
+      "fold": 0
+    },
+    {
+      "record_id": "1398",
+      "label": 1,
+      "oof_probability": 0.31100973052776176,
+      "fold": 2
+    },
+    {
+      "record_id": "1399",
+      "label": 0,
+      "oof_probability": 0.4866467259153655,
+      "fold": 3
+    },
+    {
+      "record_id": "1400",
+      "label": 1,
+      "oof_probability": 0.32763838396813966,
+      "fold": 4
+    },
+    {
+      "record_id": "1401",
+      "label": 0,
+      "oof_probability": 0.5217775258033307,
+      "fold": 1
+    },
+    {
+      "record_id": "1402",
+      "label": 0,
+      "oof_probability": 0.5614340197441584,
+      "fold": 3
+    },
+    {
+      "record_id": "1403",
+      "label": 0,
+      "oof_probability": 0.4652739874028543,
+      "fold": 2
+    },
+    {
+      "record_id": "1404",
+      "label": 0,
+      "oof_probability": 0.4409832818947943,
+      "fold": 1
+    },
+    {
+      "record_id": "1405",
+      "label": 0,
+      "oof_probability": 0.25932143307943,
+      "fold": 1
+    },
+    {
+      "record_id": "1406",
+      "label": 1,
+      "oof_probability": 0.36355020346686057,
+      "fold": 4
+    },
+    {
+      "record_id": "1407",
+      "label": 0,
+      "oof_probability": 0.4485644712024068,
+      "fold": 1
+    },
+    {
+      "record_id": "1409",
+      "label": 0,
+      "oof_probability": 0.5293115946822318,
+      "fold": 0
+    },
+    {
+      "record_id": "1410",
+      "label": 1,
+      "oof_probability": 0.31523210561311515,
+      "fold": 3
+    },
+    {
+      "record_id": "1411",
+      "label": 0,
+      "oof_probability": 0.36296761191984933,
+      "fold": 1
+    },
+    {
+      "record_id": "1412",
+      "label": 0,
+      "oof_probability": 0.4460669618288053,
+      "fold": 1
+    },
+    {
+      "record_id": "1413",
+      "label": 0,
+      "oof_probability": 0.6179178141017952,
+      "fold": 1
+    },
+    {
+      "record_id": "1414",
+      "label": 0,
+      "oof_probability": 0.6303473634460331,
+      "fold": 0
+    },
+    {
+      "record_id": "1415",
+      "label": 0,
+      "oof_probability": 0.28695491329371164,
+      "fold": 4
+    },
+    {
+      "record_id": "1416",
+      "label": 0,
+      "oof_probability": 0.38033888016424755,
+      "fold": 4
+    },
+    {
+      "record_id": "1417",
+      "label": 0,
+      "oof_probability": 0.36091043913848775,
+      "fold": 1
+    },
+    {
+      "record_id": "1418",
+      "label": 1,
+      "oof_probability": 0.8261074908034716,
+      "fold": 1
+    },
+    {
+      "record_id": "1419",
+      "label": 1,
+      "oof_probability": 0.477260179181476,
+      "fold": 4
+    },
+    {
+      "record_id": "1420",
+      "label": 0,
+      "oof_probability": 0.42362699148971017,
+      "fold": 4
+    },
+    {
+      "record_id": "1421",
+      "label": 0,
+      "oof_probability": 0.3338287697130283,
+      "fold": 1
+    },
+    {
+      "record_id": "1422",
+      "label": 0,
+      "oof_probability": 0.5795263680928798,
+      "fold": 2
+    },
+    {
+      "record_id": "1423",
+      "label": 0,
+      "oof_probability": 0.26540825106750626,
+      "fold": 3
+    },
+    {
+      "record_id": "1424",
+      "label": 0,
+      "oof_probability": 0.8140189561273402,
+      "fold": 4
+    },
+    {
+      "record_id": "1425",
+      "label": 1,
+      "oof_probability": 0.46900562796184736,
+      "fold": 3
+    },
+    {
+      "record_id": "1426",
+      "label": 1,
+      "oof_probability": 0.35732788933670173,
+      "fold": 3
+    },
+    {
+      "record_id": "1427",
+      "label": 0,
+      "oof_probability": 0.29675516946673586,
+      "fold": 3
+    },
+    {
+      "record_id": "1428",
+      "label": 0,
+      "oof_probability": 0.5519112573605153,
+      "fold": 3
+    },
+    {
+      "record_id": "1429",
+      "label": 0,
+      "oof_probability": 0.5288750438752317,
+      "fold": 2
+    },
+    {
+      "record_id": "1430",
+      "label": 0,
+      "oof_probability": 0.5416694635910689,
+      "fold": 3
+    },
+    {
+      "record_id": "1431",
+      "label": 0,
+      "oof_probability": 0.3873944454481199,
+      "fold": 4
+    },
+    {
+      "record_id": "1432",
+      "label": 0,
+      "oof_probability": 0.7743580970804415,
+      "fold": 1
+    },
+    {
+      "record_id": "1433",
+      "label": 0,
+      "oof_probability": 0.39059117134827565,
+      "fold": 0
+    },
+    {
+      "record_id": "1434",
+      "label": 0,
+      "oof_probability": 0.9068624515447175,
+      "fold": 4
+    },
+    {
+      "record_id": "1435",
+      "label": 0,
+      "oof_probability": 0.2696342678197403,
+      "fold": 3
+    },
+    {
+      "record_id": "1436",
+      "label": 0,
+      "oof_probability": 0.2510164131621844,
+      "fold": 3
+    },
+    {
+      "record_id": "1437",
+      "label": 0,
+      "oof_probability": 0.3442797935405568,
+      "fold": 2
+    },
+    {
+      "record_id": "1438",
+      "label": 1,
+      "oof_probability": 0.4955220786755289,
+      "fold": 1
+    },
+    {
+      "record_id": "1439",
+      "label": 0,
+      "oof_probability": 0.40345042600553815,
+      "fold": 1
+    },
+    {
+      "record_id": "1440",
+      "label": 0,
+      "oof_probability": 0.40752337691857227,
+      "fold": 0
+    },
+    {
+      "record_id": "1441",
+      "label": 0,
+      "oof_probability": 0.6444195077046114,
+      "fold": 4
+    },
+    {
+      "record_id": "1442",
+      "label": 0,
+      "oof_probability": 0.318976216168449,
+      "fold": 1
+    },
+    {
+      "record_id": "1443",
+      "label": 0,
+      "oof_probability": 0.5475780230583395,
+      "fold": 3
+    },
+    {
+      "record_id": "1444",
+      "label": 0,
+      "oof_probability": 0.8094415165923012,
+      "fold": 3
+    },
+    {
+      "record_id": "1445",
+      "label": 0,
+      "oof_probability": 0.41253593642872805,
+      "fold": 0
+    },
+    {
+      "record_id": "1446",
+      "label": 0,
+      "oof_probability": 0.4954015969633879,
+      "fold": 2
+    },
+    {
+      "record_id": "1447",
+      "label": 1,
+      "oof_probability": 0.3836561697792284,
+      "fold": 1
+    },
+    {
+      "record_id": "1448",
+      "label": 0,
+      "oof_probability": 0.6985295068240073,
+      "fold": 4
+    },
+    {
+      "record_id": "1449",
+      "label": 0,
+      "oof_probability": 0.445447191512584,
+      "fold": 2
+    },
+    {
+      "record_id": "1450",
+      "label": 0,
+      "oof_probability": 0.45200005858336634,
+      "fold": 3
+    },
+    {
+      "record_id": "1451",
+      "label": 1,
+      "oof_probability": 0.5605844025089117,
+      "fold": 4
+    },
+    {
+      "record_id": "1452",
+      "label": 1,
+      "oof_probability": 0.2764532804164904,
+      "fold": 2
+    },
+    {
+      "record_id": "1453",
+      "label": 0,
+      "oof_probability": 0.2891221306871204,
+      "fold": 3
+    },
+    {
+      "record_id": "1454",
+      "label": 0,
+      "oof_probability": 0.4015741251432546,
+      "fold": 1
+    },
+    {
+      "record_id": "1455",
+      "label": 1,
+      "oof_probability": 0.6506510529633649,
+      "fold": 1
+    },
+    {
+      "record_id": "1456",
+      "label": 0,
+      "oof_probability": 0.3949237743377641,
+      "fold": 2
+    },
+    {
+      "record_id": "1457",
+      "label": 0,
+      "oof_probability": 0.3952584062447069,
+      "fold": 0
+    },
+    {
+      "record_id": "1458",
+      "label": 0,
+      "oof_probability": 0.39266897686940566,
+      "fold": 0
+    },
+    {
+      "record_id": "1459",
+      "label": 0,
+      "oof_probability": 0.30025307265484674,
+      "fold": 3
+    },
+    {
+      "record_id": "1460",
+      "label": 0,
+      "oof_probability": 0.6167792603435548,
+      "fold": 3
+    },
+    {
+      "record_id": "1461",
+      "label": 0,
+      "oof_probability": 0.3635283346933698,
+      "fold": 0
+    },
+    {
+      "record_id": "1462",
+      "label": 0,
+      "oof_probability": 0.5735614410658688,
+      "fold": 4
+    },
+    {
+      "record_id": "1463",
+      "label": 0,
+      "oof_probability": 0.6316847582195702,
+      "fold": 4
+    },
+    {
+      "record_id": "1464",
+      "label": 0,
+      "oof_probability": 0.4889040813659511,
+      "fold": 1
+    },
+    {
+      "record_id": "1465",
+      "label": 0,
+      "oof_probability": 0.6678244433439068,
+      "fold": 3
+    },
+    {
+      "record_id": "1466",
+      "label": 1,
+      "oof_probability": 0.8943047829094496,
+      "fold": 3
+    },
+    {
+      "record_id": "1467",
+      "label": 0,
+      "oof_probability": 0.43527978270846035,
+      "fold": 0
+    },
+    {
+      "record_id": "1468",
+      "label": 1,
+      "oof_probability": 0.3114274871544403,
+      "fold": 2
+    },
+    {
+      "record_id": "1469",
+      "label": 0,
+      "oof_probability": 0.2888432290965865,
+      "fold": 2
+    },
+    {
+      "record_id": "1470",
+      "label": 1,
+      "oof_probability": 0.5864964808209264,
+      "fold": 0
+    },
+    {
+      "record_id": "1471",
+      "label": 0,
+      "oof_probability": 0.35351197193898354,
+      "fold": 0
+    },
+    {
+      "record_id": "1472",
+      "label": 1,
+      "oof_probability": 0.2192016414894621,
+      "fold": 3
+    },
+    {
+      "record_id": "1473",
+      "label": 0,
+      "oof_probability": 0.450750430157074,
+      "fold": 0
+    },
+    {
+      "record_id": "1474",
+      "label": 0,
+      "oof_probability": 0.5141817523999666,
+      "fold": 3
+    },
+    {
+      "record_id": "1475",
+      "label": 0,
+      "oof_probability": 0.5029232031414971,
+      "fold": 0
+    },
+    {
+      "record_id": "1476",
+      "label": 0,
+      "oof_probability": 0.326492094273172,
+      "fold": 2
+    },
+    {
+      "record_id": "1477",
+      "label": 0,
+      "oof_probability": 0.25511110266478515,
+      "fold": 1
+    },
+    {
+      "record_id": "1478",
+      "label": 0,
+      "oof_probability": 0.48043802142274084,
+      "fold": 2
+    },
+    {
+      "record_id": "1479",
+      "label": 0,
+      "oof_probability": 0.41810527242051426,
+      "fold": 1
+    },
+    {
+      "record_id": "1480",
+      "label": 1,
+      "oof_probability": 0.6745815460691544,
+      "fold": 4
+    },
+    {
+      "record_id": "1481",
+      "label": 0,
+      "oof_probability": 0.7599933686063526,
+      "fold": 1
+    },
+    {
+      "record_id": "1482",
+      "label": 0,
+      "oof_probability": 0.5688466058376671,
+      "fold": 2
+    },
+    {
+      "record_id": "1483",
+      "label": 0,
+      "oof_probability": 0.4151821604198181,
+      "fold": 0
+    },
+    {
+      "record_id": "1484",
+      "label": 0,
+      "oof_probability": 0.4919787817348424,
+      "fold": 4
+    },
+    {
+      "record_id": "1485",
+      "label": 0,
+      "oof_probability": 0.23327012759965327,
+      "fold": 4
+    },
+    {
+      "record_id": "1486",
+      "label": 0,
+      "oof_probability": 0.5616664314037586,
+      "fold": 1
+    },
+    {
+      "record_id": "1487",
+      "label": 1,
+      "oof_probability": 0.7938925794848467,
+      "fold": 1
+    },
+    {
+      "record_id": "1488",
+      "label": 1,
+      "oof_probability": 0.5818425598516831,
+      "fold": 1
+    },
+    {
+      "record_id": "1489",
+      "label": 0,
+      "oof_probability": 0.296060385682689,
+      "fold": 2
+    },
+    {
+      "record_id": "1490",
+      "label": 1,
+      "oof_probability": 0.5332331619175454,
+      "fold": 4
+    },
+    {
+      "record_id": "1491",
+      "label": 0,
+      "oof_probability": 0.2912550335403346,
+      "fold": 0
+    },
+    {
+      "record_id": "1492",
+      "label": 0,
+      "oof_probability": 0.2115252348596017,
+      "fold": 4
+    },
+    {
+      "record_id": "1493",
+      "label": 0,
+      "oof_probability": 0.37967781452968175,
+      "fold": 0
+    },
+    {
+      "record_id": "1494",
+      "label": 1,
+      "oof_probability": 0.568189095333377,
+      "fold": 0
+    },
+    {
+      "record_id": "1495",
+      "label": 1,
+      "oof_probability": 0.6887207627155275,
+      "fold": 4
+    },
+    {
+      "record_id": "1496",
+      "label": 0,
+      "oof_probability": 0.4781366887039841,
+      "fold": 4
+    },
+    {
+      "record_id": "1497",
+      "label": 0,
+      "oof_probability": 0.6356272846337618,
+      "fold": 4
+    },
+    {
+      "record_id": "1498",
+      "label": 0,
+      "oof_probability": 0.4005657876506288,
+      "fold": 0
+    },
+    {
+      "record_id": "1499",
+      "label": 0,
+      "oof_probability": 0.3473270914904676,
+      "fold": 4
+    },
+    {
+      "record_id": "1500",
+      "label": 0,
+      "oof_probability": 0.3165562349477019,
+      "fold": 2
+    },
+    {
+      "record_id": "1501",
+      "label": 0,
+      "oof_probability": 0.4178160263643618,
+      "fold": 4
+    },
+    {
+      "record_id": "1502",
+      "label": 0,
+      "oof_probability": 0.5494320980938086,
+      "fold": 0
+    },
+    {
+      "record_id": "1503",
+      "label": 0,
+      "oof_probability": 0.4034468524999575,
+      "fold": 1
+    },
+    {
+      "record_id": "1504",
+      "label": 0,
+      "oof_probability": 0.44524149038643734,
+      "fold": 4
+    },
+    {
+      "record_id": "1505",
+      "label": 0,
+      "oof_probability": 0.38944814336251304,
+      "fold": 4
+    },
+    {
+      "record_id": "1506",
+      "label": 1,
+      "oof_probability": 0.43017622555237944,
+      "fold": 3
+    },
+    {
+      "record_id": "2011",
+      "label": 1,
+      "oof_probability": 0.4264219668146795,
+      "fold": 3
+    },
+    {
+      "record_id": "2013",
+      "label": 1,
+      "oof_probability": 0.9366834605838855,
+      "fold": 2
+    },
+    {
+      "record_id": "2042",
+      "label": 0,
+      "oof_probability": 0.19035262814507425,
+      "fold": 3
+    },
+    {
+      "record_id": "2043",
+      "label": 1,
+      "oof_probability": 0.31505946743369756,
+      "fold": 2
+    }
+  ],
+  "n_excluded": 46,
+  "excluded": [
+    {
+      "record_id": "1162",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "1274",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "1356",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "1408",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2001",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2002",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2003",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2004",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2005",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2006",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2007",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2008",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2009",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2010",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2012",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2014",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2015",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2016",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2017",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2018",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2019",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2020",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2021",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2022",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2023",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2024",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2025",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2026",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2027",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2028",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2029",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2030",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2031",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2032",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2033",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2034",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2035",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2036",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2037",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2038",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2039",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2040",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2041",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2044",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2045",
+      "reason": "Pos. II.st. is missing"
+    },
+    {
+      "record_id": "2046",
+      "reason": "Pos. II.st. is missing"
+    }
+  ],
+  "input_version": "inputs-4",
+  "model_version": "acidosis-logreg-inputs4",
+  "feature_recipe": "mean of up to three consecutive 10-minute windows ending at Pos. II.st., plus Shannon entropy of the FHR histogram"
+}

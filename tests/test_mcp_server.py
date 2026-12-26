@@ -126,7 +126,7 @@ def test_predict_risk_returns_probability_and_model_version() -> None:
     result = predict_risk("1001")
     assert result["ok"] is True
     assert 0.0 <= result["probability_acidosis"] <= 1.0
-    assert result["model_version"] == "acidosis-logreg-v2"
+    assert result["model_version"] == "acidosis-logreg-inputs4"
     assert "ph_threshold" not in result
     assert result["score_source"] == "out_of_fold"
     from agent.mcp_tools import sanitize_tool_result
