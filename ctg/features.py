@@ -13,7 +13,8 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from ctg.figo import Category, figo_category
+from ctg.config import load_config
+from ctg.figo import Category, figo_category, figo_category_reference2
 from ctg.preprocess import extract_last_complete_window, fill_short_gaps
 
 ACCEL_DECEL_BPM = 15.0
@@ -178,6 +179,124 @@ def count_accelerations(
     values = np.asarray(fhr, dtype=float)
     above = np.isfinite(values) & (values >= baseline + amplitude_bpm)
     return _count_long_enough(above, fs, min_seconds)
+
+
+def reference_limits() -> dict[str, float]:
+    """Return the reference-2 limits from config.yaml."""
+    loaded = load_config().get("reference") or {}
+    return {
+        "repetitive_share": float(loaded.get("repetitive_share", 0.5)),
+        "match_after_contraction_seconds": float(loaded.get("match_after_contraction_seconds", 30)),
+        "min_usable_uc_minutes": float(loaded.get("min_usable_uc_minutes", 30)),
+        "min_contractions": float(loaded.get("min_contractions", 5)),
+        "flat_uc_seconds": float(loaded.get("flat_uc_seconds", 300)),
+        "flat_uc_range": float(loaded.get("flat_uc_range", 5)),
+    }
+
+
+def usable_uc_mask(
+    uc: np.ndarray | None,
+    fs: float,
+    flat_seconds: float | None = None,
+    flat_range: float | None = None,
+) -> np.ndarray:
+    """Mark usable UC samples.
+
+    A sample is unusable when it is missing, non-finite, or inside a flat
+    stretch lasting at least ``flat_seconds`` whose range is below
+    ``flat_range``. Short rest between contractions is left usable.
+    """
+    limits = reference_limits()
+    if flat_seconds is None:
+        flat_seconds = limits["flat_uc_seconds"]
+    if flat_range is None:
+        flat_range = limits["flat_uc_range"]
+    if uc is None:
+        return np.zeros(0, dtype=bool)
+    values = np.asarray(uc, dtype=float)
+    usable = np.isfinite(values)
+    if values.size == 0 or fs <= 0:
+        return usable
+    block = max(1, int(round(30.0 * fs)))
+    block_flat: list[bool] = []
+    for start in range(0, values.size, block):
+        sample = values[start : start + block]
+        finite = sample[np.isfinite(sample)]
+        block_flat.append(finite.size == 0 or float(finite.max() - finite.min()) < flat_range)
+    index = 0
+    flat = np.zeros(values.size, dtype=bool)
+    while index < len(block_flat):
+        if not block_flat[index]:
+            index += 1
+            continue
+        end_block = index + 1
+        while end_block < len(block_flat) and block_flat[end_block]:
+            end_block += 1
+        start = index * block
+        end = min(values.size, end_block * block)
+        if (end - start) / fs >= flat_seconds:
+            flat[start:end] = True
+        index = end_block
+    return usable & ~flat
+
+
+def contractions_on_usable_uc(
+    uc: np.ndarray | None,
+    fs: float,
+    mask: np.ndarray | None = None,
+) -> list[tuple[int, int, int]]:
+    """Detect contractions after unusable UC samples are removed."""
+    if uc is None:
+        return []
+    values = np.asarray(uc, dtype=float).copy()
+    usable = usable_uc_mask(values, fs) if mask is None else np.asarray(mask, dtype=bool)
+    if usable.size != values.size:
+        raise ValueError("usable UC mask length does not match the UC signal")
+    values[~usable] = np.nan
+    found = detect_contractions(values, fs)
+    return [item for item in found if usable[item[1]]]
+
+
+def deceleration_share(
+    contractions: list[tuple[int, int, int]],
+    events: list[tuple[int, int, str]],
+    fs: float,
+    kinds: set[str],
+    after_seconds: float | None = None,
+) -> float | None:
+    """Share of contractions with a matching deceleration.
+
+    A match runs from the contraction start to ``after_seconds`` after its end.
+    """
+    if not contractions:
+        return None
+    limits = reference_limits()
+    if after_seconds is None:
+        after_seconds = limits["match_after_contraction_seconds"]
+    extra = int(round(after_seconds * fs))
+    selected = [event for event in events if event[2] in kinds]
+    matched = 0
+    for start, _peak, end in contractions:
+        right = end + extra
+        if any(not (d_end <= start or d_start >= right) for d_start, d_end, _kind in selected):
+            matched += 1
+    return matched / len(contractions)
+
+
+def repetition_is_repetitive(
+    share: float | None,
+    usable_minutes: float,
+    n_contractions: int,
+) -> bool | None:
+    """Return whether decelerations are repetitive, or None if that cannot be judged."""
+    limits = reference_limits()
+    if (
+        share is None
+        or usable_minutes < limits["min_usable_uc_minutes"]
+        or n_contractions < limits["min_contractions"]
+    ):
+        return None
+    return share > limits["repetitive_share"]
 
 
 def detect_contractions(
@@ -469,6 +588,114 @@ def reference_summary(
         "tachycardia_minutes": float(sum(1 for value in medians if value > 160.0)),
         "bradycardia_minutes": float(sum(1 for value in medians if value < 110.0)),
         "figo_category": category,
+    }
+
+
+def reference2_summary(
+    fhr: np.ndarray,
+    uc: np.ndarray | None,
+    fs: float,
+    end: int | None = None,
+    max_minutes: float = 60.0,
+    max_gap_seconds: float = 15.0,
+    match_after_contraction_seconds: float | None = None,
+    min_usable_uc_minutes: float | None = None,
+) -> dict[str, float | int | bool | str | None]:
+    """Reference-2 measurements and label on the same window as reference-1.
+
+    Contractions and deceleration matches use only usable UC. The returned
+    label may be ``undetermined``. This function does not change reference-1.
+    """
+    base = reference_summary(
+        fhr,
+        uc,
+        fs,
+        end=end,
+        max_minutes=max_minutes,
+        max_gap_seconds=max_gap_seconds,
+    )
+    filled = fill_short_gaps(fhr, fs=fs, max_gap_seconds=max_gap_seconds)
+    if end is None:
+        _window, end = extract_last_complete_window(filled, fs=fs, minutes=10.0)
+    max_samples = int(round(max_minutes * 60.0 * fs))
+    start = max(0, end - max_samples)
+    segment = filled[start:end]
+    uc_segment = None if uc is None else np.asarray(uc, dtype=float)[start:end]
+    baseline = float(base["baseline_bpm"])
+    events = deceleration_events(segment, uc_segment, fs, baseline)
+    limits = reference_limits()
+    if match_after_contraction_seconds is None:
+        match_after_contraction_seconds = limits["match_after_contraction_seconds"]
+    if min_usable_uc_minutes is None:
+        min_usable_uc_minutes = limits["min_usable_uc_minutes"]
+    if uc_segment is None:
+        mask = np.zeros(segment.size, dtype=bool)
+        contractions: list[tuple[int, int, int]] = []
+        usable_minutes = 0.0
+    else:
+        mask = usable_uc_mask(uc_segment, fs)
+        contractions = contractions_on_usable_uc(uc_segment, fs, mask)
+        usable_minutes = float(mask.sum() / fs / 60.0)
+    usable_events = [
+        event
+        for event in events
+        if mask.size == segment.size and mask[min(event[0], mask.size - 1) : event[1]].any()
+    ] if mask.size else []
+    share_concerning = deceleration_share(
+        contractions,
+        usable_events,
+        fs,
+        {"late", "variable", "prolonged"},
+        after_seconds=match_after_contraction_seconds,
+    )
+    share_late = deceleration_share(
+        contractions,
+        usable_events,
+        fs,
+        {"late", "prolonged"},
+        after_seconds=match_after_contraction_seconds,
+    )
+    n_contractions = len(contractions)
+    concerning_count = int(base["n_late"]) + int(base["n_variable"]) + int(base["n_prolonged"])
+    can_judge = (
+        usable_minutes >= min_usable_uc_minutes
+        and n_contractions >= limits["min_contractions"]
+        and share_concerning is not None
+    )
+    if concerning_count == 0:
+        repetitive_concerning = False
+        repetitive_late = False
+    elif not can_judge:
+        repetitive_concerning = None
+        repetitive_late = None
+    else:
+        repetitive_concerning = bool(share_concerning > limits["repetitive_share"])
+        repetitive_late = bool(share_late is not None and share_late > limits["repetitive_share"])
+    category = figo_category_reference2(
+        baseline_bpm=float(base["baseline_bpm"]),
+        variability_bpm=float(base["variability_bpm"]),
+        reduced_variability_minutes=float(base["reduced_variability_minutes"]),
+        increased_variability_minutes=float(base["increased_variability_minutes"]),
+        n_late=int(base["n_late"]),
+        n_variable=int(base["n_variable"]),
+        n_prolonged=int(base["n_prolonged"]),
+        repetitive_concerning=repetitive_concerning,
+        repetitive_late_or_prolonged=repetitive_late,
+        late_or_prolonged_span_minutes=float(base["late_or_prolonged_span_minutes"]),
+        longest_decel_minutes=float(base["longest_decel_minutes"]),
+    )
+    return {
+        "reference_scheme": "reference-2",
+        "usable_uc_minutes": usable_minutes,
+        "n_contractions_60min": n_contractions if uc_segment is not None else None,
+        "deceleration_share": share_concerning,
+        "late_or_prolonged_share": share_late,
+        "repetitive_concerning": repetitive_concerning,
+        "repetitive_late_or_prolonged": repetitive_late,
+        "match_after_contraction_seconds": match_after_contraction_seconds,
+        "min_usable_uc_minutes": min_usable_uc_minutes,
+        "figo_category_reference2": category,
+        "figo_category_reference1": base["figo_category"],
     }
 
 

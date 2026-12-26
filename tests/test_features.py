@@ -135,6 +135,27 @@ def test_one_of_each_deceleration_type() -> None:
     assert [features.n_early, features.n_late, features.n_variable, features.n_prolonged] == [1, 1, 1, 1]
 
 
+def test_flat_uc_stretch_is_unusable_and_short_rest_is_not() -> None:
+    from ctg.features import usable_uc_mask
+
+    fs = FS
+    uc = np.full(_seconds(600), 20.0)
+    # 6 minutes of flat dropout, then a varying usable stretch.
+    uc[_seconds(360) :] = 20.0 + 15.0 * np.sin(np.linspace(0, 12, _seconds(240)))
+    mask = usable_uc_mask(uc, fs, flat_seconds=300, flat_range=5)
+    assert not mask[: _seconds(300)].any()
+    assert mask[_seconds(400) :].any()
+    short_rest = np.full(_seconds(120), 20.0)
+    short_rest[40:80] = 40.0
+    assert usable_uc_mask(short_rest, fs, flat_seconds=300, flat_range=5).all()
+
+
+def test_missing_uc_mask_is_empty() -> None:
+    from ctg.features import usable_uc_mask
+
+    assert usable_uc_mask(None, FS).size == 0
+
+
 def test_gradual_deceleration_without_contractions_is_not_called_early_or_late() -> None:
     fhr = np.full(_seconds(600), BASELINE)
     _paint_deceleration(fhr, start_s=40, nadir_s=80, end_s=110)

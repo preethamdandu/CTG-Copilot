@@ -1,0 +1,4991 @@
+{
+  "n_records": 552,
+  "definition": "UC is unusable when missing, non-finite, or inside a flat stretch of at least 300 seconds with range below 5.",
+  "usable_uc_minutes": {
+    "min": 0.0,
+    "p50": 52.0,
+    "max": 60.0,
+    "n_below_20": 33,
+    "n_below_30": 59,
+    "n_below_40": 114,
+    "n_zero": 9
+  },
+  "contractions_per_hour": {
+    "min": 0.0,
+    "p50": 11.0,
+    "max": 26.0,
+    "n_zero": 11
+  },
+  "n_with_nonfinite_uc": 0,
+  "detector_note": "On record 1002 the detector marks 10 contractions, while later visible UC rises in the same window are not marked.",
+  "records": [
+    {
+      "record_id": "1001",
+      "usable_uc_minutes": 43.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.0
+    },
+    {
+      "record_id": "1002",
+      "usable_uc_minutes": 43.0,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.0
+    },
+    {
+      "record_id": "1003",
+      "usable_uc_minutes": 40.5,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 19.5
+    },
+    {
+      "record_id": "1004",
+      "usable_uc_minutes": 42.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.5
+    },
+    {
+      "record_id": "1005",
+      "usable_uc_minutes": 50.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.0
+    },
+    {
+      "record_id": "1006",
+      "usable_uc_minutes": 23.5,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 36.5
+    },
+    {
+      "record_id": "1007",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.0
+    },
+    {
+      "record_id": "1008",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1009",
+      "usable_uc_minutes": 19.5,
+      "n_contractions_usable": 2,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 2.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 40.5
+    },
+    {
+      "record_id": "1010",
+      "usable_uc_minutes": 41.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 19.0
+    },
+    {
+      "record_id": "1011",
+      "usable_uc_minutes": 55.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.0
+    },
+    {
+      "record_id": "1012",
+      "usable_uc_minutes": 45.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 14.5
+    },
+    {
+      "record_id": "1013",
+      "usable_uc_minutes": 48.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.0
+    },
+    {
+      "record_id": "1014",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 20,
+      "n_contractions_all_uc": 20,
+      "contractions_per_hour": 20.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.0
+    },
+    {
+      "record_id": "1015",
+      "usable_uc_minutes": 44.5,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.5
+    },
+    {
+      "record_id": "1016",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.0
+    },
+    {
+      "record_id": "1017",
+      "usable_uc_minutes": 34.5,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 25.5
+    },
+    {
+      "record_id": "1018",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1019",
+      "usable_uc_minutes": 38.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 22.0
+    },
+    {
+      "record_id": "1020",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1021",
+      "usable_uc_minutes": 47.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.0
+    },
+    {
+      "record_id": "1022",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1023",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1024",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1025",
+      "usable_uc_minutes": 44.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 16.0
+    },
+    {
+      "record_id": "1026",
+      "usable_uc_minutes": 50.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.5
+    },
+    {
+      "record_id": "1027",
+      "usable_uc_minutes": 18.5,
+      "n_contractions_usable": 1,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 1.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 41.5
+    },
+    {
+      "record_id": "1028",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1029",
+      "usable_uc_minutes": 48.5,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.5
+    },
+    {
+      "record_id": "1030",
+      "usable_uc_minutes": 49.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.0
+    },
+    {
+      "record_id": "1031",
+      "usable_uc_minutes": 42.0,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 18.0
+    },
+    {
+      "record_id": "1032",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1033",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1034",
+      "usable_uc_minutes": 38.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 22.0
+    },
+    {
+      "record_id": "1035",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1036",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1037",
+      "usable_uc_minutes": 51.5,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.5
+    },
+    {
+      "record_id": "1038",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1039",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1040",
+      "usable_uc_minutes": 31.0,
+      "n_contractions_usable": 2,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 2.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 29.0
+    },
+    {
+      "record_id": "1041",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1042",
+      "usable_uc_minutes": 37.5,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 22.5
+    },
+    {
+      "record_id": "1043",
+      "usable_uc_minutes": 29.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 31.0
+    },
+    {
+      "record_id": "1044",
+      "usable_uc_minutes": 36.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 23.5
+    },
+    {
+      "record_id": "1045",
+      "usable_uc_minutes": 32.5,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 27.5
+    },
+    {
+      "record_id": "1046",
+      "usable_uc_minutes": 42.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 18.0
+    },
+    {
+      "record_id": "1047",
+      "usable_uc_minutes": 19.0,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 41.0
+    },
+    {
+      "record_id": "1048",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1049",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1050",
+      "usable_uc_minutes": 45.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.0
+    },
+    {
+      "record_id": "1051",
+      "usable_uc_minutes": 50.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.5
+    },
+    {
+      "record_id": "1052",
+      "usable_uc_minutes": 49.5,
+      "n_contractions_usable": 21,
+      "n_contractions_all_uc": 24,
+      "contractions_per_hour": 21.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.5
+    },
+    {
+      "record_id": "1053",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1054",
+      "usable_uc_minutes": 49.5,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.5
+    },
+    {
+      "record_id": "1055",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1056",
+      "usable_uc_minutes": 44.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.5
+    },
+    {
+      "record_id": "1057",
+      "usable_uc_minutes": 23.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 37.0
+    },
+    {
+      "record_id": "1058",
+      "usable_uc_minutes": 51.083333333333336,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 7.047308319738989,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1059",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1060",
+      "usable_uc_minutes": 43.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 16.5
+    },
+    {
+      "record_id": "1061",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1062",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 24,
+      "n_contractions_all_uc": 24,
+      "contractions_per_hour": 24.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1063",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 20,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.0
+    },
+    {
+      "record_id": "1064",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1065",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1066",
+      "usable_uc_minutes": 54.5,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.5
+    },
+    {
+      "record_id": "1067",
+      "usable_uc_minutes": 44.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 16.0
+    },
+    {
+      "record_id": "1068",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1069",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1070",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1071",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1072",
+      "usable_uc_minutes": 27.0,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 33.0
+    },
+    {
+      "record_id": "1073",
+      "usable_uc_minutes": 16.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 44.0
+    },
+    {
+      "record_id": "1074",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1075",
+      "usable_uc_minutes": 41.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 19.0
+    },
+    {
+      "record_id": "1076",
+      "usable_uc_minutes": 20.0,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 40.0
+    },
+    {
+      "record_id": "1077",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 20,
+      "n_contractions_all_uc": 20,
+      "contractions_per_hour": 20.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1078",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1079",
+      "usable_uc_minutes": 19.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 41.0
+    },
+    {
+      "record_id": "1080",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 22,
+      "n_contractions_all_uc": 22,
+      "contractions_per_hour": 22.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1081",
+      "usable_uc_minutes": 45.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 14.5
+    },
+    {
+      "record_id": "1082",
+      "usable_uc_minutes": 18.0,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 42.0
+    },
+    {
+      "record_id": "1083",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.0
+    },
+    {
+      "record_id": "1084",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1085",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1086",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.0
+    },
+    {
+      "record_id": "1087",
+      "usable_uc_minutes": 42.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 18.0
+    },
+    {
+      "record_id": "1088",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.0
+    },
+    {
+      "record_id": "1089",
+      "usable_uc_minutes": 48.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.5
+    },
+    {
+      "record_id": "1090",
+      "usable_uc_minutes": 49.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.0
+    },
+    {
+      "record_id": "1091",
+      "usable_uc_minutes": 55.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.0
+    },
+    {
+      "record_id": "1092",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1093",
+      "usable_uc_minutes": 47.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.0
+    },
+    {
+      "record_id": "1094",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1095",
+      "usable_uc_minutes": 50.5,
+      "n_contractions_usable": 2,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 2.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.5
+    },
+    {
+      "record_id": "1096",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1097",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1098",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1099",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.0
+    },
+    {
+      "record_id": "1100",
+      "usable_uc_minutes": 36.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 24.0
+    },
+    {
+      "record_id": "1101",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1102",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1103",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1104",
+      "usable_uc_minutes": 0.0,
+      "n_contractions_usable": 0,
+      "n_contractions_all_uc": 0,
+      "contractions_per_hour": 0.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 60.0
+    },
+    {
+      "record_id": "1105",
+      "usable_uc_minutes": 28.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 32.0
+    },
+    {
+      "record_id": "1106",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 21,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 21.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1107",
+      "usable_uc_minutes": 44.5,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.5
+    },
+    {
+      "record_id": "1108",
+      "usable_uc_minutes": 32.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 27.5
+    },
+    {
+      "record_id": "1109",
+      "usable_uc_minutes": 32.5,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 27.5
+    },
+    {
+      "record_id": "1110",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 22,
+      "n_contractions_all_uc": 22,
+      "contractions_per_hour": 22.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1111",
+      "usable_uc_minutes": 44.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.5
+    },
+    {
+      "record_id": "1112",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1113",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1114",
+      "usable_uc_minutes": 42.5,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.5
+    },
+    {
+      "record_id": "1115",
+      "usable_uc_minutes": 49.5,
+      "n_contractions_usable": 2,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 2.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.5
+    },
+    {
+      "record_id": "1116",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1117",
+      "usable_uc_minutes": 37.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 23.0
+    },
+    {
+      "record_id": "1118",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1119",
+      "usable_uc_minutes": 0.0,
+      "n_contractions_usable": 0,
+      "n_contractions_all_uc": 0,
+      "contractions_per_hour": 0.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 60.0
+    },
+    {
+      "record_id": "1120",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1121",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1122",
+      "usable_uc_minutes": 49.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.0
+    },
+    {
+      "record_id": "1123",
+      "usable_uc_minutes": 50.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.5
+    },
+    {
+      "record_id": "1124",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1125",
+      "usable_uc_minutes": 43.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 16.5
+    },
+    {
+      "record_id": "1126",
+      "usable_uc_minutes": 35.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 25.0
+    },
+    {
+      "record_id": "1127",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1128",
+      "usable_uc_minutes": 35.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 24.5
+    },
+    {
+      "record_id": "1129",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1130",
+      "usable_uc_minutes": 19.5,
+      "n_contractions_usable": 1,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 1.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 40.5
+    },
+    {
+      "record_id": "1131",
+      "usable_uc_minutes": 44.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 16.0
+    },
+    {
+      "record_id": "1132",
+      "usable_uc_minutes": 47.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.5
+    },
+    {
+      "record_id": "1133",
+      "usable_uc_minutes": 50.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.0
+    },
+    {
+      "record_id": "1134",
+      "usable_uc_minutes": 0.0,
+      "n_contractions_usable": 0,
+      "n_contractions_all_uc": 0,
+      "contractions_per_hour": 0.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 60.0
+    },
+    {
+      "record_id": "1135",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1136",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 21,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 21.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1137",
+      "usable_uc_minutes": 37.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 13.261547180504392,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 21.316666666666666
+    },
+    {
+      "record_id": "1138",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1139",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1140",
+      "usable_uc_minutes": 32.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 28.0
+    },
+    {
+      "record_id": "1141",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1142",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1143",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 23,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 23.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1144",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1145",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1146",
+      "usable_uc_minutes": 43.0,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.0
+    },
+    {
+      "record_id": "1147",
+      "usable_uc_minutes": 42.0,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 18.0
+    },
+    {
+      "record_id": "1148",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1149",
+      "usable_uc_minutes": 0.0,
+      "n_contractions_usable": 0,
+      "n_contractions_all_uc": 0,
+      "contractions_per_hour": 0.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 60.0
+    },
+    {
+      "record_id": "1150",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1151",
+      "usable_uc_minutes": 14.0,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 46.0
+    },
+    {
+      "record_id": "1152",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 23,
+      "n_contractions_all_uc": 23,
+      "contractions_per_hour": 23.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1153",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1154",
+      "usable_uc_minutes": 48.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.0
+    },
+    {
+      "record_id": "1155",
+      "usable_uc_minutes": 0.0,
+      "n_contractions_usable": 0,
+      "n_contractions_all_uc": 0,
+      "contractions_per_hour": 0.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 60.0
+    },
+    {
+      "record_id": "1156",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 24,
+      "n_contractions_all_uc": 24,
+      "contractions_per_hour": 24.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1157",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1158",
+      "usable_uc_minutes": 23.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 37.0
+    },
+    {
+      "record_id": "1159",
+      "usable_uc_minutes": 46.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 14.0
+    },
+    {
+      "record_id": "1160",
+      "usable_uc_minutes": 42.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.5
+    },
+    {
+      "record_id": "1161",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1162",
+      "usable_uc_minutes": 55.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.0
+    },
+    {
+      "record_id": "1163",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1164",
+      "usable_uc_minutes": 35.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 24.5
+    },
+    {
+      "record_id": "1165",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.0
+    },
+    {
+      "record_id": "1166",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1167",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1168",
+      "usable_uc_minutes": 42.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.5
+    },
+    {
+      "record_id": "1169",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 22,
+      "n_contractions_all_uc": 22,
+      "contractions_per_hour": 22.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1170",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1171",
+      "usable_uc_minutes": 51.62916666666667,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 10.459204261157293,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1172",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1173",
+      "usable_uc_minutes": 44.5,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.5
+    },
+    {
+      "record_id": "1174",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1175",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 22,
+      "n_contractions_all_uc": 22,
+      "contractions_per_hour": 22.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.0
+    },
+    {
+      "record_id": "1176",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 22,
+      "n_contractions_all_uc": 22,
+      "contractions_per_hour": 22.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1177",
+      "usable_uc_minutes": 53.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "1178",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.0
+    },
+    {
+      "record_id": "1179",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1180",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1181",
+      "usable_uc_minutes": 45.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.0
+    },
+    {
+      "record_id": "1182",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1183",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1184",
+      "usable_uc_minutes": 24.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 35.5
+    },
+    {
+      "record_id": "1185",
+      "usable_uc_minutes": 54.5,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.5
+    },
+    {
+      "record_id": "1186",
+      "usable_uc_minutes": 0.5,
+      "n_contractions_usable": 0,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 0.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 59.5
+    },
+    {
+      "record_id": "1187",
+      "usable_uc_minutes": 28.0,
+      "n_contractions_usable": 2,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 2.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 32.0
+    },
+    {
+      "record_id": "1188",
+      "usable_uc_minutes": 1.5,
+      "n_contractions_usable": 0,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 0.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 58.5
+    },
+    {
+      "record_id": "1189",
+      "usable_uc_minutes": 51.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.5
+    },
+    {
+      "record_id": "1190",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1191",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1192",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1193",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1194",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.0
+    },
+    {
+      "record_id": "1195",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1196",
+      "usable_uc_minutes": 32.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 27.5
+    },
+    {
+      "record_id": "1197",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1198",
+      "usable_uc_minutes": 33.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 27.0
+    },
+    {
+      "record_id": "1199",
+      "usable_uc_minutes": 26.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 34.0
+    },
+    {
+      "record_id": "1200",
+      "usable_uc_minutes": 53.5,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "1201",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1202",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1203",
+      "usable_uc_minutes": 34.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 26.0
+    },
+    {
+      "record_id": "1204",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1205",
+      "usable_uc_minutes": 40.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 19.5
+    },
+    {
+      "record_id": "1206",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1207",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1208",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1209",
+      "usable_uc_minutes": 29.5,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 30.5
+    },
+    {
+      "record_id": "1210",
+      "usable_uc_minutes": 50.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.0
+    },
+    {
+      "record_id": "1211",
+      "usable_uc_minutes": 17.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 42.5
+    },
+    {
+      "record_id": "1212",
+      "usable_uc_minutes": 42.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 18.0
+    },
+    {
+      "record_id": "1213",
+      "usable_uc_minutes": 34.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 26.0
+    },
+    {
+      "record_id": "1214",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.0
+    },
+    {
+      "record_id": "1215",
+      "usable_uc_minutes": 32.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 27.5
+    },
+    {
+      "record_id": "1216",
+      "usable_uc_minutes": 24.5,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 35.5
+    },
+    {
+      "record_id": "1217",
+      "usable_uc_minutes": 40.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 19.5
+    },
+    {
+      "record_id": "1218",
+      "usable_uc_minutes": 55.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.0
+    },
+    {
+      "record_id": "1219",
+      "usable_uc_minutes": 17.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 43.0
+    },
+    {
+      "record_id": "1220",
+      "usable_uc_minutes": 47.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.5
+    },
+    {
+      "record_id": "1221",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1222",
+      "usable_uc_minutes": 36.5,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 23.5
+    },
+    {
+      "record_id": "1223",
+      "usable_uc_minutes": 41.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 19.0
+    },
+    {
+      "record_id": "1224",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1225",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1226",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1227",
+      "usable_uc_minutes": 38.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 22.0
+    },
+    {
+      "record_id": "1228",
+      "usable_uc_minutes": 35.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 25.0
+    },
+    {
+      "record_id": "1229",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.0
+    },
+    {
+      "record_id": "1230",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1231",
+      "usable_uc_minutes": 47.5,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.5
+    },
+    {
+      "record_id": "1232",
+      "usable_uc_minutes": 50.5,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.5
+    },
+    {
+      "record_id": "1233",
+      "usable_uc_minutes": 47.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.5
+    },
+    {
+      "record_id": "1234",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1235",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1236",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1237",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1238",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1239",
+      "usable_uc_minutes": 42.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.5
+    },
+    {
+      "record_id": "1240",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.0
+    },
+    {
+      "record_id": "1241",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1242",
+      "usable_uc_minutes": 45.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.0
+    },
+    {
+      "record_id": "1243",
+      "usable_uc_minutes": 44.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.5
+    },
+    {
+      "record_id": "1244",
+      "usable_uc_minutes": 15.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 44.5
+    },
+    {
+      "record_id": "1245",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1246",
+      "usable_uc_minutes": 44.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.5
+    },
+    {
+      "record_id": "1247",
+      "usable_uc_minutes": 47.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.5
+    },
+    {
+      "record_id": "1248",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1249",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1250",
+      "usable_uc_minutes": 48.5,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.5
+    },
+    {
+      "record_id": "1251",
+      "usable_uc_minutes": 32.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 27.5
+    },
+    {
+      "record_id": "1252",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1253",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1254",
+      "usable_uc_minutes": 28.0,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 32.0
+    },
+    {
+      "record_id": "1255",
+      "usable_uc_minutes": 46.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.5
+    },
+    {
+      "record_id": "1256",
+      "usable_uc_minutes": 53.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "1257",
+      "usable_uc_minutes": 55.0,
+      "n_contractions_usable": 24,
+      "n_contractions_all_uc": 25,
+      "contractions_per_hour": 24.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.0
+    },
+    {
+      "record_id": "1258",
+      "usable_uc_minutes": 0.0,
+      "n_contractions_usable": 0,
+      "n_contractions_all_uc": 0,
+      "contractions_per_hour": 0.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 60.0
+    },
+    {
+      "record_id": "1259",
+      "usable_uc_minutes": 42.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 18.0
+    },
+    {
+      "record_id": "1260",
+      "usable_uc_minutes": 49.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.0
+    },
+    {
+      "record_id": "1261",
+      "usable_uc_minutes": 45.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.0
+    },
+    {
+      "record_id": "1262",
+      "usable_uc_minutes": 50.1375,
+      "n_contractions_usable": 2,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 2.1187375855219597,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "1263",
+      "usable_uc_minutes": 55.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.0
+    },
+    {
+      "record_id": "1264",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 21,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 21.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1265",
+      "usable_uc_minutes": 46.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.5
+    },
+    {
+      "record_id": "1266",
+      "usable_uc_minutes": 51.93333333333333,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 18.48523748395379,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1267",
+      "usable_uc_minutes": 16.0,
+      "n_contractions_usable": 1,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 1.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 44.0
+    },
+    {
+      "record_id": "1268",
+      "usable_uc_minutes": 35.0,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 3.0525720746184284,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 23.966666666666665
+    },
+    {
+      "record_id": "1269",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1270",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1271",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1272",
+      "usable_uc_minutes": 38.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 21.5
+    },
+    {
+      "record_id": "1273",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1274",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1275",
+      "usable_uc_minutes": 31.5,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 28.5
+    },
+    {
+      "record_id": "1276",
+      "usable_uc_minutes": 38.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 21.5
+    },
+    {
+      "record_id": "1277",
+      "usable_uc_minutes": 29.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 30.5
+    },
+    {
+      "record_id": "1278",
+      "usable_uc_minutes": 50.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.0
+    },
+    {
+      "record_id": "1279",
+      "usable_uc_minutes": 18.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 42.0
+    },
+    {
+      "record_id": "1280",
+      "usable_uc_minutes": 46.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.5
+    },
+    {
+      "record_id": "1281",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1282",
+      "usable_uc_minutes": 53.5,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "1283",
+      "usable_uc_minutes": 32.5,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 27.5
+    },
+    {
+      "record_id": "1284",
+      "usable_uc_minutes": 40.5,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 19.5
+    },
+    {
+      "record_id": "1285",
+      "usable_uc_minutes": 41.5,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 18.5
+    },
+    {
+      "record_id": "1286",
+      "usable_uc_minutes": 53.5,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "1287",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1288",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1289",
+      "usable_uc_minutes": 26.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 33.5
+    },
+    {
+      "record_id": "1290",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1291",
+      "usable_uc_minutes": 23.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 37.0
+    },
+    {
+      "record_id": "1292",
+      "usable_uc_minutes": 12.0,
+      "n_contractions_usable": 1,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 1.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 48.0
+    },
+    {
+      "record_id": "1293",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.0
+    },
+    {
+      "record_id": "1294",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1295",
+      "usable_uc_minutes": 51.5,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.5
+    },
+    {
+      "record_id": "1296",
+      "usable_uc_minutes": 25.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 34.5
+    },
+    {
+      "record_id": "1297",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1298",
+      "usable_uc_minutes": 32.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 27.5
+    },
+    {
+      "record_id": "1299",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1300",
+      "usable_uc_minutes": 35.5,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 24.5
+    },
+    {
+      "record_id": "1301",
+      "usable_uc_minutes": 53.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "1302",
+      "usable_uc_minutes": 31.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 28.5
+    },
+    {
+      "record_id": "1303",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 24,
+      "n_contractions_all_uc": 24,
+      "contractions_per_hour": 24.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1304",
+      "usable_uc_minutes": 46.5,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.5
+    },
+    {
+      "record_id": "1305",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1306",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.0
+    },
+    {
+      "record_id": "1307",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1308",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1309",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 21,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 21.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1310",
+      "usable_uc_minutes": 40.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 19.5
+    },
+    {
+      "record_id": "1311",
+      "usable_uc_minutes": 27.5,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 32.5
+    },
+    {
+      "record_id": "1312",
+      "usable_uc_minutes": 43.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 16.5
+    },
+    {
+      "record_id": "1313",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 20,
+      "n_contractions_all_uc": 23,
+      "contractions_per_hour": 20.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1314",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1315",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1316",
+      "usable_uc_minutes": 45.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 14.5
+    },
+    {
+      "record_id": "1317",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1318",
+      "usable_uc_minutes": 9.5,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 50.5
+    },
+    {
+      "record_id": "1319",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1320",
+      "usable_uc_minutes": 49.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.0
+    },
+    {
+      "record_id": "1321",
+      "usable_uc_minutes": 27.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 32.5
+    },
+    {
+      "record_id": "1322",
+      "usable_uc_minutes": 13.5,
+      "n_contractions_usable": 2,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 2.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 46.5
+    },
+    {
+      "record_id": "1323",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1324",
+      "usable_uc_minutes": 39.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 21.0
+    },
+    {
+      "record_id": "1325",
+      "usable_uc_minutes": 13.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 46.5
+    },
+    {
+      "record_id": "1326",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1327",
+      "usable_uc_minutes": 0.0,
+      "n_contractions_usable": 0,
+      "n_contractions_all_uc": 0,
+      "contractions_per_hour": 0.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 60.0
+    },
+    {
+      "record_id": "1328",
+      "usable_uc_minutes": 45.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.0
+    },
+    {
+      "record_id": "1329",
+      "usable_uc_minutes": 42.0,
+      "n_contractions_usable": 1,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 1.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 18.0
+    },
+    {
+      "record_id": "1330",
+      "usable_uc_minutes": 48.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.0
+    },
+    {
+      "record_id": "1331",
+      "usable_uc_minutes": 53.5,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "1332",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1333",
+      "usable_uc_minutes": 47.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.0
+    },
+    {
+      "record_id": "1334",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.0
+    },
+    {
+      "record_id": "1335",
+      "usable_uc_minutes": 40.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 20.0
+    },
+    {
+      "record_id": "1336",
+      "usable_uc_minutes": 39.5,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 20.5
+    },
+    {
+      "record_id": "1337",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1338",
+      "usable_uc_minutes": 50.5,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.5
+    },
+    {
+      "record_id": "1339",
+      "usable_uc_minutes": 54.5,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.5
+    },
+    {
+      "record_id": "1340",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1341",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1342",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1343",
+      "usable_uc_minutes": 54.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.5
+    },
+    {
+      "record_id": "1344",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1345",
+      "usable_uc_minutes": 48.5,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.5
+    },
+    {
+      "record_id": "1346",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 22,
+      "n_contractions_all_uc": 22,
+      "contractions_per_hour": 22.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1347",
+      "usable_uc_minutes": 54.5,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.5
+    },
+    {
+      "record_id": "1348",
+      "usable_uc_minutes": 40.5,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 19.5
+    },
+    {
+      "record_id": "1349",
+      "usable_uc_minutes": 54.5,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.5
+    },
+    {
+      "record_id": "1350",
+      "usable_uc_minutes": 53.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "1351",
+      "usable_uc_minutes": 56.079166666666666,
+      "n_contractions_usable": 20,
+      "n_contractions_all_uc": 20,
+      "contractions_per_hour": 21.39832082621294,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1352",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 20,
+      "n_contractions_all_uc": 20,
+      "contractions_per_hour": 20.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1353",
+      "usable_uc_minutes": 49.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.0
+    },
+    {
+      "record_id": "1354",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 15.219842164599775,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.133333333333334
+    },
+    {
+      "record_id": "1355",
+      "usable_uc_minutes": 7.0,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 53.0
+    },
+    {
+      "record_id": "1356",
+      "usable_uc_minutes": 46.5,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.5
+    },
+    {
+      "record_id": "1357",
+      "usable_uc_minutes": 52.420833333333334,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 4.5783324060090616,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1358",
+      "usable_uc_minutes": 56.05833333333333,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.7031366136465,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1359",
+      "usable_uc_minutes": 29.5,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 30.5
+    },
+    {
+      "record_id": "1360",
+      "usable_uc_minutes": 39.5,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 20.5
+    },
+    {
+      "record_id": "1361",
+      "usable_uc_minutes": 36.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 23.5
+    },
+    {
+      "record_id": "1362",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.0
+    },
+    {
+      "record_id": "1363",
+      "usable_uc_minutes": 44.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.5
+    },
+    {
+      "record_id": "1364",
+      "usable_uc_minutes": 59.545833333333334,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.091526135329927,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1365",
+      "usable_uc_minutes": 38.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 21.5
+    },
+    {
+      "record_id": "1366",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1367",
+      "usable_uc_minutes": 51.5,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.5
+    },
+    {
+      "record_id": "1368",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1369",
+      "usable_uc_minutes": 12.5,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 47.5
+    },
+    {
+      "record_id": "1370",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1371",
+      "usable_uc_minutes": 47.5,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.5
+    },
+    {
+      "record_id": "1372",
+      "usable_uc_minutes": 42.5,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.5
+    },
+    {
+      "record_id": "1373",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1374",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1375",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 21,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 21.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1376",
+      "usable_uc_minutes": 26.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 34.0
+    },
+    {
+      "record_id": "1377",
+      "usable_uc_minutes": 32.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 28.0
+    },
+    {
+      "record_id": "1378",
+      "usable_uc_minutes": 23.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 37.0
+    },
+    {
+      "record_id": "1379",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1380",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1381",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1382",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 20,
+      "n_contractions_all_uc": 20,
+      "contractions_per_hour": 20.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1383",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 7.3245167853509665,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.341666666666667
+    },
+    {
+      "record_id": "1384",
+      "usable_uc_minutes": 49.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.0
+    },
+    {
+      "record_id": "1385",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1386",
+      "usable_uc_minutes": 28.5,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 31.5
+    },
+    {
+      "record_id": "1387",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1388",
+      "usable_uc_minutes": 50.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.5
+    },
+    {
+      "record_id": "1389",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1390",
+      "usable_uc_minutes": 47.5,
+      "n_contractions_usable": 22,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 22.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.5
+    },
+    {
+      "record_id": "1391",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1392",
+      "usable_uc_minutes": 46.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.5
+    },
+    {
+      "record_id": "1393",
+      "usable_uc_minutes": 45.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.0
+    },
+    {
+      "record_id": "1394",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1395",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 2,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 2.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1396",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1397",
+      "usable_uc_minutes": 46.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.5
+    },
+    {
+      "record_id": "1398",
+      "usable_uc_minutes": 48.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.0
+    },
+    {
+      "record_id": "1399",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1400",
+      "usable_uc_minutes": 35.5,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 24.5
+    },
+    {
+      "record_id": "1401",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1402",
+      "usable_uc_minutes": 54.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.5
+    },
+    {
+      "record_id": "1403",
+      "usable_uc_minutes": 50.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.0
+    },
+    {
+      "record_id": "1404",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1405",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1406",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1407",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1408",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1409",
+      "usable_uc_minutes": 53.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "1410",
+      "usable_uc_minutes": 44.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 16.0
+    },
+    {
+      "record_id": "1411",
+      "usable_uc_minutes": 38.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 21.5
+    },
+    {
+      "record_id": "1412",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1413",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1414",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1415",
+      "usable_uc_minutes": 50.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.0
+    },
+    {
+      "record_id": "1416",
+      "usable_uc_minutes": 48.5,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.5
+    },
+    {
+      "record_id": "1417",
+      "usable_uc_minutes": 37.0,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 23.0
+    },
+    {
+      "record_id": "1418",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1419",
+      "usable_uc_minutes": 28.5,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 31.5
+    },
+    {
+      "record_id": "1420",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1421",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1422",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.0
+    },
+    {
+      "record_id": "1423",
+      "usable_uc_minutes": 40.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 20.0
+    },
+    {
+      "record_id": "1424",
+      "usable_uc_minutes": 48.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.0
+    },
+    {
+      "record_id": "1425",
+      "usable_uc_minutes": 40.05416666666667,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 21.15400310128132,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.0
+    },
+    {
+      "record_id": "1426",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 21,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 21.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1427",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1428",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 21,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 21.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1429",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1430",
+      "usable_uc_minutes": 46.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 14.0
+    },
+    {
+      "record_id": "1431",
+      "usable_uc_minutes": 38.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 21.5
+    },
+    {
+      "record_id": "1432",
+      "usable_uc_minutes": 42.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.5
+    },
+    {
+      "record_id": "1433",
+      "usable_uc_minutes": 49.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.0
+    },
+    {
+      "record_id": "1434",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1435",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1436",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1437",
+      "usable_uc_minutes": 43.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 16.5
+    },
+    {
+      "record_id": "1438",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1439",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 26,
+      "n_contractions_all_uc": 26,
+      "contractions_per_hour": 26.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1440",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1441",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1442",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 21,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 21.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1443",
+      "usable_uc_minutes": 49.5,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.5
+    },
+    {
+      "record_id": "1444",
+      "usable_uc_minutes": 46.5,
+      "n_contractions_usable": 12,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 12.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.5
+    },
+    {
+      "record_id": "1445",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1446",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 20,
+      "n_contractions_all_uc": 20,
+      "contractions_per_hour": 20.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1447",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1448",
+      "usable_uc_minutes": 37.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 23.0
+    },
+    {
+      "record_id": "1449",
+      "usable_uc_minutes": 35.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 25.0
+    },
+    {
+      "record_id": "1450",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1451",
+      "usable_uc_minutes": 0.0,
+      "n_contractions_usable": 0,
+      "n_contractions_all_uc": 0,
+      "contractions_per_hour": 0.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 60.0
+    },
+    {
+      "record_id": "1452",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1453",
+      "usable_uc_minutes": 54.5,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.5
+    },
+    {
+      "record_id": "1454",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1455",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 22,
+      "n_contractions_all_uc": 22,
+      "contractions_per_hour": 22.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1456",
+      "usable_uc_minutes": 0.0,
+      "n_contractions_usable": 0,
+      "n_contractions_all_uc": 0,
+      "contractions_per_hour": 0.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 60.0
+    },
+    {
+      "record_id": "1457",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 23,
+      "n_contractions_all_uc": 23,
+      "contractions_per_hour": 23.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1458",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1459",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1460",
+      "usable_uc_minutes": 55.0,
+      "n_contractions_usable": 20,
+      "n_contractions_all_uc": 20,
+      "contractions_per_hour": 20.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.0
+    },
+    {
+      "record_id": "1461",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1462",
+      "usable_uc_minutes": 38.5,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 21.5
+    },
+    {
+      "record_id": "1463",
+      "usable_uc_minutes": 27.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 32.5
+    },
+    {
+      "record_id": "1464",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1465",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1466",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1467",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1468",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1469",
+      "usable_uc_minutes": 50.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.5
+    },
+    {
+      "record_id": "1470",
+      "usable_uc_minutes": 53.0,
+      "n_contractions_usable": 24,
+      "n_contractions_all_uc": 24,
+      "contractions_per_hour": 24.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.0
+    },
+    {
+      "record_id": "1471",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1472",
+      "usable_uc_minutes": 52.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.0
+    },
+    {
+      "record_id": "1473",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 24,
+      "n_contractions_all_uc": 24,
+      "contractions_per_hour": 24.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1474",
+      "usable_uc_minutes": 36.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 23.5
+    },
+    {
+      "record_id": "1475",
+      "usable_uc_minutes": 46.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 14.0
+    },
+    {
+      "record_id": "1476",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 3,
+      "n_contractions_all_uc": 3,
+      "contractions_per_hour": 3.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1477",
+      "usable_uc_minutes": 13.5,
+      "n_contractions_usable": 1,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 1.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 46.5
+    },
+    {
+      "record_id": "1478",
+      "usable_uc_minutes": 30.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 30.0
+    },
+    {
+      "record_id": "1479",
+      "usable_uc_minutes": 39.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 21.0
+    },
+    {
+      "record_id": "1480",
+      "usable_uc_minutes": 50.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.0
+    },
+    {
+      "record_id": "1481",
+      "usable_uc_minutes": 23.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 36.5
+    },
+    {
+      "record_id": "1482",
+      "usable_uc_minutes": 16.5,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 43.5
+    },
+    {
+      "record_id": "1483",
+      "usable_uc_minutes": 36.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 24.0
+    },
+    {
+      "record_id": "1484",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1485",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1486",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1487",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1488",
+      "usable_uc_minutes": 42.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.5
+    },
+    {
+      "record_id": "1489",
+      "usable_uc_minutes": 49.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.5
+    },
+    {
+      "record_id": "1490",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1491",
+      "usable_uc_minutes": 49.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.0
+    },
+    {
+      "record_id": "1492",
+      "usable_uc_minutes": 51.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.0
+    },
+    {
+      "record_id": "1493",
+      "usable_uc_minutes": 31.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 28.5
+    },
+    {
+      "record_id": "1494",
+      "usable_uc_minutes": 45.5,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 14.5
+    },
+    {
+      "record_id": "1495",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1496",
+      "usable_uc_minutes": 44.5,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.5
+    },
+    {
+      "record_id": "1497",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1498",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "1499",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1500",
+      "usable_uc_minutes": 53.5,
+      "n_contractions_usable": 20,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 20.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "1501",
+      "usable_uc_minutes": 46.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 14.0
+    },
+    {
+      "record_id": "1502",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "1503",
+      "usable_uc_minutes": 45.5,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 9,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 14.5
+    },
+    {
+      "record_id": "1504",
+      "usable_uc_minutes": 50.0,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.0
+    },
+    {
+      "record_id": "1505",
+      "usable_uc_minutes": 52.5,
+      "n_contractions_usable": 2,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 2.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 7.5
+    },
+    {
+      "record_id": "1506",
+      "usable_uc_minutes": 51.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 8.5
+    },
+    {
+      "record_id": "2001",
+      "usable_uc_minutes": 43.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 16.5
+    },
+    {
+      "record_id": "2002",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2003",
+      "usable_uc_minutes": 11.0,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 49.0
+    },
+    {
+      "record_id": "2004",
+      "usable_uc_minutes": 45.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 14.5
+    },
+    {
+      "record_id": "2005",
+      "usable_uc_minutes": 50.5,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.5
+    },
+    {
+      "record_id": "2006",
+      "usable_uc_minutes": 47.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 12,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 13.0
+    },
+    {
+      "record_id": "2007",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2008",
+      "usable_uc_minutes": 54.0,
+      "n_contractions_usable": 4,
+      "n_contractions_all_uc": 4,
+      "contractions_per_hour": 4.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.0
+    },
+    {
+      "record_id": "2009",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 16,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2010",
+      "usable_uc_minutes": 47.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.5
+    },
+    {
+      "record_id": "2011",
+      "usable_uc_minutes": 53.5,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 2,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 6.5
+    },
+    {
+      "record_id": "2012",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2013",
+      "usable_uc_minutes": 35.5,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 24.5
+    },
+    {
+      "record_id": "2014",
+      "usable_uc_minutes": 55.0,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 14.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.0
+    },
+    {
+      "record_id": "2015",
+      "usable_uc_minutes": 49.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.5
+    },
+    {
+      "record_id": "2016",
+      "usable_uc_minutes": 48.5,
+      "n_contractions_usable": 10,
+      "n_contractions_all_uc": 10,
+      "contractions_per_hour": 10.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 11.5
+    },
+    {
+      "record_id": "2017",
+      "usable_uc_minutes": 54.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.5
+    },
+    {
+      "record_id": "2018",
+      "usable_uc_minutes": 48.0,
+      "n_contractions_usable": 9,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 9.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 12.0
+    },
+    {
+      "record_id": "2019",
+      "usable_uc_minutes": 42.5,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 17.5
+    },
+    {
+      "record_id": "2020",
+      "usable_uc_minutes": 44.5,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 15.5
+    },
+    {
+      "record_id": "2021",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 17,
+      "n_contractions_all_uc": 17,
+      "contractions_per_hour": 17.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2022",
+      "usable_uc_minutes": 40.5,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 6,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 19.5
+    },
+    {
+      "record_id": "2023",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 5,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 5.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2024",
+      "usable_uc_minutes": 55.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.0
+    },
+    {
+      "record_id": "2025",
+      "usable_uc_minutes": 37.5,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 22.5
+    },
+    {
+      "record_id": "2026",
+      "usable_uc_minutes": 55.0,
+      "n_contractions_usable": 15,
+      "n_contractions_all_uc": 15,
+      "contractions_per_hour": 15.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.0
+    },
+    {
+      "record_id": "2027",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2028",
+      "usable_uc_minutes": 38.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 22.0
+    },
+    {
+      "record_id": "2029",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 23,
+      "n_contractions_all_uc": 23,
+      "contractions_per_hour": 23.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2030",
+      "usable_uc_minutes": 34.5,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 5,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 25.5
+    },
+    {
+      "record_id": "2031",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2032",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2033",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 7,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 7.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2034",
+      "usable_uc_minutes": 49.5,
+      "n_contractions_usable": 16,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 16.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 10.5
+    },
+    {
+      "record_id": "2035",
+      "usable_uc_minutes": 50.5,
+      "n_contractions_usable": 1,
+      "n_contractions_all_uc": 1,
+      "contractions_per_hour": 1.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.5
+    },
+    {
+      "record_id": "2036",
+      "usable_uc_minutes": 50.5,
+      "n_contractions_usable": 11,
+      "n_contractions_all_uc": 11,
+      "contractions_per_hour": 11.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 9.5
+    },
+    {
+      "record_id": "2037",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2038",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 21,
+      "n_contractions_all_uc": 21,
+      "contractions_per_hour": 21.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2039",
+      "usable_uc_minutes": 50.3625,
+      "n_contractions_usable": 14,
+      "n_contractions_all_uc": 14,
+      "contractions_per_hour": 16.679076693968728,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2040",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 19,
+      "n_contractions_all_uc": 19,
+      "contractions_per_hour": 19.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2041",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2042",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 18,
+      "n_contractions_all_uc": 18,
+      "contractions_per_hour": 18.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2043",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 8,
+      "n_contractions_all_uc": 8,
+      "contractions_per_hour": 8.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2044",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2045",
+      "usable_uc_minutes": 60.0,
+      "n_contractions_usable": 13,
+      "n_contractions_all_uc": 13,
+      "contractions_per_hour": 13.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 0.0
+    },
+    {
+      "record_id": "2046",
+      "usable_uc_minutes": 55.0,
+      "n_contractions_usable": 6,
+      "n_contractions_all_uc": 7,
+      "contractions_per_hour": 6.0,
+      "uc_nonfinite": 0,
+      "uc_flat_or_unusable_minutes": 5.0
+    }
+  ]
+}

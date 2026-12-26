@@ -1,6 +1,6 @@
 """Clear examples of the FIGO 2015 reference labels."""
 
-from ctg.figo import figo_category
+from ctg.figo import figo_category, figo_category_reference2
 
 
 def test_normal_baseline_variability_and_no_concerning_decelerations() -> None:
@@ -49,6 +49,78 @@ def test_pathological_repetitive_late_decelerations_spanning_more_than_30_minute
             late_or_prolonged_span_minutes=40,
         )
         == "pathological"
+    )
+
+
+def test_reference2_normal_allows_nonrepetitive_decelerations() -> None:
+    assert (
+        figo_category_reference2(
+            baseline_bpm=140,
+            variability_bpm=10,
+            n_variable=3,
+            repetitive_concerning=False,
+            repetitive_late_or_prolonged=False,
+        )
+        == "normal"
+    )
+
+
+def test_reference2_undetermined_only_when_repetition_cannot_be_judged() -> None:
+    assert (
+        figo_category_reference2(
+            baseline_bpm=140,
+            variability_bpm=10,
+            n_late=2,
+            repetitive_concerning=None,
+            repetitive_late_or_prolonged=None,
+            late_or_prolonged_span_minutes=40,
+        )
+        == "undetermined"
+    )
+    assert (
+        figo_category_reference2(
+            baseline_bpm=90,
+            variability_bpm=10,
+            n_late=2,
+            repetitive_concerning=None,
+            repetitive_late_or_prolonged=None,
+        )
+        == "pathological"
+    )
+    assert (
+        figo_category_reference2(
+            baseline_bpm=140,
+            variability_bpm=10,
+            repetitive_concerning=None,
+            repetitive_late_or_prolonged=None,
+        )
+        == "normal"
+    )
+
+
+def test_reference2_uses_20_minutes_when_variability_is_reduced() -> None:
+    assert (
+        figo_category_reference2(
+            baseline_bpm=140,
+            variability_bpm=4,
+            reduced_variability_minutes=10,
+            n_late=4,
+            repetitive_concerning=True,
+            repetitive_late_or_prolonged=True,
+            late_or_prolonged_span_minutes=21,
+        )
+        == "pathological"
+    )
+    assert (
+        figo_category_reference2(
+            baseline_bpm=140,
+            variability_bpm=12,
+            n_late=4,
+            repetitive_concerning=True,
+            repetitive_late_or_prolonged=True,
+            late_or_prolonged_span_minutes=21,
+        )
+        == "suspicious"
     )
 
 

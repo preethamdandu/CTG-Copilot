@@ -32,6 +32,7 @@ from __future__ import annotations
 from typing import Literal
 
 Category = Literal["normal", "suspicious", "pathological"]
+CategoryReference2 = Literal["normal", "suspicious", "pathological", "undetermined"]
 
 
 def figo_category(
@@ -85,5 +86,55 @@ def figo_category(
     moderate_variability = 5.0 <= variability_bpm <= 25.0
     no_concerning_decels = n_late == 0 and n_variable == 0 and n_prolonged == 0
     if reassuring_baseline and moderate_variability and no_concerning_decels:
+        return "normal"
+    return "suspicious"
+
+
+def figo_category_reference2(
+    baseline_bpm: float,
+    variability_bpm: float,
+    reduced_variability_minutes: float = 0.0,
+    increased_variability_minutes: float = 0.0,
+    n_late: int = 0,
+    n_variable: int = 0,
+    n_prolonged: int = 0,
+    repetitive_concerning: bool | None = False,
+    repetitive_late_or_prolonged: bool | None = False,
+    late_or_prolonged_span_minutes: float = 0.0,
+    longest_decel_minutes: float = 0.0,
+) -> CategoryReference2:
+    """Reference-2 label. ``None`` means repetition could not be judged.
+
+    Non-repetition pathological rules still apply. Undetermined is used only
+    when the category depends on repetition and repetition cannot be judged.
+    A trace with no late, variable, or prolonged decelerations does not
+    depend on repetition.
+    """
+    reduced_variability = variability_bpm < 5.0 or reduced_variability_minutes > 0.0
+    span_limit = 20.0 if reduced_variability else 30.0
+    certain_pathological = (
+        baseline_bpm < 100.0
+        or reduced_variability_minutes > 50.0
+        or increased_variability_minutes > 30.0
+        or longest_decel_minutes > 5.0
+    )
+    if certain_pathological:
+        return "pathological"
+    repetition_pathological = (
+        repetitive_late_or_prolonged is True
+        and late_or_prolonged_span_minutes > span_limit
+        and (n_late + n_prolonged) > 0
+    )
+    if repetition_pathological:
+        return "pathological"
+    concerning = n_late > 0 or n_variable > 0 or n_prolonged > 0
+    if concerning and (
+        repetitive_concerning is None or repetitive_late_or_prolonged is None
+    ):
+        return "undetermined"
+    reassuring_baseline = 110.0 <= baseline_bpm <= 160.0
+    moderate_variability = 5.0 <= variability_bpm <= 25.0
+    no_repetitive_decelerations = (not concerning) or repetitive_concerning is False
+    if reassuring_baseline and moderate_variability and no_repetitive_decelerations:
         return "normal"
     return "suspicious"

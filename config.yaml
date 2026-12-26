@@ -9,6 +9,15 @@ data:
   records_parquet: data/processed/records.parquet
   features_parquet: data/processed/features.parquet
 
+reference:
+  # reference-2 limits. reference-1 does not read these.
+  repetitive_share: 0.5
+  match_after_contraction_seconds: 30
+  min_usable_uc_minutes: 30
+  min_contractions: 5
+  flat_uc_seconds: 300
+  flat_uc_range: 5
+
 preprocess:
   window_minutes: 10
   max_gap_seconds: 15
