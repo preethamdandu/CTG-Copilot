@@ -128,3 +128,5 @@ def test_checkpoint_row_saves_interpretation_fields() -> None:
     assert row["pattern_interpretation"] == assessment.pattern_interpretation
     assert row["likely_pathophysiology"] == assessment.likely_pathophysiology
     assert row["uncertainty_notes"] == assessment.uncertainty_notes
+    assert row["prompt_version"] == "v3"
+    assert row["input_version"] == "inputs-2"
