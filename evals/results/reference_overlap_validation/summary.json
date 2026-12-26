@@ -1,0 +1,199 @@
+{
+  "note": "Validation only. Model scores were not used. Overlap window extension is applied to each detected contraction on both sides.",
+  "pathological_repetitive_method": "count of late or prolonged decelerations greater than half the detected contractions; not overlap",
+  "label_counts": {
+    "reference_1": {
+      "normal": 18,
+      "suspicious": 513,
+      "pathological": 21
+    },
+    "overlap_extend_0s": {
+      "normal": 391,
+      "suspicious": 140,
+      "pathological": 21,
+      "changed_from_reference_1": 373
+    },
+    "overlap_extend_30s": {
+      "normal": 344,
+      "suspicious": 187,
+      "pathological": 21,
+      "changed_from_reference_1": 326
+    },
+    "overlap_extend_60s": {
+      "normal": 309,
+      "suspicious": 222,
+      "pathological": 21,
+      "changed_from_reference_1": 291
+    },
+    "count_based": {
+      "normal": 127,
+      "suspicious": 404,
+      "pathological": 21,
+      "changed_from_reference_1": 109
+    }
+  },
+  "change_sets": {
+    "both_methods": 109,
+    "overlap_only": 264,
+    "count_only": 0,
+    "neither": 179
+  },
+  "plots": [
+    {
+      "group": "both",
+      "record_id": "1020",
+      "plot": "both_1020.png",
+      "reference_1": "suspicious",
+      "overlap0": "normal",
+      "count": "normal",
+      "n_contractions": 18,
+      "n_concerning": 7,
+      "hits0": 6,
+      "hits30": 7,
+      "hits60": 7
+    },
+    {
+      "group": "both",
+      "record_id": "1030",
+      "plot": "both_1030.png",
+      "reference_1": "suspicious",
+      "overlap0": "normal",
+      "count": "normal",
+      "n_contractions": 16,
+      "n_concerning": 3,
+      "hits0": 1,
+      "hits30": 2,
+      "hits60": 2
+    },
+    {
+      "group": "both",
+      "record_id": "1051",
+      "plot": "both_1051.png",
+      "reference_1": "suspicious",
+      "overlap0": "normal",
+      "count": "normal",
+      "n_contractions": 14,
+      "n_concerning": 2,
+      "hits0": 1,
+      "hits30": 2,
+      "hits60": 2
+    },
+    {
+      "group": "both",
+      "record_id": "1054",
+      "plot": "both_1054.png",
+      "reference_1": "suspicious",
+      "overlap0": "normal",
+      "count": "normal",
+      "n_contractions": 18,
+      "n_concerning": 7,
+      "hits0": 3,
+      "hits30": 4,
+      "hits60": 4
+    },
+    {
+      "group": "overlap_only",
+      "record_id": "1001",
+      "plot": "overlap_only_1001.png",
+      "reference_1": "suspicious",
+      "overlap0": "normal",
+      "count": "suspicious",
+      "n_contractions": 16,
+      "n_concerning": 15,
+      "hits0": 8,
+      "hits30": 9,
+      "hits60": 10
+    },
+    {
+      "group": "overlap_only",
+      "record_id": "1002",
+      "plot": "overlap_only_1002.png",
+      "reference_1": "suspicious",
+      "overlap0": "normal",
+      "count": "suspicious",
+      "n_contractions": 10,
+      "n_concerning": 12,
+      "hits0": 0,
+      "hits30": 0,
+      "hits60": 0
+    },
+    {
+      "group": "overlap_only",
+      "record_id": "1003",
+      "plot": "overlap_only_1003.png",
+      "reference_1": "suspicious",
+      "overlap0": "normal",
+      "count": "suspicious",
+      "n_contractions": 13,
+      "n_concerning": 10,
+      "hits0": 4,
+      "hits30": 4,
+      "hits60": 4
+    },
+    {
+      "group": "overlap_only",
+      "record_id": "1004",
+      "plot": "overlap_only_1004.png",
+      "reference_1": "suspicious",
+      "overlap0": "normal",
+      "count": "suspicious",
+      "n_contractions": 10,
+      "n_concerning": 17,
+      "hits0": 3,
+      "hits30": 4,
+      "hits60": 4
+    },
+    {
+      "group": "neither",
+      "record_id": "1007",
+      "plot": "neither_1007.png",
+      "reference_1": "suspicious",
+      "overlap0": "suspicious",
+      "count": "suspicious",
+      "n_contractions": 12,
+      "n_concerning": 12,
+      "hits0": 7,
+      "hits30": 7,
+      "hits60": 7
+    },
+    {
+      "group": "neither",
+      "record_id": "1008",
+      "plot": "neither_1008.png",
+      "reference_1": "suspicious",
+      "overlap0": "suspicious",
+      "count": "suspicious",
+      "n_contractions": 13,
+      "n_concerning": 19,
+      "hits0": 7,
+      "hits30": 10,
+      "hits60": 10
+    },
+    {
+      "group": "neither",
+      "record_id": "1009",
+      "plot": "neither_1009.png",
+      "reference_1": "suspicious",
+      "overlap0": "suspicious",
+      "count": "suspicious",
+      "n_contractions": 1,
+      "n_concerning": 5,
+      "hits0": 1,
+      "hits30": 1,
+      "hits60": 1
+    },
+    {
+      "group": "neither",
+      "record_id": "1011",
+      "plot": "neither_1011.png",
+      "reference_1": "suspicious",
+      "overlap0": "suspicious",
+      "count": "suspicious",
+      "n_contractions": 13,
+      "n_concerning": 20,
+      "hits0": 9,
+      "hits30": 12,
+      "hits60": 12
+    }
+  ]
+}
