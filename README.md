@@ -55,6 +55,8 @@ Before a tool result is shown to the model, outcome fields are removed: umbilica
 
 CTU-UHB: Chudáček et al., *Open access intrapartum CTG database*, BMC Pregnancy and Childbirth, 2014. 552 records, fetal heart rate and uterine contraction sampled at 4 Hz.
 
+Expert annotations for those records are in `ExpertAnnCTU-UHB-CTG_20150203.csv`, from [Jiri Spilka's data page](https://people.ciirc.cvut.cz/~spilkjir/data.html). The file is stored under `data/raw/` and is git-ignored. The annotations are free to use for non-commercial purposes. Any publication that uses them must cite: L. Hruban, J. Spilka, V. Chudáček, P. Janků, et al., Agreement on intrapartum cardiotocogram recordings between expert obstetricians, *Journal of Evaluation in Clinical Practice*, 21(4):694-702, 2015. Steps 1 to 3 are FIGO classes: 1 normal, 2 suspicious, 3 pathological, -1 uninterpretable. Step 1 is the 30-minute window beginning at most one hour before the end of the first stage. Step 2 is the 30-minute window beginning at most 30 minutes before the end of the first stage. Step 3 is the second-stage signal when at least 5 minutes are available.
+
 ## Milestone 1
 
 Header fields are parsed into `data/processed/records.parquet`. The FIGO 2015 reference label is computed on up to 60 minutes of usable signal and counted in `evals/results/figo_reference_counts.json`.
