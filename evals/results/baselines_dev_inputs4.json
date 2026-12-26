@@ -1,0 +1,86 @@
+{
+  "n_eligible_dev": 125,
+  "majority_class": "suspicious",
+  "majority": {
+    "majority_balanced_accuracy": 0.3333333333333333,
+    "majority_balanced_accuracy_ci95": [
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    "majority_quadratic_weighted_kappa": 0.0,
+    "majority_confusion": [
+      [
+        0,
+        47,
+        0
+      ],
+      [
+        0,
+        58,
+        0
+      ],
+      [
+        0,
+        20,
+        0
+      ]
+    ],
+    "majority_recall": {
+      "normal": 0.0,
+      "suspicious": 1.0,
+      "pathological": 0.0
+    },
+    "majority_precision": {
+      "normal": 0.0,
+      "suspicious": 0.464,
+      "pathological": 0.0
+    },
+    "majority_pathological_recall": 0.0,
+    "majority_pathological_false_alarm_rate": 0.0
+  },
+  "reference2_undetermined": 11,
+  "reference2_scored": 114,
+  "reference2": {
+    "reference2_balanced_accuracy": 0.40301003344481606,
+    "reference2_balanced_accuracy_ci95": [
+      0.3660119292472234,
+      0.4444444444444444
+    ],
+    "reference2_quadratic_weighted_kappa": 0.3441720860430214,
+    "reference2_confusion": [
+      [
+        45,
+        1,
+        0
+      ],
+      [
+        39,
+        12,
+        1
+      ],
+      [
+        4,
+        12,
+        0
+      ]
+    ],
+    "reference2_recall": {
+      "normal": 0.9782608695652174,
+      "suspicious": 0.23076923076923078,
+      "pathological": 0.0
+    },
+    "reference2_precision": {
+      "normal": 0.5113636363636364,
+      "suspicious": 0.48,
+      "pathological": 0.0
+    },
+    "reference2_pathological_recall": 0.0,
+    "reference2_pathological_false_alarm_rate": 0.01020408163265306
+  },
+  "reference2_counts": {
+    "normal": 88,
+    "suspicious": 25,
+    "undetermined": 11,
+    "pathological": 1
+  }
+}
