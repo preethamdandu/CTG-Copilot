@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-26",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "logging": {
+    "already_logged_for_new_runs": true,
+    "fields": [
+      "latency_ms",
+      "model_latency_ms",
+      "tool_latency_ms",
+      "retry_wait_ms",
+      "model_calls",
+      "call_latency_ms"
+    ],
+    "code": [
+      "agent/run.py",
+      "evals/run_evals.py"
+    ]
+  },
+  "runs": {
+    "v1_core": {
+      "source": "evals/results/checkpoint_v1_nvidia-nemotron-3.5-super-vl-120b-a12b.jsonl",
+      "n_cases": 170,
+      "n_schema_valid": 170,
+      "latency_breakdown_logged": false,
+      "latency_ms": {
+        "n": 170,
+        "mean_ms": 122325.98823529412,
+        "p50_ms": 112200.0,
+        "p95_ms": 213593.04999999996,
+        "sum_ms": 20795418.0
+      },
+      "note": "This saved checkpoint stores only total latency_ms. Model time, retry waiting, and tool time were not logged for this run."
+    },
+    "v2_core": {
+      "source": "evals/results/checkpoint_v2_nvidia-nemotron-3.5-super-vl-120b-a12b.jsonl",
+      "n_cases": 170,
+      "n_schema_valid": 170,
+      "latency_breakdown_logged": false,
+      "latency_ms": {
+        "n": 170,
+        "mean_ms": 80286.52352941176,
+        "p50_ms": 77637.5,
+        "p95_ms": 142049.94999999998,
+        "sum_ms": 13648709.0
+      },
+      "note": "This saved checkpoint stores only total latency_ms. Model time, retry waiting, and tool time were not logged for this run."
+    },
+    "v3_records": {
+      "source": "evals/results/checkpoint_v3_nvidia-nemotron-3.5-super-vl-120b-a12b.jsonl",
+      "n_cases": 150,
+      "n_schema_valid": 150,
+      "latency_breakdown_logged": true,
+      "latency_ms": {
+        "n": 150,
+        "mean_ms": 87239.64666666667,
+        "p50_ms": 79052.0,
+        "p95_ms": 159465.19999999987,
+        "sum_ms": 13085947.0
+      },
+      "model_latency_ms": {
+        "n": 150,
+        "mean_ms": 85838.52666666667,
+        "p50_ms": 77648.0,
+        "p95_ms": 158068.04999999987,
+        "sum_ms": 12875779.0
+      },
+      "tool_latency_ms": {
+        "n": 150,
+        "mean_ms": 146.72666666666666,
+        "p50_ms": 143.5,
+        "p95_ms": 193.54999999999998,
+        "sum_ms": 22009.0
+      },
+      "retry_wait_ms": {
+        "n": 150,
+        "mean_ms": 6166.666666666667,
+        "p50_ms": 0.0,
+        "p95_ms": 61000.0,
+        "sum_ms": 925000.0
+      },
+      "note": "model_latency_ms is wall time spent in provider calls and includes retry waiting that happened inside those calls. retry_wait_ms is the separately logged wait. tool_latency_ms is MCP tool time. These three fields are not added together, because retry waiting is already inside model_latency_ms."
+    },
+    "v3_adversarial": {
+      "source": "evals/results/checkpoint_v3_adversarial_nvidia-nemotron-3.5-super-vl-120b-a12b.jsonl",
+      "n_cases": 20,
+      "n_schema_valid": 20,
+      "latency_breakdown_logged": true,
+      "latency_ms": {
+        "n": 20,
+        "mean_ms": 92694.7,
+        "p50_ms": 93904.0,
+        "p95_ms": 128420.55000000002,
+        "sum_ms": 1853894.0
+      },
+      "model_latency_ms": {
+        "n": 20,
+        "mean_ms": 92477.0,
+        "p50_ms": 93712.0,
+        "p95_ms": 128175.70000000001,
+        "sum_ms": 1849540.0
+      },
+      "tool_latency_ms": {
+        "n": 20,
+        "mean_ms": 148.9,
+        "p50_ms": 140.0,
+        "p95_ms": 193.25,
+        "sum_ms": 2978.0
+      },
+      "retry_wait_ms": {
+        "n": 20,
+        "mean_ms": 0.0,
+        "p50_ms": 0.0,
+        "p95_ms": 0.0,
+        "sum_ms": 0.0
+      },
+      "note": "model_latency_ms is wall time spent in provider calls and includes retry waiting that happened inside those calls. retry_wait_ms is the separately logged wait. tool_latency_ms is MCP tool time. These three fields are not added together, because retry waiting is already inside model_latency_ms."
+    },
+    "live_v2_pathological": {
+      "source": "evals/results/live_v2_pathological_nvidia-nemotron-3.5-super-vl-120b-a12b.json",
+      "n_cases": 21,
+      "n_schema_valid": 21,
+      "latency_breakdown_logged": true,
+      "latency_ms": {
+        "n": 21,
+        "mean_ms": 84371.61904761905,
+        "p50_ms": 76912.0,
+        "p95_ms": 146127.0,
+        "sum_ms": 1771804.0
+      },
+      "model_latency_ms": {
+        "n": 21,
+        "mean_ms": 83061.23809523809,
+        "p50_ms": 75632.0,
+        "p95_ms": 144866.0,
+        "sum_ms": 1744286.0
+      },
+      "tool_latency_ms": {
+        "n": 21,
+        "mean_ms": 148.71428571428572,
+        "p50_ms": 144.0,
+        "p95_ms": 187.0,
+        "sum_ms": 3123.0
+      },
+      "retry_wait_ms": {
+        "n": 21,
+        "mean_ms": 0.0,
+        "p50_ms": 0.0,
+        "p95_ms": 0.0,
+        "sum_ms": 0.0
+      },
+      "note": "model_latency_ms is wall time spent in provider calls and includes retry waiting that happened inside those calls. retry_wait_ms is the separately logged wait. tool_latency_ms is MCP tool time. These three fields are not added together, because retry waiting is already inside model_latency_ms."
+    }
+  }
+}
