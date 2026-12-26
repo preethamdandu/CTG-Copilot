@@ -59,3 +59,26 @@ def test_inputs3_payload_stays_on_the_end_of_recording_window() -> None:
     # The two windows are allowed to differ. The old path must still run.
     assert old["feature_window_minutes"] == 10
     assert new["feature_window_minutes"] == 10
+
+
+def test_inputs4_short_window_ends_at_pos_ii_st() -> None:
+    from ctg.features import baseline_fhr, compute_features
+    from ctg.preprocess import fill_short_gaps
+    from ctg.window import stage_two_end_sample
+
+    record = load_record(repo_root() / load_config()["data"]["raw_dir"] / "1004")
+    end = stage_two_end_sample(record.metadata, int(record.fhr.size))
+    filled = fill_short_gaps(record.fhr, fs=record.fs)
+    width = int(round(10 * 60 * record.fs))
+    expected = baseline_fhr(filled[end - width : end])
+    features = compute_features(
+        record.fhr,
+        record.uc,
+        record.fs,
+        end=end,
+        fixed_end=True,
+        prolonged_seconds=PROLONGED_SECONDS_INPUTS4,
+    )
+    assert features.baseline_bpm == expected
+    first = baseline_fhr(filled[:width])
+    assert features.baseline_bpm != first
