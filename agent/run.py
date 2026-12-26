@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from agent.case_ids import CaseIdTools, public_case_id
 from agent.citations import guard_citations, retrieved_ids_from_tool
 from agent.mcp_tools import open_mcp_tools
 from agent.providers import ProviderError, build_complete, require_provider_key
@@ -222,8 +223,10 @@ async def assess_record_with_guard(
     timeout_s = float(agent["timeout_seconds"])
     max_calls = int(agent["max_tool_calls"])
     started = time.monotonic()
+    case_id = public_case_id(record_id)
 
     async def run_with(client: Any) -> tuple[Assessment, list[str]]:
+        client = CaseIdTools(client, record_id, case_id)
         caller = (
             complete
             if complete is not None
@@ -234,7 +237,7 @@ async def assess_record_with_guard(
             {
                 "role": "user",
                 "content": (
-                    f"Assess CTU-UHB record {record_id}. "
+                    f"Assess case {case_id}. "
                     "Call the tools, then return the assessment JSON."
                 ),
             }
@@ -286,7 +289,7 @@ async def assess_record_with_guard(
                 try:
                     if not text:
                         raise AgentError("model output was empty")
-                    draft = parse_draft(text, record_id)
+                    draft = parse_draft(text, case_id)
                     if first_attempt_schema_valid is None:
                         first_attempt_schema_valid = True
                     break

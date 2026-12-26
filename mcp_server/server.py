@@ -136,7 +136,7 @@ def get_record(record_id: str) -> dict[str, Any]:
     """Return header metadata and a downsampled FHR and UC trace.
 
     The trace keeps every 4th sample, so 4 Hz becomes 1 Hz. Missing FHR
-    samples are null. ``record_id`` is a 4-digit CTU-UHB id such as 1001.
+    samples are null. ``record_id`` is the case id for this assessment.
     """
 
     def run() -> dict[str, Any]:

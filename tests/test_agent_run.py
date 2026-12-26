@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 
+from agent.case_ids import public_case_id
 from agent.mcp_tools import sanitize_tool_result
 from agent.run import AgentError, ModelTurn, assess_record, cost_usd, parse_draft
 from ctg import DISCLAIMER
@@ -138,7 +139,7 @@ def test_loop_returns_a_valid_assessment_and_drops_a_fake_citation() -> None:
                     "type": "tool_use",
                     "id": "t1",
                     "name": "compute_features",
-                    "input": {"record_id": "1001"},
+                    "input": {"record_id": public_case_id("1001")},
                 }
             ],
             stop_reason="tool_use",
@@ -191,7 +192,7 @@ def test_seventh_tool_call_is_refused() -> None:
                         "type": "tool_use",
                         "id": f"t{remaining['n']}",
                         "name": "compute_features",
-                        "input": {"record_id": "1001"},
+                        "input": {"record_id": public_case_id("1001")},
                     }
                 ],
                 stop_reason="tool_use",
