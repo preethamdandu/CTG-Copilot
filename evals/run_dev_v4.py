@@ -14,10 +14,16 @@ from agent.run import assess_record_with_guard, load_dotenv
 from ctg.annotations import annotation_path, consensus_table, load_annotations
 from ctg.config import load_config, repo_root
 from evals.human_benchmark import eligible_dev_ids
-from evals.payload_guard import GuardedTools, PayloadLeak, preflight_record
+from evals.payload_guard import PayloadLeak, format_failure, preflight_record, unwrap_exception
 from evals.run_evals import INPUT_VERSION, _row_from_assessment, refuse_locked_test_ids
 
 PROMPT_VERSION = "v4"
+MAX_CONSECUTIVE_FAILURES = 3
+
+
+def consecutive_failure_limit_reached(n_failures: int) -> bool:
+    """True when the run must stop after repeated failures."""
+    return n_failures >= MAX_CONSECUTIVE_FAILURES
 
 
 def _consensus() -> dict[str, str]:
@@ -57,11 +63,11 @@ async def _assess(record_id: str, consensus: str) -> dict[str, Any]:
     case_id = public_case_id(record_id)
     preflight_record(record_id, case_id)
     async with open_mcp_tools() as client:
-        guarded = GuardedTools(client, record_id, case_id)
         assessment, dropped = await assess_record_with_guard(
             record_id,
-            tools_client=guarded,
+            tools_client=client,
             prompt_version=PROMPT_VERSION,
+            payload_guard=True,
         )
     if assessment.meta.model_payload is not None:
         from evals.payload_guard import check_payload
@@ -82,16 +88,20 @@ async def _assess(record_id: str, consensus: str) -> dict[str, Any]:
     return row
 
 
-async def run() -> Path:
+async def run(limit: int | None = None) -> Path:
     load_dotenv()
     labels = _consensus()
     record_ids = list(labels)
+    if limit is not None:
+        record_ids = record_ids[:limit]
+        labels = {record_id: labels[record_id] for record_id in record_ids}
     refuse_locked_test_ids(
         [{"record_id": record_id, "case_id": public_case_id(record_id)} for record_id in record_ids],
         unlock_test=False,
     )
     checkpoint = _checkpoint_path()
     rows = _load_checkpoint(checkpoint)
+    consecutive_failures = 0
     order = [public_case_id(record_id) for record_id in record_ids]
     for record_id in record_ids:
         case_id = public_case_id(record_id)
@@ -101,7 +111,10 @@ async def run() -> Path:
             row = await _assess(record_id, labels[record_id])
         except PayloadLeak:
             raise
-        except Exception as exc:  # noqa: BLE001 - failed cases are saved
+        except Exception as exc:  # noqa: BLE001 - failed cases are saved with the real error
+            inner = unwrap_exception(exc)
+            detail = format_failure(exc)
+            print(detail, flush=True)
             row = {
                 "case_id": case_id,
                 "kind": "record",
@@ -110,18 +123,28 @@ async def run() -> Path:
                 "consensus_step2": labels[record_id],
                 "public_case_id": case_id,
                 "schema_valid": False,
-                "error": str(exc),
+                "error_type": type(inner).__name__,
+                "error": str(inner),
+                "error_traceback": detail,
                 "prompt_version": PROMPT_VERSION,
                 "input_version": INPUT_VERSION,
             }
+            consecutive_failures += 1
+        else:
+            consecutive_failures = 0
         rows[case_id] = row
         _write_checkpoint(checkpoint, rows, order)
         print(f"saved {len(rows)}/{len(record_ids)} {case_id}", flush=True)
+        if consecutive_failure_limit_reached(consecutive_failures):
+            raise RuntimeError(
+                f"stopping after {consecutive_failures} failures in a row: {row.get('error_type')}: {row.get('error')}"
+            )
+    suffix = "" if limit is None else f"_limit{limit}"
     out = (
         repo_root()
         / "evals"
         / "results"
-        / f"{date.today().isoformat()}_v4_inputs4_dev_nvidia-nemotron-3.5-super-vl-120b-a12b.json"
+        / f"{date.today().isoformat()}_v4_inputs4_dev{suffix}_nvidia-nemotron-3.5-super-vl-120b-a12b.json"
     )
     if out.exists():
         raise FileExistsError(f"refusing to overwrite {out}")
@@ -136,7 +159,12 @@ async def run() -> Path:
 
 
 def main() -> None:
-    path = asyncio.run(run())
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run prompt v4 on eligible development records.")
+    parser.add_argument("--limit", type=int, default=None)
+    args = parser.parse_args()
+    path = asyncio.run(run(limit=args.limit))
     print(path)
 
 

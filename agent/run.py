@@ -211,6 +211,7 @@ async def assess_record_with_guard(
     complete: CompleteFn | None = None,
     tools_client: Any | None = None,
     prompt_version: str | None = None,
+    payload_guard: bool = False,
 ) -> tuple[Assessment, list[str]]:
     """Same as ``assess_record``, and also return the citation ids the guard dropped."""
     if complete is None:
@@ -227,6 +228,12 @@ async def assess_record_with_guard(
 
     async def run_with(client: Any) -> tuple[Assessment, list[str]]:
         client = CaseIdTools(client, record_id, case_id)
+        if payload_guard:
+            from evals.payload_guard import GuardedTools
+
+            # Check the model-facing payload. The guard sits outside CaseIdTools
+            # so it sees the case id, not the internal record id.
+            client = GuardedTools(client, record_id, case_id)
         caller = (
             complete
             if complete is not None

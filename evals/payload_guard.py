@@ -67,6 +67,40 @@ def _walk_keys(value: Any, keys: set[str]) -> None:
             _walk_keys(item, keys)
 
 
+_SECRET_MARKERS = ("NVIDIA_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY", "Bearer ")
+
+
+def unwrap_exception(exc: BaseException) -> BaseException:
+    """Return the innermost exception inside TaskGroup or ExceptionGroup wrappers."""
+    current: BaseException = exc
+    seen: set[int] = set()
+    while id(current) not in seen:
+        seen.add(id(current))
+        if isinstance(current, BaseExceptionGroup) and current.exceptions:
+            current = current.exceptions[0]
+            continue
+        cause = current.__cause__ or current.__context__
+        if cause is not None and cause is not current:
+            current = cause
+            continue
+        break
+    return current
+
+
+def format_failure(exc: BaseException) -> str:
+    """Return the real error type, message, and traceback, without API keys."""
+    import traceback
+
+    inner = unwrap_exception(exc)
+    text = "".join(traceback.format_exception(type(inner), inner, inner.__traceback__))
+    if not inner.__traceback__:
+        text = f"{type(inner).__name__}: {inner}"
+    for marker in _SECRET_MARKERS:
+        if marker in text:
+            text = text.replace(marker, "[redacted]")
+    return text.strip()
+
+
 def check_payload(payload: Any, *, record_id: str, case_id: str) -> None:
     """Raise if ``payload`` contains a blocked field or a real record id."""
     keys: set[str] = set()
