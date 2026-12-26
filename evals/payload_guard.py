@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import json
 import re
+from functools import lru_cache
 from typing import Any
 
 from agent.mcp_tools import sanitize_tool_result
+from ctg.config import load_config, repo_root
+from ctg.download import local_record_ids
 from mcp_server.server import compute_features, get_record, predict_risk
 
 BLOCKED_KEYS = frozenset(
@@ -49,25 +52,28 @@ BLOCKED_KEYS = frozenset(
         "fired_rule",
     }
 )
-_RECORD_ID = re.compile(r"\b\d{4}\b")
+_ID_FIELDS = frozenset({"record_id", "case_id", "id"})
+_TOOL_CALL_ID = re.compile(
+    r"^(?:call-)?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    r"|^call-[0-9A-Za-z_-]+$"
+)
+_HASH_TOKEN = re.compile(r"^(?:case-)?[0-9a-fA-F]{8,}$")
+_SECRET_MARKERS = ("NVIDIA_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY", "Bearer ")
 
 
 class PayloadLeak(RuntimeError):
     """The model payload contained a blocked field or a real record id."""
 
-
-def _walk_keys(value: Any, keys: set[str]) -> None:
-    if isinstance(value, dict):
-        for key, item in value.items():
-            keys.add(str(key))
-            _walk_keys(item, keys)
-        return
-    if isinstance(value, list):
-        for item in value:
-            _walk_keys(item, keys)
+    def __init__(self, message: str, matches: list[dict[str, Any]] | None = None) -> None:
+        super().__init__(message)
+        self.matches = matches or []
 
 
-_SECRET_MARKERS = ("NVIDIA_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY", "Bearer ")
+@lru_cache(maxsize=1)
+def known_record_ids() -> frozenset[str]:
+    """Return the 552 CTU-UHB record ids."""
+    raw = repo_root() / load_config()["data"]["raw_dir"]
+    return frozenset(local_record_ids(raw))
 
 
 def unwrap_exception(exc: BaseException) -> BaseException:
@@ -95,28 +101,229 @@ def format_failure(exc: BaseException) -> str:
     text = "".join(traceback.format_exception(type(inner), inner, inner.__traceback__))
     if not inner.__traceback__:
         text = f"{type(inner).__name__}: {inner}"
+    matches = getattr(inner, "matches", None)
+    if matches:
+        text = text.rstrip() + "\nmatches: " + json.dumps(matches, default=str)
     for marker in _SECRET_MARKERS:
         if marker in text:
             text = text.replace(marker, "[redacted]")
     return text.strip()
 
 
+def _window(text: str, start: int, end: int) -> str:
+    return text[max(0, start - 40) : min(len(text), end + 40)]
+
+
+def _token_around(text: str, start: int, end: int) -> str:
+    left = start
+    while left > 0 and (text[left - 1].isalnum() or text[left - 1] in "-_"):
+        left -= 1
+    right = end
+    while right < len(text) and (text[right].isalnum() or text[right] in "-_"):
+        right += 1
+    return text[left:right]
+
+
+def embedded_kind(text: str, start: int, end: int, path: str = "") -> str | None:
+    """Return why a digit span is not a standalone record id, if it is embedded."""
+    if path.endswith(".id") or path.endswith("tool_use_id"):
+        return "tool-call ID"
+    token = _token_around(text, start, end)
+    if _TOOL_CALL_ID.match(token) or token.startswith("call-"):
+        return "tool-call ID"
+    if token.startswith("case-") or (
+        _HASH_TOKEN.match(token) and any(char.isalpha() for char in token)
+    ):
+        return "hash"
+    if start >= 2 and text[start - 2 : start] == "\\u":
+        return "hash"
+    left = text[start - 1] if start else ""
+    right = text[end] if end < len(text) else ""
+    if left.isdigit() or right.isdigit():
+        number_left = start
+        while number_left > 0 and (text[number_left - 1].isdigit() or text[number_left - 1] == "."):
+            number_left -= 1
+        number_right = end
+        while number_right < len(text) and (
+            text[number_right].isdigit() or text[number_right] == "."
+        ):
+            number_right += 1
+        number = text[number_left:number_right]
+        if "." in number:
+            return "decimal"
+        return "longer number"
+    if (left == "." and start >= 2 and text[start - 2].isdigit()) or (
+        right == "." and end + 1 < len(text) and text[end + 1].isdigit()
+    ):
+        return "decimal"
+    return None
+
+
+def producer_for_path(path: str, payload: Any) -> str:
+    """Name who produced the field at ``path`` inside a model payload."""
+    lowered = path.lower()
+    if path.endswith(".id") or path.endswith("tool_use_id"):
+        return "tool-call ID"
+    if isinstance(payload, list) and payload and isinstance(payload[0], dict) and "role" in payload[0]:
+        message_match = re.match(r"\$\[(\d+)\]", path)
+        if message_match:
+            message = payload[int(message_match.group(1))]
+            role = message.get("role")
+            content = message.get("content")
+            if role == "user" and isinstance(content, str):
+                return "our prompt"
+            if role == "user":
+                return "tool result"
+            if role == "assistant":
+                block_match = re.search(r"content\[(\d+)\]", path)
+                if block_match and isinstance(content, list):
+                    block = content[int(block_match.group(1))]
+                    if isinstance(block, dict):
+                        kind = block.get("type")
+                        if kind == "reasoning":
+                            return "model reasoning"
+                        if kind == "text":
+                            return "model text"
+                        if kind == "tool_use" and path.endswith(".id"):
+                            return "tool-call ID"
+                return "model text"
+    if "error" in lowered:
+        return "tool result"
+    return "metadata"
+
+
+def _walk(value: Any, path: str = "$") -> list[tuple[str, Any]]:
+    found = [(path, value)]
+    if isinstance(value, dict):
+        for key, item in value.items():
+            found.extend(_walk(item, f"{path}.{key}"))
+        return found
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            found.extend(_walk(item, f"{path}[{index}]"))
+    return found
+
+
+def find_record_id_matches(
+    payload: Any,
+    *,
+    record_id: str,
+    case_id: str,
+    include_embedded: bool = False,
+) -> list[dict[str, Any]]:
+    """Return every match of ``record_id``, with path, producer, and a 40-character window."""
+    matches: list[dict[str, Any]] = []
+    known = known_record_ids()
+    for path, value in _walk(payload):
+        key = path.rsplit(".", 1)[-1]
+        if isinstance(value, dict):
+            continue
+        if key in _ID_FIELDS and str(value) in known and str(value) != case_id:
+            text = str(value)
+            matches.append(
+                {
+                    "record_id": str(value),
+                    "path": path,
+                    "producer": producer_for_path(path, payload),
+                    "kind": "id_field",
+                    "window": text,
+                    "standalone": True,
+                }
+            )
+            continue
+        if isinstance(value, str):
+            text = value
+        elif isinstance(value, (int, float)) and not isinstance(value, bool):
+            text = str(value)
+        else:
+            continue
+        start = 0
+        while True:
+            index = text.find(record_id, start)
+            if index < 0:
+                break
+            end = index + len(record_id)
+            embedded = embedded_kind(text, index, end, path)
+            if embedded is None or include_embedded:
+                matches.append(
+                    {
+                        "record_id": record_id,
+                        "path": path,
+                        "producer": producer_for_path(path, payload),
+                        "kind": embedded or "standalone",
+                        "window": _window(text, index, end),
+                        "standalone": embedded is None,
+                    }
+                )
+            start = index + 1
+    return matches
+
+
+def _blocked_matches(payload: Any) -> list[dict[str, Any]]:
+    matches: list[dict[str, Any]] = []
+    for path, value in _walk(payload):
+        if not isinstance(value, dict):
+            continue
+        for key in value:
+            if str(key) in BLOCKED_KEYS:
+                matches.append(
+                    {
+                        "record_id": None,
+                        "path": f"{path}.{key}",
+                        "producer": "metadata",
+                        "kind": "blocked_field",
+                        "window": str(key),
+                        "standalone": True,
+                    }
+                )
+    return matches
+
+
 def check_payload(payload: Any, *, record_id: str, case_id: str) -> None:
-    """Raise if ``payload`` contains a blocked field or a real record id."""
-    keys: set[str] = set()
-    _walk_keys(payload, keys)
-    leaked = sorted(keys & BLOCKED_KEYS)
-    blob = payload if isinstance(payload, str) else json.dumps(payload, default=str)
-    ids = set(_RECORD_ID.findall(blob))
-    # Case ids are hex-like and must not be treated as record numbers.
-    ids.discard(case_id)
-    if record_id in blob or leaked or record_id in ids:
-        reasons = []
-        if leaked:
-            reasons.append("blocked fields: " + ", ".join(leaked))
-        if record_id in blob or record_id in ids:
-            reasons.append(f"real record id {record_id}")
-        raise PayloadLeak("; ".join(reasons) or "payload leak")
+    """Raise if ``payload`` contains a blocked field or a standalone real record id."""
+    matches = _blocked_matches(payload)
+    matches.extend(
+        match
+        for match in find_record_id_matches(payload, record_id=record_id, case_id=case_id)
+        if match["standalone"]
+    )
+    if not matches:
+        return
+    reasons = []
+    blocked = sorted({str(match["window"]) for match in matches if match["kind"] == "blocked_field"})
+    if blocked:
+        reasons.append("blocked fields: " + ", ".join(blocked))
+    id_matches = [match for match in matches if match["kind"] != "blocked_field"]
+    if id_matches:
+        first = id_matches[0]
+        reasons.append(
+            f"real record id {record_id} at {first['path']} ({first['producer']}): {first['window']}"
+        )
+    raise PayloadLeak("; ".join(reasons) or "payload leak", matches=matches)
+
+
+def review_model_output(payload: Any, *, record_id: str, case_id: str) -> list[dict[str, Any]]:
+    """Return model-output matches. These flag a row and do not fail the assessment."""
+    matches = []
+    for match in find_record_id_matches(payload, record_id=record_id, case_id=case_id):
+        if match["producer"] in {"model text", "model reasoning", "tool-call ID"}:
+            matches.append(match)
+    return matches
+
+
+def outbound_payload(payload: Any) -> Any:
+    """Return only the parts of a model conversation that we send to the model."""
+    if not isinstance(payload, list):
+        return payload
+    outbound: list[Any] = []
+    for message in payload:
+        if not isinstance(message, dict):
+            outbound.append(message)
+            continue
+        if message.get("role") == "assistant":
+            continue
+        outbound.append(message)
+    return outbound
 
 
 def preflight_record(record_id: str, case_id: str) -> None:

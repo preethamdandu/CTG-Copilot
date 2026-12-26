@@ -14,7 +14,15 @@ from agent.run import assess_record_with_guard, load_dotenv
 from ctg.annotations import annotation_path, consensus_table, load_annotations
 from ctg.config import load_config, repo_root
 from evals.human_benchmark import eligible_dev_ids
-from evals.payload_guard import PayloadLeak, format_failure, preflight_record, unwrap_exception
+from evals.payload_guard import (
+    PayloadLeak,
+    check_payload,
+    format_failure,
+    outbound_payload,
+    preflight_record,
+    review_model_output,
+    unwrap_exception,
+)
 from evals.run_evals import INPUT_VERSION, _row_from_assessment, refuse_locked_test_ids
 
 PROMPT_VERSION = "v4"
@@ -69,10 +77,18 @@ async def _assess(record_id: str, consensus: str) -> dict[str, Any]:
             prompt_version=PROMPT_VERSION,
             payload_guard=True,
         )
+    review_matches: list[dict[str, Any]] = []
     if assessment.meta.model_payload is not None:
-        from evals.payload_guard import check_payload
-
-        check_payload(assessment.meta.model_payload, record_id=record_id, case_id=case_id)
+        check_payload(
+            outbound_payload(assessment.meta.model_payload),
+            record_id=record_id,
+            case_id=case_id,
+        )
+        review_matches = review_model_output(
+            assessment.meta.model_payload,
+            record_id=record_id,
+            case_id=case_id,
+        )
     row = _row_from_assessment(
         {
             "case_id": case_id,
@@ -85,6 +101,15 @@ async def _assess(record_id: str, consensus: str) -> dict[str, Any]:
     )
     row["consensus_step2"] = consensus
     row["public_case_id"] = case_id
+    if review_matches:
+        row["payload_review"] = review_matches
+        print(
+            "review "
+            + case_id
+            + " "
+            + json.dumps(review_matches, default=str),
+            flush=True,
+        )
     return row
 
 
@@ -109,7 +134,25 @@ async def run(limit: int | None = None) -> Path:
             continue
         try:
             row = await _assess(record_id, labels[record_id])
-        except PayloadLeak:
+        except PayloadLeak as exc:
+            row = {
+                "case_id": case_id,
+                "kind": "record",
+                "record_id": record_id,
+                "reference_category": labels[record_id],
+                "consensus_step2": labels[record_id],
+                "public_case_id": case_id,
+                "schema_valid": False,
+                "error_type": "PayloadLeak",
+                "error": str(exc),
+                "payload_matches": exc.matches,
+                "prompt_version": PROMPT_VERSION,
+                "input_version": INPUT_VERSION,
+            }
+            rows[case_id] = row
+            _write_checkpoint(checkpoint, rows, order)
+            print(format_failure(exc), flush=True)
+            print(f"saved {len(rows)}/{len(record_ids)} {case_id}", flush=True)
             raise
         except Exception as exc:  # noqa: BLE001 - failed cases are saved with the real error
             inner = unwrap_exception(exc)
