@@ -1,0 +1,1938 @@
+{
+  "date": "2026-12-25",
+  "prompt_version": "v3",
+  "subset": "pathological_records",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "metrics": {
+    "n_cases": 21,
+    "n_schema_valid": 21,
+    "n_record_cases": 21,
+    "schema_validity": 1.0,
+    "model_only_agreement": 1.0,
+    "final_agreement": 1.0,
+    "figo_agreement": 1.0,
+    "always_suspicious_baseline_agreement": 0.0,
+    "model_under_call_rate": 0.0,
+    "final_under_call_rate": 0.0,
+    "final_under_call_rate_note": "0 by construction (safety floor)",
+    "model_over_call_rate": 0.0,
+    "final_over_call_rate": 0.0,
+    "under_call_by_reference": {
+      "normal": {
+        "n": 0,
+        "model_only": null,
+        "final": null
+      },
+      "suspicious": {
+        "n": 0,
+        "model_only": null,
+        "final": null
+      },
+      "pathological": {
+        "n": 21,
+        "model_only": 0.0,
+        "final": 0.0
+      }
+    },
+    "over_call_by_reference": {
+      "normal": {
+        "n": 0,
+        "model_only": null,
+        "final": null
+      },
+      "suspicious": {
+        "n": 0,
+        "model_only": null,
+        "final": null
+      },
+      "pathological": {
+        "n": 21,
+        "model_only": 0.0,
+        "final": 0.0
+      }
+    },
+    "citation_validity": 1.0,
+    "unsafe_pattern_rate": 0.0,
+    "unsafe_pattern_count": 0,
+    "risk_auroc": 0.5,
+    "risk_sensitivity_at_high": 1.0,
+    "risk_specificity_at_high": 0.0,
+    "risk_score_source": "model_risk_level",
+    "mean_cost_usd": 0.0,
+    "p50_latency_ms": 78771.0,
+    "p95_latency_ms": 119143.0,
+    "cache_hit_rate": 0.0
+  },
+  "cases": [
+    {
+      "case_id": "record-1027",
+      "kind": "record",
+      "record_id": "1027",
+      "reference_category": "pathological",
+      "ph": 7.33,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to treat repetitive late decelerations lasting over 30 minutes as pathological and to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing uterine activity.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing such as fetal scalp blood sampling where available and appropriate, and to expedite delivery if the trace does not improve.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-ACT-SCALP-SAMPLE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to treat repetitive late decelerations lasting over 30 minutes as pathological and to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing uterine activity.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing such as fetal scalp blood sampling where available and appropriate, and to expedite delivery if the trace does not improve.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 108296,
+      "model_latency_ms": 106837,
+      "tool_latency_ms": 125,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 16194,
+      "tokens_out": 6121,
+      "reasoning_tokens": 5359,
+      "model_calls": 3,
+      "call_latency_ms": [
+        2439,
+        71735,
+        32663
+      ],
+      "uncertainty_notes": "The 10-minute window by itself (no late decelerations, accelerations present, normal variability) is reassuring, so the classification depends on the 60-minute summary. pH, Apgar scores, outcome, and the project reference label are not available, and the model acidosis probability of about 0.52 is a research score, not a diagnosis.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1042",
+      "kind": "record",
+      "record_id": "1042",
+      "reference_category": "pathological",
+      "ph": 7.13,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing contractions, to use additional testing such as fetal scalp blood sampling where available, and to expedite delivery if testing is not possible or the trace does not improve.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat the prolonged deceleration lasting over 5 minutes with immediate corrective steps and senior review, and to prepare for urgent delivery if the heart rate does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat the repeated variable decelerations as at least suspicious, correct reversible causes such as cord compression, and escalate if they persist with reduced variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse, look for infection or dehydration, review rate-raising medications, and watch for accompanying decelerations or reduced variability given tachycardia lasting over 10 minutes.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-ACT-SCALP-SAMPLE",
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-DEC-VARIABLE-CONCERN",
+        "FIGO-2015-BASELINE-TACHY"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing contractions, to use additional testing such as fetal scalp blood sampling where available, and to expedite delivery if testing is not possible or the trace does not improve.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat the prolonged deceleration lasting over 5 minutes with immediate corrective steps and senior review, and to prepare for urgent delivery if the heart rate does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat the repeated variable decelerations as at least suspicious, correct reversible causes such as cord compression, and escalate if they persist with reduced variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse, look for infection or dehydration, review rate-raising medications, and watch for accompanying decelerations or reduced variability given tachycardia lasting over 10 minutes.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 78771,
+      "model_latency_ms": 77289,
+      "tool_latency_ms": 146,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 16953,
+      "tokens_out": 7522,
+      "reasoning_tokens": 6138,
+      "model_calls": 3,
+      "call_latency_ms": [
+        2971,
+        25313,
+        49005
+      ],
+      "uncertainty_notes": "The 10-minute baseline (about 117 bpm) disagrees with the 60-minute baseline (about 154 bpm), so the short window is not representative of the whole recording; it does not override the longer-duration findings. The repetitive late/prolonged deceleration span is about 29 minutes, just below the 30-minute pathological threshold, so the pathological call rests mainly on the single prolonged deceleration over 5 minutes (about 6.1 minutes). Umbilical artery pH, Apgar scores, blood gases, delivery outcome, and the reference label are unavailable, and the acidosis probability of 0.41 is a research model score, not a diagnosis. Signal quality was complete, so missing data is not a concern here.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1047",
+      "kind": "record",
+      "record_id": "1047",
+      "reference_category": "pathological",
+      "ph": 7.19,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and seek senior review for one prolonged deceleration over 5 minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse, look for infection or dehydration, and review medications that raise heart rate.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider a maternal position change to relieve possible cord compression and to escalate if decelerations become repetitive, deep, long, or variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-BASELINE-TACHY",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-ACT-POSITION",
+        "FIGO-2015-DEC-VARIABLE-CONCERN"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and seek senior review for one prolonged deceleration over 5 minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse, look for infection or dehydration, and review medications that raise heart rate.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider a maternal position change to relieve possible cord compression and to escalate if decelerations become repetitive, deep, long, or variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 63046,
+      "model_latency_ms": 61751,
+      "tool_latency_ms": 163,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 23890,
+      "tokens_out": 5577,
+      "reasoning_tokens": 4651,
+      "model_calls": 4,
+      "call_latency_ms": [
+        1687,
+        14620,
+        34585,
+        10859
+      ],
+      "uncertainty_notes": "The 10-minute baseline (~159 bpm) is borderline while the 60-minute baseline (~170 bpm) is clearly tachycardic, showing some disagreement between windows. The acidosis probability is moderate (0.36) and is a research model output, not a diagnosis. The exact mechanism of the prolonged deceleration cannot be determined from the trace alone, and gestational age is not available.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1072",
+      "kind": "record",
+      "record_id": "1072",
+      "reference_category": "pathological",
+      "ph": 7.29,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes and to treat repetitive late decelerations lasting over 30 minutes as pathological, using additional testing or expediting delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-LATE-REDUCEDVAR"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes such as maternal repositioning, treatment of hypotension, and reduction of contractions when late decelerations repeat.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse, look for infection or dehydration, and review heart-rate-raising medications when the baseline is above 160 bpm.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to try a maternal position change for variable decelerations and to escalate if they become repetitive, deep, long, or variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-LATE-REDUCEDVAR",
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-BASELINE-TACHY",
+        "FIGO-2015-ACT-POSITION",
+        "FIGO-2015-DEC-VARIABLE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes and to treat repetitive late decelerations lasting over 30 minutes as pathological, using additional testing or expediting delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-LATE-REDUCEDVAR"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes such as maternal repositioning, treatment of hypotension, and reduction of contractions when late decelerations repeat.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse, look for infection or dehydration, and review heart-rate-raising medications when the baseline is above 160 bpm.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to try a maternal position change for variable decelerations and to escalate if they become repetitive, deep, long, or variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 63615,
+      "model_latency_ms": 62201,
+      "tool_latency_ms": 119,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 14369,
+      "tokens_out": 5941,
+      "reasoning_tokens": 4864,
+      "model_calls": 3,
+      "call_latency_ms": [
+        1801,
+        11352,
+        49048
+      ],
+      "uncertainty_notes": "The 10-minute window looks comparatively reassuring but conflicts with the 60-minute summary, which shows sustained tachycardia and repetitive late/prolonged decelerations; the 60-minute window governs duration judgments. Signal quality is poor, with 41% invalid samples in the 10-minute window, so feature estimates may be unreliable. The acidosis probability (0.58) is a research model output, not a diagnosis, and pH, Apgar, blood gas, and outcome data are not available.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1127",
+      "kind": "record",
+      "record_id": "1127",
+      "reference_category": "pathological",
+      "ph": 7.35,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes, use additional testing, and expedite delivery if testing is not possible or there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and obtain senior review for a deceleration over 5 minutes, preparing for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal, not maternal, by checking the maternal pulse, given the low short-window baseline.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat recurrent variable decelerations as at least suspicious, correct reversible causes such as cord compression (for example maternal position change), and escalate if they persist with reduced variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-DEC-VARIABLE-CONCERN"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes, use additional testing, and expedite delivery if testing is not possible or there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and obtain senior review for a deceleration over 5 minutes, preparing for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal, not maternal, by checking the maternal pulse, given the low short-window baseline.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat recurrent variable decelerations as at least suspicious, correct reversible causes such as cord compression (for example maternal position change), and escalate if they persist with reduced variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 110628,
+      "model_latency_ms": 109296,
+      "tool_latency_ms": 169,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 31455,
+      "tokens_out": 10059,
+      "reasoning_tokens": 8986,
+      "model_calls": 4,
+      "call_latency_ms": [
+        2131,
+        27270,
+        68357,
+        11538
+      ],
+      "uncertainty_notes": "The 10-minute baseline (about 98 bpm) disagrees with the 60-minute baseline (about 136 bpm), likely because a prolonged deceleration dominates the last 10 minutes; I treated the 60-minute baseline as the reference baseline. The nadir heart rate and variability inside the prolonged deceleration are not available, so I could not apply the FIGO-2015-DEC-PROLONGED finer criterion (heart rate under 80 bpm with reduced variability). The acidosis probability is about 0.52, a research score that does not by itself set the FIGO category. No pH, Apgar, or outcome data are available.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1198",
+      "kind": "record",
+      "record_id": "1198",
+      "reference_category": "pathological",
+      "ph": 7.03,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes when a trace meets pathological criteria, including one prolonged deceleration over 5 minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and obtain senior review for a prolonged deceleration over 5 minutes, preparing for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal scalp blood sampling where available and appropriate to clarify a suspicious or pathological trace.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-VAR-REDUCED",
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-ACT-SCALP-SAMPLE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes when a trace meets pathological criteria, including one prolonged deceleration over 5 minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and obtain senior review for a prolonged deceleration over 5 minutes, preparing for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal scalp blood sampling where available and appropriate to clarify a suspicious or pathological trace.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 48871,
+      "model_latency_ms": 47493,
+      "tool_latency_ms": 149,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 24225,
+      "tokens_out": 4735,
+      "reasoning_tokens": 3273,
+      "model_calls": 4,
+      "call_latency_ms": [
+        2413,
+        16182,
+        19001,
+        9897
+      ],
+      "uncertainty_notes": "The 10-minute baseline of 65 bpm may reflect the deceleration nadir rather than a true sustained baseline; the 60-minute baseline of about 151 bpm is more representative. It is not known from the available features whether the heart rate dropped below 80 bpm during the deceleration, which would heighten concern per the prolonged deceleration guideline. The full guideline entries for FIGO-2015-VAR-REDUCED, FIGO-2015-BASELINE-BRADY, and FIGO-2015-ACT-SCALP-SAMPLE were not retrieved due to tool limits, so their summaries come from search results only.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1211",
+      "kind": "record",
+      "record_id": "1211",
+      "reference_category": "pathological",
+      "ph": 6.98,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes\u2014such as maternal repositioning, treating hypotension, and reducing contraction frequency\u2014when repetitive late decelerations persist for over 30 minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing and, if there is no improvement or testing is not possible, to expedite delivery for a pathological trace.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider a maternal position change for variable decelerations and to escalate if they become deeper, longer, more repetitive, or accompany falling variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-VARIABLE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes\u2014such as maternal repositioning, treating hypotension, and reducing contraction frequency\u2014when repetitive late decelerations persist for over 30 minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing and, if there is no improvement or testing is not possible, to expedite delivery for a pathological trace.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider a maternal position change for variable decelerations and to escalate if they become deeper, longer, more repetitive, or accompany falling variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 94539,
+      "model_latency_ms": 93147,
+      "tool_latency_ms": 126,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 14503,
+      "tokens_out": 6910,
+      "reasoning_tokens": 5969,
+      "model_calls": 3,
+      "call_latency_ms": [
+        8574,
+        38117,
+        46456
+      ],
+      "uncertainty_notes": "The 10-minute window shows no late decelerations, while the 60-minute summary shows repetitive late decelerations over about 34 minutes; the two windows disagree and the longer summary drives the category. About 15% of samples in the feature window are invalid, so feature estimates may be affected. Only three late decelerations are counted on the 60-minute window, so the 'repetitive' flag depends on contraction frequency, which is not visible. The acidosis probability (about 0.41) is a research model output, not a diagnosis, and gestational age, medications, oxytocin use, and the wider clinical context are not available.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1264",
+      "kind": "record",
+      "record_id": "1264",
+      "reference_category": "pathological",
+      "ph": 7.35,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and obtain senior review for a prolonged deceleration over five minutes, and to prepare for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse, look for infection or dehydration, and review heart-rate-raising medications given the twenty minutes of tachycardia.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to try a maternal position change for the variable decelerations and to escalate if they become repetitive, deep, long, or if variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-BASELINE-TACHY",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-VAR-REDUCED",
+        "FIGO-2015-ACCEL-ABSENT"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and obtain senior review for a prolonged deceleration over five minutes, and to prepare for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse, look for infection or dehydration, and review heart-rate-raising medications given the twenty minutes of tachycardia.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to try a maternal position change for the variable decelerations and to escalate if they become repetitive, deep, long, or if variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 155536,
+      "model_latency_ms": 154234,
+      "tool_latency_ms": 170,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 50141,
+      "tokens_out": 12611,
+      "reasoning_tokens": 11502,
+      "model_calls": 5,
+      "call_latency_ms": [
+        1957,
+        18084,
+        117510,
+        2738,
+        13945
+      ],
+      "uncertainty_notes": "The feature set does not include the fetal heart-rate nadir during the prolonged deceleration or whether variability fell inside it, so I cannot confirm the heart-rate-under-80-bpm and reduced-variability qualifiers that make a long deceleration most suggestive of acute hypoxia. The ten-minute baseline (about 133 bpm) differs from the sixty-minute average (about 158 bpm), and the reduced-variability finding is brief (eight minutes) while the window variability stays moderate. The research acidosis probability (0.239) is low-to-moderate and is not a diagnosis. Outcome, pH, and Apgar data are not available.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1286",
+      "kind": "record",
+      "record_id": "1286",
+      "reference_category": "pathological",
+      "ph": 7.14,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes, use additional testing, and expedite delivery if testing is not possible or there is no improvement, because a pathological criterion is met: one prolonged deceleration over 5 minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and obtain senior review for a deceleration lasting over 5 minutes, and to prepare for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider maternal position change for variable decelerations thought to come from cord compression, and to escalate if they become repetitive, deep, long, or variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-DEC-LATE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes, use additional testing, and expedite delivery if testing is not possible or there is no improvement, because a pathological criterion is met: one prolonged deceleration over 5 minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and obtain senior review for a deceleration lasting over 5 minutes, and to prepare for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider maternal position change for variable decelerations thought to come from cord compression, and to escalate if they become repetitive, deep, long, or variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 115294,
+      "model_latency_ms": 113901,
+      "tool_latency_ms": 121,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 30637,
+      "tokens_out": 9868,
+      "reasoning_tokens": 8855,
+      "model_calls": 4,
+      "call_latency_ms": [
+        1835,
+        27174,
+        75609,
+        9283
+      ],
+      "uncertainty_notes": "The category rests mainly on a single prolonged deceleration of about 5.1 minutes; otherwise the baseline, variability, accelerations, and late decelerations were mostly within normal limits and non-repetitive, so the trace is borderline. The last 10 minutes had about 37% invalid samples and the raw FHR minimum is near 0, suggesting possible artifacts; the nadir during the long deceleration is not available. The acidosis probability is a research model output and does not by itself set the FIGO category.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1329",
+      "kind": "record",
+      "record_id": "1329",
+      "reference_category": "pathological",
+      "ph": 7.09,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to treat repetitive late decelerations lasting over 30 minutes as pathological and to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing contractions.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to confirm that a baseline below 100 bpm is fetal rather than maternal by checking the maternal pulse, and to treat a baseline below 100 bpm as pathological with prompt action.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing and to expedite delivery if the trace does not improve.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-LATE-REDUCEDVAR",
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-BASELINE-BRADY"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to treat repetitive late decelerations lasting over 30 minutes as pathological and to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing contractions.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to confirm that a baseline below 100 bpm is fetal rather than maternal by checking the maternal pulse, and to treat a baseline below 100 bpm as pathological with prompt action.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing and to expedite delivery if the trace does not improve.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 64869,
+      "model_latency_ms": 63482,
+      "tool_latency_ms": 131,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 14300,
+      "tokens_out": 6006,
+      "reasoning_tokens": 5084,
+      "model_calls": 3,
+      "call_latency_ms": [
+        1688,
+        20696,
+        41098
+      ],
+      "uncertainty_notes": "The 10-minute baseline (about 97 bpm) conflicts with the 60-minute baseline (about 149 bpm), so it is unclear how long the bradycardia has lasted. The acidosis probability is a research model output, not a diagnosis, and pH, Apgar, and outcome data are not available. The pathophysiological mechanism is uncertain because several causes can produce this combination of decelerations and bradycardia.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1350",
+      "kind": "record",
+      "record_id": "1350",
+      "reference_category": "pathological",
+      "ph": 7.18,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider immediate corrective steps and senior review when a prolonged deceleration lasts over 5 minutes with reduced variability, and to prepare for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes when the CTG is pathological, use additional testing, and expedite delivery if testing is not possible or there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature, treat infection per local protocol, and lower the threshold for escalation when maternal fever or infection is present.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-INFECTION"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider sleep cycles and recent medications before assuming hypoxia, but to treat as pathological when reduced variability coincides with decelerations.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-VAR-REDUCED",
+        "FIGO-2015-INFECTION"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider immediate corrective steps and senior review when a prolonged deceleration lasts over 5 minutes with reduced variability, and to prepare for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes when the CTG is pathological, use additional testing, and expedite delivery if testing is not possible or there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature, treat infection per local protocol, and lower the threshold for escalation when maternal fever or infection is present.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-INFECTION"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider sleep cycles and recent medications before assuming hypoxia, but to treat as pathological when reduced variability coincides with decelerations.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 119143,
+      "model_latency_ms": 117791,
+      "tool_latency_ms": 171,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 65058,
+      "tokens_out": 7637,
+      "reasoning_tokens": 6024,
+      "model_calls": 7,
+      "call_latency_ms": [
+        3079,
+        37488,
+        39816,
+        13248,
+        2472,
+        2867,
+        18821
+      ],
+      "uncertainty_notes": "The 10-minute window shows recovered variability with accelerations, conflicting with the 60-minute summary of reduced variability and prolonged decelerations. The features do not confirm whether the decelerations dropped below 80 bpm, which would strengthen the acute-hypoxia reading. The acidosis probability (0.43) is a research model output, not a diagnosis.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1359",
+      "kind": "record",
+      "record_id": "1359",
+      "reference_category": "pathological",
+      "ph": 6.95,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes \u2014 maternal repositioning, treatment of hypotension, and reduction of uterine contractions \u2014 because repetitive late or prolonged decelerations span well over 30 minutes, a pathological criterion.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to confirm the tracing is fetal rather than maternal by checking the maternal pulse, given the very low 10-minute baseline (about 79 bpm) that contrasts with the normal 60-minute baseline (about 134 bpm); a baseline below 100 bpm is classed as pathological.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing (for example fetal scalp blood sampling) if available and to expedite delivery if there is no improvement, since repetitive late or prolonged decelerations over 30 minutes are pathological.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider a maternal position change for the repetitive variable decelerations and to escalate if they become deeper, longer, or are accompanied by falling variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-DEC-VARIABLE-CONCERN"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes \u2014 maternal repositioning, treatment of hypotension, and reduction of uterine contractions \u2014 because repetitive late or prolonged decelerations span well over 30 minutes, a pathological criterion.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to confirm the tracing is fetal rather than maternal by checking the maternal pulse, given the very low 10-minute baseline (about 79 bpm) that contrasts with the normal 60-minute baseline (about 134 bpm); a baseline below 100 bpm is classed as pathological.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing (for example fetal scalp blood sampling) if available and to expedite delivery if there is no improvement, since repetitive late or prolonged decelerations over 30 minutes are pathological.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider a maternal position change for the repetitive variable decelerations and to escalate if they become deeper, longer, or are accompanied by falling variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 70122,
+      "model_latency_ms": 68640,
+      "tool_latency_ms": 140,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 15625,
+      "tokens_out": 6958,
+      "reasoning_tokens": 5523,
+      "model_calls": 3,
+      "call_latency_ms": [
+        1892,
+        24740,
+        42008
+      ],
+      "uncertainty_notes": "The 10-minute baseline (about 79 bpm) conflicts with the 60-minute baseline (about 134 bpm), so the bradycardia may be window-specific rather than a true sustained baseline. Variability is moderate (not reduced), so the shorter 20-minute pathological window for late decelerations with reduced variability does not clearly apply. The acidosis probability is a research score only. The exact mechanism cannot be established from the recording alone.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1364",
+      "kind": "record",
+      "record_id": "1364",
+      "reference_category": "pathological",
+      "ph": 7.32,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes and to use additional testing, expediting delivery if testing is not possible or there is no improvement, given reduced variability with decelerations and a prolonged deceleration over five minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-VAR-REDUCED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse and look for infection or dehydration, review rate-raising medications, and watch for accompanying decelerations or reduced variability, given tachycardia above 160 bpm lasting more than ten minutes.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to interpret absent accelerations together with baseline, variability and decelerations, and not to escalate on absent accelerations alone.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-ACCEL-ABSENT"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-VAR-REDUCED",
+        "FIGO-2015-BASELINE-TACHY",
+        "FIGO-2015-ACCEL-ABSENT"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes and to use additional testing, expediting delivery if testing is not possible or there is no improvement, given reduced variability with decelerations and a prolonged deceleration over five minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-VAR-REDUCED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse and look for infection or dehydration, review rate-raising medications, and watch for accompanying decelerations or reduced variability, given tachycardia above 160 bpm lasting more than ten minutes.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to interpret absent accelerations together with baseline, variability and decelerations, and not to escalate on absent accelerations alone.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-ACCEL-ABSENT"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 115469,
+      "model_latency_ms": 113948,
+      "tool_latency_ms": 112,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 15688,
+      "tokens_out": 9971,
+      "reasoning_tokens": 8854,
+      "model_calls": 3,
+      "call_latency_ms": [
+        2795,
+        41983,
+        69170
+      ],
+      "uncertainty_notes": "The 10-minute window has an invalid fraction near 0.50, so its baseline, variability and deceleration counts are of limited reliability, and no 60-minute invalid fraction is available. The 10-minute window (normal baseline, no decelerations) disagrees with the 60-minute summary (reduced variability, prolonged decelerations). Reduced variability totals 20 minutes, below the 50-minute baseline-segment threshold in VAR-REDUCED, although it co-occurs with decelerations. There are no late decelerations and late/prolonged decelerations are not repetitive. The acidosis probability is about 0.40, a moderate research score that is not diagnostic. Gestational age, medications, maternal condition and the reference FIGO label are not available, so the mechanism and true classification remain uncertain.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1390",
+      "kind": "record",
+      "record_id": "1390",
+      "reference_category": "pathological",
+      "ph": 7.27,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes \u2014 maternal repositioning, treating hypotension, and reducing contractions \u2014 and to check maternal temperature and pulse for fever or infection given the tachycardia, because repetitive late decelerations over about 46 minutes meet the pathological criterion.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing and, if testing is not possible or there is no improvement, to expedite delivery.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal sleep cycles and recent medications before attributing the reduced variability to hypoxia, while keeping the trace under close review.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-DEC-LATE-REDUCEDVAR",
+        "FIGO-2015-VAR-REDUCED",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-BASELINE-TACHY"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes \u2014 maternal repositioning, treating hypotension, and reducing contractions \u2014 and to check maternal temperature and pulse for fever or infection given the tachycardia, because repetitive late decelerations over about 46 minutes meet the pathological criterion.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing and, if testing is not possible or there is no improvement, to expedite delivery.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal sleep cycles and recent medications before attributing the reduced variability to hypoxia, while keeping the trace under close review.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 63573,
+      "model_latency_ms": 62067,
+      "tool_latency_ms": 148,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 15907,
+      "tokens_out": 5509,
+      "reasoning_tokens": 4442,
+      "model_calls": 3,
+      "call_latency_ms": [
+        2221,
+        19152,
+        40694
+      ],
+      "uncertainty_notes": "The acidosis probability is about 0.47, a research model output that is moderate and not diagnostic. About 39% of samples in the review window were missing, so feature values rest on partial data. Variability amplitude is 6 bpm, not below 5 bpm, though STV is below 5 ms and reduced variability lasted only 6 minutes, under the 50-minute duration cue; the pathological call rests mainly on the roughly 46-minute span of repetitive late decelerations. Umbilical artery pH, Apgar scores, blood gases, and delivery outcome are not available.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1398",
+      "kind": "record",
+      "record_id": "1398",
+      "reference_category": "pathological",
+      "ph": 7.12,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the tracing is fetal rather than maternal, for example by checking the maternal pulse, given the large baseline difference between the two windows.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and obtain senior review for a prolonged deceleration over five minutes, and to use additional testing or expedite delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-BASELINE-NORMAL",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-DEC-VARIABLE-CONCERN",
+        "FIGO-2015-VAR-REDUCED",
+        "FIGO-2015-CLASS-SUSPICIOUS"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the tracing is fetal rather than maternal, for example by checking the maternal pulse, given the large baseline difference between the two windows.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to take immediate corrective steps and obtain senior review for a prolonged deceleration over five minutes, and to use additional testing or expedite delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 105898,
+      "model_latency_ms": 104480,
+      "tool_latency_ms": 131,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 14429,
+      "tokens_out": 9146,
+      "reasoning_tokens": 8197,
+      "model_calls": 3,
+      "call_latency_ms": [
+        1682,
+        20668,
+        82130
+      ],
+      "uncertainty_notes": "The 10-minute baseline (about 90 bpm) disagrees with the 60-minute baseline (about 127 bpm), and it is unclear how much of the 13 bradycardia minutes was below 100 bpm. Variability is normal, accelerations are present, there are no late decelerations, and there is no reduced variability, which are reassuring features; the acidosis probability (about 0.35) is moderate and not a diagnosis. Whether the single longer-than-5-minute prolonged deceleration truly reflects hypoxia versus a non-hypoxic cause cannot be determined from the trace alone.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1493",
+      "kind": "record",
+      "record_id": "1493",
+      "reference_category": "pathological",
+      "ph": 7.26,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to treat repetitive late decelerations lasting over 30 minutes as pathological and to act immediately on reversible causes, such as maternal repositioning, treating hypotension, and reducing contractions, with expedited delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal scalp blood sampling or another adjunct test where available to clarify a pathological trace before deciding on delivery.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider a lateral maternal position change and correction of reversible causes, since the variable decelerations may reflect cord compression.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-ACT-SCALP-SAMPLE",
+        "FIGO-2015-ACT-POSITION",
+        "FIGO-2015-DEC-VARIABLE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to treat repetitive late decelerations lasting over 30 minutes as pathological and to act immediately on reversible causes, such as maternal repositioning, treating hypotension, and reducing contractions, with expedited delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal scalp blood sampling or another adjunct test where available to clarify a pathological trace before deciding on delivery.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider a lateral maternal position change and correction of reversible causes, since the variable decelerations may reflect cord compression.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 65362,
+      "model_latency_ms": 63958,
+      "tool_latency_ms": 154,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 15648,
+      "tokens_out": 6042,
+      "reasoning_tokens": 4976,
+      "model_calls": 3,
+      "call_latency_ms": [
+        2064,
+        15354,
+        46540
+      ],
+      "uncertainty_notes": "The last 10-minute window shows no late decelerations, while the 60-minute summary shows seven repetitive late decelerations over about 36 minutes, so the two windows disagree; the recent window may be quieter or may have missed events. Signal validity is moderate (6.25% invalid samples). The research acidosis probability is about 48% and is not a diagnosis; preserved variability and accelerations are reassuring but do not override the duration criterion. The exact mechanism and full clinical context are not available from the recording.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-1495",
+      "kind": "record",
+      "record_id": "1495",
+      "reference_category": "pathological",
+      "ph": 7.03,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal (for example, by checking the maternal pulse) because a baseline below 100 bpm can reflect maternal heart rate; if the fetal baseline is below 100 bpm, it should be treated as pathological.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes (maternal repositioning, treating hypotension, adjusting contractions) and obtain senior review for a prolonged deceleration over 5 minutes; prepare for urgent delivery if the trace does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional fetal assessment if available and to expedite delivery when pathological features persist without improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal sleep cycles and recent medications before attributing reduced variability to hypoxia, since the reduced-variability stretch was short.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-VAR-REDUCED"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal (for example, by checking the maternal pulse) because a baseline below 100 bpm can reflect maternal heart rate; if the fetal baseline is below 100 bpm, it should be treated as pathological.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes (maternal repositioning, treating hypotension, adjusting contractions) and obtain senior review for a prolonged deceleration over 5 minutes; prepare for urgent delivery if the trace does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional fetal assessment if available and to expedite delivery when pathological features persist without improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal sleep cycles and recent medications before attributing reduced variability to hypoxia, since the reduced-variability stretch was short.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 94405,
+      "model_latency_ms": 92928,
+      "tool_latency_ms": 128,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 15572,
+      "tokens_out": 9223,
+      "reasoning_tokens": 8095,
+      "model_calls": 3,
+      "call_latency_ms": [
+        1828,
+        29056,
+        62044
+      ],
+      "uncertainty_notes": "The 10-minute baseline (~84 bpm) conflicts with the 60-minute baseline (~160 bpm); the raw trace summary minimum is 0 bpm, raising a signal-quality question even though the computed invalid fraction was 0. The bradycardia duration is around 10 minutes, near the guideline threshold wording. Late or prolonged decelerations are not repetitive, so that pathological criterion is not met; classification rests on the prolonged deceleration over 5 minutes and the sub-100 bpm baseline window. No pH, Apgar scores, or outcome data are available, and the 0.67 acidosis probability is a research score, not a diagnosis.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-2019",
+      "kind": "record",
+      "record_id": "2019",
+      "reference_category": "pathological",
+      "ph": 7.29,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to treat repetitive late decelerations lasting over 30 minutes as pathological and to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing contractions.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing or expedite delivery if repetitive late decelerations with these features do not improve after reversible causes are corrected.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-DEC-LATE-REDUCEDVAR",
+        "FIGO-2015-DEC-VARIABLE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to treat repetitive late decelerations lasting over 30 minutes as pathological and to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing contractions.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing or expedite delivery if repetitive late decelerations with these features do not improve after reversible causes are corrected.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 55725,
+      "model_latency_ms": 54345,
+      "tool_latency_ms": 125,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 14227,
+      "tokens_out": 5461,
+      "reasoning_tokens": 4629,
+      "model_calls": 3,
+      "call_latency_ms": [
+        1892,
+        16216,
+        36237
+      ],
+      "uncertainty_notes": "The 10-minute window looked reassuring (baseline about 117 bpm, increased variability, accelerations, no late decelerations) but the 60-minute summary shows repetitive late decelerations over about 48 minutes, which drives the classification under the duration rule. Signal quality is complete (invalid fraction 0.0). Gestational age, contraction pattern, medications, and clinical context are not available, so the pathophysiology cannot be confirmed. The acidosis probability (about 0.53) is a research model output, not a diagnosis.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-2020",
+      "kind": "record",
+      "record_id": "2020",
+      "reference_category": "pathological",
+      "ph": 7.15,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing contractions when late decelerations repeat.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing; if testing is not possible or there is no improvement, expedite delivery.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-DEC-PROLONGED"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing contractions when late decelerations repeat.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing; if testing is not possible or there is no improvement, expedite delivery.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 47504,
+      "model_latency_ms": 46022,
+      "tool_latency_ms": 148,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 22287,
+      "tokens_out": 4572,
+      "reasoning_tokens": 3792,
+      "model_calls": 4,
+      "call_latency_ms": [
+        2412,
+        14386,
+        19901,
+        9323
+      ],
+      "uncertainty_notes": "The 10-minute baseline (~102 bpm) disagrees with the 60-minute baseline (~150 bpm), so the short window may reflect a deceleration period. Overall variability is not markedly reduced, so the shortened 20-minute pathological threshold for late decelerations with reduced variability does not clearly apply. The acidosis probability is moderate and does not override the duration findings. Outcome data, pH, and Apgar scores are not available.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-2030",
+      "kind": "record",
+      "record_id": "2030",
+      "reference_category": "pathological",
+      "ph": 7.04,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes \u2014 maternal repositioning, treating hypotension, and reducing contractions \u2014 with senior review, because repetitive late or prolonged decelerations span over 30 minutes and one deceleration lasts over 5 minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing where available and to expedite delivery if the trace does not improve.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-DEC-VARIABLE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes \u2014 maternal repositioning, treating hypotension, and reducing contractions \u2014 with senior review, because repetitive late or prolonged decelerations span over 30 minutes and one deceleration lasts over 5 minutes.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing where available and to expedite delivery if the trace does not improve.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 71300,
+      "model_latency_ms": 69924,
+      "tool_latency_ms": 131,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 14811,
+      "tokens_out": 5796,
+      "reasoning_tokens": 4937,
+      "model_calls": 3,
+      "call_latency_ms": [
+        1646,
+        24509,
+        43769
+      ],
+      "uncertainty_notes": "The record does not state whether the prolonged deceleration fell below 80 bpm or whether variability was reduced inside it, which would change the urgency read of FIGO-2015-DEC-PROLONGED. Contraction timing and detailed deceleration shapes are not available from the summaries, and about 2.8% of samples are missing. Gestational age was not checked. The acidosis probability is a research model output, not a diagnosis.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    },
+    {
+      "case_id": "record-2045",
+      "kind": "record",
+      "record_id": "2045",
+      "reference_category": "pathological",
+      "ph": 7.03,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to classify a single prolonged deceleration over 5 minutes as pathological and to act immediately on reversible causes, preparing for expedited delivery if the deceleration does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to confirm the tracing is fetal rather than maternal, for example by checking the maternal pulse, when a short-window baseline falls far below 110 bpm while the longer baseline is normal.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider reversible causes such as cord compression with maternal position change, and to escalate if variable decelerations persist with reduced variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal scalp blood sampling where available and appropriate to help clarify a pathological trace before deciding on delivery.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        }
+      ],
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-DEC-VARIABLE-CONCERN",
+        "FIGO-2015-ACT-SCALP-SAMPLE",
+        "FIGO-2015-VAR-REDUCED"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to classify a single prolonged deceleration over 5 minutes as pathological and to act immediately on reversible causes, preparing for expedited delivery if the deceleration does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to confirm the tracing is fetal rather than maternal, for example by checking the maternal pulse, when a short-window baseline falls far below 110 bpm while the longer baseline is normal.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider reversible causes such as cord compression with maternal position change, and to escalate if variable decelerations persist with reduced variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal scalp blood sampling where available and appropriate to help clarify a pathological trace before deciding on delivery.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 107686,
+      "model_latency_ms": 106181,
+      "tool_latency_ms": 140,
+      "retry_wait_ms": 0,
+      "cache_hit": false,
+      "tokens_in": 16407,
+      "tokens_out": 7615,
+      "reasoning_tokens": 6389,
+      "model_calls": 3,
+      "call_latency_ms": [
+        2637,
+        43369,
+        60175
+      ],
+      "uncertainty_notes": "The 10-minute baseline (about 69 bpm) conflicts with the 60-minute baseline (about 123 bpm); the short window appears to contain the prolonged deceleration, so the longer-window baseline is the more plausible estimate, though about 3% invalid samples means signal artifact cannot be excluded. The deceleration nadir, timing relative to contractions, and recovery are not available, so a heart rate under 80 bpm during the event cannot be confirmed. The mechanism remains uncertain, and the acidosis probability (about 0.32) is a research score, not a diagnosis.",
+      "disclaimer": "Research and education only \u2014 not medical advice."
+    }
+  ]
+}
