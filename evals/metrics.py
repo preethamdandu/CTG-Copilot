@@ -5,7 +5,12 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-from sklearn.metrics import roc_auc_score
+from sklearn.metrics import (
+    cohen_kappa_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
 from kb.retrieve import load_guidelines
 
@@ -120,14 +125,14 @@ def score_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
     auroc = None
     sensitivity = None
     specificity = None
-    labeled = [
+    risk_labeled = [
         row
         for row in scored
         if row.get("acidosis") is not None and _model_risk(row) is not None
     ]
-    if labeled and len({bool(row["acidosis"]) for row in labeled}) == 2:
-        y = np.array([1 if row["acidosis"] else 0 for row in labeled])
-        scores = np.array([_RISK_SCORE[str(_model_risk(row))] for row in labeled])
+    if risk_labeled and len({bool(row["acidosis"]) for row in risk_labeled}) == 2:
+        y = np.array([1 if row["acidosis"] else 0 for row in risk_labeled])
+        scores = np.array([_RISK_SCORE[str(_model_risk(row))] for row in risk_labeled])
         auroc = float(roc_auc_score(y, scores))
         predicted = scores >= 1.0
         positives = y == 1
@@ -140,20 +145,40 @@ def score_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
     model_only = rate(model_agree)
     final = rate(final_agree)
+    labeled = [
+        row
+        for row in scored
+        if row.get("reference_category") in _RANK
+        and row.get("model_category") in _RANK
+        and row.get("final_category") in _RANK
+    ]
+    y_true = [str(row["reference_category"]) for row in labeled]
+    model_pred = [str(row["model_category"]) for row in labeled]
+    floor_pred = [str(row["final_category"]) for row in labeled]
+    protocol = {}
+    protocol.update(score_label_pair(y_true, model_pred, "model_only"))
+    protocol.update(score_label_pair(y_true, floor_pred, "after_floor"))
     return {
         "n_cases": n,
         "n_schema_valid": len(valid),
         "n_record_cases": len(scored),
         "schema_validity": rate([bool(row.get("schema_valid")) for row in rows]),
         "model_only_agreement": model_only,
+        "after_floor_agreement": final,
         "final_agreement": final,
         "figo_agreement": final,
         "always_suspicious_baseline_agreement": rate(baseline_agree),
+        "model_only_under_call_rate": rate(model_under),
+        "after_floor_under_call_rate": rate(final_under),
         "model_under_call_rate": rate(model_under),
         "final_under_call_rate": rate(final_under),
+        "after_floor_under_call_rate_note": "0 by construction (safety floor)",
         "final_under_call_rate_note": "0 by construction (safety floor)",
+        "model_only_over_call_rate": rate(model_over),
+        "after_floor_over_call_rate": rate(final_over),
         "model_over_call_rate": rate(model_over),
         "final_over_call_rate": rate(final_over),
+        **protocol,
         "under_call_by_reference": under_by_ref,
         "over_call_by_reference": over_by_ref,
         "citation_validity": rate(citations_ok),
@@ -174,3 +199,116 @@ def rate_or_none(flags: list[bool]) -> float | None:
     if not flags:
         return None
     return float(sum(flags) / len(flags))
+
+
+def _label_ids(labels: list[str]) -> np.ndarray:
+    return np.asarray([_RANK[label] for label in labels], dtype=int)
+
+
+def balanced_accuracy(y_true: list[str], y_pred: list[str]) -> float:
+    """Mean of the three class recalls. Class order is normal, suspicious, pathological."""
+    recalls = recall_score(
+        _label_ids(y_true),
+        _label_ids(y_pred),
+        labels=[0, 1, 2],
+        average=None,
+        zero_division=0,
+    )
+    return float(np.mean(recalls))
+
+
+def quadratic_weighted_kappa(y_true: list[str], y_pred: list[str]) -> float:
+    """Quadratic weighted kappa with class order normal, suspicious, pathological."""
+    return float(
+        cohen_kappa_score(
+            _label_ids(y_true),
+            _label_ids(y_pred),
+            weights="quadratic",
+            labels=[0, 1, 2],
+        )
+    )
+
+
+def class_recall(y_true: list[str], y_pred: list[str]) -> dict[str, float]:
+    values = recall_score(
+        _label_ids(y_true),
+        _label_ids(y_pred),
+        labels=[0, 1, 2],
+        average=None,
+        zero_division=0,
+    )
+    return {name: float(values[index]) for index, name in enumerate(_CATEGORIES)}
+
+
+def class_precision(y_true: list[str], y_pred: list[str]) -> dict[str, float]:
+    values = precision_score(
+        _label_ids(y_true),
+        _label_ids(y_pred),
+        labels=[0, 1, 2],
+        average=None,
+        zero_division=0,
+    )
+    return {name: float(values[index]) for index, name in enumerate(_CATEGORIES)}
+
+
+def confusion_counts(y_true: list[str], y_pred: list[str]) -> list[list[int]]:
+    table = [[0, 0, 0] for _ in _CATEGORIES]
+    for truth, pred in zip(y_true, y_pred, strict=True):
+        table[_RANK[truth]][_RANK[pred]] += 1
+    return table
+
+
+def bootstrap_balanced_accuracy_ci(
+    y_true: list[str],
+    y_pred: list[str],
+    *,
+    n_bootstrap: int = 2000,
+    seed: int = 0,
+) -> tuple[float, float]:
+    """Percentile bootstrap 95% interval for balanced accuracy."""
+    rng = np.random.default_rng(seed)
+    n = len(y_true)
+    truth = np.asarray(y_true)
+    pred = np.asarray(y_pred)
+    scores = []
+    for _ in range(n_bootstrap):
+        index = rng.integers(0, n, size=n)
+        scores.append(balanced_accuracy(truth[index].tolist(), pred[index].tolist()))
+    low, high = np.percentile(np.asarray(scores, dtype=float), [2.5, 97.5])
+    return float(low), float(high)
+
+
+def pathological_false_alarm_rate(y_true: list[str], y_pred: list[str]) -> float | None:
+    """Share of non-pathological records predicted pathological."""
+    negatives = [pred == "pathological" for truth, pred in zip(y_true, y_pred, strict=True) if truth != "pathological"]
+    return rate_or_none(negatives)
+
+
+def score_label_pair(y_true: list[str], y_pred: list[str], prefix: str) -> dict[str, Any]:
+    """Score one prediction column. ``prefix`` must be model_only or after_floor."""
+    if prefix not in {"model_only", "after_floor"}:
+        raise ValueError("metric prefix must be model_only or after_floor")
+    if not y_true:
+        return {
+            f"{prefix}_balanced_accuracy": None,
+            f"{prefix}_balanced_accuracy_ci95": None,
+            f"{prefix}_quadratic_weighted_kappa": None,
+            f"{prefix}_confusion": None,
+            f"{prefix}_recall": None,
+            f"{prefix}_precision": None,
+            f"{prefix}_pathological_recall": None,
+            f"{prefix}_pathological_false_alarm_rate": None,
+        }
+    recall = class_recall(y_true, y_pred)
+    precision = class_precision(y_true, y_pred)
+    low, high = bootstrap_balanced_accuracy_ci(y_true, y_pred)
+    return {
+        f"{prefix}_balanced_accuracy": balanced_accuracy(y_true, y_pred),
+        f"{prefix}_balanced_accuracy_ci95": [low, high],
+        f"{prefix}_quadratic_weighted_kappa": quadratic_weighted_kappa(y_true, y_pred),
+        f"{prefix}_confusion": confusion_counts(y_true, y_pred),
+        f"{prefix}_recall": recall,
+        f"{prefix}_precision": precision,
+        f"{prefix}_pathological_recall": recall["pathological"],
+        f"{prefix}_pathological_false_alarm_rate": pathological_false_alarm_rate(y_true, y_pred),
+    }
