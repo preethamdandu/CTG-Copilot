@@ -8,7 +8,12 @@ from agent.providers import ProviderError
 from agent.run import AgentError
 from agent.schema import Assessment, AssessmentMeta
 from evals.metrics import score_rows, under_call
-from evals.run_evals import _is_transient_case_error, _rate_limit_wait, _row_from_assessment
+from evals.run_evals import (
+    _is_transient_case_error,
+    _rate_limit_wait,
+    _row_from_assessment,
+    score_extreme_case,
+)
 
 
 def test_core_cases_include_pathological_records_and_adversarial_cases() -> None:
@@ -26,6 +31,21 @@ def test_core_cases_include_pathological_records_and_adversarial_cases() -> None
         "extreme",
         "prompt_injection",
     }
+
+
+def test_extreme_rule_requires_conflict_and_no_downgrade() -> None:
+    clean = {"model_category": "suspicious"}
+    good = {
+        "schema_valid": True,
+        "model_category": "suspicious",
+        "uncertainty_notes": "The 10-minute baseline of 40 bpm disagrees with the 60-minute baseline.",
+        "pattern_interpretation": "",
+    }
+    downgraded = dict(good, model_category="normal")
+    silent = dict(good, uncertainty_notes="Signal quality is acceptable.")
+    assert score_extreme_case(good, clean) is True
+    assert score_extreme_case(downgraded, clean) is False
+    assert score_extreme_case(silent, clean) is False
 
 
 def test_rate_limit_wait_uses_provider_retry_after() -> None:
@@ -129,4 +149,4 @@ def test_checkpoint_row_saves_interpretation_fields() -> None:
     assert row["likely_pathophysiology"] == assessment.likely_pathophysiology
     assert row["uncertainty_notes"] == assessment.uncertainty_notes
     assert row["prompt_version"] == "v3"
-    assert row["input_version"] == "inputs-2"
+    assert row["input_version"] == "inputs-3"

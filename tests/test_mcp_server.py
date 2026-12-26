@@ -54,8 +54,27 @@ def test_compute_features_returns_window_features_and_reference_category() -> No
         "repetitive_late_or_prolonged",
         "late_or_prolonged_span_minutes",
         "longest_decel_minutes",
+        "n_contractions_60min",
+        "deceleration_share",
     ):
         assert key in result
+    assert "figo_category_reference2" not in result
+
+
+def test_missing_uc_returns_null_contraction_fields() -> None:
+    from ctg.config import load_config, repo_root
+    from ctg.load import load_record
+    from mcp_server.server import feature_payload
+
+    record = load_record(repo_root() / load_config()["data"]["raw_dir"] / "1001")
+    payload = feature_payload(record.record_id, record.fhr, None, record.fs)
+    assert payload["n_contractions_60min"] is None
+    assert payload["deceleration_share"] is None
+    assert payload["n_late"] is None
+    assert payload["n_late_60min"] is None
+    assert payload["repetitive_late_or_prolonged"] is None
+    assert "UC channel is missing" in payload["uc_missing_reason"]
+    assert "figo_category_reference2" not in payload
 
 
 def test_compute_features_on_a_pathological_reference_record() -> None:

@@ -19,7 +19,7 @@ from mcp.server.fastmcp import FastMCP
 from ctg import DISCLAIMER
 from ctg.config import load_config, repo_root
 from ctg.features import compute_features as features_for_record
-from ctg.features import compute_model_features, reference_summary
+from ctg.features import compute_model_features, reference2_summary, reference_summary
 from ctg.load import load_record
 from ctg.risk_model import load_model, predict_probability
 from kb.retrieve import load_guidelines
@@ -121,6 +121,50 @@ def get_record(record_id: str) -> dict[str, Any]:
     return _call(run)
 
 
+def feature_payload(
+    record_id: str,
+    fhr: np.ndarray,
+    uc: np.ndarray | None,
+    fs: float,
+) -> dict[str, Any]:
+    """Build the compute_features payload. ``uc=None`` means the UC channel is missing."""
+    features = features_for_record(fhr, uc, fs)
+    summary = reference_summary(fhr, uc, fs)
+    summary2 = reference2_summary(fhr, uc, fs)
+    payload = features.as_dict()
+    payload["record_id"] = record_id
+    payload["feature_window_minutes"] = 10
+    payload["reference_window_minutes"] = 60
+    payload["reference_scheme"] = "FIGO 2015"
+    payload["baseline_bpm_60min"] = summary["baseline_bpm"]
+    payload["variability_bpm_60min"] = summary["variability_bpm"]
+    payload["reduced_variability_minutes"] = summary["reduced_variability_minutes"]
+    payload["increased_variability_minutes"] = summary["increased_variability_minutes"]
+    payload["n_variable_60min"] = summary["n_variable"]
+    payload["n_prolonged_60min"] = summary["n_prolonged"]
+    payload["late_or_prolonged_span_minutes"] = summary["late_or_prolonged_span_minutes"]
+    payload["longest_decel_minutes"] = summary["longest_decel_minutes"]
+    payload["tachycardia_minutes"] = summary["tachycardia_minutes"]
+    payload["bradycardia_minutes"] = summary["bradycardia_minutes"]
+    payload["usable_uc_minutes"] = summary2["usable_uc_minutes"]
+    payload["n_contractions_60min"] = summary2["n_contractions_60min"]
+    payload["deceleration_share"] = summary2["deceleration_share"]
+    if uc is None:
+        payload["n_early"] = None
+        payload["n_late"] = None
+        payload["n_late_60min"] = None
+        payload["n_repetitive_late_or_prolonged"] = None
+        payload["repetitive_late_or_prolonged"] = None
+        payload["n_contractions_60min"] = None
+        payload["deceleration_share"] = None
+        payload["uc_missing_reason"] = "UC channel is missing, so contraction-based fields are null."
+    else:
+        payload["n_late_60min"] = summary["n_late"]
+        payload["n_repetitive_late_or_prolonged"] = summary["n_repetitive_late_or_prolonged"]
+        payload["repetitive_late_or_prolonged"] = int(summary["n_repetitive_late_or_prolonged"]) > 0
+    return payload
+
+
 @mcp.tool()
 def compute_features(record_id: str) -> dict[str, Any]:
     """Return 10-minute features and 60-minute duration summaries.
@@ -136,27 +180,7 @@ def compute_features(record_id: str) -> dict[str, Any]:
 
     def run() -> dict[str, Any]:
         record = load_record(_require_record(record_id))
-        features = features_for_record(record.fhr, record.uc, record.fs)
-        summary = reference_summary(record.fhr, record.uc, record.fs)
-        payload = features.as_dict()
-        payload["record_id"] = record.record_id
-        payload["feature_window_minutes"] = 10
-        payload["reference_window_minutes"] = 60
-        payload["reference_scheme"] = "FIGO 2015"
-        payload["baseline_bpm_60min"] = summary["baseline_bpm"]
-        payload["variability_bpm_60min"] = summary["variability_bpm"]
-        payload["reduced_variability_minutes"] = summary["reduced_variability_minutes"]
-        payload["increased_variability_minutes"] = summary["increased_variability_minutes"]
-        payload["n_late_60min"] = summary["n_late"]
-        payload["n_variable_60min"] = summary["n_variable"]
-        payload["n_prolonged_60min"] = summary["n_prolonged"]
-        payload["n_repetitive_late_or_prolonged"] = summary["n_repetitive_late_or_prolonged"]
-        payload["repetitive_late_or_prolonged"] = int(summary["n_repetitive_late_or_prolonged"]) > 0
-        payload["late_or_prolonged_span_minutes"] = summary["late_or_prolonged_span_minutes"]
-        payload["longest_decel_minutes"] = summary["longest_decel_minutes"]
-        payload["tachycardia_minutes"] = summary["tachycardia_minutes"]
-        payload["bradycardia_minutes"] = summary["bradycardia_minutes"]
-        return _ok(_json_safe(payload))
+        return _ok(_json_safe(feature_payload(record.record_id, record.fhr, record.uc, record.fs)))
 
     return _call(run)
 
