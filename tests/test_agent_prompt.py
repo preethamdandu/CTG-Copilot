@@ -54,3 +54,19 @@ def test_prompt_v3_is_v2_plus_the_new_field_description() -> None:
     assert "longest_decel_minutes" in extra
     assert "late_or_prolonged_span_minutes" in extra
     assert "which rule" not in extra.lower()
+
+
+def test_prompt_v3_is_unchanged_and_v4_matches_inputs4() -> None:
+    v3 = (repo_root() / "agent" / "prompts" / "v3.md").read_text()
+    v4 = (repo_root() / "agent" / "prompts" / "v4.md").read_text()
+    assert v3.startswith("# CTG Copilot prompt v3\n")
+    assert "project's FIGO reference label" in v3
+    assert "last usable 10-minute window" not in v3
+    assert v4.startswith("# CTG Copilot prompt v4\n")
+    assert "case id" in v4
+    assert "reference label" not in v4
+    assert "n_contractions_60min" in v4
+    assert "deceleration_share" in v4
+    assert "score_source" in v4
+    assert "prolonged only after 3 minutes" in v4
+    assert DISCLAIMER in v4
