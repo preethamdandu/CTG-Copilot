@@ -81,11 +81,18 @@ def _row_from_assessment(case: dict[str, Any], assessment: Any, dropped: list[st
         "final_category": assessment.figo_category,
         "safety_override": assessment.meta.safety_override,
         "risk_level": assessment.risk_level,
+        "model_risk_level": assessment.meta.model_risk_level,
+        "model_recommended_actions": [
+            action.model_dump() for action in assessment.meta.model_recommended_actions
+        ],
         "citations": assessment.citations,
         "citations_dropped": dropped,
         "recommended_actions": [action.model_dump() for action in assessment.recommended_actions],
         "cost_usd": assessment.meta.cost_usd,
         "latency_ms": assessment.meta.latency_ms,
+        "model_latency_ms": assessment.meta.model_latency_ms,
+        "tool_latency_ms": assessment.meta.tool_latency_ms,
+        "retry_wait_ms": assessment.meta.retry_wait_ms,
         "cache_hit": assessment.meta.cache_hit,
         "tokens_in": assessment.meta.tokens_in,
         "tokens_out": assessment.meta.tokens_out,

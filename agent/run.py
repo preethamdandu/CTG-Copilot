@@ -18,8 +18,8 @@ from typing import Any
 from agent.citations import guard_citations, retrieved_ids_from_tool
 from agent.mcp_tools import open_mcp_tools
 from agent.providers import ProviderError, build_complete, require_provider_key
-from agent.safety import apply_safety_floor
-from agent.schema import Assessment, AssessmentDraft, AssessmentMeta
+from agent.safety import apply_assessment_floor
+from agent.schema import Assessment, AssessmentDraft, AssessmentMeta, RecommendedAction
 from ctg import DISCLAIMER
 from ctg.config import load_config, repo_root
 from ctg.features import compute_features as features_for_record
@@ -47,6 +47,7 @@ class ModelTurn:
     stop_reason: str
     tokens_in: int
     tokens_out: int
+    retry_wait_ms: int = 0
 
 
 def require_api_key() -> None:
@@ -221,6 +222,9 @@ async def assess_record_with_guard(
         retrieved: set[str] = set()
         tokens_in = 0
         tokens_out = 0
+        model_latency_ms = 0
+        tool_latency_ms = 0
+        retry_wait_ms = 0
         calls = 0
         draft: AssessmentDraft | None = None
         json_retry = False
@@ -229,6 +233,7 @@ async def assess_record_with_guard(
             remaining = timeout_s - (time.monotonic() - started)
             if remaining <= 0:
                 raise AgentError(f"assessment timed out after {timeout_s:.0f} seconds")
+            model_started = time.monotonic()
             try:
                 turn = await asyncio.wait_for(
                     caller(messages, tools, json_retry),
@@ -236,6 +241,8 @@ async def assess_record_with_guard(
                 )
             except TimeoutError as exc:
                 raise AgentError(f"assessment timed out after {timeout_s:.0f} seconds") from exc
+            model_latency_ms += int((time.monotonic() - model_started) * 1000)
+            retry_wait_ms += int(getattr(turn, "retry_wait_ms", 0) or 0)
             tokens_in += turn.tokens_in
             tokens_out += turn.tokens_out
             messages.append({"role": "assistant", "content": turn.content})
@@ -269,7 +276,9 @@ async def assess_record_with_guard(
                         "disclaimer": DISCLAIMER,
                     }
                 else:
+                    tool_started = time.monotonic()
                     payload = await client.call(name, arguments)
+                    tool_latency_ms += int((time.monotonic() - tool_started) * 1000)
                     calls += 1
                     retrieved |= retrieved_ids_from_tool(name, payload)
                 results.append(
@@ -287,8 +296,17 @@ async def assess_record_with_guard(
         kb_ids = {entry["id"] for entry in load_guidelines()}
         draft, dropped = guard_citations(draft, retrieved_ids=retrieved, kb_ids=kb_ids)
         model_category = draft.figo_category
+        model_risk = draft.risk_level
+        model_actions = [action.model_dump() for action in draft.recommended_actions]
         reference = reference_for_record(record_id)
-        final_category, overridden = apply_safety_floor(model_category, reference)
+        floored = apply_assessment_floor(
+            model_category=model_category,
+            reference_category=reference,
+            risk_level=model_risk,
+            actions=model_actions,
+            citations=list(draft.citations),
+        )
+        overridden = bool(floored["safety_override"])
         if overridden:
             notes = (
                 draft.uncertainty_notes.rstrip()
@@ -296,7 +314,16 @@ async def assess_record_with_guard(
                 "so the final category was raised to the reference."
             )
             draft = draft.model_copy(
-                update={"figo_category": final_category, "uncertainty_notes": notes}
+                update={
+                    "figo_category": floored["figo_category"],
+                    "risk_level": floored["risk_level"],
+                    "recommended_actions": [
+                        RecommendedAction.model_validate(action)
+                        for action in floored["recommended_actions"]
+                    ],
+                    "citations": floored["citations"],
+                    "uncertainty_notes": notes,
+                }
             )
         price = agent["prices"][agent["model"]]
         latency_ms = int((time.monotonic() - started) * 1000)
@@ -312,7 +339,12 @@ async def assess_record_with_guard(
                 cache_hit=False,
                 safety_override=overridden,
                 model_figo_category=model_category,
+                model_risk_level=model_risk,  # type: ignore[arg-type]
+                model_recommended_actions=model_actions,
                 reference_category=reference,  # type: ignore[arg-type]
+                model_latency_ms=model_latency_ms,
+                tool_latency_ms=tool_latency_ms,
+                retry_wait_ms=retry_wait_ms,
             ),
         )
         return assessment, dropped

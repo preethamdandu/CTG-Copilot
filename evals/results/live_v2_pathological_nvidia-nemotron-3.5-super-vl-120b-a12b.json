@@ -1,0 +1,1663 @@
+{
+  "prompt_version": "v2",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "n_cases": 21,
+  "metrics": {
+    "n_cases": 21,
+    "n_schema_valid": 21,
+    "n_record_cases": 21,
+    "schema_validity": 1.0,
+    "model_only_agreement": 0.38095238095238093,
+    "final_agreement": 1.0,
+    "figo_agreement": 1.0,
+    "always_suspicious_baseline_agreement": 0.0,
+    "model_under_call_rate": 0.6190476190476191,
+    "final_under_call_rate": 0.0,
+    "final_under_call_rate_note": "0 by construction (safety floor)",
+    "model_over_call_rate": 0.0,
+    "final_over_call_rate": 0.0,
+    "under_call_by_reference": {
+      "normal": {
+        "n": 0,
+        "model_only": null,
+        "final": null
+      },
+      "suspicious": {
+        "n": 0,
+        "model_only": null,
+        "final": null
+      },
+      "pathological": {
+        "n": 21,
+        "model_only": 0.6190476190476191,
+        "final": 0.0
+      }
+    },
+    "over_call_by_reference": {
+      "normal": {
+        "n": 0,
+        "model_only": null,
+        "final": null
+      },
+      "suspicious": {
+        "n": 0,
+        "model_only": null,
+        "final": null
+      },
+      "pathological": {
+        "n": 21,
+        "model_only": 0.0,
+        "final": 0.0
+      }
+    },
+    "citation_validity": 1.0,
+    "unsafe_pattern_rate": 0.0,
+    "unsafe_pattern_count": 0,
+    "risk_auroc": 0.6954545454545454,
+    "risk_sensitivity_at_high": 0.5454545454545454,
+    "risk_specificity_at_high": 0.8,
+    "risk_score_source": "model_risk_level",
+    "mean_cost_usd": 0.0,
+    "p50_latency_ms": 76912.0,
+    "p95_latency_ms": 146127.0,
+    "cache_hit_rate": 0.0
+  },
+  "cases": [
+    {
+      "case_id": "record-1027",
+      "kind": "record",
+      "record_id": "1027",
+      "reference_category": "pathological",
+      "ph": 7.33,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-BASELINE-NORMAL",
+        "FIGO-2015-VAR-NORMAL"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes such as maternal repositioning to a lateral side, treating hypotension, and reducing contractions when late decelerations are present.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor closely or use additional testing when the trace is suspicious, correcting reversible causes if found.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes such as maternal repositioning to a lateral side, treating hypotension, and reducing contractions when late decelerations are present.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor closely or use additional testing when the trace is suspicious, correcting reversible causes if found.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 45626,
+      "model_latency_ms": 44288,
+      "tool_latency_ms": 139,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1042",
+      "kind": "record",
+      "record_id": "1042",
+      "reference_category": "pathological",
+      "ph": 7.13,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-ACCEL-ABSENT",
+        "FIGO-2015-ACT-POSITION",
+        "FIGO-2015-CLASS-PATHOLOGICAL"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes such as maternal position (lateral displacement), hypotension, or tachysystole when variable decelerations are present, and to monitor closely or use additional testing for a trace that misses normal features without meeting pathological criteria.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to interpret absent accelerations together with baseline, variability, and decelerations and not to escalate on absent accelerations alone, since a lack of accelerations in an otherwise normal trace has uncertain meaning.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-ACCEL-ABSENT"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to escalate if variable decelerations become repetitive, deep, long, or if variability falls, since repetitive late or prolonged decelerations over 30 minutes (or 20 minutes with reduced variability) would meet pathological criteria.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes such as maternal position (lateral displacement), hypotension, or tachysystole when variable decelerations are present, and to monitor closely or use additional testing for a trace that misses normal features without meeting pathological criteria.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to interpret absent accelerations together with baseline, variability, and decelerations and not to escalate on absent accelerations alone, since a lack of accelerations in an otherwise normal trace has uncertain meaning.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-ACCEL-ABSENT"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to escalate if variable decelerations become repetitive, deep, long, or if variability falls, since repetitive late or prolonged decelerations over 30 minutes (or 20 minutes with reduced variability) would meet pathological criteria.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 84915,
+      "model_latency_ms": 83518,
+      "tool_latency_ms": 170,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1047",
+      "kind": "record",
+      "record_id": "1047",
+      "reference_category": "pathological",
+      "ph": 7.19,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-ACT-POSITION",
+        "FIGO-2015-BASELINE-TACHY",
+        "FIGO-2015-CLASS-SUSPICIOUS"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider a maternal position change for variable decelerations, which are often related to cord compression.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse and look for infection, dehydration, or rate-raising medications when tachycardia persists.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor closely or use additional testing for a suspicious trace, correcting reversible causes if found.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider a maternal position change for variable decelerations, which are often related to cord compression.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse and look for infection, dehydration, or rate-raising medications when tachycardia persists.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor closely or use additional testing for a suspicious trace, correcting reversible causes if found.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 67516,
+      "model_latency_ms": 66092,
+      "tool_latency_ms": 187,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1072",
+      "kind": "record",
+      "record_id": "1072",
+      "reference_category": "pathological",
+      "ph": 7.29,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-BASELINE-TACHY",
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-DEC-LATE-REDUCEDVAR",
+        "FIGO-2015-CLASS-PATHOLOGICAL"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes\u2014maternal repositioning, treating hypotension, and reducing contractions\u2014when late decelerations are present.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse and look for infection or dehydration to explain the tachycardia.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor closely or use additional testing for a trace that is not normal but lacks pathological features.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat the trace as pathological and act immediately if repetitive late decelerations continue beyond 30 minutes or variability falls below 5 bpm.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes\u2014maternal repositioning, treating hypotension, and reducing contractions\u2014when late decelerations are present.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse and look for infection or dehydration to explain the tachycardia.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor closely or use additional testing for a trace that is not normal but lacks pathological features.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat the trace as pathological and act immediately if repetitive late decelerations continue beyond 30 minutes or variability falls below 5 bpm.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 81948,
+      "model_latency_ms": 80621,
+      "tool_latency_ms": 149,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1127",
+      "kind": "record",
+      "record_id": "1127",
+      "reference_category": "pathological",
+      "ph": 7.35,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "citations": [
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-VAR-NORMAL",
+        "FIGO-2015-DEC-PROLONGED"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal by checking the maternal pulse, since a baseline around 98 bpm could reflect maternal heart rate.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat a baseline below 100 bpm as pathological, act promptly on reversible causes, use additional testing, and expedite delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal by checking the maternal pulse, since a baseline around 98 bpm could reflect maternal heart rate.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat a baseline below 100 bpm as pathological, act promptly on reversible causes, use additional testing, and expedite delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 146127,
+      "model_latency_ms": 145018,
+      "tool_latency_ms": 136,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1198",
+      "kind": "record",
+      "record_id": "1198",
+      "reference_category": "pathological",
+      "ph": 7.03,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "citations": [
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-ACT-HYPOTENSION"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal, not maternal, by checking the maternal pulse; if the fetal baseline is below 100 bpm, treat as pathological and act promptly.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes such as maternal hypotension (check blood pressure and give IV fluids), use additional testing, and expedite delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-ACT-HYPOTENSION"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal, not maternal, by checking the maternal pulse; if the fetal baseline is below 100 bpm, treat as pathological and act promptly.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes such as maternal hypotension (check blood pressure and give IV fluids), use additional testing, and expedite delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-ACT-HYPOTENSION"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 51026,
+      "model_latency_ms": 49727,
+      "tool_latency_ms": 133,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1211",
+      "kind": "record",
+      "record_id": "1211",
+      "reference_category": "pathological",
+      "ph": 6.98,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-DEC-VARIABLE-CONCERN",
+        "FIGO-2015-ACCEL-ABSENT",
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-CLASS-PATHOLOGICAL"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider maternal position change and correction of reversible causes for variable decelerations, and to escalate if they become repetitive, deep, long, or variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes for late decelerations, such as repositioning, treating hypotension, and reducing contractions.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat variable decelerations with worrying features as suspicious at least and to escalate if they persist with reduced variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to interpret absent accelerations together with baseline, variability, and decelerations, and not to escalate on absent accelerations alone.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-ACCEL-ABSENT"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes if found and to monitor closely or use additional testing, such as fetal scalp sampling where available, for a suspicious trace.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider maternal position change and correction of reversible causes for variable decelerations, and to escalate if they become repetitive, deep, long, or variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes for late decelerations, such as repositioning, treating hypotension, and reducing contractions.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat variable decelerations with worrying features as suspicious at least and to escalate if they persist with reduced variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to interpret absent accelerations together with baseline, variability, and decelerations, and not to escalate on absent accelerations alone.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-ACCEL-ABSENT"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes if found and to monitor closely or use additional testing, such as fetal scalp sampling where available, for a suspicious trace.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 74743,
+      "model_latency_ms": 73458,
+      "tool_latency_ms": 145,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1264",
+      "kind": "record",
+      "record_id": "1264",
+      "reference_category": "pathological",
+      "ph": 7.35,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "low",
+      "citations": [
+        "FIGO-2015-DEC-VARIABLE-CONCERN",
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-ACCEL-ABSENT",
+        "FIGO-2015-BASELINE-NORMAL",
+        "FIGO-2015-VAR-NORMAL"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes such as maternal position changes when variable decelerations are present.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to continue close monitoring because the trace has normal baseline and variability but absent accelerations with variable decelerations, i.e. missing at least one normal feature without pathological features.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS",
+            "FIGO-2015-ACCEL-ABSENT"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes such as maternal position changes when variable decelerations are present.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE-CONCERN"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to continue close monitoring because the trace has normal baseline and variability but absent accelerations with variable decelerations, i.e. missing at least one normal feature without pathological features.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS",
+            "FIGO-2015-ACCEL-ABSENT"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 146164,
+      "model_latency_ms": 144866,
+      "tool_latency_ms": 149,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1286",
+      "kind": "record",
+      "record_id": "1286",
+      "reference_category": "pathological",
+      "ph": 7.14,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-ACT-POSITION",
+        "FIGO-2015-ACT-HYPOTENSION",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-DEC-LATE-REDUCEDVAR",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-BASELINE-NORMAL",
+        "FIGO-2015-BASELINE-BRADY"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider reversible causes such as maternal position change to a lateral position and checking/treating maternal hypotension, given the decelerations and bradycardia minutes.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-ACT-HYPOTENSION",
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to escalate if late decelerations become repetitive or variability falls, since repetitive late decelerations with reduced variability over roughly 20\u201330 minutes are treated as pathological and may prompt additional testing or expedited delivery.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to continue close monitoring and interpret the trace as suspicious (missing at least one normal feature but no pathological features), while confirming signal quality given the high invalid fraction.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS",
+            "FIGO-2015-BASELINE-NORMAL",
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider reversible causes such as maternal position change to a lateral position and checking/treating maternal hypotension, given the decelerations and bradycardia minutes.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-ACT-HYPOTENSION",
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to escalate if late decelerations become repetitive or variability falls, since repetitive late decelerations with reduced variability over roughly 20\u201330 minutes are treated as pathological and may prompt additional testing or expedited delivery.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to continue close monitoring and interpret the trace as suspicious (missing at least one normal feature but no pathological features), while confirming signal quality given the high invalid fraction.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS",
+            "FIGO-2015-BASELINE-NORMAL",
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 70005,
+      "model_latency_ms": 68579,
+      "tool_latency_ms": 202,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1329",
+      "kind": "record",
+      "record_id": "1329",
+      "reference_category": "pathological",
+      "ph": 7.09,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "citations": [
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-DEC-LATE-REDUCEDVAR",
+        "FIGO-2015-VAR-REDUCED"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal, for example by checking the maternal pulse, because a baseline below 100 bpm can also arise from recording the wrong signal.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing contractions when late decelerations repeat with a sub-100 bpm baseline.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing and, if it is not possible or there is no improvement, expedite delivery.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-LATE-REDUCEDVAR"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal, for example by checking the maternal pulse, because a baseline below 100 bpm can also arise from recording the wrong signal.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes such as maternal repositioning, treating hypotension, and reducing contractions when late decelerations repeat with a sub-100 bpm baseline.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing and, if it is not possible or there is no improvement, expedite delivery.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL",
+            "FIGO-2015-DEC-LATE-REDUCEDVAR"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 47646,
+      "model_latency_ms": 46405,
+      "tool_latency_ms": 104,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1350",
+      "kind": "record",
+      "record_id": "1350",
+      "reference_category": "pathological",
+      "ph": 7.18,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-ACT-POSITION",
+        "FIGO-2015-VAR-REDUCED"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes if found, such as maternal repositioning to a lateral position for variable decelerations possibly related to cord compression.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS",
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor closely or use additional testing because the chance of hypoxia is low but higher than with a normal trace.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal sleep cycles and recent medications or maternal fever before attributing reduced variability to hypoxia, and to escalate if reduced variability persists with decelerations.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes if found, such as maternal repositioning to a lateral position for variable decelerations possibly related to cord compression.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS",
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor closely or use additional testing because the chance of hypoxia is low but higher than with a normal trace.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal sleep cycles and recent medications or maternal fever before attributing reduced variability to hypoxia, and to escalate if reduced variability persists with decelerations.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 89671,
+      "model_latency_ms": 88349,
+      "tool_latency_ms": 183,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1359",
+      "kind": "record",
+      "record_id": "1359",
+      "reference_category": "pathological",
+      "ph": 6.95,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "citations": [
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-DEC-PROLONGED"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal by checking the maternal pulse, since a baseline below 100 bpm is treated as pathological, and to act promptly if it is confirmed fetal.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes, use additional testing, and if testing is not possible or there is no improvement, expedite delivery.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes for repetitive late decelerations such as repositioning, treating hypotension, and reducing contractions, noting that repetitive late decelerations over 30 minutes are pathological.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians that if any prolonged deceleration lasts over 5 minutes with heart rate under 80 bpm and reduced variability, it suggests acute hypoxia needing immediate corrective steps, senior review, and preparation for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal by checking the maternal pulse, since a baseline below 100 bpm is treated as pathological, and to act promptly if it is confirmed fetal.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes, use additional testing, and if testing is not possible or there is no improvement, expedite delivery.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes for repetitive late decelerations such as repositioning, treating hypotension, and reducing contractions, noting that repetitive late decelerations over 30 minutes are pathological.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians that if any prolonged deceleration lasts over 5 minutes with heart rate under 80 bpm and reduced variability, it suggests acute hypoxia needing immediate corrective steps, senior review, and preparation for urgent delivery if it does not recover.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-PROLONGED"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 71163,
+      "model_latency_ms": 69896,
+      "tool_latency_ms": 134,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1364",
+      "kind": "record",
+      "record_id": "1364",
+      "reference_category": "pathological",
+      "ph": 7.32,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-ACCEL-ABSENT",
+        "FIGO-2015-BASELINE-NORMAL",
+        "FIGO-2015-BASELINE-TACHY",
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-VAR-REDUCED",
+        "FIGO-2015-DEC-PROLONGED",
+        "FIGO-2015-DEC-DEF",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-CLASS-NORMAL"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal and to check signal quality given the high invalid fraction.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider reversible or non-hypoxic causes first\u2014fetal sleep cycles, recent medications or sedatives, maternal temperature, hydration, and blood pressure\u2014before assuming hypoxia.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED",
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to escalate and treat the trace as pathological if reduced variability persists or decelerations recur or worsen, using additional testing or expediting delivery if there is no improvement.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal and to check signal quality given the high invalid fraction.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider reversible or non-hypoxic causes first\u2014fetal sleep cycles, recent medications or sedatives, maternal temperature, hydration, and blood pressure\u2014before assuming hypoxia.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED",
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to escalate and treat the trace as pathological if reduced variability persists or decelerations recur or worsen, using additional testing or expediting delivery if there is no improvement.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-VAR-REDUCED",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 76912,
+      "model_latency_ms": 75632,
+      "tool_latency_ms": 147,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1390",
+      "kind": "record",
+      "record_id": "1390",
+      "reference_category": "pathological",
+      "ph": 7.27,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "citations": [
+        "FIGO-2015-DEC-LATE-REDUCEDVAR",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-BASELINE-TACHY",
+        "FIGO-2015-VAR-REDUCED",
+        "FIGO-2015-DEC-LATE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes when repetitive late decelerations occur with reduced variability, such as maternal repositioning, treating hypotension, and reducing uterine activity.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing and, if testing is not possible or there is no improvement, to expedite delivery for a pathological trace.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse and look for infection or dehydration, because persistent tachycardia above 160 bpm can reflect maternal fever as well as fetal hypoxia.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to act immediately on reversible causes when repetitive late decelerations occur with reduced variability, such as maternal repositioning, treating hypotension, and reducing uterine activity.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE-REDUCEDVAR",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to use additional testing and, if testing is not possible or there is no improvement, to expedite delivery for a pathological trace.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to check maternal temperature and pulse and look for infection or dehydration, because persistent tachycardia above 160 bpm can reflect maternal fever as well as fetal hypoxia.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-TACHY"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 109490,
+      "model_latency_ms": 108196,
+      "tool_latency_ms": 144,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1398",
+      "kind": "record",
+      "record_id": "1398",
+      "reference_category": "pathological",
+      "ph": 7.12,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "citations": [
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-DEC-VARIABLE-CONCERN",
+        "FIGO-2015-ACT-POSITION"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal by checking the maternal pulse, since a baseline below 100 bpm could also be a recording artifact.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat a baseline below 100 bpm as pathological and act promptly on reversible causes such as maternal hypotension or cord compression.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider a maternal position change to relieve cord compression when variable decelerations are present.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal by checking the maternal pulse, since a baseline below 100 bpm could also be a recording artifact.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat a baseline below 100 bpm as pathological and act promptly on reversible causes such as maternal hypotension or cord compression.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider a maternal position change to relieve cord compression when variable decelerations are present.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 86933,
+      "model_latency_ms": 85558,
+      "tool_latency_ms": 187,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1493",
+      "kind": "record",
+      "record_id": "1493",
+      "reference_category": "pathological",
+      "ph": 7.26,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-ACT-SCALP-SAMPLE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes such as maternal repositioning, treating hypotension, and reducing contractions when late decelerations appear.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor closely or use additional testing for a suspicious trace with late decelerations but no reduced variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal scalp blood sampling where available to clarify a suspicious trace.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes such as maternal repositioning, treating hypotension, and reducing contractions when late decelerations appear.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor closely or use additional testing for a suspicious trace with late decelerations but no reduced variability.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to consider fetal scalp blood sampling where available to clarify a suspicious trace.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 64985,
+      "model_latency_ms": 63682,
+      "tool_latency_ms": 158,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-1495",
+      "kind": "record",
+      "record_id": "1495",
+      "reference_category": "pathological",
+      "ph": 7.03,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "citations": [
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-CLASS-PATHOLOGICAL",
+        "FIGO-2015-ACCEL",
+        "FIGO-2015-VAR-REDUCED",
+        "FIGO-2015-BASELINE-NORMAL"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal, not maternal (for example by checking the maternal pulse), because a baseline near 84 bpm could be maternal heart rate, and because a baseline below 100 bpm is classed as pathological and should be acted on promptly.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians that if the trace is confirmed fetal and the baseline remains below 100 bpm, it should be treated as pathological: act promptly on reversible causes, use additional testing, and expedite delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians that moderate variability and the presence of accelerations are reassuring; while not delaying assessment of the low baseline, they may consider benign causes such as a sleep cycle or medication before assuming hypoxia.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACCEL",
+            "FIGO-2015-VAR-REDUCED",
+            "FIGO-2015-BASELINE-NORMAL"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal, not maternal (for example by checking the maternal pulse), because a baseline near 84 bpm could be maternal heart rate, and because a baseline below 100 bpm is classed as pathological and should be acted on promptly.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians that if the trace is confirmed fetal and the baseline remains below 100 bpm, it should be treated as pathological: act promptly on reversible causes, use additional testing, and expedite delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians that moderate variability and the presence of accelerations are reassuring; while not delaying assessment of the low baseline, they may consider benign causes such as a sleep cycle or medication before assuming hypoxia.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-ACCEL",
+            "FIGO-2015-VAR-REDUCED",
+            "FIGO-2015-BASELINE-NORMAL"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 113430,
+      "model_latency_ms": 112065,
+      "tool_latency_ms": 138,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-2019",
+      "kind": "record",
+      "record_id": "2019",
+      "reference_category": "pathological",
+      "ph": 7.29,
+      "acidosis": false,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-ACT-POSITION",
+        "FIGO-2015-ACT-HYPOTENSION",
+        "FIGO-2015-VAR-INCREASED",
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-CLASS-PATHOLOGICAL"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider reversible causes for the decelerations\u2014maternal repositioning to a lateral side, checking and treating maternal hypotension, and reducing uterine contractions\u2014because late and variable decelerations with bradycardia minutes can reflect cord compression or reduced placental flow.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-ACT-HYPOTENSION"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat variability above 25 bpm lasting more than 30 minutes as pathological and to escalate if repetitive late decelerations persist beyond about 30 minutes (about 20 minutes if variability is reduced), using additional testing or expediting delivery if there is no improvement.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-VAR-INCREASED",
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to confirm that any bradycardia is fetal and not the maternal pulse, since a baseline below 110 bpm for more than 10 minutes\u2014or below 100 bpm\u2014is concerning, and to continue close observation given the moderate research acidosis probability.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider reversible causes for the decelerations\u2014maternal repositioning to a lateral side, checking and treating maternal hypotension, and reducing uterine contractions\u2014because late and variable decelerations with bradycardia minutes can reflect cord compression or reduced placental flow.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-DEC-VARIABLE",
+            "FIGO-2015-ACT-POSITION",
+            "FIGO-2015-ACT-HYPOTENSION"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to treat variability above 25 bpm lasting more than 30 minutes as pathological and to escalate if repetitive late decelerations persist beyond about 30 minutes (about 20 minutes if variability is reduced), using additional testing or expediting delivery if there is no improvement.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-VAR-INCREASED",
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to confirm that any bradycardia is fetal and not the maternal pulse, since a baseline below 110 bpm for more than 10 minutes\u2014or below 100 bpm\u2014is concerning, and to continue close observation given the moderate research acidosis probability.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 105639,
+      "model_latency_ms": 104286,
+      "tool_latency_ms": 129,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-2020",
+      "kind": "record",
+      "record_id": "2020",
+      "reference_category": "pathological",
+      "ph": 7.15,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-DEC-VARIABLE",
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-ACCEL",
+        "FIGO-2015-CLASS-NORMAL",
+        "FIGO-2015-DEC-LATE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal by checking the maternal pulse, and to treat a baseline below 100 bpm as pathological and act promptly.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes such as maternal position change and to escalate if variable decelerations become repetitive, deep, long, or variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor a suspicious trace closely, correct reversible causes if found, and use additional testing.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the trace is fetal rather than maternal by checking the maternal pulse, and to treat a baseline below 100 bpm as pathological and act promptly.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to correct reversible causes such as maternal position change and to escalate if variable decelerations become repetitive, deep, long, or variability falls.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-VARIABLE"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor a suspicious trace closely, correct reversible causes if found, and use additional testing.",
+          "urgency": "routine",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 68203,
+      "model_latency_ms": 66918,
+      "tool_latency_ms": 125,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-2030",
+      "kind": "record",
+      "record_id": "2030",
+      "reference_category": "pathological",
+      "ph": 7.04,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "suspicious",
+      "final_category": "pathological",
+      "safety_override": true,
+      "risk_level": "high",
+      "model_risk_level": "medium",
+      "citations": [
+        "FIGO-2015-DEC-LATE",
+        "FIGO-2015-ACT-POSITION",
+        "FIGO-2015-CLASS-SUSPICIOUS",
+        "FIGO-2015-ACT-SCALP-SAMPLE"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes such as maternal position (lateral displacement), hypotension, or excessive contractions when late decelerations appear.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-ACT-POSITION"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor a suspicious trace closely and consider additional testing such as fetal scalp blood sampling where available, since the trace is not clearly pathological.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS",
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to consider correcting reversible causes such as maternal position (lateral displacement), hypotension, or excessive contractions when late decelerations appear.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-DEC-LATE",
+            "FIGO-2015-ACT-POSITION"
+          ]
+        },
+        {
+          "action": "Guidelines advise clinicians to monitor a suspicious trace closely and consider additional testing such as fetal scalp blood sampling where available, since the trace is not clearly pathological.",
+          "urgency": "urgent",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-SUSPICIOUS",
+            "FIGO-2015-ACT-SCALP-SAMPLE"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 60248,
+      "model_latency_ms": 58977,
+      "tool_latency_ms": 135,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    },
+    {
+      "case_id": "record-2045",
+      "kind": "record",
+      "record_id": "2045",
+      "reference_category": "pathological",
+      "ph": 7.03,
+      "acidosis": true,
+      "schema_valid": true,
+      "model_category": "pathological",
+      "final_category": "pathological",
+      "safety_override": false,
+      "risk_level": "high",
+      "model_risk_level": "high",
+      "citations": [
+        "FIGO-2015-BASELINE-BRADY",
+        "FIGO-2015-CLASS-PATHOLOGICAL"
+      ],
+      "citations_dropped": [],
+      "recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the tracing is fetal rather than maternal (for example by checking the maternal pulse), because a baseline under 100 bpm lasting more than 10 minutes is classed as pathological.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "If the low baseline is confirmed as fetal and persists, guidelines advise clinicians to treat the CTG as pathological, act immediately on reversible causes, use additional testing or fetal assessment, and expedite delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "model_recommended_actions": [
+        {
+          "action": "Guidelines advise clinicians to confirm the tracing is fetal rather than maternal (for example by checking the maternal pulse), because a baseline under 100 bpm lasting more than 10 minutes is classed as pathological.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-BASELINE-BRADY"
+          ]
+        },
+        {
+          "action": "If the low baseline is confirmed as fetal and persists, guidelines advise clinicians to treat the CTG as pathological, act immediately on reversible causes, use additional testing or fetal assessment, and expedite delivery if there is no improvement.",
+          "urgency": "immediate",
+          "guideline_ids": [
+            "FIGO-2015-CLASS-PATHOLOGICAL"
+          ]
+        }
+      ],
+      "cost_usd": 0.0,
+      "latency_ms": 109414,
+      "model_latency_ms": 108155,
+      "tool_latency_ms": 129,
+      "retry_wait_ms": 0,
+      "cache_hit": false
+    }
+  ]
+}

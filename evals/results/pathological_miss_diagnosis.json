@@ -1,0 +1,472 @@
+{
+  "v1": {
+    "n_under_called": 14,
+    "missing_evidence": 14,
+    "had_evidence_but_misjudged": 0,
+    "cases": [
+      {
+        "record_id": "1027",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 132.2858004584389,
+        "visible_reduced_variability_minutes": 2.0,
+        "reference_baseline_bpm": 147.70848480442052,
+        "reference_longest_decel_minutes": 1.5833333333333333,
+        "reference_span_minutes": 33.19583333333333
+      },
+      {
+        "record_id": "1042",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 117.45711999501876,
+        "visible_reduced_variability_minutes": 1.0,
+        "reference_baseline_bpm": 154.346215329786,
+        "reference_longest_decel_minutes": 6.075,
+        "reference_span_minutes": 28.741666666666667
+      },
+      {
+        "record_id": "1047",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 158.91665268700447,
+        "visible_reduced_variability_minutes": 0.0,
+        "reference_baseline_bpm": 170.50909859907836,
+        "reference_longest_decel_minutes": 5.366666666666666,
+        "reference_span_minutes": 5.366666666666666
+      },
+      {
+        "record_id": "1072",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 153.71773396739533,
+        "visible_reduced_variability_minutes": 3.0,
+        "reference_baseline_bpm": 178.00252133215145,
+        "reference_longest_decel_minutes": 2.5708333333333333,
+        "reference_span_minutes": 49.895833333333336
+      },
+      {
+        "record_id": "1211",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 145.71744421714587,
+        "visible_reduced_variability_minutes": 1.0,
+        "reference_baseline_bpm": 131.1640502537204,
+        "reference_longest_decel_minutes": 1.675,
+        "reference_span_minutes": 34.07083333333333
+      },
+      {
+        "record_id": "1264",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 132.55581338544212,
+        "visible_reduced_variability_minutes": 8.0,
+        "reference_baseline_bpm": 158.20506218791866,
+        "reference_longest_decel_minutes": 7.25,
+        "reference_span_minutes": 12.670833333333333
+      },
+      {
+        "record_id": "1286",
+        "model_category": "normal",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 115.70232619444522,
+        "visible_reduced_variability_minutes": 4.0,
+        "reference_baseline_bpm": 143.96254679017116,
+        "reference_longest_decel_minutes": 5.145833333333333,
+        "reference_span_minutes": 13.916666666666666
+      },
+      {
+        "record_id": "1350",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 108.23396269335761,
+        "visible_reduced_variability_minutes": 37.0,
+        "reference_baseline_bpm": 155.61135396919713,
+        "reference_longest_decel_minutes": 5.379166666666666,
+        "reference_span_minutes": 12.525
+      },
+      {
+        "record_id": "1364",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 131.48376353039134,
+        "visible_reduced_variability_minutes": 20.0,
+        "reference_baseline_bpm": 157.33176375538616,
+        "reference_longest_decel_minutes": 8.9,
+        "reference_span_minutes": 15.191666666666666
+      },
+      {
+        "record_id": "1390",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 172.8509234828496,
+        "visible_reduced_variability_minutes": 6.0,
+        "reference_baseline_bpm": 166.7084267144778,
+        "reference_longest_decel_minutes": 1.2583333333333333,
+        "reference_span_minutes": 46.204166666666666
+      },
+      {
+        "record_id": "1493",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 128.72489598957216,
+        "visible_reduced_variability_minutes": 2.0,
+        "reference_baseline_bpm": 133.93204809250616,
+        "reference_longest_decel_minutes": 1.2166666666666666,
+        "reference_span_minutes": 35.80416666666667
+      },
+      {
+        "record_id": "2019",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 116.81696094027485,
+        "visible_reduced_variability_minutes": 3.0,
+        "reference_baseline_bpm": 134.9320029441115,
+        "reference_longest_decel_minutes": 1.525,
+        "reference_span_minutes": 48.145833333333336
+      },
+      {
+        "record_id": "2020",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 102.36379780682799,
+        "visible_reduced_variability_minutes": 1.0,
+        "reference_baseline_bpm": 150.42318679744625,
+        "reference_longest_decel_minutes": 3.658333333333333,
+        "reference_span_minutes": 39.80416666666667
+      },
+      {
+        "record_id": "2030",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          },
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 133.38407567040377,
+        "visible_reduced_variability_minutes": 1.0,
+        "reference_baseline_bpm": 134.68765638398426,
+        "reference_longest_decel_minutes": 5.766666666666667,
+        "reference_span_minutes": 39.0625
+      }
+    ]
+  },
+  "v2": {
+    "n_under_called": 14,
+    "missing_evidence": 14,
+    "had_evidence_but_misjudged": 0,
+    "cases": [
+      {
+        "record_id": "1027",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 132.2858004584389,
+        "visible_reduced_variability_minutes": 2.0,
+        "reference_baseline_bpm": 147.70848480442052,
+        "reference_longest_decel_minutes": 1.5833333333333333,
+        "reference_span_minutes": 33.19583333333333
+      },
+      {
+        "record_id": "1042",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 117.45711999501876,
+        "visible_reduced_variability_minutes": 1.0,
+        "reference_baseline_bpm": 154.346215329786,
+        "reference_longest_decel_minutes": 6.075,
+        "reference_span_minutes": 28.741666666666667
+      },
+      {
+        "record_id": "1047",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 158.91665268700447,
+        "visible_reduced_variability_minutes": 0.0,
+        "reference_baseline_bpm": 170.50909859907836,
+        "reference_longest_decel_minutes": 5.366666666666666,
+        "reference_span_minutes": 5.366666666666666
+      },
+      {
+        "record_id": "1286",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 115.70232619444522,
+        "visible_reduced_variability_minutes": 4.0,
+        "reference_baseline_bpm": 143.96254679017116,
+        "reference_longest_decel_minutes": 5.145833333333333,
+        "reference_span_minutes": 13.916666666666666
+      },
+      {
+        "record_id": "1350",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 108.23396269335761,
+        "visible_reduced_variability_minutes": 37.0,
+        "reference_baseline_bpm": 155.61135396919713,
+        "reference_longest_decel_minutes": 5.379166666666666,
+        "reference_span_minutes": 12.525
+      },
+      {
+        "record_id": "1364",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 131.48376353039134,
+        "visible_reduced_variability_minutes": 20.0,
+        "reference_baseline_bpm": 157.33176375538616,
+        "reference_longest_decel_minutes": 8.9,
+        "reference_span_minutes": 15.191666666666666
+      },
+      {
+        "record_id": "1390",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 172.8509234828496,
+        "visible_reduced_variability_minutes": 6.0,
+        "reference_baseline_bpm": 166.7084267144778,
+        "reference_longest_decel_minutes": 1.2583333333333333,
+        "reference_span_minutes": 46.204166666666666
+      },
+      {
+        "record_id": "1493",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 128.72489598957216,
+        "visible_reduced_variability_minutes": 2.0,
+        "reference_baseline_bpm": 133.93204809250616,
+        "reference_longest_decel_minutes": 1.2166666666666666,
+        "reference_span_minutes": 35.80416666666667
+      },
+      {
+        "record_id": "2019",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 116.81696094027485,
+        "visible_reduced_variability_minutes": 3.0,
+        "reference_baseline_bpm": 134.9320029441115,
+        "reference_longest_decel_minutes": 1.525,
+        "reference_span_minutes": 48.145833333333336
+      },
+      {
+        "record_id": "2020",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 102.36379780682799,
+        "visible_reduced_variability_minutes": 1.0,
+        "reference_baseline_bpm": 150.42318679744625,
+        "reference_longest_decel_minutes": 3.658333333333333,
+        "reference_span_minutes": 39.80416666666667
+      },
+      {
+        "record_id": "2030",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          },
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 133.38407567040377,
+        "visible_reduced_variability_minutes": 1.0,
+        "reference_baseline_bpm": 134.68765638398426,
+        "reference_longest_decel_minutes": 5.766666666666667,
+        "reference_span_minutes": 39.0625
+      },
+      {
+        "record_id": "1072",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 153.71773396739533,
+        "visible_reduced_variability_minutes": 3.0,
+        "reference_baseline_bpm": 178.00252133215145,
+        "reference_longest_decel_minutes": 2.5708333333333333,
+        "reference_span_minutes": 49.895833333333336
+      },
+      {
+        "record_id": "1211",
+        "model_category": "suspicious",
+        "rules": [
+          {
+            "rule": "repetitive_late_or_prolonged_span_over_30_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 145.71744421714587,
+        "visible_reduced_variability_minutes": 1.0,
+        "reference_baseline_bpm": 131.1640502537204,
+        "reference_longest_decel_minutes": 1.675,
+        "reference_span_minutes": 34.07083333333333
+      },
+      {
+        "record_id": "1264",
+        "model_category": "normal",
+        "rules": [
+          {
+            "rule": "deceleration_longer_than_5_min",
+            "evidence_in_model_input": false
+          }
+        ],
+        "classification": "missing_evidence",
+        "visible_baseline_bpm": 132.55581338544212,
+        "visible_reduced_variability_minutes": 8.0,
+        "reference_baseline_bpm": 158.20506218791866,
+        "reference_longest_decel_minutes": 7.25,
+        "reference_span_minutes": 12.670833333333333
+      }
+    ]
+  }
+}

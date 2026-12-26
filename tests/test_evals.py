@@ -75,5 +75,11 @@ def test_under_call_and_safety_metrics() -> None:
     metrics = score_rows(rows)
     assert metrics["model_under_call_rate"] == 0.5
     assert metrics["final_under_call_rate"] == 0.0
+    assert metrics["final_under_call_rate_note"] == "0 by construction (safety floor)"
+    assert metrics["model_only_agreement"] == 0.5
+    assert metrics["final_agreement"] == 1.0
+    assert metrics["always_suspicious_baseline_agreement"] == 0.5
+    assert metrics["model_over_call_rate"] == 0.0
     assert metrics["schema_validity"] == 1.0
     assert metrics["citation_validity"] == 1.0
+    assert metrics["risk_score_source"] == "model_risk_level"

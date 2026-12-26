@@ -386,6 +386,7 @@ def nvidia_complete(
         deadline = time.monotonic() + timeout_s
         response = None
         transient_attempt = 0
+        retry_wait_ms = 0
         while response is None:
             remaining = deadline - time.monotonic()
             if remaining <= 1.0:
@@ -407,7 +408,9 @@ def nvidia_complete(
                         f"NVIDIA rate limit, retry in {wait:.0f}s",
                         flush=True,
                     )
-                    await asyncio.sleep(wait + 1.0)
+                    slept = wait + 1.0
+                    await asyncio.sleep(slept)
+                    retry_wait_ms += int(slept * 1000)
                     continue
                 if is_transient_provider_error(exc) and transient_attempt < 3:
                     wait = transient_backoff_seconds(transient_attempt)
@@ -419,6 +422,7 @@ def nvidia_complete(
                             flush=True,
                         )
                         await asyncio.sleep(wait)
+                        retry_wait_ms += int(wait * 1000)
                         continue
                 raise ProviderError(_openai_error_message("nvidia", exc), retry_after=wait) from exc
             choice = response.choices[0]
@@ -435,10 +439,12 @@ def nvidia_complete(
                         flush=True,
                     )
                     response = None
-                    await asyncio.sleep(transient_backoff_seconds(transient_attempt - 1))
+                    waited = transient_backoff_seconds(transient_attempt - 1)
+                    await asyncio.sleep(waited)
+                    retry_wait_ms += int(waited * 1000)
                     continue
                 raise ProviderError("NVIDIA returned an empty response")
-            return ModelTurn(**payload)
+            return ModelTurn(**payload, retry_wait_ms=retry_wait_ms)
         raise ProviderError("NVIDIA request failed")
 
     return complete
