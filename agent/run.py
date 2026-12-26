@@ -118,6 +118,24 @@ def agent_settings(config: dict[str, Any] | None = None) -> dict[str, Any]:
     return merged
 
 
+def _git_commit() -> str | None:
+    """Return the current git commit, or None if git is unavailable."""
+    import subprocess
+
+    try:
+        completed = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=repo_root(),
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return None
+    commit = completed.stdout.strip()
+    return commit or None
+
+
 def cost_usd(tokens_in: int, tokens_out: int, price: dict[str, Any]) -> float:
     """Price one run from the per-million rates in config.yaml."""
     return (
@@ -234,6 +252,7 @@ async def assess_record_with_guard(
         calls = 0
         draft: AssessmentDraft | None = None
         json_retry = False
+        first_attempt_schema_valid: bool | None = None
 
         while True:
             remaining = timeout_s - (time.monotonic() - started)
@@ -268,8 +287,12 @@ async def assess_record_with_guard(
                     if not text:
                         raise AgentError("model output was empty")
                     draft = parse_draft(text, record_id)
+                    if first_attempt_schema_valid is None:
+                        first_attempt_schema_valid = True
                     break
                 except AgentError:
+                    if first_attempt_schema_valid is None:
+                        first_attempt_schema_valid = False
                     if json_retry:
                         raise
                     json_retry = True
@@ -363,6 +386,10 @@ async def assess_record_with_guard(
                 reasoning_tokens=reasoning_tokens if reasoning_tokens_known else None,
                 model_calls=model_calls,
                 call_latency_ms=call_latency_ms,
+                temperature=agent.get("temperature"),
+                first_attempt_schema_valid=first_attempt_schema_valid,
+                model_payload=messages,
+                git_commit=_git_commit(),
             ),
         )
         return assessment, dropped

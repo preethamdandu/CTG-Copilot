@@ -10,7 +10,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from agent.run import AgentError, assess_record_with_guard, load_dotenv
+from agent.run import AgentError, _git_commit, assess_record_with_guard, load_dotenv
 from ctg.config import repo_root
 from evals.metrics import score_rows
 
@@ -141,6 +141,12 @@ def _row_from_assessment(case: dict[str, Any], assessment: Any, dropped: list[st
         "disclaimer": assessment.disclaimer,
         "prompt_version": assessment.meta.prompt_version,
         "input_version": INPUT_VERSION,
+        "git_commit": assessment.meta.git_commit,
+        "model": assessment.meta.model,
+        "temperature": assessment.meta.temperature,
+        "attempts": 1,
+        "first_attempt_schema_valid": assessment.meta.first_attempt_schema_valid,
+        "model_payload": assessment.meta.model_payload,
     }
 
 
@@ -286,6 +292,17 @@ def _failed_row(case: dict[str, Any], prompt_version: str, exc: BaseException, a
         "attempts": attempts,
         "prompt_version": prompt_version,
         "input_version": INPUT_VERSION,
+        "git_commit": _git_commit(),
+        "model": None,
+        "temperature": None,
+        "first_attempt_schema_valid": False,
+        "model_payload": None,
+        "tokens_in": None,
+        "tokens_out": None,
+        "latency_ms": None,
+        "model_latency_ms": None,
+        "tool_latency_ms": None,
+        "retry_wait_ms": None,
     }
 
 

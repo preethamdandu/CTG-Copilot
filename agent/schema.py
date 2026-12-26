@@ -53,6 +53,10 @@ class AssessmentMeta(BaseModel):
     reasoning_tokens: int | None = None
     model_calls: int | None = None
     call_latency_ms: list[int] | None = None
+    temperature: float | None = None
+    first_attempt_schema_valid: bool | None = None
+    model_payload: list[dict[str, object]] | None = None
+    git_commit: str | None = None
 
 
 class AssessmentDraft(BaseModel):
