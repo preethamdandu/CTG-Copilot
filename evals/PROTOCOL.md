@@ -12,9 +12,11 @@ Step 2 is the 30-minute window beginning at most 30 minutes before the end of th
 
 Eligible records are the ones that remain after those two exclusions.
 
+The 46 records with `Pos. II.st. = -1` are not exactly records 2001-2046. Four of those missing-position records are outside that block, and four records in 2001-2046 have a usable position. This protocol therefore does not treat the exclusion as a caesarean-only rule.
+
 ## Window
 
-Inputs-4 computes every feature on the 60 minutes ending at `Pos. II.st.`. The short window is the last 10 minutes of that same span. Risk features and the trace summary use that same window.
+Inputs-4 computes every feature on the 60 minutes ending at `Pos. II.st.`. The short window is the last 10 minutes of that same span. Risk features and the trace summary use that same window. A deceleration is prolonged only after 3 minutes, matching `guidelines.yaml`.
 
 Earlier input versions stay reproducible:
 
@@ -39,6 +41,8 @@ The 95% interval is a bootstrap interval: 2000 resamples of the scored records, 
 
 The safety floor for this protocol uses reference-2 on the inputs-4 window. If reference-2 is `undetermined`, the floor does not change the model category.
 
+Every reported classification metric is named model-only or after-floor.
+
 ## Baselines
 
 - Majority class: always predict the most common eligible consensus class on the scored split.
@@ -46,13 +50,21 @@ The safety floor for this protocol uses reference-2 on the inputs-4 window. If r
 
 ## Human benchmark
 
-Each expert is scored against the consensus of the other experts on the same eligible records. The model is also scored against those same leave-one-out consensus labels.
+Each expert is scored against the consensus of the other experts on the same eligible records. The model is also scored against those same leave-one-out labels.
 
 An expert vote is the expert's interpretable step-2 ratings collapsed to one class. Conflicting repeats give that expert no vote. A leave-one-out tie is not scored.
 
 ## What the model may see
 
-The model may see the inputs-4 features, the research risk score, guideline text, and a trace summary of the same window. It may not see an expert label, umbilical artery pH, Apgar scores, blood gases, delivery outcome, or the coded reference label.
+The model may see the inputs-4 features, the out-of-fold research risk score, guideline text, and a trace summary of the same 60-minute window. It sees a neutral case id, not the CTU-UHB record number. It may not see `Pos. II.st.`, an expert label, umbilical artery pH, Apgar scores, blood gases, delivery outcome, or the coded reference label.
+
+## Eligible records
+
+Counts below come from the locked split files, the expert consensus table, and the header `Pos. II.st.` field.
+
+Development, 150 records: 125 eligible. Normal 47, suspicious 58, pathological 20. Excluded: 12 ties, 11 missing `Pos. II.st.`, 2 both.
+
+Test, 402 records: 336 eligible. Normal 144, suspicious 157, pathological 35. Excluded: 33 ties, 26 missing `Pos. II.st.`, 7 both. These test records stay locked and are not scored here.
 
 ## Split
 
