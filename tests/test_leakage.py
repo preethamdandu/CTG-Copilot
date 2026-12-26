@@ -37,6 +37,13 @@ FORBIDDEN_KEYS = {
     "stage1_min",
     "stage2_min",
     "sig2birth",
+    "noprogress",
+    "meconium",
+    "pyrexia",
+    "liq_praecox",
+    "presentation",
+    "induced",
+    "pos_ii_stage_sample",
     "figo_category",
     "figo_category_reference1",
     "figo_category_reference2",
@@ -116,6 +123,10 @@ def test_allow_list_is_the_only_path_to_the_model() -> None:
     assert "weight_g" not in allowed["get_record.metadata"]
     assert "sex" not in allowed["get_record.metadata"]
     assert "ph" not in allowed["get_record.metadata"]
+    assert "noprogress" not in allowed["get_record.metadata"]
+    assert "meconium" not in allowed["get_record.metadata"]
+    assert "pyrexia" not in allowed["get_record.metadata"]
+    assert "pos_ii_stage_sample" not in allowed["get_record.metadata"]
     raw = {
         "ok": True,
         "baseline_bpm": 140.0,

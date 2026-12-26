@@ -43,12 +43,6 @@ GET_RECORD_METADATA_FIELDS = frozenset(
         "diabetes",
         "hypertension",
         "preeclampsia",
-        "liq_praecox",
-        "pyrexia",
-        "meconium",
-        "presentation",
-        "induced",
-        "noprogress",
     }
 )
 COMPUTE_FEATURES_FIELDS = frozenset(
