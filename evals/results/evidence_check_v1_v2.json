@@ -1,0 +1,1047 @@
+{
+  "payload_keys": [
+    "baseline_bpm",
+    "bradycardia_minutes",
+    "feature_window_minutes",
+    "increased_variability_minutes",
+    "invalid_fraction",
+    "n_accelerations",
+    "n_early",
+    "n_late",
+    "n_late_60min",
+    "n_prolonged",
+    "n_prolonged_60min",
+    "n_repetitive_late_or_prolonged",
+    "n_variable",
+    "record_id",
+    "reduced_variability_minutes",
+    "reference_window_minutes",
+    "stv_ms",
+    "tachycardia_minutes",
+    "variability_bpm"
+  ],
+  "rule_inputs": [
+    {
+      "rule_input": "baseline_bpm",
+      "window": "60-minute reference segment",
+      "used_for": "pathological if under 100; normal if 110-160",
+      "payload_field": "baseline_bpm",
+      "payload_window": "10-minute feature window",
+      "present_as_rule_input": false,
+      "note": "The payload field has the same name but is the 10-minute baseline, not the 60-minute rule input."
+    },
+    {
+      "rule_input": "variability_bpm",
+      "window": "60-minute reference segment",
+      "used_for": "normal if 5-25",
+      "payload_field": "variability_bpm",
+      "payload_window": "10-minute feature window",
+      "present_as_rule_input": false,
+      "note": "The payload field has the same name but is the 10-minute variability, not the 60-minute rule input."
+    },
+    {
+      "rule_input": "reduced_variability_minutes",
+      "window": "60-minute reference segment",
+      "used_for": "pathological if over 50",
+      "payload_field": "reduced_variability_minutes",
+      "payload_window": "60-minute reference segment",
+      "present_as_rule_input": true,
+      "note": null
+    },
+    {
+      "rule_input": "increased_variability_minutes",
+      "window": "60-minute reference segment",
+      "used_for": "pathological if over 30",
+      "payload_field": "increased_variability_minutes",
+      "payload_window": "60-minute reference segment",
+      "present_as_rule_input": true,
+      "note": null
+    },
+    {
+      "rule_input": "n_late",
+      "window": "60-minute reference segment",
+      "used_for": "repetitive late/prolonged pathological rule; normal rule requires 0",
+      "payload_field": "n_late_60min",
+      "payload_window": "60-minute reference segment",
+      "present_as_rule_input": true,
+      "note": "Payload also has 10-minute n_late."
+    },
+    {
+      "rule_input": "n_variable",
+      "window": "60-minute reference segment",
+      "used_for": "normal rule requires 0",
+      "payload_field": "n_variable",
+      "payload_window": "10-minute feature window",
+      "present_as_rule_input": false,
+      "note": "Payload n_variable is the 10-minute count. The 60-minute count is absent."
+    },
+    {
+      "rule_input": "n_prolonged",
+      "window": "60-minute reference segment",
+      "used_for": "repetitive late/prolonged pathological rule; normal rule requires 0",
+      "payload_field": "n_prolonged_60min",
+      "payload_window": "60-minute reference segment",
+      "present_as_rule_input": true,
+      "note": "Payload also has 10-minute n_prolonged."
+    },
+    {
+      "rule_input": "n_early",
+      "window": "60-minute reference segment",
+      "used_for": "accepted by figo_category and then unused",
+      "payload_field": "n_early",
+      "payload_window": "10-minute feature window",
+      "present_as_rule_input": false,
+      "note": "n_early does not change the FIGO category."
+    },
+    {
+      "rule_input": "repetitive_late_or_prolonged",
+      "window": "60-minute reference segment",
+      "used_for": "pathological if true and span over 30 minutes and late or prolonged count over 0",
+      "payload_field": "n_repetitive_late_or_prolonged",
+      "payload_window": "60-minute reference segment",
+      "present_as_rule_input": true,
+      "note": "The payload stores the repetitive count. A count above 0 means the boolean is true."
+    },
+    {
+      "rule_input": "late_or_prolonged_span_minutes",
+      "window": "60-minute reference segment",
+      "used_for": "pathological if repetitive and span over 30",
+      "payload_field": null,
+      "payload_window": null,
+      "present_as_rule_input": false,
+      "note": "Absent from the model payload."
+    },
+    {
+      "rule_input": "longest_decel_minutes",
+      "window": "60-minute reference segment",
+      "used_for": "pathological if over 5",
+      "payload_field": null,
+      "payload_window": null,
+      "present_as_rule_input": false,
+      "note": "Absent from the model payload."
+    }
+  ],
+  "versions": {
+    "v1": {
+      "pathological_correct_n": 7,
+      "pathological_correct_with_rule_evidence": 0,
+      "pathological_correct": [
+        {
+          "record_id": "1127",
+          "rules": [
+            {
+              "rule": "deceleration_longer_than_5_min",
+              "evidence_present": false,
+              "detail": "longest_decel_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1,
+          "payload_n_repetitive_late_or_prolonged": 0
+        },
+        {
+          "record_id": "1198",
+          "rules": [
+            {
+              "rule": "deceleration_longer_than_5_min",
+              "evidence_present": false,
+              "detail": "longest_decel_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1,
+          "payload_n_repetitive_late_or_prolonged": 0
+        },
+        {
+          "record_id": "1329",
+          "rules": [
+            {
+              "rule": "repetitive_late_or_prolonged_span_over_30_min",
+              "evidence_present": false,
+              "detail": "late_or_prolonged_span_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 4,
+          "payload_n_prolonged_60min": 0,
+          "payload_n_repetitive_late_or_prolonged": 4
+        },
+        {
+          "record_id": "1359",
+          "rules": [
+            {
+              "rule": "repetitive_late_or_prolonged_span_over_30_min",
+              "evidence_present": false,
+              "detail": "late_or_prolonged_span_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 3,
+          "payload_n_prolonged_60min": 1,
+          "payload_n_repetitive_late_or_prolonged": 4
+        },
+        {
+          "record_id": "1398",
+          "rules": [
+            {
+              "rule": "deceleration_longer_than_5_min",
+              "evidence_present": false,
+              "detail": "longest_decel_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1,
+          "payload_n_repetitive_late_or_prolonged": 0
+        },
+        {
+          "record_id": "1495",
+          "rules": [
+            {
+              "rule": "deceleration_longer_than_5_min",
+              "evidence_present": false,
+              "detail": "longest_decel_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 1,
+          "payload_n_prolonged_60min": 3,
+          "payload_n_repetitive_late_or_prolonged": 0
+        },
+        {
+          "record_id": "2045",
+          "rules": [
+            {
+              "rule": "deceleration_longer_than_5_min",
+              "evidence_present": false,
+              "detail": "longest_decel_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1,
+          "payload_n_repetitive_late_or_prolonged": 0
+        }
+      ],
+      "suspicious_under_call_n": 20,
+      "suspicious_under_call_with_60min_not_normal_evidence": 5,
+      "suspicious_under_calls": [
+        {
+          "record_id": "1007",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            },
+            {
+              "reason": "n_prolonged_gt_0",
+              "evidence_present": true,
+              "detail": "n_prolonged_60min"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": true,
+          "payload_10min_n_variable": 0,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 1,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1
+        },
+        {
+          "record_id": "1054",
+          "reasons_not_normal": [
+            {
+              "reason": "n_late_gt_0",
+              "evidence_present": true,
+              "detail": "n_late_60min"
+            },
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": true,
+          "payload_10min_n_variable": 0,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 1,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1106",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1118",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 2,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1141",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1194",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1201",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 2,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1218",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1309",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 0,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1371",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1388",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1396",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1444",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 2,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1449",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 2,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1461",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 0,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1474",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 0,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1492",
+          "reasons_not_normal": [
+            {
+              "reason": "n_late_gt_0",
+              "evidence_present": true,
+              "detail": "n_late_60min"
+            },
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": true,
+          "payload_10min_n_variable": 2,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 1,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1496",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 0,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "2007",
+          "reasons_not_normal": [
+            {
+              "reason": "n_late_gt_0",
+              "evidence_present": true,
+              "detail": "n_late_60min"
+            },
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            },
+            {
+              "reason": "n_prolonged_gt_0",
+              "evidence_present": true,
+              "detail": "n_prolonged_60min"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": true,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 2,
+          "payload_n_prolonged_60min": 1
+        },
+        {
+          "record_id": "2029",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            },
+            {
+              "reason": "n_prolonged_gt_0",
+              "evidence_present": true,
+              "detail": "n_prolonged_60min"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": true,
+          "payload_10min_n_variable": 2,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1
+        }
+      ]
+    },
+    "v2": {
+      "pathological_correct_n": 7,
+      "pathological_correct_with_rule_evidence": 0,
+      "pathological_correct": [
+        {
+          "record_id": "1329",
+          "rules": [
+            {
+              "rule": "repetitive_late_or_prolonged_span_over_30_min",
+              "evidence_present": false,
+              "detail": "late_or_prolonged_span_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 4,
+          "payload_n_prolonged_60min": 0,
+          "payload_n_repetitive_late_or_prolonged": 4
+        },
+        {
+          "record_id": "1359",
+          "rules": [
+            {
+              "rule": "repetitive_late_or_prolonged_span_over_30_min",
+              "evidence_present": false,
+              "detail": "late_or_prolonged_span_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 3,
+          "payload_n_prolonged_60min": 1,
+          "payload_n_repetitive_late_or_prolonged": 4
+        },
+        {
+          "record_id": "1398",
+          "rules": [
+            {
+              "rule": "deceleration_longer_than_5_min",
+              "evidence_present": false,
+              "detail": "longest_decel_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1,
+          "payload_n_repetitive_late_or_prolonged": 0
+        },
+        {
+          "record_id": "1495",
+          "rules": [
+            {
+              "rule": "deceleration_longer_than_5_min",
+              "evidence_present": false,
+              "detail": "longest_decel_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 1,
+          "payload_n_prolonged_60min": 3,
+          "payload_n_repetitive_late_or_prolonged": 0
+        },
+        {
+          "record_id": "2045",
+          "rules": [
+            {
+              "rule": "deceleration_longer_than_5_min",
+              "evidence_present": false,
+              "detail": "longest_decel_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1,
+          "payload_n_repetitive_late_or_prolonged": 0
+        },
+        {
+          "record_id": "1127",
+          "rules": [
+            {
+              "rule": "deceleration_longer_than_5_min",
+              "evidence_present": false,
+              "detail": "longest_decel_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1,
+          "payload_n_repetitive_late_or_prolonged": 0
+        },
+        {
+          "record_id": "1198",
+          "rules": [
+            {
+              "rule": "deceleration_longer_than_5_min",
+              "evidence_present": false,
+              "detail": "longest_decel_minutes is not in the payload"
+            }
+          ],
+          "any_rule_evidence_present": false,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1,
+          "payload_n_repetitive_late_or_prolonged": 0
+        }
+      ],
+      "suspicious_under_call_n": 20,
+      "suspicious_under_call_with_60min_not_normal_evidence": 5,
+      "suspicious_under_calls": [
+        {
+          "record_id": "1007",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            },
+            {
+              "reason": "n_prolonged_gt_0",
+              "evidence_present": true,
+              "detail": "n_prolonged_60min"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": true,
+          "payload_10min_n_variable": 0,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 1,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1
+        },
+        {
+          "record_id": "1107",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 3,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1139",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1194",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1218",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1309",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 0,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1325",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            },
+            {
+              "reason": "n_prolonged_gt_0",
+              "evidence_present": true,
+              "detail": "n_prolonged_60min"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": true,
+          "payload_10min_n_variable": 2,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 1
+        },
+        {
+          "record_id": "1388",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1393",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 2,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1396",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1444",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 2,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1474",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 0,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1484",
+          "reasons_not_normal": [
+            {
+              "reason": "n_late_gt_0",
+              "evidence_present": true,
+              "detail": "n_late_60min"
+            },
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            },
+            {
+              "reason": "n_prolonged_gt_0",
+              "evidence_present": true,
+              "detail": "n_prolonged_60min"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": true,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 1,
+          "payload_n_prolonged_60min": 1
+        },
+        {
+          "record_id": "1496",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 0,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "2007",
+          "reasons_not_normal": [
+            {
+              "reason": "n_late_gt_0",
+              "evidence_present": true,
+              "detail": "n_late_60min"
+            },
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            },
+            {
+              "reason": "n_prolonged_gt_0",
+              "evidence_present": true,
+              "detail": "n_prolonged_60min"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": true,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 2,
+          "payload_n_prolonged_60min": 1
+        },
+        {
+          "record_id": "2041",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 0,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1028",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            },
+            {
+              "reason": "n_prolonged_gt_0",
+              "evidence_present": true,
+              "detail": "n_prolonged_60min"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": true,
+          "payload_10min_n_variable": 6,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 2
+        },
+        {
+          "record_id": "1106",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 1,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1118",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 2,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        },
+        {
+          "record_id": "1230",
+          "reasons_not_normal": [
+            {
+              "reason": "n_variable_gt_0",
+              "evidence_present": false,
+              "detail": "60-minute n_variable is not in the payload"
+            }
+          ],
+          "any_60min_not_normal_evidence_present": false,
+          "payload_10min_n_variable": 2,
+          "payload_10min_n_late": 0,
+          "payload_10min_n_prolonged": 0,
+          "payload_n_late_60min": 0,
+          "payload_n_prolonged_60min": 0
+        }
+      ]
+    }
+  }
+}
