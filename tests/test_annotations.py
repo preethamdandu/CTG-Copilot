@@ -36,6 +36,41 @@ def test_fleiss_kappa_is_one_when_every_rater_agrees() -> None:
     assert fleiss_kappa([["normal", "normal", "normal"], ["suspicious", "suspicious"]]) == 1.0
 
 
+def test_dev_and_test_splits_are_disjoint_and_cover_552() -> None:
+    from ctg.config import repo_root
+
+    root = repo_root()
+    dev = [
+        line.strip()
+        for line in (root / "evals" / "splits" / "dev_record_ids.txt").read_text().splitlines()
+        if line.strip()
+    ]
+    test = [
+        line.strip()
+        for line in (root / "evals" / "splits" / "test_record_ids.txt").read_text().splitlines()
+        if line.strip()
+    ]
+    assert len(dev) == 150
+    assert len(set(dev)) == 150
+    assert len(test) == 402
+    assert len(set(test)) == 402
+    assert set(dev).isdisjoint(test)
+    assert len(set(dev) | set(test)) == 552
+
+
+def test_pos_ii_st_is_samples_at_4_hz() -> None:
+    from ctg.config import load_config, repo_root
+    from ctg.load import load_record
+
+    raw = repo_root() / load_config()["data"]["raw_dir"]
+    expected = {"1001": 14400, "1057": 16200, "1068": 15423}
+    for record_id, samples in expected.items():
+        record = load_record(raw / record_id)
+        assert record.fs == 4.0
+        assert record.metadata["pos_ii_stage_sample"] == samples
+        assert record.metadata["pos_ii_stage_sample"] / record.fs == samples / 4.0
+
+
 def test_expert_agreement_compares_with_the_other_experts() -> None:
     rows = [
         {"rec_id": "1001", "expert_id": "1", "eval_step1": "1", "eval_step2": "1", "eval_step3": "1"},
