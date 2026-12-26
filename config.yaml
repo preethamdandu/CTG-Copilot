@@ -23,13 +23,15 @@ acidosis:
 
 agent:
   prompt_version: v1
-  # Switch providers here. Anthropic stays configured for later.
-  provider: groq
+  # NVIDIA is the active provider. Groq is unused.
+  provider: nvidia
   max_tool_calls: 6
-  # Free-tier Groq limits can require a pause, so the hard timeout is longer
-  # than a single fast call.
-  timeout_seconds: 180
-  max_tokens: 4096
+  # Thinking plus several tool turns can take longer than one completion.
+  timeout_seconds: 420
+  # One NVIDIA HTTP call must fail before the whole assessment budget is gone.
+  request_timeout_seconds: 120
+  # Reasoning tokens count toward this budget on NVIDIA.
+  max_tokens: 16384
   anthropic:
     # Claude API id and list prices from Anthropic's pricing page, checked 2026-12-20.
     model: claude-sonnet-5-5
@@ -38,9 +40,19 @@ agent:
       claude-sonnet-5-5:
         input_per_million_usd: 2.0
         output_per_million_usd: 10.0
+  nvidia:
+    # Free NIM endpoint with tool calling and structured output.
+    # Checked on build.nvidia.com on 2026-12-23. Free-tier usage is not billed.
+    model: nvidia/nemotron-3.5-super-vl-120b-a12b
+    base_url: https://integrate.api.nvidia.com/v1
+    enable_thinking: true
+    reasoning_effort: low
+    prices:
+      nvidia/nemotron-3.5-super-vl-120b-a12b:
+        input_per_million_usd: 0.0
+        output_per_million_usd: 0.0
   groq:
-    # Production model with tool calling and public list prices.
-    # Prices from Groq's supported-models page, checked 2026-12-20.
+    # Unused. Kept only so the old adapter and tests still load.
     model: openai/gpt-oss-120b
     base_url: https://api.groq.com/openai/v1
     reasoning_effort: medium

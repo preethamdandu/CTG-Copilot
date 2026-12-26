@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from agent.mcp_tools import sanitize_tool_result
-from agent.run import AgentError, ModelTurn, assess_record, cost_usd
+from agent.run import AgentError, ModelTurn, assess_record, cost_usd, parse_draft
 from ctg import DISCLAIMER
 
 
@@ -57,9 +57,57 @@ def _assessment_json(citation: str = "FIGO-2015-DEC-VARIABLE") -> str:
     )
 
 
+def test_parse_draft_reads_json_inside_surrounding_text() -> None:
+    draft = parse_draft("Here is the assessment:\n" + _assessment_json() + "\nThanks.", "1001")
+    assert draft.figo_category == "suspicious"
+    assert draft.record_id == "1001"
+
+
+def test_invalid_json_retries_once_in_json_mode() -> None:
+    tools = FakeTools()
+    seen_force: list[bool] = []
+
+    async def complete(messages, tool_defs, force_json):  # noqa: ANN001
+        seen_force.append(force_json)
+        if not force_json:
+            return ModelTurn(
+                content=[{"type": "text", "text": '{"record_id": "1001", "figo_category": "sus'}],
+                stop_reason="end_turn",
+                tokens_in=4,
+                tokens_out=4,
+            )
+        return ModelTurn(
+            content=[{"type": "text", "text": _assessment_json()}],
+            stop_reason="end_turn",
+            tokens_in=5,
+            tokens_out=6,
+        )
+
+    assessment = asyncio.run(assess_record("1001", complete=complete, tools_client=tools))
+    assert seen_force == [False, True]
+    assert assessment.figo_category == "suspicious"
+    assert assessment.meta.tokens_in == 9
+
+
 def test_cost_uses_config_prices() -> None:
     price = {"input_per_million_usd": 2.0, "output_per_million_usd": 10.0}
     assert cost_usd(1_000_000, 1_000_000, price) == 12.0
+
+
+def test_compute_features_hides_the_reference_label() -> None:
+    cleaned = sanitize_tool_result(
+        "compute_features",
+        {
+            "ok": True,
+            "baseline_bpm": 132.0,
+            "figo_category": "pathological",
+            "reference_scheme": "FIGO 2015",
+            "reduced_variability_minutes": 12,
+        },
+    )
+    assert "figo_category" not in cleaned
+    assert "reference_scheme" not in cleaned
+    assert cleaned["reduced_variability_minutes"] == 12
 
 
 def test_get_record_hides_ph_and_raw_trace() -> None:
@@ -191,4 +239,5 @@ def test_mcp_client_can_compute_features_for_1001() -> None:
 
     result = asyncio.run(call())
     assert result["ok"] is True
-    assert result["figo_category"] in {"normal", "suspicious", "pathological"}
+    assert "figo_category" not in result
+    assert "reduced_variability_minutes" in result

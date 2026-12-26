@@ -382,20 +382,32 @@ def deceleration_events(
     return events
 
 
-def reference_category(
+def _minute_medians(segment: np.ndarray, fs: float) -> list[float]:
+    """Median finite FHR in each minute that has enough signal."""
+    values = np.asarray(segment, dtype=float)
+    minute = max(1, int(round(fs * 60.0)))
+    medians: list[float] = []
+    for start in range(0, values.size - minute + 1, minute):
+        chunk = values[start : start + minute]
+        finite = chunk[np.isfinite(chunk)]
+        if finite.size < minute * 0.4:
+            continue
+        medians.append(float(np.median(finite)))
+    return medians
+
+
+def reference_summary(
     fhr: np.ndarray,
     uc: np.ndarray | None,
     fs: float,
     end: int | None = None,
     max_minutes: float = 60.0,
     max_gap_seconds: float = 15.0,
-) -> Category:
-    """FIGO 2015 reference label on up to ``max_minutes`` of signal ending at ``end``.
+) -> dict[str, float | int | bool | str]:
+    """Duration measurements on up to ``max_minutes`` ending at ``end``.
 
-    Features stay on the last 10-minute window. The reference uses the longer
-    segment so duration checks (reduced variability, repeated decelerations)
-    can actually be met. If fewer than 30 minutes are available, the label
-    uses whatever usable signal ends at the same point.
+    These are the inputs to the FIGO 2015 reference label. They are safe to
+    show a model. The label itself is not.
     """
     filled = fill_short_gaps(fhr, fs=fs, max_gap_seconds=max_gap_seconds)
     if end is None:
@@ -427,7 +439,8 @@ def reference_category(
     counts = {"early": 0, "late": 0, "variable": 0, "prolonged": 0}
     for _start, _end, kind in events:
         counts[kind] += 1
-    return figo_category(
+    medians = _minute_medians(segment, fs)
+    category = figo_category(
         baseline_bpm=baseline,
         variability_bpm=variability,
         reduced_variability_minutes=reduced,
@@ -440,6 +453,52 @@ def reference_category(
         late_or_prolonged_span_minutes=span,
         longest_decel_minutes=longest,
     )
+    return {
+        "reference_window_minutes": float(segment.size / fs / 60.0),
+        "baseline_bpm": baseline,
+        "variability_bpm": variability,
+        "reduced_variability_minutes": reduced,
+        "increased_variability_minutes": increased,
+        "n_early": counts["early"],
+        "n_late": counts["late"],
+        "n_variable": counts["variable"],
+        "n_prolonged": counts["prolonged"],
+        "n_repetitive_late_or_prolonged": len(concerning) if repetitive else 0,
+        "late_or_prolonged_span_minutes": span,
+        "longest_decel_minutes": longest,
+        "tachycardia_minutes": float(sum(1 for value in medians if value > 160.0)),
+        "bradycardia_minutes": float(sum(1 for value in medians if value < 110.0)),
+        "figo_category": category,
+    }
+
+
+def reference_category(
+    fhr: np.ndarray,
+    uc: np.ndarray | None,
+    fs: float,
+    end: int | None = None,
+    max_minutes: float = 60.0,
+    max_gap_seconds: float = 15.0,
+) -> Category:
+    """FIGO 2015 reference label on up to ``max_minutes`` of signal ending at ``end``.
+
+    Features stay on the last 10-minute window. The reference uses the longer
+    segment so duration checks (reduced variability, repeated decelerations)
+    can actually be met. If fewer than 30 minutes are available, the label
+    uses whatever usable signal ends at the same point.
+    """
+    summary = reference_summary(
+        fhr,
+        uc,
+        fs,
+        end=end,
+        max_minutes=max_minutes,
+        max_gap_seconds=max_gap_seconds,
+    )
+    category = summary["figo_category"]
+    if category not in {"normal", "suspicious", "pathological"}:
+        raise ValueError(f"unexpected reference category: {category}")
+    return category  # type: ignore[return-value]
 
 
 def shannon_entropy_bpm(fhr: np.ndarray) -> float:

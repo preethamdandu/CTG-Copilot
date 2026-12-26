@@ -19,13 +19,15 @@ dependencies = [
     "anthropic==2.23.0",
     "openai==3.74.1",
     "pydantic==2.14.4",
+    "fastapi==0.128.0",
+    "uvicorn==0.40.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0"]
+dev = ["pytest==9.2.0", "httpx==0.28.1"]
 
 [tool.setuptools.packages.find]
-include = ["ctg*", "kb*", "mcp_server*", "agent*"]
+include = ["ctg*", "kb*", "mcp_server*", "agent*", "evals*", "api*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

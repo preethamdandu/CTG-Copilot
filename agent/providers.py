@@ -1,7 +1,8 @@
 """Model providers for the assessment agent.
 
-Anthropic stays available. Groq is reached through the OpenAI-compatible
-API. Keys are read from the environment and are never logged.
+NVIDIA is the default OpenAI-compatible provider. Anthropic stays available.
+Groq remains as an unused adapter. Keys are read from the environment and
+are never logged.
 """
 
 from __future__ import annotations
@@ -9,20 +10,31 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
+import time
 from typing import Any
 
 from agent.schema import assessment_json_schema
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 
 
 class ProviderError(RuntimeError):
     """The provider could not complete a request."""
 
+    def __init__(self, message: str, retry_after: float | None = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
 
 def require_provider_key(provider: str) -> None:
     """Fail if the selected provider's key is missing. Does not print the key."""
-    env_name = {"anthropic": "ANTHROPIC_API_KEY", "groq": "GROQ_API_KEY"}.get(provider)
+    env_name = {
+        "anthropic": "ANTHROPIC_API_KEY",
+        "groq": "GROQ_API_KEY",
+        "nvidia": "NVIDIA_API_KEY",
+    }.get(provider)
     if env_name is None:
         raise ProviderError(f"unknown provider: {provider}")
     if not os.environ.get(env_name):
@@ -79,7 +91,9 @@ def to_openai_messages(system: str, messages: list[dict[str, Any]]) -> list[dict
                     )
             assistant: dict[str, Any] = {"role": "assistant", "content": "\n".join(text_parts) or None}
             if reasoning_parts:
-                assistant["reasoning"] = "\n".join(reasoning_parts)
+                reasoning_text = "\n".join(reasoning_parts)
+                assistant["reasoning"] = reasoning_text
+                assistant["reasoning_content"] = reasoning_text
             if tool_calls:
                 assistant["tool_calls"] = tool_calls
             converted.append(assistant)
@@ -97,14 +111,14 @@ def to_openai_messages(system: str, messages: list[dict[str, Any]]) -> list[dict
                         }
                     )
             continue
-        raise ProviderError("unsupported message shape for the Groq provider")
+        raise ProviderError("unsupported message shape for the OpenAI-compatible provider")
     return converted
 
 
 def turn_from_openai_message(message: Any, tokens_in: int, tokens_out: int) -> dict[str, Any]:
     """Reduce one OpenAI-style assistant message to the agent's turn fields."""
     content: list[dict[str, Any]] = []
-    reasoning = getattr(message, "reasoning", None)
+    reasoning = getattr(message, "reasoning", None) or getattr(message, "reasoning_content", None)
     if isinstance(reasoning, str) and reasoning.strip():
         content.append({"type": "reasoning", "text": reasoning})
     text = getattr(message, "content", None)
@@ -136,16 +150,116 @@ def turn_from_openai_message(message: Any, tokens_in: int, tokens_out: int) -> d
     }
 
 
-def _retry_after_seconds(exc: Exception, attempt: int) -> float:
+def _seconds_from_duration(text: str) -> float | None:
+    """Parse a Groq duration such as ``24h0m0s`` or ``14m24s``."""
+    match = re.fullmatch(
+        r"(?:(\d+)\s*d)?\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?\s*(?:(\d+(?:\.\d+)?)\s*s)?",
+        text.strip().rstrip(".,;"),
+        flags=re.IGNORECASE,
+    )
+    if match is None or not any(match.groups()):
+        return None
+    days = float(match.group(1) or 0)
+    hours = float(match.group(2) or 0)
+    minutes = float(match.group(3) or 0)
+    seconds = float(match.group(4) or 0)
+    total = days * 86400.0 + hours * 3600.0 + minutes * 60.0 + seconds
+    return total if total > 0 else None
+
+
+def _is_daily_limit(text: str) -> bool:
+    low = text.lower()
+    return "per day" in low or "(rpd)" in low or "(tpd)" in low or "rpd" in low or "tpd" in low
+
+
+def retry_after_seconds(exc: Exception, attempt: int = 0) -> float:
+    """Seconds to wait after a rate-limit error.
+
+    Minute limits use the short retry hint. Daily limits also use the matching
+    reset header, which can be longer than Groq's ``try again`` text.
+    """
+    text = str(exc)
+    daily = _is_daily_limit(text)
+    low = text.lower()
+    candidates: list[float] = []
     response = getattr(exc, "response", None)
     headers = getattr(response, "headers", None) or {}
-    raw = headers.get("retry-after") if hasattr(headers, "get") else None
-    if raw:
-        try:
-            return max(float(raw), 1.0)
-        except ValueError:
-            pass
-    return min(2.0 ** attempt, 30.0)
+    items = headers.items() if hasattr(headers, "items") else ()
+    for name, value in items:
+        header = str(name).lower()
+        raw = str(value)
+        if header == "retry-after":
+            try:
+                candidates.append(max(float(raw), 1.0))
+            except ValueError:
+                parsed = _seconds_from_duration(raw)
+                if parsed is not None:
+                    candidates.append(parsed)
+        elif daily and header == "x-ratelimit-reset-requests" and ("request" in low or "rpd" in low):
+            parsed = _seconds_from_duration(raw)
+            if parsed is not None:
+                candidates.append(parsed)
+        elif daily and header == "x-ratelimit-reset-tokens" and ("token" in low or "tpd" in low):
+            parsed = _seconds_from_duration(raw)
+            if parsed is not None:
+                candidates.append(parsed)
+        elif not daily and header == "x-ratelimit-reset-tokens" and "token" in low:
+            parsed = _seconds_from_duration(raw)
+            if parsed is not None and parsed <= 120:
+                candidates.append(parsed)
+        elif not daily and header == "x-ratelimit-reset-requests" and "request" in low:
+            parsed = _seconds_from_duration(raw)
+            if parsed is not None and parsed <= 120:
+                candidates.append(parsed)
+    match = re.search(r"try again in\s+([0-9dhms.\s]+)", text, flags=re.IGNORECASE)
+    if match:
+        parsed = _seconds_from_duration(match.group(1))
+        if parsed is not None:
+            candidates.append(parsed)
+    if candidates:
+        return max(candidates)
+    if daily:
+        return 900.0
+    return min(60.0 * (attempt + 1), 300.0)
+
+
+_TRANSIENT_STATUS = {408, 409, 500, 502, 503, 504}
+_PERMANENT_STATUS = {400, 401, 403, 404, 422}
+
+
+def is_transient_provider_error(exc: Exception) -> bool:
+    """True for connection drops, timeouts, and temporary HTTP failures."""
+    status = getattr(exc, "status_code", None)
+    if status in _PERMANENT_STATUS:
+        return False
+    if status in _TRANSIENT_STATUS:
+        return True
+    name = type(exc).__name__
+    if name in {"APIConnectionError", "APITimeoutError", "InternalServerError", "TimeoutError"}:
+        return True
+    text = str(exc).lower()
+    return (
+        "connection error" in text
+        or "timed out" in text
+        or "timeout" in text
+        or "temporarily unavailable" in text
+    )
+
+
+def transient_backoff_seconds(attempt: int) -> float:
+    """Exponential backoff for transient provider failures. ``attempt`` starts at 0."""
+    return float(min(2 ** (attempt + 1), 16))
+
+
+def _openai_error_message(provider: str, exc: Exception) -> str:
+    """Return a short provider error. Never include request headers or keys."""
+    label = {"groq": "Groq", "nvidia": "NVIDIA"}.get(provider, provider)
+    text = str(exc)
+    if provider == "groq" and ("requests per day" in text.lower() or "rpd" in text.lower()):
+        return "Groq daily request limit reached"
+    if getattr(exc, "status_code", None) == 429:
+        return f"{label} rate limit reached"
+    return f"{label} request failed"
 
 
 def groq_complete(
@@ -164,6 +278,7 @@ def groq_complete(
             api_key=os.environ["GROQ_API_KEY"],
             base_url=str(agent.get("base_url") or GROQ_BASE_URL),
             timeout=timeout_s,
+            max_retries=0,
         )
     model = str(agent["model"])
     max_tokens = int(agent["max_tokens"])
@@ -189,26 +304,142 @@ def groq_complete(
             kwargs["response_format"] = {"type": "json_object"}
             kwargs["tool_choice"] = "none"
 
-        last_error: Exception | None = None
+        deadline = time.monotonic() + timeout_s
         response = None
-        for attempt in range(4):
+        while response is None:
             try:
                 response = await asyncio.to_thread(client.chat.completions.create, **kwargs)
-                break
             except Exception as exc:  # noqa: BLE001 - provider errors are normalized below
-                last_error = exc
                 status = getattr(exc, "status_code", None)
-                if status != 429 or attempt == 3:
-                    raise ProviderError("Groq request failed") from exc
-                await asyncio.sleep(_retry_after_seconds(exc, attempt))
-        if response is None:
-            raise ProviderError("Groq request failed") from last_error
+                wait = retry_after_seconds(exc) if status == 429 else None
+                minute_limit = status == 429 and not _is_daily_limit(str(exc))
+                if (
+                    minute_limit
+                    and wait is not None
+                    and time.monotonic() + wait + 1.0 < deadline
+                ):
+                    await asyncio.sleep(wait + 1.0)
+                    continue
+                raise ProviderError(_openai_error_message("groq", exc), retry_after=wait) from exc
         choice = response.choices[0]
         usage = response.usage
         tokens_in = int(getattr(usage, "prompt_tokens", 0) or 0)
         tokens_out = int(getattr(usage, "completion_tokens", 0) or 0)
         payload = turn_from_openai_message(choice.message, tokens_in, tokens_out)
         return ModelTurn(**payload)
+
+    return complete
+
+
+def nvidia_complete(
+    agent: dict[str, Any],
+    timeout_s: float,
+    *,
+    client: Any | None = None,
+    system: str,
+) -> Any:
+    """Build an NVIDIA NIM chat-completions caller. ``client`` is injectable for tests."""
+    if client is None:
+        require_provider_key("nvidia")
+        from openai import OpenAI
+
+        request_timeout_s = float(agent.get("request_timeout_seconds") or min(120.0, timeout_s))
+        client = OpenAI(
+            api_key=os.environ["NVIDIA_API_KEY"],
+            base_url=str(agent.get("base_url") or NVIDIA_BASE_URL),
+            timeout=request_timeout_s,
+            max_retries=0,
+        )
+    model = str(agent["model"])
+    max_tokens = int(agent["max_tokens"])
+    enable_thinking = bool(agent.get("enable_thinking", True))
+    reasoning_effort = str(agent.get("reasoning_effort", "low"))
+    request_timeout_s = float(agent.get("request_timeout_seconds") or min(120.0, timeout_s))
+
+    async def complete(
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        force_json: bool,
+    ) -> Any:
+        from agent.run import ModelTurn
+
+        kwargs: dict[str, Any] = {
+            "model": model,
+            "messages": to_openai_messages(system, messages),
+            "max_tokens": max_tokens,
+            "reasoning_effort": reasoning_effort,
+            "stream": False,
+            "extra_body": {
+                "chat_template_kwargs": {
+                    "enable_thinking": enable_thinking,
+                    "force_nonempty_content": True,
+                }
+            },
+        }
+        if tools and not force_json:
+            kwargs["tools"] = to_openai_tools(tools)
+            kwargs["tool_choice"] = "auto"
+        if force_json or not tools:
+            kwargs["response_format"] = {"type": "json_object"}
+            kwargs["tool_choice"] = "none"
+
+        deadline = time.monotonic() + timeout_s
+        response = None
+        transient_attempt = 0
+        while response is None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 1.0:
+                raise ProviderError("NVIDIA request timed out")
+            try:
+                response = await asyncio.wait_for(
+                    asyncio.to_thread(client.chat.completions.create, **kwargs),
+                    timeout=min(request_timeout_s, remaining),
+                )
+            except Exception as exc:  # noqa: BLE001 - provider errors are normalized below
+                status = getattr(exc, "status_code", None)
+                wait = retry_after_seconds(exc) if status == 429 else None
+                if (
+                    status == 429
+                    and wait is not None
+                    and time.monotonic() + wait + 1.0 < deadline
+                ):
+                    print(
+                        f"NVIDIA rate limit, retry in {wait:.0f}s",
+                        flush=True,
+                    )
+                    await asyncio.sleep(wait + 1.0)
+                    continue
+                if is_transient_provider_error(exc) and transient_attempt < 3:
+                    wait = transient_backoff_seconds(transient_attempt)
+                    if time.monotonic() + wait + 1.0 < deadline:
+                        transient_attempt += 1
+                        print(
+                            f"NVIDIA transient error, retry {transient_attempt}/3 "
+                            f"in {wait:.0f}s: {type(exc).__name__}",
+                            flush=True,
+                        )
+                        await asyncio.sleep(wait)
+                        continue
+                raise ProviderError(_openai_error_message("nvidia", exc), retry_after=wait) from exc
+            choice = response.choices[0]
+            usage = response.usage
+            tokens_in = int(getattr(usage, "prompt_tokens", 0) or 0)
+            tokens_out = int(getattr(usage, "completion_tokens", 0) or 0)
+            payload = turn_from_openai_message(choice.message, tokens_in, tokens_out)
+            has_answer = any(block.get("type") in {"text", "tool_use"} for block in payload["content"])
+            if not has_answer:
+                if transient_attempt < 3 and time.monotonic() + 2.0 < deadline:
+                    transient_attempt += 1
+                    print(
+                        f"NVIDIA empty response, retry {transient_attempt}/3",
+                        flush=True,
+                    )
+                    response = None
+                    await asyncio.sleep(transient_backoff_seconds(transient_attempt - 1))
+                    continue
+                raise ProviderError("NVIDIA returned an empty response")
+            return ModelTurn(**payload)
+        raise ProviderError("NVIDIA request failed")
 
     return complete
 
@@ -265,6 +496,8 @@ def build_complete(agent: dict[str, Any], timeout_s: float, system: str) -> Any:
     provider = str(agent["provider"])
     if provider == "groq":
         return groq_complete(agent, timeout_s, system=system)
+    if provider == "nvidia":
+        return nvidia_complete(agent, timeout_s, system=system)
     if provider == "anthropic":
         return anthropic_complete(agent, timeout_s, system=system)
     raise ProviderError(f"unknown provider: {provider}")

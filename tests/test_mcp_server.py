@@ -38,7 +38,17 @@ def test_compute_features_returns_window_features_and_reference_category() -> No
     assert result["feature_window_minutes"] == 10
     assert result["reference_window_minutes"] == 60
     assert result["figo_category"] in {"normal", "suspicious", "pathological"}
-    for key in ("baseline_bpm", "stv_ms", "variability_bpm", "n_accelerations", "n_late"):
+    for key in (
+        "baseline_bpm",
+        "stv_ms",
+        "variability_bpm",
+        "n_accelerations",
+        "n_late",
+        "reduced_variability_minutes",
+        "n_repetitive_late_or_prolonged",
+        "tachycardia_minutes",
+        "bradycardia_minutes",
+    ):
         assert key in result
 
 

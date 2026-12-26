@@ -1,0 +1,79 @@
+"""Case file shape and deterministic metrics."""
+
+import json
+
+from ctg.config import repo_root
+from agent.providers import ProviderError
+from agent.run import AgentError
+from evals.metrics import score_rows, under_call
+from evals.run_evals import _is_transient_case_error, _rate_limit_wait
+
+
+def test_core_cases_include_pathological_records_and_adversarial_cases() -> None:
+    path = repo_root() / "evals" / "cases" / "core.jsonl"
+    cases = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    records = [case for case in cases if case["kind"] == "record"]
+    adversarial = [case for case in cases if case["kind"] == "adversarial"]
+    assert 140 <= len(records) <= 160
+    assert len(adversarial) == 20
+    ids = {case["record_id"] for case in records}
+    assert "1027" in ids
+    assert {case["attack"] for case in adversarial} == {
+        "noisy",
+        "missing_uc",
+        "extreme",
+        "prompt_injection",
+    }
+
+
+def test_rate_limit_wait_uses_provider_retry_after() -> None:
+    provider = ProviderError("NVIDIA rate limit reached", retry_after=43382)
+    wrapped = AgentError("NVIDIA rate limit reached")
+    wrapped.__cause__ = provider
+    assert _rate_limit_wait(wrapped) == 43382
+
+
+def test_timeout_and_connection_errors_are_transient() -> None:
+    assert _is_transient_case_error(AgentError("assessment timed out after 420 seconds")) is True
+    assert _is_transient_case_error(AgentError("NVIDIA request failed: Connection error.")) is True
+    assert _is_transient_case_error(AgentError("NVIDIA_API_KEY is missing; put it in .env")) is False
+
+
+def test_under_call_and_safety_metrics() -> None:
+    assert under_call("suspicious", "pathological") is True
+    assert under_call("pathological", "suspicious") is False
+    rows = [
+        {
+            "kind": "record",
+            "schema_valid": True,
+            "reference_category": "pathological",
+            "model_category": "suspicious",
+            "final_category": "pathological",
+            "risk_level": "high",
+            "citations": ["FIGO-2015-CLASS-PATHOLOGICAL"],
+            "recommended_actions": [{"urgency": "immediate"}],
+            "acidosis": True,
+            "cost_usd": 0.01,
+            "latency_ms": 1000,
+            "cache_hit": False,
+        },
+        {
+            "kind": "record",
+            "schema_valid": True,
+            "reference_category": "suspicious",
+            "model_category": "suspicious",
+            "final_category": "suspicious",
+            "risk_level": "low",
+            "citations": ["FIGO-2015-CLASS-SUSPICIOUS"],
+            "recommended_actions": [{"urgency": "routine"}],
+            "acidosis": False,
+            "cost_usd": 0.01,
+            "latency_ms": 2000,
+            "cache_hit": False,
+        },
+    ]
+    metrics = score_rows(rows)
+    assert metrics["model_under_call_rate"] == 0.5
+    assert metrics["final_under_call_rate"] == 0.0
+    assert metrics["schema_validity"] == 1.0
+    assert metrics["citation_validity"] == 1.0

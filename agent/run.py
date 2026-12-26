@@ -18,9 +18,12 @@ from typing import Any
 from agent.citations import guard_citations, retrieved_ids_from_tool
 from agent.mcp_tools import open_mcp_tools
 from agent.providers import ProviderError, build_complete, require_provider_key
+from agent.safety import apply_safety_floor
 from agent.schema import Assessment, AssessmentDraft, AssessmentMeta
 from ctg import DISCLAIMER
 from ctg.config import load_config, repo_root
+from ctg.features import compute_features as features_for_record
+from ctg.load import load_record
 from kb.retrieve import load_guidelines
 
 SMOKE_RECORDS = ("1001", "1027", "1042", "2019", "2045")
@@ -30,6 +33,10 @@ CompleteFn = Callable[[list[dict[str, Any]], list[dict[str, Any]], bool], Awaita
 
 class AgentError(RuntimeError):
     """The run could not produce a valid assessment."""
+
+    def __init__(self, message: str, retry_after: float | None = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
 
 
 @dataclass
@@ -49,7 +56,7 @@ def require_api_key() -> None:
     try:
         require_provider_key(provider)
     except ProviderError as exc:
-        raise AgentError(str(exc)) from exc
+        raise AgentError(str(exc), retry_after=exc.retry_after) from exc
 
 
 def load_dotenv(path: Path | None = None) -> None:
@@ -133,6 +140,10 @@ def parse_draft(text: str, record_id: str) -> AssessmentDraft:
         if stripped.startswith("json"):
             stripped = stripped[4:]
         stripped = stripped.strip()
+    start = stripped.find("{")
+    end = stripped.rfind("}")
+    if start != -1 and end > start:
+        stripped = stripped[start : end + 1]
     try:
         loaded = json.loads(stripped)
     except json.JSONDecodeError as exc:
@@ -147,15 +158,27 @@ def parse_draft(text: str, record_id: str) -> AssessmentDraft:
         raise AgentError("model output did not match the assessment schema") from exc
 
 
+def reference_for_record(record_id: str) -> str:
+    """Return the 60-minute FIGO reference for one record. Not shown to the model."""
+    config = load_config()
+    raw = repo_root() / config["data"]["raw_dir"]
+    record = load_record(raw / record_id)
+    return str(features_for_record(record.fhr, record.uc, record.fs).figo_category)
+
+
 async def assess_record(
     record_id: str,
     *,
     complete: CompleteFn | None = None,
     tools_client: Any | None = None,
+    prompt_version: str | None = None,
 ) -> Assessment:
     """Assess one record with MCP tools, a tool-call cap, and a hard timeout."""
     assessment, _dropped = await assess_record_with_guard(
-        record_id, complete=complete, tools_client=tools_client
+        record_id,
+        complete=complete,
+        tools_client=tools_client,
+        prompt_version=prompt_version,
     )
     return assessment
 
@@ -165,12 +188,16 @@ async def assess_record_with_guard(
     *,
     complete: CompleteFn | None = None,
     tools_client: Any | None = None,
+    prompt_version: str | None = None,
 ) -> tuple[Assessment, list[str]]:
     """Same as ``assess_record``, and also return the citation ids the guard dropped."""
     if complete is None:
         require_api_key()
     config = load_config()
     agent = agent_settings(config)
+    if prompt_version is not None:
+        agent = dict(agent)
+        agent["prompt_version"] = prompt_version
     timeout_s = float(agent["timeout_seconds"])
     max_calls = int(agent["max_tool_calls"])
     started = time.monotonic()
@@ -196,18 +223,41 @@ async def assess_record_with_guard(
         tokens_out = 0
         calls = 0
         draft: AssessmentDraft | None = None
+        json_retry = False
 
         while True:
-            if time.monotonic() - started > timeout_s:
+            remaining = timeout_s - (time.monotonic() - started)
+            if remaining <= 0:
                 raise AgentError(f"assessment timed out after {timeout_s:.0f} seconds")
-            turn = await caller(messages, tools, False)
+            try:
+                turn = await asyncio.wait_for(
+                    caller(messages, tools, json_retry),
+                    timeout=remaining,
+                )
+            except TimeoutError as exc:
+                raise AgentError(f"assessment timed out after {timeout_s:.0f} seconds") from exc
             tokens_in += turn.tokens_in
             tokens_out += turn.tokens_out
             messages.append({"role": "assistant", "content": turn.content})
             uses = _tool_uses(turn.content)
             if not uses:
-                draft = parse_draft(_text_from_content(turn.content), record_id)
-                break
+                text = _text_from_content(turn.content)
+                try:
+                    if not text:
+                        raise AgentError("model output was empty")
+                    draft = parse_draft(text, record_id)
+                    break
+                except AgentError:
+                    if json_retry:
+                        raise
+                    json_retry = True
+                    messages.append(
+                        {
+                            "role": "user",
+                            "content": "Return only the assessment JSON object.",
+                        }
+                    )
+                    continue
             results = []
             for use in uses:
                 name = str(use.get("name", ""))
@@ -236,6 +286,18 @@ async def assess_record_with_guard(
 
         kb_ids = {entry["id"] for entry in load_guidelines()}
         draft, dropped = guard_citations(draft, retrieved_ids=retrieved, kb_ids=kb_ids)
+        model_category = draft.figo_category
+        reference = reference_for_record(record_id)
+        final_category, overridden = apply_safety_floor(model_category, reference)
+        if overridden:
+            notes = (
+                draft.uncertainty_notes.rstrip()
+                + " The deterministic reference was more severe than the model category, "
+                "so the final category was raised to the reference."
+            )
+            draft = draft.model_copy(
+                update={"figo_category": final_category, "uncertainty_notes": notes}
+            )
         price = agent["prices"][agent["model"]]
         latency_ms = int((time.monotonic() - started) * 1000)
         assessment = Assessment(
@@ -248,6 +310,9 @@ async def assess_record_with_guard(
                 cost_usd=cost_usd(tokens_in, tokens_out, price),
                 latency_ms=latency_ms,
                 cache_hit=False,
+                safety_override=overridden,
+                model_figo_category=model_category,
+                reference_category=reference,  # type: ignore[arg-type]
             ),
         )
         return assessment, dropped
@@ -263,7 +328,7 @@ async def assess_record_with_guard(
     except TimeoutError as exc:
         raise AgentError(f"assessment timed out after {timeout_s:.0f} seconds") from exc
     except ProviderError as exc:
-        raise AgentError(str(exc)) from exc
+        raise AgentError(str(exc), retry_after=exc.retry_after) from exc
 
 
 def write_assessment(assessment: Assessment, path: Path) -> None:

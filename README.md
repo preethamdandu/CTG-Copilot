@@ -32,7 +32,7 @@ The Inspector prints a local URL. Open it, connect, and use the Tools tab. Recor
 
 ## Agent
 
-Copy `.env.example` to `.env` and set the key for the provider named in `config.yaml`. The current provider is Groq, so the key is `GROQ_API_KEY`. Anthropic remains configured for later. Model names and prices are in `config.yaml`.
+Copy `.env.example` to `.env` and set the key for the provider named in `config.yaml`. The current provider is NVIDIA, so the key is `NVIDIA_API_KEY`. Anthropic remains configured for later. Model names and prices are in `config.yaml`.
 
 ```bash
 python -m agent.run --record 1001
@@ -40,6 +40,14 @@ python -m agent.run --smoke
 ```
 
 `--smoke` writes one assessment per record under `evals/results/m4_smoke/`. Those files are the source for any later cost or latency numbers.
+
+## Research viewer
+
+```bash
+.venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000`. Pick a record, read the trace, then assess it. Outcome fields stay hidden. The disclaimer stays on the page.
 
 Before a tool result is shown to the model, outcome fields are removed: umbilical artery pH, blood gases, Apgar scores, delivery type, and later newborn outcomes. The agent has to judge the trace. It cannot read the label.
 

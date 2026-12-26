@@ -50,6 +50,11 @@ def _finite_stats(values: object) -> dict[str, float | int | None]:
 def sanitize_tool_result(name: str, payload: dict[str, Any]) -> dict[str, Any]:
     """Remove outcome labels and raw traces before a result goes to the model."""
     cleaned = dict(payload)
+    if name == "compute_features" and cleaned.get("ok") is True:
+        # The reference label is the eval answer key. The model must not see it.
+        cleaned.pop("figo_category", None)
+        cleaned.pop("reference_scheme", None)
+        return cleaned
     if name != "get_record" or cleaned.get("ok") is not True:
         return cleaned
     metadata = cleaned.get("metadata")

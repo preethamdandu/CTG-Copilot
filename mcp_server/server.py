@@ -19,7 +19,7 @@ from mcp.server.fastmcp import FastMCP
 from ctg import DISCLAIMER
 from ctg.config import load_config, repo_root
 from ctg.features import compute_features as features_for_record
-from ctg.features import compute_model_features
+from ctg.features import compute_model_features, reference_summary
 from ctg.load import load_record
 from ctg.risk_model import load_model, predict_probability
 from kb.retrieve import load_guidelines
@@ -123,23 +123,31 @@ def get_record(record_id: str) -> dict[str, Any]:
 
 @mcp.tool()
 def compute_features(record_id: str) -> dict[str, Any]:
-    """Return 10-minute trace features and the 60-minute FIGO 2015 reference.
+    """Return 10-minute features and 60-minute duration summaries.
 
     Features are baseline, STV, variability, accelerations, and the
-    deceleration counts on the last usable 10-minute window. ``figo_category``
-    is normal, suspicious, or pathological, computed on up to 60 minutes of
-    usable signal ending with that window. It is an eval reference, not a
-    diagnosis.
+    deceleration counts on the last usable 10-minute window. The 60-minute
+    fields cover reduced-variability minutes, repetitive late or prolonged
+    decelerations, and minutes of tachycardia or bradycardia. ``figo_category``
+    is the eval reference on that longer window. It is not a diagnosis.
     """
 
     def run() -> dict[str, Any]:
         record = load_record(_require_record(record_id))
         features = features_for_record(record.fhr, record.uc, record.fs)
+        summary = reference_summary(record.fhr, record.uc, record.fs)
         payload = features.as_dict()
         payload["record_id"] = record.record_id
         payload["feature_window_minutes"] = 10
         payload["reference_window_minutes"] = 60
         payload["reference_scheme"] = "FIGO 2015"
+        payload["reduced_variability_minutes"] = summary["reduced_variability_minutes"]
+        payload["increased_variability_minutes"] = summary["increased_variability_minutes"]
+        payload["n_late_60min"] = summary["n_late"]
+        payload["n_prolonged_60min"] = summary["n_prolonged"]
+        payload["n_repetitive_late_or_prolonged"] = summary["n_repetitive_late_or_prolonged"]
+        payload["tachycardia_minutes"] = summary["tachycardia_minutes"]
+        payload["bradycardia_minutes"] = summary["bradycardia_minutes"]
         return _ok(_json_safe(payload))
 
     return _call(run)

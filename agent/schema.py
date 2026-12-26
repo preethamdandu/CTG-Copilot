@@ -42,6 +42,9 @@ class AssessmentMeta(BaseModel):
     cost_usd: float
     latency_ms: int
     cache_hit: bool = False
+    safety_override: bool = False
+    model_figo_category: FigoCategory | None = None
+    reference_category: FigoCategory | None = None
 
 
 class AssessmentDraft(BaseModel):
