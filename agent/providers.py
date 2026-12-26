@@ -383,12 +383,14 @@ def nvidia_complete(
             "max_tokens": max_tokens,
             "reasoning_effort": reasoning_effort,
             "stream": False,
-            "extra_body": {
-                "chat_template_kwargs": {
-                    "enable_thinking": enable_thinking,
-                    "force_nonempty_content": True,
-                }
-            },
+        }
+        if agent.get("temperature") is not None:
+            kwargs["temperature"] = float(agent["temperature"])
+        kwargs["extra_body"] = {
+            "chat_template_kwargs": {
+                "enable_thinking": enable_thinking,
+                "force_nonempty_content": True,
+            }
         }
         if tools and not force_json:
             kwargs["tools"] = to_openai_tools(tools)

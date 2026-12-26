@@ -45,8 +45,8 @@ agent:
   request_timeout_seconds: 120
   # Reasoning tokens count toward this budget on NVIDIA.
   max_tokens: 16384
-  # Null means the provider request does not set temperature.
-  temperature: null
+  # Sent on every NVIDIA request. The endpoint accepted 0 on 2026-12-26.
+  temperature: 0
   anthropic:
     # Claude API id and list prices from Anthropic's pricing page, checked 2026-12-20.
     model: claude-sonnet-5-5

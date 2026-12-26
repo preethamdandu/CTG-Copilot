@@ -248,6 +248,7 @@ def test_mocked_nvidia_client_drives_the_agent_loop() -> None:
             "max_tokens": 256,
             "enable_thinking": True,
             "reasoning_effort": "low",
+            "temperature": 0,
         },
         30,
         client=client,
@@ -258,6 +259,7 @@ def test_mocked_nvidia_client_drives_the_agent_loop() -> None:
     )
     assert client.calls == 2
     assert client.last_kwargs["reasoning_effort"] == "low"
+    assert client.last_kwargs["temperature"] == 0
     assert assessment.citations == ["FIGO-2015-DEC-LATE"]
     assert assessment.meta.tokens_in == 20
     assert assessment.meta.tokens_out == 10

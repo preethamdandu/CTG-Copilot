@@ -95,7 +95,7 @@ def test_success_row_saves_payload_and_accounting() -> None:
     assert row["tokens_in"] == 39
     assert row["tokens_out"] == 35
     assert row["first_attempt_schema_valid"] is True
-    assert row["temperature"] is None
+    assert row["temperature"] == 0
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo_root(), text=True).strip()
     assert row["git_commit"] == head
     payload = row["model_payload"]
