@@ -22,6 +22,7 @@ from ctg.config import load_config, repo_root
 from ctg.features import PROLONGED_SECONDS_INPUTS4
 from ctg.features import compute_features as features_for_record
 from ctg.features import compute_model_features, reference2_summary, reference_summary
+from ctg.inputs5 import inputs5_summaries
 from ctg.load import load_record
 from ctg.window import INPUTS4_MINUTES, INPUTS4_SHORT_MINUTES, slice_ending_at, stage_two_end_sample
 from ctg.risk_model import load_model, predict_probability
@@ -39,6 +40,8 @@ mcp = FastMCP(
 _RECORD_ID = re.compile(r"^\d{4}$")
 _DOWNSAMPLE = 4
 _MAX_K = 10
+# These versions use the 60 minutes ending at Pos. II.st. Inputs-5 reuses the inputs-4 risk model.
+_FIXED_WINDOW_VERSIONS = frozenset({"inputs-4", "inputs-5"})
 
 
 def _ok(payload: dict[str, Any]) -> dict[str, Any]:
@@ -59,7 +62,7 @@ def _raw_dir() -> Path:
 
 def _model_path() -> Path:
     config = load_config()
-    key = "inputs4_model_path" if current_input_version() == "inputs-4" else "model_path"
+    key = "inputs4_model_path" if current_input_version() in _FIXED_WINDOW_VERSIONS else "model_path"
     path = Path(config["risk_model"][key])
     return path if path.is_absolute() else repo_root() / path
 
@@ -67,7 +70,7 @@ def _model_path() -> Path:
 def _oof_scores() -> dict[str, float]:
     """Load out-of-fold scores for records the saved model was trained on."""
     config = load_config()
-    key = "inputs4_results_json" if current_input_version() == "inputs-4" else "results_json"
+    key = "inputs4_results_json" if current_input_version() in _FIXED_WINDOW_VERSIONS else "results_json"
     path = Path(config["risk_model"][key])
     results_path = path if path.is_absolute() else repo_root() / path
     payload = json.loads(results_path.read_text())
@@ -92,7 +95,7 @@ def probability_for_record(
 def current_input_version() -> str:
     """Return the configured input version. Older versions stay reproducible."""
     version = str(load_config().get("eval", {}).get("input_version") or "inputs-4")
-    if version not in {"inputs-1", "inputs-2", "inputs-3", "inputs-4"}:
+    if version not in {"inputs-1", "inputs-2", "inputs-3", "inputs-4", "inputs-5"}:
         raise ValueError(f"unknown input version: {version}")
     return version
 
@@ -146,7 +149,7 @@ def get_record(record_id: str) -> dict[str, Any]:
         fhr = record.fhr
         uc = record.uc
         metadata = dict(record.metadata)
-        if current_input_version() == "inputs-4":
+        if current_input_version() in _FIXED_WINDOW_VERSIONS:
             end = stage_two_end_sample(record.metadata, int(record.fhr.size))
             fhr, _start, _end = slice_ending_at(record.fhr, end, record.fs, INPUTS4_MINUTES)
             uc, _start, _end = slice_ending_at(record.uc, end, record.fs, INPUTS4_MINUTES)
@@ -177,6 +180,12 @@ def feature_payload(
 ) -> dict[str, Any]:
     """Build the compute_features payload. ``uc=None`` means the UC channel is missing."""
     version = input_version or current_input_version()
+    if version == "inputs-5":
+        if metadata is None:
+            raise ValueError("inputs-5 needs header metadata for Pos. II.st.")
+        end = stage_two_end_sample(metadata, int(np.asarray(fhr).size))
+        short, summary, summary2 = inputs5_summaries(fhr, uc, fs, end)
+        return _payload_from_summaries(record_id, short, summary, summary2, uc_missing=uc is None)
     end = None
     prolonged = 120.0
     fixed_end = False
@@ -203,7 +212,21 @@ def feature_payload(
     summary2 = reference2_summary(
         fhr, uc, fs, end=end, prolonged_seconds=prolonged
     )
-    payload = features.as_dict()
+    return _payload_from_summaries(
+        record_id, features.as_dict(), summary, summary2, uc_missing=uc is None
+    )
+
+
+def _payload_from_summaries(
+    record_id: str,
+    short: dict[str, Any],
+    summary: dict[str, Any],
+    summary2: dict[str, Any],
+    *,
+    uc_missing: bool,
+) -> dict[str, Any]:
+    """Join the 10-minute fields and the 60-minute summaries into one payload."""
+    payload = dict(short)
     payload["record_id"] = record_id
     payload["feature_window_minutes"] = 10
     payload["reference_window_minutes"] = 60
@@ -221,7 +244,7 @@ def feature_payload(
     payload["usable_uc_minutes"] = summary2["usable_uc_minutes"]
     payload["n_contractions_60min"] = summary2["n_contractions_60min"]
     payload["deceleration_share"] = summary2["deceleration_share"]
-    if uc is None:
+    if uc_missing:
         payload["n_early"] = None
         payload["n_late"] = None
         payload["n_late_60min"] = None
@@ -282,7 +305,7 @@ def predict_risk(record_id: str) -> dict[str, Any]:
         model = load_model(model_path)
         end = None
         prolonged = 120.0
-        if current_input_version() == "inputs-4":
+        if current_input_version() in _FIXED_WINDOW_VERSIONS:
             end = stage_two_end_sample(record.metadata, int(record.fhr.size))
             prolonged = PROLONGED_SECONDS_INPUTS4
         features = compute_model_features(
@@ -296,7 +319,7 @@ def predict_risk(record_id: str) -> dict[str, Any]:
                 "probability_acidosis": probability,
                 "model_version": str(
                     config["risk_model"]["inputs4_version"]
-                    if current_input_version() == "inputs-4"
+                    if current_input_version() in _FIXED_WINDOW_VERSIONS
                     else config["risk_model"]["version"]
                 ),
                 "estimator": str(model["estimator"]),

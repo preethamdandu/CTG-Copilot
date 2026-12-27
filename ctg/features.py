@@ -550,11 +550,13 @@ def reference_summary(
     max_minutes: float = 60.0,
     max_gap_seconds: float = 15.0,
     prolonged_seconds: float = PROLONGED_SECONDS,
+    baseline: float | None = None,
 ) -> dict[str, float | int | bool | str]:
     """Duration measurements on up to ``max_minutes`` ending at ``end``.
 
     These are the inputs to the FIGO 2015 reference label. They are safe to
-    show a model. The label itself is not.
+    show a model. The label itself is not. ``baseline`` replaces the estimate
+    from the segment; inputs-5 passes its own.
     """
     filled = fill_short_gaps(fhr, fs=fs, max_gap_seconds=max_gap_seconds)
     if end is None:
@@ -569,7 +571,8 @@ def reference_summary(
     else:
         uc_values = np.asarray(uc, dtype=float)
         uc_segment = uc_values[start:end]
-    baseline = baseline_fhr(segment)
+    if baseline is None:
+        baseline = baseline_fhr(segment)
     variability = variability_bpm(segment, fs, baseline=baseline)
     minutes = minute_variability_bpm(segment, fs, baseline)
     reduced = float(sum(1 for value in minutes if value < 5.0))
@@ -631,6 +634,7 @@ def reference2_summary(
     match_after_contraction_seconds: float | None = None,
     min_usable_uc_minutes: float | None = None,
     prolonged_seconds: float = PROLONGED_SECONDS,
+    baseline: float | None = None,
 ) -> dict[str, float | int | bool | str | None]:
     """Reference-2 measurements and label on the same window as reference-1.
 
@@ -645,6 +649,7 @@ def reference2_summary(
         max_minutes=max_minutes,
         max_gap_seconds=max_gap_seconds,
         prolonged_seconds=prolonged_seconds,
+        baseline=baseline,
     )
     filled = fill_short_gaps(fhr, fs=fs, max_gap_seconds=max_gap_seconds)
     if end is None:

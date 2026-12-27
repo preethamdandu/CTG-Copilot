@@ -79,6 +79,7 @@ COMPUTE_FEATURES_FIELDS = frozenset(
         "n_repetitive_late_or_prolonged",
         "repetitive_late_or_prolonged",
         "uc_missing_reason",
+        "short_window_missing_reason",
     }
 )
 PREDICT_RISK_FIELDS = frozenset(

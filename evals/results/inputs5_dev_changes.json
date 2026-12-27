@@ -1,0 +1,61 @@
+{
+  "n_records": 125,
+  "class_counts": {
+    "normal": 47,
+    "suspicious": 58,
+    "pathological": 20
+  },
+  "baseline_gap_over_20_bpm": {
+    "inputs-4": {
+      "normal": 1,
+      "suspicious": 3,
+      "pathological": 7
+    },
+    "inputs-5": {
+      "normal": 0,
+      "suspicious": 2,
+      "pathological": 3
+    }
+  },
+  "baseline_gap_records": {
+    "inputs-4": "removed from the public copy: it showed the expert label of single records",
+    "inputs-5": "removed from the public copy: it showed the expert label of single records"
+  },
+  "inputs4_filled_from_after_window": "removed from the public copy: it showed the expert label of single records",
+  "inputs5_cases": {
+    "deceleration_floor": "removed from the public copy: it showed the expert label of single records",
+    "level_change": "removed from the public copy: it showed the expert label of single records",
+    "unconfirmed": "removed from the public copy: it showed the expert label of single records",
+    "no_recent_signal": "removed from the public copy: it showed the expert label of single records"
+  },
+  "records_with_any_change": "removed from the public copy: it showed the expert label of single records",
+  "n_unchanged": 106,
+  "changed_by_field": {
+    "baseline_bpm": 13,
+    "invalid_fraction": 11,
+    "variability_bpm": 9,
+    "stv_ms": 8,
+    "baseline_bpm_60min": 8,
+    "n_accelerations": 6,
+    "n_variable": 5,
+    "variability_bpm_60min": 5,
+    "reduced_variability_minutes": 5,
+    "n_variable_60min": 5,
+    "longest_decel_minutes": 5,
+    "increased_variability_minutes": 4,
+    "n_prolonged_60min": 4,
+    "n_late_60min": 4,
+    "late_or_prolonged_span_minutes": 4,
+    "deceleration_share": 4,
+    "tachycardia_minutes": 3,
+    "bradycardia_minutes": 3,
+    "usable_uc_minutes": 3,
+    "n_contractions_60min": 3,
+    "n_repetitive_late_or_prolonged": 3,
+    "repetitive_late_or_prolonged": 3,
+    "n_early": 2,
+    "n_late": 2,
+    "n_prolonged": 1
+  },
+  "rows": "removed from the public copy: it showed the expert label of single records"
+}
