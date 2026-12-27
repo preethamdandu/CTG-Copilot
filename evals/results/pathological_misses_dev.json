@@ -1,0 +1,674 @@
+{
+  "n_values": {
+    "A": 26,
+    "B": 34,
+    "C": 23
+  },
+  "left_out_of_C": [
+    "reduced_variability_minutes",
+    "increased_variability_minutes",
+    "late_or_prolonged_span_minutes"
+  ],
+  "primary_model": "logistic_regression",
+  "experts": [
+    {
+      "expert": "1",
+      "n": 105,
+      "balanced_accuracy": 0.7304635502309921,
+      "found": 10,
+      "pathological": 18,
+      "false_alarms": 1,
+      "non_pathological": 87,
+      "pathological_called": {
+        "pathological": 10,
+        "suspicious": 7,
+        "normal": 1
+      }
+    },
+    {
+      "expert": "2",
+      "n": 102,
+      "balanced_accuracy": 0.722296050203027,
+      "found": 9,
+      "pathological": 14,
+      "false_alarms": 1,
+      "non_pathological": 88,
+      "pathological_called": {
+        "pathological": 9,
+        "normal": 1,
+        "suspicious": 4
+      }
+    },
+    {
+      "expert": "3",
+      "n": 106,
+      "balanced_accuracy": 0.47140522875816987,
+      "found": 15,
+      "pathological": 15,
+      "false_alarms": 56,
+      "non_pathological": 91,
+      "pathological_called": {
+        "pathological": 15
+      }
+    },
+    {
+      "expert": "4",
+      "n": 94,
+      "balanced_accuracy": 0.8714810281517748,
+      "found": 13,
+      "pathological": 13,
+      "false_alarms": 3,
+      "non_pathological": 81,
+      "pathological_called": {
+        "pathological": 13
+      }
+    },
+    {
+      "expert": "5",
+      "n": 100,
+      "balanced_accuracy": 0.7274768387218756,
+      "found": 14,
+      "pathological": 16,
+      "false_alarms": 13,
+      "non_pathological": 84,
+      "pathological_called": {
+        "pathological": 14,
+        "suspicious": 2
+      }
+    },
+    {
+      "expert": "6",
+      "n": 112,
+      "balanced_accuracy": 0.6088836477987422,
+      "found": 9,
+      "pathological": 16,
+      "false_alarms": 0,
+      "non_pathological": 96,
+      "pathological_called": {
+        "suspicious": 5,
+        "pathological": 9,
+        "normal": 2
+      }
+    },
+    {
+      "expert": "7",
+      "n": 106,
+      "balanced_accuracy": 0.694612815437902,
+      "found": 11,
+      "pathological": 16,
+      "false_alarms": 1,
+      "non_pathological": 90,
+      "pathological_called": {
+        "pathological": 11,
+        "suspicious": 4,
+        "normal": 1
+      }
+    },
+    {
+      "expert": "8",
+      "n": 109,
+      "balanced_accuracy": 0.6331201550387596,
+      "found": 15,
+      "pathological": 16,
+      "false_alarms": 28,
+      "non_pathological": 93,
+      "pathological_called": {
+        "pathological": 15,
+        "suspicious": 1
+      }
+    },
+    {
+      "expert": "9",
+      "n": 95,
+      "balanced_accuracy": 0.7607894838884796,
+      "found": 10,
+      "pathological": 17,
+      "false_alarms": 2,
+      "non_pathological": 78,
+      "pathological_called": {
+        "pathological": 10,
+        "suspicious": 7
+      }
+    }
+  ],
+  "models": [
+    {
+      "task": "all",
+      "inputs": "A",
+      "model": "logistic_regression",
+      "n_records": 125,
+      "n_pathological": 20,
+      "found_by_repeat": [
+        10,
+        12,
+        8,
+        8,
+        11,
+        11,
+        11,
+        8,
+        9,
+        10
+      ],
+      "false_alarms_by_repeat": [
+        13,
+        18,
+        14,
+        16,
+        12,
+        17,
+        15,
+        15,
+        15,
+        16
+      ],
+      "found_mean": 9.8,
+      "false_alarms_mean": 15.1,
+      "balanced_accuracy_range": [
+        0.5154561017363659,
+        0.6185253118121791
+      ],
+      "balanced_accuracy": 0.566109073123013,
+      "pathological_recall": 0.48999999999999994,
+      "false_alarm_rate": 0.14380952380952383,
+      "balanced_accuracy_ci95": [
+        0.4840456488904878,
+        0.6423312727570079
+      ],
+      "pathological_recall_ci95": [
+        0.2923,
+        0.6733333333333335
+      ],
+      "false_alarm_rate_ci95": [
+        0.09332499999999999,
+        0.200927049622438
+      ]
+    },
+    {
+      "task": "all",
+      "inputs": "A",
+      "model": "small_tree",
+      "n_records": 125,
+      "n_pathological": 20,
+      "found_by_repeat": [
+        8,
+        9,
+        7,
+        9,
+        12,
+        8,
+        7,
+        8,
+        6,
+        11
+      ],
+      "false_alarms_by_repeat": [
+        20,
+        24,
+        27,
+        29,
+        29,
+        18,
+        20,
+        23,
+        19,
+        28
+      ],
+      "found_mean": 8.5,
+      "false_alarms_mean": 23.7,
+      "balanced_accuracy_range": [
+        0.44458302763511864,
+        0.5361457569087796
+      ],
+      "balanced_accuracy": 0.4841709464416728,
+      "pathological_recall": 0.425,
+      "false_alarm_rate": 0.22571428571428573,
+      "balanced_accuracy_ci95": [
+        0.42126575013598,
+        0.5448634517999196
+      ],
+      "pathological_recall_ci95": [
+        0.2714075630252101,
+        0.575
+      ],
+      "false_alarm_rate_ci95": [
+        0.17545990566037736,
+        0.27920792079207923
+      ]
+    },
+    {
+      "task": "all",
+      "inputs": "B",
+      "model": "logistic_regression",
+      "n_records": 125,
+      "n_pathological": 20,
+      "found_by_repeat": [
+        10,
+        7,
+        9,
+        5,
+        10,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "false_alarms_by_repeat": [
+        13,
+        13,
+        13,
+        12,
+        9,
+        15,
+        14,
+        9,
+        12,
+        14
+      ],
+      "found_mean": 8.6,
+      "false_alarms_mean": 12.4,
+      "balanced_accuracy_range": [
+        0.4756052824651504,
+        0.6474688187820984
+      ],
+      "balanced_accuracy": 0.5647688921496697,
+      "pathological_recall": 0.43,
+      "false_alarm_rate": 0.1180952380952381,
+      "balanced_accuracy_ci95": [
+        0.4875956661066224,
+        0.6454129977309324
+      ],
+      "pathological_recall_ci95": [
+        0.2333,
+        0.6227272727272727
+      ],
+      "false_alarm_rate_ci95": [
+        0.07477456428391008,
+        0.1619047619047619
+      ]
+    },
+    {
+      "task": "all",
+      "inputs": "B",
+      "model": "small_tree",
+      "n_records": 125,
+      "n_pathological": 20,
+      "found_by_repeat": [
+        8,
+        10,
+        11,
+        9,
+        10,
+        5,
+        11,
+        9,
+        7,
+        11
+      ],
+      "false_alarms_by_repeat": [
+        23,
+        26,
+        29,
+        22,
+        27,
+        20,
+        21,
+        26,
+        22,
+        21
+      ],
+      "found_mean": 9.1,
+      "false_alarms_mean": 23.7,
+      "balanced_accuracy_range": [
+        0.38842015162631455,
+        0.5198459280997799
+      ],
+      "balanced_accuracy": 0.47367693812668127,
+      "pathological_recall": 0.4549999999999999,
+      "false_alarm_rate": 0.22571428571428573,
+      "balanced_accuracy_ci95": [
+        0.4122887666293858,
+        0.532122953771776
+      ],
+      "pathological_recall_ci95": [
+        0.31428571428571433,
+        0.59375
+      ],
+      "false_alarm_rate_ci95": [
+        0.1747608326253186,
+        0.2833333333333333
+      ]
+    },
+    {
+      "task": "all",
+      "inputs": "C",
+      "model": "logistic_regression",
+      "n_records": 125,
+      "n_pathological": 20,
+      "found_by_repeat": [
+        7,
+        8,
+        9,
+        7,
+        7,
+        9,
+        8,
+        11,
+        7,
+        5
+      ],
+      "false_alarms_by_repeat": [
+        15,
+        19,
+        18,
+        18,
+        21,
+        22,
+        14,
+        13,
+        18,
+        21
+      ],
+      "found_mean": 7.8,
+      "false_alarms_mean": 17.9,
+      "balanced_accuracy_range": [
+        0.5110662753729519,
+        0.6411469797016386
+      ],
+      "balanced_accuracy": 0.5476693568109563,
+      "pathological_recall": 0.39,
+      "false_alarm_rate": 0.17047619047619048,
+      "balanced_accuracy_ci95": [
+        0.47349929260322016,
+        0.619571269132653
+      ],
+      "pathological_recall_ci95": [
+        0.21428571428571433,
+        0.5645698924731178
+      ],
+      "false_alarm_rate_ci95": [
+        0.11401544652128763,
+        0.2287157702256712
+      ]
+    },
+    {
+      "task": "pathological_vs_suspicious",
+      "inputs": "A",
+      "model": "logistic_regression",
+      "n_records": 78,
+      "n_pathological": 20,
+      "found_by_repeat": [
+        10,
+        11,
+        9,
+        11,
+        11,
+        9,
+        10,
+        10,
+        11,
+        12
+      ],
+      "false_alarms_by_repeat": [
+        12,
+        15,
+        12,
+        12,
+        15,
+        13,
+        11,
+        15,
+        15,
+        14
+      ],
+      "found_mean": 10.4,
+      "false_alarms_mean": 13.4,
+      "balanced_accuracy_range": [
+        0.6129310344827587,
+        0.6793103448275861
+      ],
+      "balanced_accuracy": 0.6444827586206896,
+      "pathological_recall": 0.52,
+      "false_alarm_rate": 0.2310344827586207,
+      "balanced_accuracy_ci95": [
+        0.5435812969924813,
+        0.7435104077906268
+      ],
+      "pathological_recall_ci95": [
+        0.3333333333333333,
+        0.6944517543859648
+      ],
+      "false_alarm_rate_ci95": [
+        0.14833189655172416,
+        0.325
+      ]
+    },
+    {
+      "task": "pathological_vs_suspicious",
+      "inputs": "A",
+      "model": "small_tree",
+      "n_records": 78,
+      "n_pathological": 20,
+      "found_by_repeat": [
+        7,
+        10,
+        7,
+        6,
+        8,
+        5,
+        12,
+        9,
+        12,
+        10
+      ],
+      "false_alarms_by_repeat": [
+        21,
+        25,
+        18,
+        18,
+        18,
+        19,
+        30,
+        22,
+        20,
+        15
+      ],
+      "found_mean": 8.6,
+      "false_alarms_mean": 20.6,
+      "balanced_accuracy_range": [
+        0.46120689655172414,
+        0.6275862068965516
+      ],
+      "balanced_accuracy": 0.5374137931034483,
+      "pathological_recall": 0.43000000000000005,
+      "false_alarm_rate": 0.35517241379310344,
+      "balanced_accuracy_ci95": [
+        0.4711927618737801,
+        0.6041592387768377
+      ],
+      "pathological_recall_ci95": [
+        0.3114772727272727,
+        0.55
+      ],
+      "false_alarm_rate_ci95": [
+        0.29062127976190477,
+        0.4225898995240613
+      ]
+    },
+    {
+      "task": "pathological_vs_suspicious",
+      "inputs": "B",
+      "model": "logistic_regression",
+      "n_records": 78,
+      "n_pathological": 20,
+      "found_by_repeat": [
+        11,
+        14,
+        6,
+        9,
+        10,
+        7,
+        8,
+        12,
+        12,
+        10
+      ],
+      "false_alarms_by_repeat": [
+        6,
+        11,
+        9,
+        10,
+        11,
+        15,
+        10,
+        19,
+        10,
+        17
+      ],
+      "found_mean": 9.9,
+      "false_alarms_mean": 11.8,
+      "balanced_accuracy_range": [
+        0.5456896551724137,
+        0.7551724137931034
+      ],
+      "balanced_accuracy": 0.6457758620689655,
+      "pathological_recall": 0.4950000000000001,
+      "false_alarm_rate": 0.20344827586206898,
+      "balanced_accuracy_ci95": [
+        0.5433562955643053,
+        0.7450268733273862
+      ],
+      "pathological_recall_ci95": [
+        0.3052565789473684,
+        0.6737739234449756
+      ],
+      "false_alarm_rate_ci95": [
+        0.1290909090909091,
+        0.286672131147541
+      ]
+    },
+    {
+      "task": "pathological_vs_suspicious",
+      "inputs": "B",
+      "model": "small_tree",
+      "n_records": 78,
+      "n_pathological": 20,
+      "found_by_repeat": [
+        5,
+        6,
+        6,
+        6,
+        9,
+        7,
+        13,
+        12,
+        12,
+        8
+      ],
+      "false_alarms_by_repeat": [
+        15,
+        20,
+        20,
+        23,
+        17,
+        25,
+        26,
+        31,
+        24,
+        19
+      ],
+      "found_mean": 8.4,
+      "false_alarms_mean": 22.0,
+      "balanced_accuracy_range": [
+        0.4517241379310345,
+        0.6008620689655173
+      ],
+      "balanced_accuracy": 0.5203448275862068,
+      "pathological_recall": 0.41999999999999993,
+      "false_alarm_rate": 0.37931034482758624,
+      "balanced_accuracy_ci95": [
+        0.44447842028660994,
+        0.5963403882727953
+      ],
+      "pathological_recall_ci95": [
+        0.291294466403162,
+        0.5529812834224598
+      ],
+      "false_alarm_rate_ci95": [
+        0.3111111111111111,
+        0.4531302083333333
+      ]
+    }
+  ],
+  "paired": {
+    "B_minus_A": {
+      "balanced_accuracy": {
+        "difference": -0.001340180973343208,
+        "ci95": [
+          -0.06749214993603088,
+          0.06345991862644007
+        ]
+      },
+      "pathological_recall": {
+        "difference": -0.05999999999999994,
+        "ci95": [
+          -0.23333333333333328,
+          0.09999999999999998
+        ]
+      },
+      "false_alarm_rate": {
+        "difference": -0.02571428571428573,
+        "ci95": [
+          -0.060185185185185175,
+          0.005660377358490566
+        ]
+      }
+    },
+    "C_minus_A": {
+      "balanced_accuracy": {
+        "difference": -0.018439716312056653,
+        "ci95": [
+          -0.09867757936507938,
+          0.05962791199155113
+        ]
+      },
+      "pathological_recall": {
+        "difference": -0.09999999999999992,
+        "ci95": [
+          -0.3062499999999999,
+          0.08891666666666642
+        ]
+      },
+      "false_alarm_rate": {
+        "difference": 0.026666666666666644,
+        "ci95": [
+          -0.014563106796116554,
+          0.06999999999999997
+        ]
+      }
+    }
+  },
+  "bar": {
+    "A": {
+      "meets_recall": true,
+      "meets_false_alarms": true,
+      "meets_bar": true,
+      "borderline": true
+    },
+    "B": {
+      "meets_recall": true,
+      "meets_false_alarms": true,
+      "meets_bar": true,
+      "borderline": true
+    },
+    "C": {
+      "meets_recall": false,
+      "meets_false_alarms": false,
+      "meets_bar": false,
+      "borderline": true
+    }
+  },
+  "decision": "A meets the bar: propose one change to how the agent decides",
+  "pathological_records": "removed from the public copy: it showed the expert label of single records"
+}

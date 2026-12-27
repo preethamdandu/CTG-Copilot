@@ -1,0 +1,27 @@
+{
+  "main_reason": "removed from the public copy: it showed the expert label of single records",
+  "main_reason_counts": {
+    "pattern present, too short for the 2015 limit": 6,
+    "late decelerations present, but not repetitive": 6,
+    "high baseline only, which is not a 2015 pathological sign": 3,
+    "variable decelerations only": 1,
+    "one prolonged deceleration just under 5 minutes": 1,
+    "low recent baseline judged unreliable": 1,
+    "nothing abnormal in the values": 1,
+    "called pathological: late decelerations over 30 minutes": 1
+  },
+  "v4": {
+    "long_limit": 12,
+    "long_limit_implied_only": "removed from the public copy: it showed the expert label of single records",
+    "long_limit_quotes": "removed from the public copy: it showed the expert label of single records",
+    "short_limit": 4,
+    "short_limit_quotes": "removed from the public copy: it showed the expert label of single records"
+  },
+  "v5": {
+    "long_limit": 15,
+    "long_limit_implied_only": "removed from the public copy: it showed the expert label of single records",
+    "long_limit_quotes": "removed from the public copy: it showed the expert label of single records",
+    "short_limit": 9,
+    "short_limit_quotes": "removed from the public copy: it showed the expert label of single records"
+  }
+}

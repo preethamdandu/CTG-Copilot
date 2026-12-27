@@ -59,15 +59,20 @@ Open items:
 - The time limits in `config.yaml` stay at 360 and 1200 seconds. `agent.prompt_version` in `config.yaml` is still v1.
 - Check whether brief spikes split long decelerations.
 
-## Why pathological records are missed: stopped at the window check
+## Why pathological records are called suspicious
 
 Exploratory, development records only, no model calls. The plan and decision rule are in `evals/PROTOCOL.md`. Details in `report.md`.
 
 - v5 is accepted as a fail. v4 stays the current best. The one allowed revision is not used.
-- The experts rated a 30-minute window. The agent's summary covers 60 minutes ending at the same point. The work stopped there, as planned.
-- 413 of 1082 detected decelerations are in the 30 minutes before the experts' window (`evals/results/window_comparison_dev.json`).
-- The test suite opens locked record files in some older tests. It was run once during this work. No locked label was read and nothing was scored. Those tests are left out from here on.
-- Not run yet: expert agreement, sets A and B, the 20-record table, the decision rule. Waiting for the user's decision.
+- Set A (the values v4 and v5 received), logistic regression: 9.8 of 20 pathological found, 15.1 of 105 false alarms, balanced accuracy 0.566. It meets the bar but is **borderline, weak evidence**.
+- Set B (A plus eight features): 8.6 of 20, 12.4 of 105, 0.565. Also borderline.
+- Set C (the experts' 30 minutes, exploratory): 7.8 of 20, 17.9 of 105, 0.548. No clear difference from A.
+- Rule outcome: propose one change to how the agent decides. Proposed, not built: code makes the pathological call with the primary model.
+- v4 used a FIGO 2015 limit of more than 30 minutes in 12 of 20 explanations, v5 in 15 of 20.
+- The experts rated 30 minutes and their paper cites FIGO 1986. The agent uses 60 minutes and FIGO 2015. The 1986 limits could not be confirmed from an open source.
+- 13 tests that read locked files are now skipped unless `--allow-locked-records` is given. Earlier full test runs did read them.
+
+Waiting for the user's decision: try the proposed change, or stop and take v4 to the locked test.
 
 ## Input versions
 
