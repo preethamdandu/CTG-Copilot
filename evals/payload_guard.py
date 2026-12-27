@@ -138,6 +138,8 @@ def embedded_kind(text: str, start: int, end: int, path: str = "") -> str | None
         return "hash"
     if start >= 2 and text[start - 2 : start] == "\\u":
         return "hash"
+    if text[start:end] == "2015" and text[max(0, start - 5) : start] in {"FIGO-", "FIGO "}:
+        return "guideline year"
     left = text[start - 1] if start else ""
     right = text[end] if end < len(text) else ""
     if left.isdigit() or right.isdigit():

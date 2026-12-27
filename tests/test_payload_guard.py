@@ -199,3 +199,22 @@ def test_saved_v4_payloads_have_no_outbound_record_id_leak() -> None:
             include_embedded=True,
         )
         assert matches == []
+
+
+def test_figo_2015_is_not_record_2015() -> None:
+    """The guideline year is not a leak. A real use of record id 2015 still is."""
+    case_id = public_case_id("2015")
+    for value in (
+        {"citations": ["FIGO-2015-CLASS-NORMAL"]},
+        {"source": "FIGO 2015 intrapartum monitoring consensus"},
+        "Use `FIGO-2015-DEC-VARIABLE` and FIGO 2015.",
+    ):
+        check_payload(value, record_id="2015", case_id=case_id)
+    for value in (
+        {"record_id": "2015"},
+        {"error": "record 2015 could not be assessed"},
+        "FIGO 2015 was applied to record 2015",
+        {"n": 2015},
+    ):
+        with pytest.raises(PayloadLeak, match="2015"):
+            check_payload(value, record_id="2015", case_id=case_id)
