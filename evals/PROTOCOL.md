@@ -116,3 +116,28 @@ Reason for the limit: this protocol had no signal rule for the whole window, so 
 - In the headline score it is a miss for the consensus class. It is never a pathological call, so it is never a pathological false alarm.
 - It is not a failure, is not rerun, and does not count towards the stop after failures in a row.
 - The number of affected records and the score on assessed records only are also reported.
+
+## Addendum, 2026-12-26: success rule for prompt v5
+
+Written before any model call on inputs-5 and before v5 was run.
+
+The deciding score is model-only, on all 125 eligible development records. Failures and `cannot assess` count as misses.
+
+v5 passes a run if all three hold:
+
+1. Its balanced accuracy is higher than that of the v4 control run on inputs-5.
+2. Its pathological recall is at least 8 of 20.
+3. At most 15% of the 105 records with a non-pathological consensus are called pathological. Failures and `cannot assess` stay in the 105 and are not pathological calls.
+
+If v5 passes its first full run, it is run a second time in full. It replaces v4 only if both runs pass. Both runs are compared with the same v4 control run. Both are reported, never only the better one.
+
+Reported for each v5 run:
+
+- the paired bootstrap 95% interval for v5 minus v4 in balanced accuracy: 2000 resamples of the 125 records, seed 0, the same resampled records for both, 2.5 and 97.5 percentiles
+- the exact (Clopper-Pearson) 95% interval for the recall of each class
+
+The word "improved" is used only if the paired interval is above zero in both runs. Otherwise the difference is reported as inconclusive, even if v5 replaces v4.
+
+At most one revision is allowed after v5, under this same rule.
+
+Limits: v5 was designed after seeing development errors, so a pass is not proof that it works on new patients. It says nothing about clinical safety. The locked test is run once, after everything is frozen.
