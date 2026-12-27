@@ -69,3 +69,11 @@ Test, 402 records: 336 eligible. Normal 144, suspicious 157, pathological 35. Ex
 ## Split
 
 The 150 records in `evals/splits/dev_record_ids.txt` are the development set. The 402 records in `evals/splits/test_record_ids.txt` stay locked. This protocol scores development records only.
+
+## Addendum, 2026-12-26: failed rows and the floor in the v4 dev run
+
+Added after the v4 development run finished and before any v4 score against the expert labels was computed.
+
+Failed rows: an eligible record with no completed assessment stays in the denominator. It counts as a miss for its consensus class in balanced accuracy, recall, and the bootstrap. This is the headline score. The same metrics on completed records only are also reported. Quadratic weighted kappa and the 3x3 table use completed records only, with failures counted beside the table.
+
+After-floor: the headline after-floor score recomputes the floor from the saved model category with reference-2 on the inputs-4 window, as this protocol already requires. The live run applied an older reference on the end-of-recording window. Its saved final categories are reported separately as `as-run, not protocol`.
