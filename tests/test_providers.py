@@ -14,6 +14,8 @@ from agent.providers import (
     to_openai_tools,
 )
 from agent.run import assess_record
+import pytest
+
 from ctg import DISCLAIMER
 
 
@@ -168,6 +170,7 @@ class _FakeGroq:
         )
 
 
+@pytest.mark.locked_records
 def test_mocked_groq_client_drives_the_agent_loop() -> None:
     client = _FakeGroq()
     complete = groq_complete(
@@ -240,6 +243,7 @@ class _FakeNvidia:
         )
 
 
+@pytest.mark.locked_records
 def test_mocked_nvidia_client_drives_the_agent_loop() -> None:
     client = _FakeNvidia()
     complete = nvidia_complete(
@@ -265,6 +269,7 @@ def test_mocked_nvidia_client_drives_the_agent_loop() -> None:
     assert assessment.meta.tokens_out == 10
 
 
+@pytest.mark.locked_records
 def test_nvidia_retries_a_connection_error_then_succeeds() -> None:
     class _FlakyNvidia(_FakeNvidia):
         def _create(self, **kwargs: Any) -> Any:

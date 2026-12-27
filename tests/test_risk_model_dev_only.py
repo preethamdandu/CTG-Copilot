@@ -46,6 +46,7 @@ def test_the_scaler_saw_only_the_training_rows() -> None:
     assert np.all(scaler.n_samples_seen_ == len(model["training_record_ids"]))
 
 
+@pytest.mark.locked_records
 def test_recipe_is_the_original_nine_features_on_one_window() -> None:
     model = load_model(_saved("inputs5_model_path"))
     original = json.loads((repo_root() / "evals/results/risk_model_single_window.json").read_text())

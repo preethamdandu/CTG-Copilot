@@ -1,5 +1,7 @@
 """Expert-annotation consensus, agreement, and the locked split."""
 
+import pytest
+
 from ctg.annotations import consensus_table, expert_agreement, expert_vote, fleiss_kappa, plurality
 
 
@@ -58,6 +60,7 @@ def test_dev_and_test_splits_are_disjoint_and_cover_552() -> None:
     assert len(set(dev) | set(test)) == 552
 
 
+@pytest.mark.locked_records
 def test_pos_ii_st_is_samples_at_4_hz() -> None:
     from ctg.config import load_config, repo_root
     from ctg.load import load_record

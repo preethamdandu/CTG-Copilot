@@ -33,4 +33,5 @@ include = ["ctg*", "kb*", "mcp_server*", "agent*", "evals*", "api*"]
 testpaths = ["tests"]
 markers = [
     "integration: needs the downloaded CTU-UHB records",
+    "locked_records: reads locked test records; skipped unless --allow-locked-records is given",
 ]

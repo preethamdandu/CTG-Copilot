@@ -21,6 +21,7 @@ def _assert_error(result: dict, fragment: str) -> None:
     assert "disclaimer" in result
 
 
+@pytest.mark.locked_records
 def test_get_record_returns_metadata_and_downsampled_trace() -> None:
     result = get_record("1001")
     assert result["ok"] is True
@@ -61,6 +62,7 @@ def test_compute_features_returns_window_features_without_a_reference_category()
     assert "figo_category_reference2" not in result
 
 
+@pytest.mark.locked_records
 def test_missing_uc_returns_null_contraction_fields() -> None:
     from ctg.config import load_config, repo_root
     from ctg.load import load_record
