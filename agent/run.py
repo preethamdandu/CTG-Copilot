@@ -21,6 +21,7 @@ from agent.mcp_tools import open_mcp_tools
 from agent.providers import ProviderError, build_complete, require_provider_key
 from agent.safety import apply_assessment_floor
 from agent.schema import Assessment, AssessmentDraft, AssessmentMeta, RecommendedAction
+from agent.schema_v5 import AssessmentDraftV5, AssessmentV5
 from ctg import DISCLAIMER
 from ctg.config import load_config, repo_root
 from ctg.features import PROLONGED_SECONDS_INPUTS4, reference2_summary
@@ -168,8 +169,14 @@ def _tool_uses(content: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [block for block in content if block.get("type") == "tool_use"]
 
 
-def parse_draft(text: str, record_id: str) -> AssessmentDraft:
-    """Parse the model JSON and require the requested record id."""
+# Prompts whose answer is not the shared schema.
+DRAFT_SCHEMAS = {"v5": AssessmentDraftV5}
+
+
+def parse_draft(
+    text: str, record_id: str, prompt_version: str = "v4"
+) -> AssessmentDraft | AssessmentDraftV5:
+    """Parse the model JSON into the prompt's schema and require the requested record id."""
     stripped = text.strip()
     if stripped.startswith("```"):
         stripped = stripped.strip("`")
@@ -189,7 +196,7 @@ def parse_draft(text: str, record_id: str) -> AssessmentDraft:
     loaded["record_id"] = record_id
     loaded["disclaimer"] = DISCLAIMER
     try:
-        return AssessmentDraft.model_validate(loaded)
+        return DRAFT_SCHEMAS.get(prompt_version, AssessmentDraft).model_validate(loaded)
     except Exception as exc:
         raise AgentError("model output did not match the assessment schema") from exc
 
@@ -294,7 +301,7 @@ async def assess_record_with_guard(
         model_calls = 0
         call_latency_ms: list[int] = []
         calls = 0
-        draft: AssessmentDraft | None = None
+        draft: AssessmentDraft | AssessmentDraftV5 | None = None
         json_retry = False
         first_attempt_schema_valid: bool | None = None
 
@@ -330,7 +337,7 @@ async def assess_record_with_guard(
                 try:
                     if not text:
                         raise AgentError("model output was empty")
-                    draft = parse_draft(text, case_id)
+                    draft = parse_draft(text, case_id, str(agent["prompt_version"]))
                     if first_attempt_schema_valid is None:
                         first_attempt_schema_valid = True
                     break
@@ -375,6 +382,9 @@ async def assess_record_with_guard(
         if draft is None:
             raise AgentError("model did not return an assessment")
 
+        answer_v5 = draft if isinstance(draft, AssessmentDraftV5) else None
+        if isinstance(draft, AssessmentDraftV5):
+            draft = draft.scored_draft()
         kb_ids = {entry["id"] for entry in load_guidelines()}
         draft, dropped = guard_citations(draft, retrieved_ids=retrieved, kb_ids=kb_ids)
         model_category = draft.figo_category
@@ -436,6 +446,8 @@ async def assess_record_with_guard(
                 git_commit=_git_commit(),
             ),
         )
+        if answer_v5 is not None:
+            assessment = AssessmentV5(**dict(assessment), model_answer=answer_v5)
         return assessment, dropped
 
     async def bounded() -> tuple[Assessment, list[str]]:
