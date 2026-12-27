@@ -1,0 +1,493 @@
+{
+  "run_file": "2026-12-26_v4_inputs4_dev_nvidia-nemotron-3.5-super-vl-120b-a12b.json",
+  "prompt_version": "v4",
+  "input_version": "inputs-4",
+  "label": "step-2 expert consensus",
+  "n_eligible_dev": 125,
+  "n_completed": 123,
+  "majority_class": "suspicious",
+  "majority": {
+    "n": 125,
+    "majority_balanced_accuracy": 0.3333333333333333,
+    "majority_balanced_accuracy_ci95": [
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    "majority_quadratic_weighted_kappa": 0.0,
+    "majority_confusion": [
+      [
+        0,
+        47,
+        0
+      ],
+      [
+        0,
+        58,
+        0
+      ],
+      [
+        0,
+        20,
+        0
+      ]
+    ],
+    "majority_recall": {
+      "normal": 0.0,
+      "suspicious": 1.0,
+      "pathological": 0.0
+    },
+    "majority_precision": {
+      "normal": 0.0,
+      "suspicious": 0.464,
+      "pathological": 0.0
+    },
+    "majority_pathological_recall": 0.0,
+    "majority_pathological_false_alarm_rate": 0.0
+  },
+  "reference2": {
+    "n": 114,
+    "n_undetermined": 11,
+    "reference2_balanced_accuracy": 0.40301003344481606,
+    "reference2_balanced_accuracy_ci95": [
+      0.3660119292472234,
+      0.4444444444444444
+    ],
+    "reference2_quadratic_weighted_kappa": 0.3441720860430214,
+    "reference2_confusion": [
+      [
+        45,
+        1,
+        0
+      ],
+      [
+        39,
+        12,
+        1
+      ],
+      [
+        4,
+        12,
+        0
+      ]
+    ],
+    "reference2_recall": {
+      "normal": 0.9782608695652174,
+      "suspicious": 0.23076923076923078,
+      "pathological": 0.0
+    },
+    "reference2_precision": {
+      "normal": 0.5113636363636364,
+      "suspicious": 0.48,
+      "pathological": 0.0
+    },
+    "reference2_pathological_recall": 0.0,
+    "reference2_pathological_false_alarm_rate": 0.01020408163265306
+  },
+  "v4_model_only": {
+    "all_eligible": {
+      "n": 125,
+      "n_failed": 2,
+      "model_only_balanced_accuracy": 0.4654316458791881,
+      "model_only_balanced_accuracy_ci95": [
+        0.39901710045051075,
+        0.5329959256429844
+      ],
+      "model_only_recall": {
+        "normal": 0.5531914893617021,
+        "suspicious": 0.7931034482758621,
+        "pathological": 0.05
+      },
+      "model_only_precision": {
+        "normal": 0.7428571428571429,
+        "suspicious": 0.5411764705882353,
+        "pathological": 0.3333333333333333
+      },
+      "model_only_pathological_recall": 0.05,
+      "model_only_pathological_false_alarm_rate": 0.01904761904761905
+    },
+    "completed_only": {
+      "n": 123,
+      "model_only_balanced_accuracy": 0.4748733535967578,
+      "model_only_balanced_accuracy_ci95": [
+        0.4113894831765874,
+        0.5450081463675214
+      ],
+      "model_only_quadratic_weighted_kappa": 0.41727004558862957,
+      "model_only_confusion": [
+        [
+          26,
+          21,
+          0
+        ],
+        [
+          8,
+          46,
+          2
+        ],
+        [
+          1,
+          18,
+          1
+        ]
+      ],
+      "model_only_recall": {
+        "normal": 0.5531914893617021,
+        "suspicious": 0.8214285714285714,
+        "pathological": 0.05
+      },
+      "model_only_precision": {
+        "normal": 0.7428571428571429,
+        "suspicious": 0.5411764705882353,
+        "pathological": 0.3333333333333333
+      },
+      "model_only_pathological_recall": 0.05,
+      "model_only_pathological_false_alarm_rate": 0.019417475728155338
+    }
+  },
+  "v4_after_floor": {
+    "all_eligible": {
+      "n": 125,
+      "n_failed": 2,
+      "after_floor_balanced_accuracy": 0.4654316458791881,
+      "after_floor_balanced_accuracy_ci95": [
+        0.39901710045051075,
+        0.5329959256429844
+      ],
+      "after_floor_recall": {
+        "normal": 0.5531914893617021,
+        "suspicious": 0.7931034482758621,
+        "pathological": 0.05
+      },
+      "after_floor_precision": {
+        "normal": 0.7428571428571429,
+        "suspicious": 0.5411764705882353,
+        "pathological": 0.3333333333333333
+      },
+      "after_floor_pathological_recall": 0.05,
+      "after_floor_pathological_false_alarm_rate": 0.01904761904761905
+    },
+    "completed_only": {
+      "n": 123,
+      "after_floor_balanced_accuracy": 0.4748733535967578,
+      "after_floor_balanced_accuracy_ci95": [
+        0.4113894831765874,
+        0.5450081463675214
+      ],
+      "after_floor_quadratic_weighted_kappa": 0.41727004558862957,
+      "after_floor_confusion": [
+        [
+          26,
+          21,
+          0
+        ],
+        [
+          8,
+          46,
+          2
+        ],
+        [
+          1,
+          18,
+          1
+        ]
+      ],
+      "after_floor_recall": {
+        "normal": 0.5531914893617021,
+        "suspicious": 0.8214285714285714,
+        "pathological": 0.05
+      },
+      "after_floor_precision": {
+        "normal": 0.7428571428571429,
+        "suspicious": 0.5411764705882353,
+        "pathological": 0.3333333333333333
+      },
+      "after_floor_pathological_recall": 0.05,
+      "after_floor_pathological_false_alarm_rate": 0.019417475728155338
+    }
+  },
+  "v4_after_floor_as_run_not_protocol": {
+    "all_eligible": {
+      "n": 125,
+      "n_failed": 2,
+      "after_floor_balanced_accuracy": 0.4872095866960137,
+      "after_floor_balanced_accuracy_ci95": [
+        0.3985859004578195,
+        0.576510912990798
+      ],
+      "after_floor_recall": {
+        "normal": 0.23404255319148937,
+        "suspicious": 0.8275862068965517,
+        "pathological": 0.4
+      },
+      "after_floor_precision": {
+        "normal": 0.8461538461538461,
+        "suspicious": 0.5106382978723404,
+        "pathological": 0.5
+      },
+      "after_floor_pathological_recall": 0.4,
+      "after_floor_pathological_false_alarm_rate": 0.0761904761904762
+    },
+    "completed_only": {
+      "n": 123,
+      "after_floor_balanced_accuracy": 0.49706180344478207,
+      "after_floor_balanced_accuracy_ci95": [
+        0.4143439079715001,
+        0.5913607726247149
+      ],
+      "after_floor_quadratic_weighted_kappa": 0.3629072681704262,
+      "after_floor_confusion": [
+        [
+          11,
+          35,
+          1
+        ],
+        [
+          1,
+          48,
+          7
+        ],
+        [
+          1,
+          11,
+          8
+        ]
+      ],
+      "after_floor_recall": {
+        "normal": 0.23404255319148937,
+        "suspicious": 0.8571428571428571,
+        "pathological": 0.4
+      },
+      "after_floor_precision": {
+        "normal": 0.8461538461538461,
+        "suspicious": 0.5106382978723404,
+        "pathological": 0.5
+      },
+      "after_floor_pathological_recall": 0.4,
+      "after_floor_pathological_false_alarm_rate": 0.07766990291262135
+    }
+  },
+  "same_records": {
+    "n": 112,
+    "majority": {
+      "majority_balanced_accuracy": 0.3333333333333333,
+      "majority_balanced_accuracy_ci95": [
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "majority_quadratic_weighted_kappa": 0.0,
+      "majority_confusion": [
+        [
+          0,
+          46,
+          0
+        ],
+        [
+          0,
+          50,
+          0
+        ],
+        [
+          0,
+          16,
+          0
+        ]
+      ],
+      "majority_recall": {
+        "normal": 0.0,
+        "suspicious": 1.0,
+        "pathological": 0.0
+      },
+      "majority_precision": {
+        "normal": 0.0,
+        "suspicious": 0.44642857142857145,
+        "pathological": 0.0
+      },
+      "majority_pathological_recall": 0.0,
+      "majority_pathological_false_alarm_rate": 0.0
+    },
+    "reference2": {
+      "reference2_balanced_accuracy": 0.40608695652173915,
+      "reference2_balanced_accuracy_ci95": [
+        0.3638528138528138,
+        0.4498560506602728
+      ],
+      "reference2_quadratic_weighted_kappa": 0.3524335519502936,
+      "reference2_confusion": [
+        [
+          45,
+          1,
+          0
+        ],
+        [
+          37,
+          12,
+          1
+        ],
+        [
+          4,
+          12,
+          0
+        ]
+      ],
+      "reference2_recall": {
+        "normal": 0.9782608695652174,
+        "suspicious": 0.24,
+        "pathological": 0.0
+      },
+      "reference2_precision": {
+        "normal": 0.5232558139534884,
+        "suspicious": 0.48,
+        "pathological": 0.0
+      },
+      "reference2_pathological_recall": 0.0,
+      "reference2_pathological_false_alarm_rate": 0.010416666666666666
+    },
+    "v4_model_only": {
+      "model_only_balanced_accuracy": 0.46115942028985507,
+      "model_only_balanced_accuracy_ci95": [
+        0.39966232387934675,
+        0.5183682395958222
+      ],
+      "model_only_quadratic_weighted_kappa": 0.3994638069705094,
+      "model_only_confusion": [
+        [
+          25,
+          21,
+          0
+        ],
+        [
+          6,
+          42,
+          2
+        ],
+        [
+          1,
+          15,
+          0
+        ]
+      ],
+      "model_only_recall": {
+        "normal": 0.5434782608695652,
+        "suspicious": 0.84,
+        "pathological": 0.0
+      },
+      "model_only_precision": {
+        "normal": 0.78125,
+        "suspicious": 0.5384615384615384,
+        "pathological": 0.0
+      },
+      "model_only_pathological_recall": 0.0,
+      "model_only_pathological_false_alarm_rate": 0.020833333333333332
+    },
+    "v4_after_floor": {
+      "after_floor_balanced_accuracy": 0.46115942028985507,
+      "after_floor_balanced_accuracy_ci95": [
+        0.39966232387934675,
+        0.5183682395958222
+      ],
+      "after_floor_quadratic_weighted_kappa": 0.3994638069705094,
+      "after_floor_confusion": [
+        [
+          25,
+          21,
+          0
+        ],
+        [
+          6,
+          42,
+          2
+        ],
+        [
+          1,
+          15,
+          0
+        ]
+      ],
+      "after_floor_recall": {
+        "normal": 0.5434782608695652,
+        "suspicious": 0.84,
+        "pathological": 0.0
+      },
+      "after_floor_precision": {
+        "normal": 0.78125,
+        "suspicious": 0.5384615384615384,
+        "pathological": 0.0
+      },
+      "after_floor_pathological_recall": 0.0,
+      "after_floor_pathological_false_alarm_rate": 0.020833333333333332
+    }
+  },
+  "human_leave_one_out": {
+    "balanced_accuracy_median": 0.722296050203027,
+    "balanced_accuracy_min": 0.47140522875816987,
+    "balanced_accuracy_max": 0.8714810281517748,
+    "pathological_recall_median": 0.6875,
+    "pathological_recall_min": 0.5555555555555556,
+    "pathological_recall_max": 1.0,
+    "v4_model_only": {
+      "model_only_balanced_accuracy_median": 0.4699509318819066,
+      "model_only_balanced_accuracy_min": 0.4489640285910013,
+      "model_only_balanced_accuracy_max": 0.4818627450980392,
+      "model_only_pathological_recall_median": 0.0625,
+      "n_experts_model_scored_higher": 1,
+      "n_experts": 9
+    },
+    "v4_after_floor": {
+      "after_floor_balanced_accuracy_median": 0.4699509318819066,
+      "after_floor_balanced_accuracy_min": 0.4489640285910013,
+      "after_floor_balanced_accuracy_max": 0.4818627450980392,
+      "after_floor_pathological_recall_median": 0.0625,
+      "n_experts_model_scored_higher": 1,
+      "n_experts": 9
+    }
+  },
+  "failures": "removed from the public copy: it showed the expert label of single records",
+  "floor_protocol": {
+    "n_changed": 0,
+    "net_correct_change": 0,
+    "by_consensus": {
+      "normal": {
+        "helped": 0,
+        "hurt": 0,
+        "still_wrong": 0
+      },
+      "suspicious": {
+        "helped": 0,
+        "hurt": 0,
+        "still_wrong": 0
+      },
+      "pathological": {
+        "helped": 0,
+        "hurt": 0,
+        "still_wrong": 0
+      }
+    },
+    "helped": [],
+    "hurt": [],
+    "still_wrong": []
+  },
+  "floor_as_run_not_protocol": {
+    "n_changed": 35,
+    "net_correct_change": -6,
+    "by_consensus": {
+      "normal": {
+        "helped": 0,
+        "hurt": 15,
+        "still_wrong": 1
+      },
+      "suspicious": {
+        "helped": 7,
+        "hurt": 5,
+        "still_wrong": 0
+      },
+      "pathological": {
+        "helped": 7,
+        "hurt": 0,
+        "still_wrong": 0
+      }
+    },
+    "helped": "removed from the public copy: it showed the expert label of single records",
+    "hurt": "removed from the public copy: it showed the expert label of single records",
+    "still_wrong": "removed from the public copy: it showed the expert label of single records"
+  }
+}
