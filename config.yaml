@@ -88,3 +88,7 @@ risk_model:
   inputs4_version: acidosis-logreg-inputs4
   inputs4_results_json: evals/results/risk_model_inputs4.json
   inputs4_model_path: evals/results/risk_model_inputs4.joblib
+  # Fitted on development records only, on the nine inputs-5 10-minute fields.
+  inputs5_version: acidosis-logreg-inputs5-dev
+  inputs5_results_json: evals/results/risk_model_inputs5_dev.json
+  inputs5_model_path: evals/results/risk_model_inputs5_dev.joblib

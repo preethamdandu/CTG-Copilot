@@ -77,3 +77,17 @@ Added after the v4 development run finished and before any v4 score against the 
 Failed rows: an eligible record with no completed assessment stays in the denominator. It counts as a miss for its consensus class in balanced accuracy, recall, and the bootstrap. This is the headline score. The same metrics on completed records only are also reported. Quadratic weighted kappa and the 3x3 table use completed records only, with failures counted beside the table.
 
 After-floor: the headline after-floor score recomputes the floor from the saved model category with reference-2 on the inputs-4 window, as this protocol already requires. The live run applied an older reference on the end-of-recording window. Its saved final categories are reported separately as `as-run, not protocol`.
+
+## Addendum, 2026-12-26: locked records used in early design choices
+
+Written before any locked test was run.
+
+The locked set was not used to fit the final model, but some early design choices were made after seeing results that included it. What is known:
+
+- Risk score. Every risk score before `acidosis-logreg-inputs5-dev` was fitted on locked records' traces and umbilical artery pH. The score used in the original v4 run was fitted on 137 development and 369 locked records. No expert labels were used, and each record's own score was out of fold. This was found and fixed before any locked test.
+- Risk recipe. The recipe was changed from one 10-minute window and nine features to up to three windows plus entropy after a score on all 552 records, 402 of them locked. The final score goes back to the first recipe, with the inputs-5 calculations. It is fitted on development records only, with the same model settings and no tuning, and it is kept whatever its AUROC is. A record without the nine features gets no score, reported as missing.
+- Contraction-signal limits: 30 usable minutes, 5 contractions, 30-second matching, and the flat-signal limits. They feed the contraction fields and the safety floor. They were committed together with label counts for all 552 records under other limits, and 7 of the 21 plots showed locked records. No reason for the values is recorded, so it is not known whether those results influenced them. They were committed before the expert labels were added. They are unchanged.
+- Basic feature rules, such as the 20 bpm variability band. Their origin is not recorded. An influence from locked records cannot be ruled out.
+- Locked record 1001 was run through an early agent in the five-record smoke test on 20 December 2026, before the split existed. It is also used as an example in unit tests.
+
+Commitment for the final locked test: the main result is on all eligible locked records. A second result without record 1001 is reported beside it.

@@ -183,6 +183,11 @@ def _short_fields(window: Inputs5Window) -> dict[str, Any]:
     }
 
 
+def short_window_fields(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> dict[str, Any]:
+    """Return only the 10-minute fields."""
+    return _short_fields(analysis_window(fhr, uc, fs, end))
+
+
 def inputs5_summaries(
     fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:

@@ -43,6 +43,9 @@ FEATURE_COLUMNS = [
     "entropy_bits",
 ]
 
+# The first saved recipe: one 10-minute window, no entropy. Fixed for inputs-5.
+WINDOW_FEATURE_COLUMNS = [column for column in FEATURE_COLUMNS if column != "entropy_bits"]
+
 # Header fields that describe the delivery, not the trace. They must never
 # enter FEATURE_COLUMNS.
 DELIVERY_COLUMNS = ("deliv_type", "delivery_type")
@@ -59,16 +62,16 @@ def assert_no_outcome_features(columns: list[str] | tuple[str, ...]) -> None:
         raise ValueError(f"outcome or delivery columns cannot be model features: {banned}")
 
 
-def design_matrix(frame: pd.DataFrame) -> pd.DataFrame:
+def design_matrix(frame: pd.DataFrame, columns: list[str] = FEATURE_COLUMNS) -> pd.DataFrame:
     """Return the feature columns in a fixed order.
 
-    Columns outside :data:`FEATURE_COLUMNS`, including pH, are ignored.
+    Columns outside ``columns``, including pH, are ignored.
     """
-    assert_no_outcome_features(FEATURE_COLUMNS)
-    missing = [column for column in FEATURE_COLUMNS if column not in frame.columns]
+    assert_no_outcome_features(columns)
+    missing = [column for column in columns if column not in frame.columns]
     if missing:
         raise ValueError(f"feature table is missing columns: {missing}")
-    return frame.loc[:, FEATURE_COLUMNS].astype(float)
+    return frame.loc[:, columns].astype(float)
 
 
 def make_pipeline(class_weight: str | None, random_state: int) -> Pipeline:
@@ -191,6 +194,7 @@ def train_from_frame(
     n_bootstrap: int,
     class_weight: str | None,
     estimator_name: str,
+    columns: list[str] = FEATURE_COLUMNS,
 ) -> dict[str, object]:
     """Cross-validate and fit a logistic regression. Returns metrics and the fitted pipeline."""
     if estimator_name != ESTIMATOR_NAME:
@@ -204,7 +208,7 @@ def train_from_frame(
     labels = (frame["ph"].astype(float) <= ph_threshold).astype(int).to_numpy()
     if np.unique(labels).size < 2:
         raise ValueError("training labels contain only one class")
-    features = design_matrix(frame)
+    features = design_matrix(frame, columns)
     folds = stratified_fold_ids(labels, n_splits=n_splits, random_state=random_state)
     probability = out_of_fold_probability(
         features,
@@ -240,7 +244,7 @@ def train_from_frame(
         "ph_threshold": ph_threshold,
         "estimator": estimator_name,
         "class_weight": class_weight,
-        "features": list(FEATURE_COLUMNS),
+        "features": list(columns),
         "outcome_columns_not_used_as_features": list(OUTCOME_COLUMNS),
         "patient_level": "one row per CTU-UHB record (one delivery)",
         "cv": {
@@ -372,6 +376,105 @@ def run_inputs4_training(config: dict | None = None) -> dict[str, object]:
         },
         model_path,
     )
+    return metrics
+
+
+def refuse_locked_training_ids(record_ids: list[str]) -> None:
+    """Raise unless every id is in the development split."""
+    splits = repo_root() / "evals" / "splits"
+    dev = set((splits / "dev_record_ids.txt").read_text().split())
+    locked = set((splits / "test_record_ids.txt").read_text().split())
+    ids = {str(record_id) for record_id in record_ids}
+    if ids & locked:
+        raise ValueError(f"{len(ids & locked)} locked records in the training data")
+    if ids - dev:
+        raise ValueError(f"{len(ids - dev)} training records are not in the development split")
+
+
+def featurize_inputs5_dev(raw_dir: Path) -> tuple[pd.DataFrame, list[dict[str, str]]]:
+    """The nine inputs-5 10-minute fields for the development records. No other file is read."""
+    from ctg.inputs5 import short_window_fields
+
+    record_ids = (repo_root() / "evals" / "splits" / "dev_record_ids.txt").read_text().split()
+    refuse_locked_training_ids(record_ids)
+    rows: list[dict[str, object]] = []
+    excluded: list[dict[str, str]] = []
+    for record_id in sorted(record_ids):
+        try:
+            record = load_record(raw_dir / record_id)
+            end = stage_two_end_sample(record.metadata, int(record.fhr.size))
+            fields = short_window_fields(record.fhr, record.uc, record.fs, end)
+        except (OSError, ValueError) as exc:
+            excluded.append({"record_id": record_id, "reason": str(exc)})
+            continue
+        ph = record.metadata.get("ph")
+        row = {column: fields[column] for column in WINDOW_FEATURE_COLUMNS}
+        if missing_features(row):
+            excluded.append({"record_id": record_id, "reason": "missing 10-minute features"})
+        elif not isinstance(ph, (int, float)) or not np.isfinite(ph):
+            excluded.append({"record_id": record_id, "reason": "missing pH"})
+        else:
+            rows.append({**row, "record_id": record_id, "ph": float(ph)})
+    return pd.DataFrame(rows), excluded
+
+
+def missing_features(features: dict[str, object]) -> list[str]:
+    """Names of the nine features that are null or not finite."""
+    return [
+        column
+        for column in WINDOW_FEATURE_COLUMNS
+        if features.get(column) is None or not np.isfinite(float(features[column]))
+    ]
+
+
+def run_inputs5_dev_training(config: dict | None = None) -> dict[str, object]:
+    """Fit the fixed nine-feature recipe on development records only and write new files."""
+    cfg = config if config is not None else load_config()
+    risk = cfg["risk_model"]
+    results_path = _resolve(Path(risk["inputs5_results_json"]))
+    model_path = _resolve(Path(risk["inputs5_model_path"]))
+    if results_path.exists() or model_path.exists():
+        raise FileExistsError("refusing to overwrite existing inputs-5 risk-model files")
+    frame, excluded = featurize_inputs5_dev(_resolve(Path(cfg["data"]["raw_dir"])))
+    refuse_locked_training_ids(list(frame["record_id"]))
+    trained = train_from_frame(
+        frame,
+        ph_threshold=float(cfg["acidosis"]["ph_threshold"]),
+        n_splits=int(risk["n_splits"]),
+        random_state=int(risk["random_state"]),
+        n_bootstrap=int(risk["n_bootstrap"]),
+        class_weight=risk["class_weight"],
+        estimator_name=str(risk["estimator"]),
+        columns=WINDOW_FEATURE_COLUMNS,
+    )
+    metrics = trained["metrics"]
+    assert isinstance(metrics, dict)
+    for row in metrics["oof"]:
+        row.pop("ph", None)
+    metrics.update(
+        {
+            "input_version": "inputs-5",
+            "model_version": str(risk["inputs5_version"]),
+            "training_split": "development records only",
+            "n_excluded": len(excluded),
+            "excluded": excluded,
+            "feature_recipe": "the nine inputs-5 fields of the last 10 minutes before Pos. II.st.",
+        }
+    )
+    save_model(
+        {
+            "pipeline": trained["pipeline"],
+            "feature_columns": list(WINDOW_FEATURE_COLUMNS),
+            "ph_threshold": float(cfg["acidosis"]["ph_threshold"]),
+            "estimator": str(risk["estimator"]),
+            "input_version": "inputs-5",
+            "training_split": "development records only",
+            "training_record_ids": list(frame["record_id"]),
+            "auroc_source": "not this file; see risk_model_inputs5_dev.json out-of-fold AUROC",
+        },
+        model_path,
+    )
+    results_path.write_text(json.dumps(metrics, indent=2) + "\n")
     return metrics
 
 
