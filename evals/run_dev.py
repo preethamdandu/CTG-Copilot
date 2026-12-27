@@ -37,6 +37,7 @@ from evals.run_dev_v4 import _consensus, _load_checkpoint, consecutive_failure_l
 from evals.run_evals import INPUT_VERSION, _row_from_assessment, refuse_locked_test_ids
 
 RESULTS = repo_root() / "evals" / "results"
+MAX_TOTAL_FAILURES = 5
 SETTINGS = (
     "model",
     "timeout_seconds",
@@ -150,6 +151,7 @@ async def _assess_all(
     save: Callable[[], None],
 ) -> None:
     failures = 0
+    total = sum(row["status"] == "failed" for row in done.values())
     for record_id in record_ids:
         case_id = public_case_id(record_id)
         if case_id in done:
@@ -162,8 +164,11 @@ async def _assess_all(
         if row.get("error_type") == "PayloadLeak":
             raise RuntimeError(f"stopping: payload leak on {record_id}")
         failures = failures + 1 if row["status"] == "failed" else 0
+        total += row["status"] == "failed"
         if consecutive_failure_limit_reached(failures):
             raise RuntimeError(f"stopping after {failures} failures in a row: {row['error']}")
+        if total >= MAX_TOTAL_FAILURES:
+            raise RuntimeError(f"stopping after {total} failures in total: {row['error']}")
 
 
 async def run(prompt: str, run_number: int, limit: int | None = None) -> Path | None:

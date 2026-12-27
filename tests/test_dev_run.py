@@ -66,6 +66,26 @@ def test_three_failures_in_a_row_stop_the_run(monkeypatch, tmp_path) -> None:  #
     assert all("elapsed_seconds" in row for row in rows)
 
 
+def test_five_failures_in_total_stop_the_run(monkeypatch, tmp_path) -> None:  # noqa: ANN001
+    """Never three in a row. Failures from before a resume count too."""
+    ids = [f"made-up-{n}" for n in range(10)]
+    outcomes = {i: "normal" if n % 2 else RuntimeError("down") for n, i in enumerate(ids)}
+    monkeypatch.setattr(run_dev, "refuse_locked_test_ids", lambda rows, unlock_test: None)
+    calls = _setup(monkeypatch, tmp_path, outcomes)
+    assert _run(limit=3) is None
+    with pytest.raises(RuntimeError, match="5 failures in total"):
+        _run()
+    assert calls == ids[:9]
+
+
+def test_time_limits_are_raised_and_nothing_else() -> None:
+    settings = run_dev.agent_settings()
+    assert (settings["request_timeout_seconds"], settings["timeout_seconds"]) == (360, 1200)
+    assert (settings["max_tokens"], settings["max_tool_calls"], settings["temperature"]) == (16384, 6, 0)
+    assert (settings["enable_thinking"], settings["reasoning_effort"]) == (True, "low")
+    assert settings["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+
+
 def test_cannot_assess_is_saved_and_is_not_a_failure(monkeypatch, tmp_path) -> None:  # noqa: ANN001
     refusal = CannotAssess(SignalCheck(False, 12.0, 0.2))
     outcomes = {**{i: refusal for i in DEV[:3]}, DEV[3]: "normal"}

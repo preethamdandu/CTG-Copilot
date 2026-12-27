@@ -50,4 +50,16 @@ Original run on inputs-4:
 - The model writes its own guideline searches, so the guideline text it read can also differ between runs.
 - Not compared: the two records that failed in the original run.
 
-Prompt v5 was frozen before these scores were calculated. It has not been run yet. Source: `evals/results/score_v4_inputs5_dev_run1.json`.
+## v5: aborted technical attempt
+
+The first start of v5 used the same time limits as v4: 120 seconds per request and 420 seconds per record. It was stopped after three records. It is not scored and not part of run 1. No category from it was looked at.
+
+| Record | Status | Time | Requests cut off at 120 s |
+| --- | --- | --- | --- |
+| 1004 | completed, valid, leak check passed | 295.7 s | 1 |
+| 1007 | **failed** at the 420-second limit | 421.4 s | 3 |
+| 1008 | completed, valid, leak check passed | 316.1 s | 1 |
+
+The limits were then raised to 360 and 1200 seconds, because of timing alone. v4 was not rerun, so **v5 had more time than v4**. The rows are kept in `evals/results/aborted_technical_attempt_v5_inputs5_dev_120s_limit.jsonl`.
+
+Prompt v5 was frozen before the v4 scores were calculated. Source: `evals/results/score_v4_inputs5_dev_run1.json`.

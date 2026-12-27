@@ -152,3 +152,16 @@ SHA-256:
 - `agent/schema_v5.py`: `45824b4810e6e3df4c3d1bdbee84c6ac5805219e7cd68856410f74f06ff76a9d`
 
 Evidence check: after each v5 run, `evals/evidence_check.py` compares every evidence field and value with the tool results of that record. An item matches when the field was returned and its value is equal, or equal after rounding to the decimals the model wrote. A nonzero value written as 0 does not match. The mismatch count and rate are reported. They never change a category, cause a retry, or fail a row, and they are not part of the success rule.
+
+## Addendum, 2026-12-27: longer time limits for prompt v5
+
+Written after three v5 records had been run and before any v5 category or score was seen.
+
+The time limit goes from 120 to 360 seconds per request, and from 420 to 1200 seconds per record. The reason is timing alone. Under the old limits, each of the first three v5 records had at least one request cut off at 120 seconds, and record 1007 failed at 420 seconds.
+
+- The model, prompt, schema, inputs, output-token limit (16384 per request, reasoning included), and retry count are unchanged.
+- v4 completed all 125 records under the shorter limits and is not rerun. So v5 had more time than v4.
+- This is not the one allowed prompt revision. v5 stays frozen with the hashes above.
+- The three rows are kept unchanged in `evals/results/aborted_technical_attempt_v5_inputs5_dev_120s_limit.jsonl`. They are an aborted technical attempt. They are not scored and not part of run 1.
+- Run 1 starts again with all 125 records in a new file. Run 2, if earned, uses the same limits.
+- A v5 run stops after 3 failures in a row or 5 in total. Failures still count as misses.

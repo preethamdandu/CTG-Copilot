@@ -41,9 +41,11 @@ agent:
   provider: nvidia
   max_tool_calls: 6
   # Thinking plus several tool turns can take longer than one completion.
-  timeout_seconds: 420
+  # Raised from 420 on 2026-12-27, for timing alone. See evals/PROTOCOL.md.
+  timeout_seconds: 1200
   # One NVIDIA HTTP call must fail before the whole assessment budget is gone.
-  request_timeout_seconds: 120
+  # Raised from 120 on 2026-12-27.
+  request_timeout_seconds: 360
   # Reasoning tokens count toward this budget on NVIDIA.
   max_tokens: 16384
   # Sent on every NVIDIA request. The endpoint accepted 0 on 2026-12-26.
