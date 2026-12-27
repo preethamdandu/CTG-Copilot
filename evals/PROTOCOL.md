@@ -165,3 +165,35 @@ The time limit goes from 120 to 360 seconds per request, and from 420 to 1200 se
 - The three rows are kept unchanged in `evals/results/aborted_technical_attempt_v5_inputs5_dev_120s_limit.jsonl`. They are an aborted technical attempt. They are not scored and not part of run 1.
 - Run 1 starts again with all 125 records in a new file. Run 2, if earned, uses the same limits.
 - A v5 run stops after 3 failures in a row or 5 in total. Failures still count as misses.
+
+## Addendum, 2026-12-27: why pathological records are called suspicious
+
+Written after seeing the v4 and v5 development results, so this work is **exploratory**. It explains errors already seen. It is not a test of a new method.
+
+v5 failed and v4 stays the current best. v5 is not run again, no prompt is written, and the one allowed revision is not used. No model calls. Development records only: annotation rows are filtered to development ids as they are read, and no locked signal, header or label is used.
+
+Known before this was written:
+
+- The saved ceilings in `feature_ceiling_dev_inputs5.json` use the same models, folds and labels, with the older inputs-4 risk score. For logistic regression, inputs-5 with that score had pathological recall 0.505 and false alarms 0.150. With the eight features added it had 0.460 and 0.132. So the likely answers under the rule below are partly known, and the false-alarm rate for A is close to the limit.
+- The published descriptions of the expert ratings had been read. They describe 30-minute windows, while the agent's summary covers 60 minutes. No comparison on the records had been computed.
+
+Analyses:
+
+1. Same view. Compare the time window and the signals the experts saw with what the agent receives. If the windows differ, stop and show the user before the analyses below.
+2. Expert agreement. The vote split of each of the 20 pathological records, and each expert against the consensus of the others: balanced accuracy, pathological records found, false pathological alarms. Votes and ties follow the human benchmark above.
+3. Is the information there. The models, settings, seed and folds of `evals/feature_ceiling.py`: 5 folds, 10 repeats, no tuning. Imputation and scaling are fitted inside the training folds. These models predict the most probable class and have no separate cut-off, so none is fitted.
+   - A: the 25 `compute_features` values and `probability_acidosis` from `acidosis-logreg-inputs5-dev`. Every v4 and v5 record received these.
+   - B: A plus the eight features in `evals/NEW_FEATURES.md`.
+   - **Primary model: logistic regression.** The small tree is secondary and does not enter the rule.
+   - Each repeat gives one out-of-fold answer per record. The result is the mean over the 10 repeats of pathological records found out of 20, false alarms out of 105, and balanced accuracy. The lowest and highest repeat are also shown.
+   - 95% intervals: 2000 bootstrap resamples of the records, seed 0, taking the mean over repeats each time. They do not include the uncertainty from refitting the models.
+   - Pathological against suspicious: the same models and settings on those 78 records only, reported separately. It does not enter the rule.
+4. The 20 records, one row each: v4 and v5 answers, vote split, A and B answers as the number of repeats out of 10 that said pathological, signal loss, main feature values, and the main reason v4 and v5 gave. The reasons are then counted. My own trace readings are marked as not checked by a clinician.
+
+Decision rule, for the primary model. The bar is a mean of at least 8 of 20 found and a mean of at most 15% of the 105 as false alarms (15.75 records).
+
+- A meets it, whatever B does: the information is there but the agent is not using it. Propose one change to how the agent decides.
+- Only B meets it: the agent is missing useful inputs. Propose adding those features.
+- Neither meets it: recommend stopping development and taking v4 to the locked test, with its weakness on pathological records stated plainly.
+
+Expert agreement is context and does not change the rule. The outcome is a proposal only. Nothing is built.
