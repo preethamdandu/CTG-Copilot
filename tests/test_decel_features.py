@@ -65,3 +65,9 @@ def test_only_the_window_is_used() -> None:
     before = _features(fhr, end)
     fhr[: start - 10], fhr[end + 10 :] = 60.0, 200.0
     assert _features(fhr, end) == before
+
+
+def test_a_deceleration_as_short_as_the_smoothing_window() -> None:
+    fhr = np.full(N, 140.0)
+    fhr[8000:8060] = 110.0  # exactly 15 s, the shortest event
+    assert _features(fhr)["decel_variability_bpm"] == pytest.approx(0)

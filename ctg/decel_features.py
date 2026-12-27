@@ -31,7 +31,10 @@ def _recovery_samples(fhr: np.ndarray, baseline: np.ndarray, nadir: int) -> int:
 
 def _event_variability(values: np.ndarray, fs: float) -> float:
     kernel = np.ones(int(round(SMOOTH_SECONDS * fs)) + 1)
-    mean = np.convolve(values, kernel, "same") / np.convolve(np.ones(values.size), kernel, "same")
+    # Slice the full convolution: "same" returns the kernel length for a shorter event.
+    center = slice(kernel.size // 2, kernel.size // 2 + values.size)
+    total = np.convolve(values, kernel)[center]
+    mean = total / np.convolve(np.ones(values.size), kernel)[center]
     low, high = np.percentile(values - mean, [10, 90])
     return float(high - low)
 
