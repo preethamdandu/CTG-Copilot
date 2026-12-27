@@ -35,6 +35,13 @@ def test_preflight_accepts_an_eligible_dev_record() -> None:
     preflight_record("1004", public_case_id("1004"))
 
 
+def test_preflight_keeps_numbers_that_contain_the_record_id_digits() -> None:
+    """One record's variability_bpm ended in its own id. The record is not named in the public copy."""
+    case_id = public_case_id("1004")
+    sent = rewrite_ids({"record_id": "1004", "variability_bpm": 16.90357141004}, {"1004": case_id})
+    assert sent == {"record_id": case_id, "variability_bpm": 16.90357141004}
+
+
 def test_guard_outside_case_id_tools_allows_the_internal_record_id() -> None:
     """The model sees the case id. The inner tool call may use the real record id."""
     case_id = public_case_id("1004")

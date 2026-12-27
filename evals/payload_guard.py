@@ -7,6 +7,7 @@ import re
 from functools import lru_cache
 from typing import Any
 
+from agent.case_ids import rewrite_ids
 from agent.mcp_tools import sanitize_tool_result
 from ctg.config import load_config, repo_root
 from ctg.download import local_record_ids
@@ -335,7 +336,7 @@ def preflight_record(record_id: str, case_id: str) -> None:
         ("predict_risk", predict_risk(record_id)),
     ):
         cleaned = sanitize_tool_result(name, raw)
-        rewritten = json.loads(json.dumps(cleaned).replace(record_id, case_id))
+        rewritten = rewrite_ids(cleaned, {record_id: case_id})
         check_payload(rewritten, record_id=record_id, case_id=case_id)
 
 
