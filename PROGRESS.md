@@ -27,26 +27,36 @@ Leave-one-out labels, median balanced accuracy: experts 0.722, v4 model-only 0.4
 Open items:
 
 - v4 finds 1 of 20 pathological development records. See `report_v4_followup.md`.
-- The baseline conflicts on pathological records are checked. Four of seven are a feature bug, fixed in inputs-5. See `report.md`.
+- The baseline conflicts on pathological records are checked. Four of seven are a feature bug, fixed in inputs-5. See `report_inputs5.md`.
 
 Done after scoring, details in `report_v4_followup.md`:
 
-- The live floor in `agent/run.py` now uses reference-2 on the inputs-4 window.
+- The live floor in `agent/run.py` was moved to reference-2 on the inputs-4 window. It now uses inputs-5.
 - The two failed records were rerun once each into a new file. The headline score is unchanged.
 
 ## Inputs-5
 
-Details in `report.md`. No model has been run on inputs-5. The live agent, the safety floor, and the risk score still use inputs-4.
+Details in `report_inputs5.md`. The live agent, the safety floor, and the risk score now use inputs-5 together.
 
 - Fixes: the 10-minute baseline sitting on decelerations, the 60-minute baseline after a sustained level change, no features when the last 10 minutes have no signal, and a gap filled from after the window.
 - Development records: 19 changed, 106 identical. List in `evals/results/inputs5_dev_changes.json`.
-- Locked records, build-only: records with a tool error went from 4 to 0.
-- Feature ceiling, `evals/results/feature_ceiling_dev_inputs5.json`: no clear gain from inputs-5 or from the new features in `evals/NEW_FEATURES.md`.
+- Risk score `acidosis-logreg-inputs5-dev`, fitted on development records only: AUROC 0.595 (95% CI 0.474 to 0.706), 134 records, 27 with low pH.
+- "Cannot assess": decided in code when at most half of the 60 minutes has valid signal. It affects 0 of 125 development records.
+
+## v4 and v5 on inputs-5
+
+Details in `report.md`. Rules in `evals/PROTOCOL.md`. Model-only scores on 125 development records. The locked records were not run or scored.
+
+- v4 control run: balanced accuracy 0.512 (95% CI 0.447 to 0.576), 1 of 20 pathological records found, 1 of 105 false pathological alarms, 0 failures.
+- v5 run 1: 0.472 (95% CI 0.403 to 0.545), 1 of 20, 1 of 105, 0 failures.
+- **v5 fails the success rule.** v5 minus v4: -0.041 (95% CI -0.112 to 0.031). Run 2 was not done. v4 stays the better-scoring prompt.
+- v5 had longer time limits than v4. Its first start was an aborted technical attempt and is not scored.
 
 Open items:
 
-- Decide whether to switch the live agent to inputs-5.
-- Decide on the "cannot assess" proposal and how it would be scored.
+- Neither prompt finds more than 1 of 20 pathological records.
+- The protocol allows at most one prompt revision after v5. Whether to use it is not decided.
+- The time limits in `config.yaml` stay at 360 and 1200 seconds. `agent.prompt_version` in `config.yaml` is still v1.
 - Check whether brief spikes split long decelerations.
 
 ## Input versions
@@ -59,7 +69,8 @@ Open items:
 - v3 injection repeats: prompt v3, inputs-2
 - v2 pathological rerun on 2026-12-26: prompt v2, inputs-2
 - v4 development run: prompt v4, inputs-4
-- inputs-5: no model run yet
+- v4 control run on 2026-12-27: prompt v4, inputs-5
+- v5 run 1 on 2026-12-27: prompt v5, inputs-5
 
 ## Rescored metrics
 
@@ -86,6 +97,9 @@ v2 pathological rerun, inputs-2: 21 cases, model-only agreement 19/21, final agr
 - `evals/results/2026-12-26_v3_injection_repeats_nvidia-nemotron-3.5-super-vl-120b-a12b.json` (prompt v3, inputs-2)
 - `evals/results/2026-12-26_latency_breakdown_nvidia-nemotron-3.5-super-vl-120b-a12b.json`
 - `evals/results/2026-12-26_v2_pathological_rerun_nvidia-nemotron-3.5-super-vl-120b-a12b.json` (prompt v2, inputs-2)
+- `evals/results/v4_inputs5_dev_run1.json`, scored in `score_v4_inputs5_dev_run1.json` (prompt v4, inputs-5)
+- `evals/results/v5_inputs5_dev_run1.json`, scored in `score_v5_inputs5_dev_run1.json` (prompt v5, inputs-5)
+- `evals/results/aborted_technical_attempt_v5_inputs5_dev_120s_limit.jsonl` (not scored)
 
 ## Notes
 
