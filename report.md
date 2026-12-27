@@ -1,93 +1,150 @@
-# v4 development run: follow-up report
+# Baseline conflicts, missing features, and inputs-5
 
-Research and education only — not medical advice. Development records only. No locked record was run through a model or scored.
+Research and education only — not medical advice. Development records only. No model call was made, no prompt was written, and no locked record was run or scored. The previous report is in `report_v4_followup.md`.
 
 ## Summary
 
-- The record-id bug changed nothing in the 123 completed rows.
-- The headline stays **0.465** balanced accuracy, model-only, on 125 records.
-- v4 calls 1 of 20 pathological records pathological. In its stated reasons, most of the others have concerning features that fall short of a FIGO duration or repetition threshold.
-- Simple models on the same inputs find more of them (0.440 recall for logistic regression against 0.050 for v4), with more false alarms (0.145 against 0.019).
-- The live agent now uses the protocol floor. On this run that floor changes no row.
+- **The baseline conflicts include a real bug.** In 4 of the 7 pathological records, the 10-minute baseline sat on the decelerations themselves. That hid decelerations and reported recoveries as accelerations, a reassuring sign.
+- **The three records without features hit a second bug.** The last 10 minutes really had no signal, but the tool also threw away the usable 60-minute features. The same error explains all 4 locked tool errors, and the fix clears them.
+- **Inputs-5 fixes both.** It changes 19 development records and leaves 106 identical. Inputs-4 and all old results are unchanged.
+- **The ceiling barely moved.** Logistic regression goes from 0.561 to 0.573 balanced accuracy; the small tree gets worse, 0.494 to 0.477. The new features do not improve balanced accuracy. All of this is inside the spread across repeats.
 
-## 1. Impact of the record-id bug
+## 1. Baselines more than 20 bpm apart
 
-**Affected records: none.** All 518 tool results sent in the 123 completed rows were checked. 513 succeeded, and each equals a payload rebuilt with the correct id replacement. The other 5 were error messages.
-
-The bug was only in the check that runs before a record starts. It could stop a record, but its output was never sent.
-
-The check also showed that 3 completed rows never received any features, because the last 10 minutes had no usable heart-rate signal. They remain in the score.
-
-## 2. Payload guard checks
-
-- **Record 2015:** this had not been done, and it exposed a bug. For record 2015 the guard read `FIGO-2015-...` and `FIGO 2015` as a leaked record id. A failing test was added first, then the fix. A real use of id 2015 is still caught.
-- **336 locked records, build-only:** leak guard pass 336, fail 0, both before and after the fix. All payloads built without a tool error: pass 332, fail 4.
-
-## 3. Live safety floor
-
-The live agent now uses reference-2 on the inputs-4 window, and `undetermined` leaves the category unchanged. Five new checks failed before the change and pass after it. The saved scores still reproduce exactly.
-
-A record with no `Pos. II.st.` now raises an error instead of getting a floor from the older window. The protocol already excludes those records.
-
-## 4. Reruns of the two failed records
-
-One attempt each, with the same model, prompt v4 and settings. The only code differences are the fixed preflight check, the guard's year fix and the protocol floor. The original failed rows are unchanged.
-
-| Records | Result | Elapsed seconds | Model calls |
+| Consensus | Records | Inputs-4 | Inputs-5 |
 | --- | --- | --- | --- |
-| 2 | both completed | 96.4 and 79.2 | 3 each |
+| normal | 47 | 1 | 0 |
+| suspicious | 58 | 3 | 2 |
+| pathological | 20 | 7 | 3 |
+| **All** | 125 | 11 | 5 |
 
-| Score, 125 records | Balanced accuracy | 95% CI | Suspicious recall | Pathological recall |
-| --- | --- | --- | --- | --- |
-| **Headline: original run, failures as misses** | **0.465** | 0.399 to 0.533 | 0.793 | 0.050 |
-| Separate: with reruns, model-only | 0.477 | 0.410 to 0.548 | 0.828 | 0.050 |
-| Separate: with reruns, after-floor | 0.477 | 0.410 to 0.548 | 0.828 | 0.050 |
+Conflicts are concentrated in pathological records: 7 of 20, against 4 of 105 others. The conflicts left in inputs-5 are real or unconfirmed changes, which it does not hide.
 
-The reruns happened after the run was scored, so they do not replace the headline. The original time-out failure is consistent with the 420-second timeout, but that is unproven: its elapsed time was not saved, and the rerun cannot show what happened the first time.
+### The 7 pathological records
 
-## 5. Where v4 misses pathological records
+The plots and the table with one row per record are not in the public copy, because they showed expert labels. The verdicts were:
 
-Model-only, 123 completed records. The two failures are not in the table.
+| Verdict | Records |
+| --- | --- |
+| Feature bug: the 10-minute baseline sat on the decelerations | 4 |
+| Real change of level | 1 |
+| Signal loss | 2, one with an unconfirmed change |
 
-| Consensus | Predicted normal | Predicted suspicious | Predicted pathological |
+Percentages and minutes come from the trace. The verdicts are my reading of the traces, not a clinician's.
+
+## 2. Why three records had no features
+
+The real error is the same for all three: `ValueError: no finite FHR samples for baseline`.
+
+| Record | Valid signal, 60 min | Valid signal, last 10 min | Last valid sample before the window end |
 | --- | --- | --- | --- |
-| normal | 26 | 21 | 0 |
-| suspicious | 8 | 46 | 2 |
-| pathological | 1 | 18 | 1 |
+| First | 57.5% | 0.0% | 17.6 min |
+| Second | 78.6% | 0.0% | 12.5 min |
+| Third | 74.5% | 0.0% | 12.2 min |
 
-The 20 pathological records. "Main reason" is a short paraphrase of v4's own explanation. Features are the values v4 was sent.
+- **The last 10 minutes are truly unusable.** There is no heart rate there or later in the recording, and the contraction channel is flat at 0.
+- **Returning nothing was a bug.** One empty window discarded a usable hour. Inputs-5 returns the 60-minute features, sets the 10-minute ones to null, and says why.
+
+### Proposal: "cannot assess"
+
+Not implemented. No scoring rule is changed.
+
+| Signal | What the agent would report |
+| --- | --- |
+| Last 10 minutes at most half valid, 60 minutes more than half valid | An assessment marked **limited: no recent signal**, stating how old the last valid signal is |
+| 60 minutes at most half valid | **Cannot assess**: no category and no risk level, the reason, the percentage of valid signal, and advice to restore the signal and have a clinician review it |
+
+Code should decide this from signal quality before the model is called, so the model cannot guess. The half-valid limit is the one the project already uses. Under the current protocol a "cannot assess" would count as a miss, like any record with no completed assessment. Changing that would be your decision.
+
+## 3. Locked tool errors
+
+Build-only check on 336 records. Only error types and counts were printed.
+
+| Input version | Records with a tool error | Type |
+| --- | --- | --- |
+| inputs-4 | 4 | `compute_features`: no finite FHR samples for baseline |
+| inputs-5 | 0 | none |
+
+The development fix resolves all 4.
+
+## 4. Inputs-5
+
+Each fix had a failing test first.
+
+1. **Deceleration floor.** If the 10-minute baseline is more than 20 bpm below both the 60-minute baseline and the preceding 10 minutes, and is not sustained, the last 10 minutes are measured against the 60-minute baseline.
+2. **Sustained level change.** If at least 10 minutes of signal sit at the new level, the 60-minute decelerations use a local baseline.
+3. **No recent signal.** The 60-minute features are kept.
+4. **Signal from after the window.** Found along the way: inputs-4 could fill a short gap at the window end using a later sample. This affected 8 development records, with tiny changes in most. Inputs-5 does not do this.
+
+My first version used a local baseline everywhere. It changed all 125 records and invented accelerations in some, so I rejected it after reading the traces and before running any ceiling.
+
+### Development records that changed: 19
+
+| Fix | Records |
+| --- | --- |
+| Deceleration floor | 6 |
+| Sustained level change | 2 |
+| No recent signal | 3 |
+| Later signal, small shifts only | 8 |
 
 The table with one row per record is not in the public copy, because it showed expert labels.
 
-What stands out:
+**What inputs-5 does not change:** the live agent still uses inputs-4, the safety floor still uses reference-2 on inputs-4, and the risk score is still the saved inputs-4 score. Retraining that score would have involved locked records.
 
-- **The coded rules miss them too.** Reference-2 labels these 20 as 12 suspicious, 4 undetermined, 4 normal, and none as pathological. By its own explanations, v4 is largely applying the written thresholds: it found one met in one record and none in the other 19, which the experts still called pathological.
-- **The two baselines often conflict.** The 10-minute and 60-minute baselines differ by more than 20 bpm in 7 of the 20. This could be a real change or a baseline-estimation problem. It has not been checked against the traces.
+## 5. New features
+
+Eight features covering the six ideas were defined in `evals/NEW_FEATURES.md` and committed before any was computed. The definitions did not change. One crash on 15-second decelerations was fixed, with a failing test first, before any result existed.
 
 ## 6. Feature ceiling
 
-A ceiling on the 25 `compute_features` fields was already saved, before v4 was scored. v4 also received the risk score on every completed record, so a second version adds it. The models and settings are the ones already fixed: 5 folds, 10 repeats, seed 0, balanced class weights, tree depth 3 with at least 5 records per leaf. Imputation, scaling and fitting are inside the folds. The saved result reproduced exactly.
+Same folds, seed, models and settings as before. The inputs-4 rows reproduce the saved ceiling exactly. Values are the mean over 10 repeats, with the lowest and highest repeat in brackets.
 
-All rows cover the same 125 records. Model values are the mean over 10 repeats, with the lowest and highest repeat in brackets.
+| Model | Inputs | Balanced accuracy | Pathological recall | False pathological alarms |
+| --- | --- | --- | --- | --- |
+| Logistic regression | inputs-4 | 0.561 (0.518 to 0.603) | 0.460 (0.350 to 0.550) | 0.155 (0.124 to 0.190) |
+| Logistic regression | inputs-5 | 0.573 (0.507 to 0.632) | 0.500 (0.400 to 0.600) | 0.146 (0.105 to 0.171) |
+| Logistic regression | inputs-5 + new | 0.571 (0.457 to 0.635) | 0.460 (0.250 to 0.550) | 0.123 (0.086 to 0.143) |
+| Small tree | inputs-4 | 0.494 (0.439 to 0.532) | 0.450 (0.300 to 0.550) | 0.239 (0.152 to 0.295) |
+| Small tree | inputs-5 | 0.477 (0.432 to 0.553) | 0.435 (0.300 to 0.600) | 0.232 (0.171 to 0.267) |
+| Small tree | inputs-5 + new | 0.472 (0.420 to 0.535) | 0.445 (0.250 to 0.600) | 0.224 (0.162 to 0.286) |
+| Logistic regression | inputs-4 + risk | 0.570 (0.502 to 0.619) | 0.440 (0.300 to 0.500) | 0.145 (0.105 to 0.190) |
+| Logistic regression | inputs-5 + risk | 0.581 (0.490 to 0.632) | 0.505 (0.350 to 0.600) | 0.150 (0.105 to 0.181) |
+| Logistic regression | inputs-5 + new + risk | 0.576 (0.487 to 0.653) | 0.460 (0.300 to 0.550) | 0.132 (0.076 to 0.171) |
+| Small tree | inputs-4 + risk | 0.492 (0.429 to 0.532) | 0.440 (0.300 to 0.550) | 0.238 (0.152 to 0.286) |
+| Small tree | inputs-5 + risk | 0.479 (0.432 to 0.536) | 0.440 (0.300 to 0.600) | 0.231 (0.171 to 0.276) |
+| Small tree | inputs-5 + new + risk | 0.468 (0.390 to 0.524) | 0.430 (0.200 to 0.600) | 0.220 (0.143 to 0.286) |
 
-| Predictor | Balanced accuracy | Pathological recall | False pathological alarms |
-| --- | --- | --- | --- |
-| **v4 model-only** | 0.465 (95% CI 0.399 to 0.533) | 0.050 | 0.019 |
-| Logistic regression, 25 features | 0.561 (0.518 to 0.603) | 0.460 (0.350 to 0.550) | 0.155 (0.124 to 0.190) |
-| Small tree, 25 features | 0.494 (0.439 to 0.532) | 0.450 (0.300 to 0.550) | 0.239 (0.152 to 0.295) |
-| Logistic regression, 25 features + risk score | 0.570 (0.502 to 0.619) | 0.440 (0.300 to 0.500) | 0.145 (0.105 to 0.190) |
-| Small tree, 25 features + risk score | 0.492 (0.429 to 0.532) | 0.440 (0.300 to 0.550) | 0.238 (0.152 to 0.286) |
+For reference, v4 model-only scored 0.465, 0.050 and 0.019 on inputs-4.
 
-How to read this:
+### Repeat-by-repeat change
 
-- The inputs carry some signal about pathological records that v4 does not use. They still miss more than half of them on average, so the features are a limit as well.
-- The brackets are not confidence intervals. They show variation between fold splits only, and no significance test was run. With 20 pathological records, one record is 0.05 of recall.
-- These models trained on expert labels from the other folds. v4 did not, so this shows what the inputs can support, not a like-for-like contest.
-- The risk score was fitted to pH outside these folds, though never on expert labels. The 25-feature rows have no such exception.
-- 13 completed rows also requested `get_record`, which adds a few header fields. Those are left out because most rows never saw them.
+Mean change over the 10 repeats, and how many went up or down. For false alarms, down is better. These average the five folds within each repeat, so they can differ slightly from the table above.
 
-## Files
+| Model | Comparison | Balanced accuracy | Pathological recall | False pathological alarms |
+| --- | --- | --- | --- | --- |
+| Logistic regression | inputs-5 vs inputs-4 | +0.013 (up 7, down 3) | +0.040 (up 6, down 2) | -0.010 (up 3, down 6) |
+| Logistic regression | inputs-5 + new vs inputs-5 | -0.003 (up 5, down 5) | -0.040 (up 4, down 6) | -0.023 (up 1, down 9) |
+| Logistic regression | inputs-5 + new vs inputs-4 | +0.010 (up 5, down 5) | +0.000 (up 5, down 4) | -0.032 (up 0, down 8) |
+| Small tree | inputs-5 vs inputs-4 | -0.015 (up 4, down 6) | -0.015 (up 2, down 4) | -0.007 (up 4, down 5) |
+| Small tree | inputs-5 + new vs inputs-5 | -0.005 (up 5, down 5) | +0.010 (up 5, down 4) | -0.009 (up 5, down 5) |
+| Small tree | inputs-5 + new vs inputs-4 | -0.020 (up 4, down 6) | -0.005 (up 5, down 4) | -0.015 (up 4, down 4) |
+| Logistic regression | inputs-5 + risk vs inputs-4 + risk | +0.010 (up 8, down 2) | +0.065 (up 9, down 1) | +0.005 (up 6, down 3) |
+| Logistic regression | inputs-5 + new + risk vs inputs-5 + risk | -0.005 (up 4, down 6) | -0.045 (up 2, down 5) | -0.017 (up 1, down 6) |
+| Logistic regression | inputs-5 + new + risk vs inputs-4 + risk | +0.005 (up 6, down 4) | +0.020 (up 6, down 3) | -0.012 (up 2, down 5) |
+| Small tree | inputs-5 + risk vs inputs-4 + risk | -0.012 (up 4, down 6) | +0.000 (up 3, down 3) | -0.007 (up 4, down 6) |
+| Small tree | inputs-5 + new + risk vs inputs-5 + risk | -0.012 (up 4, down 6) | -0.010 (up 5, down 4) | -0.011 (up 4, down 5) |
+| Small tree | inputs-5 + new + risk vs inputs-4 + risk | -0.023 (up 5, down 5) | -0.010 (up 6, down 4) | -0.018 (up 2, down 5) |
 
-- `evals/results/score_v4_inputs4_dev.json`: headline scores, unchanged
-- `evals/results/2026-12-26_v4_inputs4_dev_rerun_failed_nvidia-nemotron-3.5-super-vl-120b-a12b.json`: reruns with elapsed time
-- `evals/results/feature_ceiling_dev_inputs4.json` and `feature_ceiling_dev_v4_inputs.json`: feature ceilings
+### What this shows
+
+- **Inputs-5, logistic regression:** slightly better on balanced accuracy and pathological recall, with and without the risk score.
+- **Inputs-5, small tree:** worse on balanced accuracy, and no better on recall.
+- **New features:** lower balanced accuracy than inputs-5 alone in all four comparisons. For logistic regression they cut false alarms but also lose pathological recall.
+- **No clear winner.** The differences are small next to the spread across repeats. The repeats reuse the same 125 records, so up and down counts are not independent evidence, and no significance test was run. With 20 pathological records, one record is 0.05 of recall.
+
+Inputs-5 is worth keeping because it is more correct, not because it scores better. The new features have not earned a place.
+
+## Still open
+
+- A brief spike can split one long deceleration into several. This could hide prolonged decelerations. I have not confirmed it as a bug, so nothing was changed.
+- No clinician has checked the seven verdicts.

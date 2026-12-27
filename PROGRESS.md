@@ -26,13 +26,28 @@ Leave-one-out labels, median balanced accuracy: experts 0.722, v4 model-only 0.4
 
 Open items:
 
-- v4 finds 1 of 20 pathological development records. See `report.md`.
-- The 10-minute and 60-minute baselines conflict on several pathological records. Not checked against the traces.
+- v4 finds 1 of 20 pathological development records. See `report_v4_followup.md`.
+- The baseline conflicts on pathological records are checked. Four of seven are a feature bug, fixed in inputs-5. See `report.md`.
 
-Done after scoring, details in `report.md`:
+Done after scoring, details in `report_v4_followup.md`:
 
 - The live floor in `agent/run.py` now uses reference-2 on the inputs-4 window.
 - The two failed records were rerun once each into a new file. The headline score is unchanged.
+
+## Inputs-5
+
+Details in `report.md`. No model has been run on inputs-5. The live agent, the safety floor, and the risk score still use inputs-4.
+
+- Fixes: the 10-minute baseline sitting on decelerations, the 60-minute baseline after a sustained level change, no features when the last 10 minutes have no signal, and a gap filled from after the window.
+- Development records: 19 changed, 106 identical. List in `evals/results/inputs5_dev_changes.json`.
+- Locked records, build-only: records with a tool error went from 4 to 0.
+- Feature ceiling, `evals/results/feature_ceiling_dev_inputs5.json`: no clear gain from inputs-5 or from the new features in `evals/NEW_FEATURES.md`.
+
+Open items:
+
+- Decide whether to switch the live agent to inputs-5.
+- Decide on the "cannot assess" proposal and how it would be scored.
+- Check whether brief spikes split long decelerations.
 
 ## Input versions
 
@@ -44,6 +59,7 @@ Done after scoring, details in `report.md`:
 - v3 injection repeats: prompt v3, inputs-2
 - v2 pathological rerun on 2026-12-26: prompt v2, inputs-2
 - v4 development run: prompt v4, inputs-4
+- inputs-5: no model run yet
 
 ## Rescored metrics
 
