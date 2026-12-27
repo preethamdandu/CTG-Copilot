@@ -45,7 +45,7 @@ Details in `report_inputs5.md`. The live agent, the safety floor, and the risk s
 
 ## v4 and v5 on inputs-5
 
-Details in `report.md`. Rules in `evals/PROTOCOL.md`. Model-only scores on 125 development records. The locked records were not run or scored.
+Details in `report_v5.md`. Rules in `evals/PROTOCOL.md`. Model-only scores on 125 development records. The locked records were not run or scored.
 
 - v4 control run: balanced accuracy 0.512 (95% CI 0.447 to 0.576), 1 of 20 pathological records found, 1 of 105 false pathological alarms, 0 failures.
 - v5 run 1: 0.472 (95% CI 0.403 to 0.545), 1 of 20, 1 of 105, 0 failures.
@@ -55,9 +55,19 @@ Details in `report.md`. Rules in `evals/PROTOCOL.md`. Model-only scores on 125 d
 Open items:
 
 - Neither prompt finds more than 1 of 20 pathological records.
-- The protocol allows at most one prompt revision after v5. Whether to use it is not decided.
+- The protocol allows at most one prompt revision after v5. It is not being used.
 - The time limits in `config.yaml` stay at 360 and 1200 seconds. `agent.prompt_version` in `config.yaml` is still v1.
 - Check whether brief spikes split long decelerations.
+
+## Why pathological records are missed: stopped at the window check
+
+Exploratory, development records only, no model calls. The plan and decision rule are in `evals/PROTOCOL.md`. Details in `report.md`.
+
+- v5 is accepted as a fail. v4 stays the current best. The one allowed revision is not used.
+- The experts rated a 30-minute window. The agent's summary covers 60 minutes ending at the same point. The work stopped there, as planned.
+- 413 of 1082 detected decelerations are in the 30 minutes before the experts' window (`evals/results/window_comparison_dev.json`).
+- The test suite opens locked record files in some older tests. It was run once during this work. No locked label was read and nothing was scored. Those tests are left out from here on.
+- Not run yet: expert agreement, sets A and B, the 20-record table, the decision rule. Waiting for the user's decision.
 
 ## Input versions
 

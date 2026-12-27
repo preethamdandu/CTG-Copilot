@@ -1,0 +1,46 @@
+{
+  "expert_minutes": 30.0,
+  "summary": {
+    "all": {
+      "records": 125,
+      "records_with_signal_before": 125,
+      "records_with_full_60_minutes": 125,
+      "median_minutes_before": 30.0,
+      "decelerations_before": 413,
+      "decelerations_inside": 669,
+      "share_before": 0.38170055452865065,
+      "records_with_decelerations_before": 82
+    },
+    "normal": {
+      "records": 47,
+      "records_with_signal_before": 47,
+      "records_with_full_60_minutes": 47,
+      "median_minutes_before": 30.0,
+      "decelerations_before": 83,
+      "decelerations_inside": 141,
+      "share_before": 0.3705357142857143,
+      "records_with_decelerations_before": 20
+    },
+    "suspicious": {
+      "records": 58,
+      "records_with_signal_before": 58,
+      "records_with_full_60_minutes": 58,
+      "median_minutes_before": 30.0,
+      "decelerations_before": 248,
+      "decelerations_inside": 376,
+      "share_before": 0.3974358974358974,
+      "records_with_decelerations_before": 49
+    },
+    "pathological": {
+      "records": 20,
+      "records_with_signal_before": 20,
+      "records_with_full_60_minutes": 20,
+      "median_minutes_before": 30.0,
+      "decelerations_before": 82,
+      "decelerations_inside": 152,
+      "share_before": 0.3504273504273504,
+      "records_with_decelerations_before": 13
+    }
+  },
+  "rows": "removed from the public copy: it showed the expert label of single records"
+}

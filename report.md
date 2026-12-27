@@ -1,156 +1,67 @@
-# v5 against v4 on inputs-5
+# Why pathological records are called suspicious: stopped at the window check
 
-Research and education only — not medical advice. Development records only. No locked record was run or scored. The previous report is in `report_inputs5.md`.
+Research and education only — not medical advice. The analysis uses development records only, with no model calls. No locked record was run or scored, but the test suite did open locked files, as described below. The previous report is in `report_v5.md`.
 
-## Result: v5 fails
+## Status
 
-| Committed condition | v5 run 1 | Result |
+v5 failed and v4 stays the current best. The plan and decision rule were committed first, in `evals/PROTOCOL.md` (`f72e3a9`). **The agent and the experts did not see the same time window**, so the work stopped at step 2, as the plan requires. Expert agreement, sets A and B, the 20-record table and the decision rule have not been run.
+
+## The windows
+
+| | Experts, step 2 (our label) | Agent |
 | --- | --- | --- |
-| Balanced accuracy above v4 (0.512) | 0.472 | **not met** |
-| At least 8 of 20 pathological records found | 1 of 20 | **not met** |
-| At most 15% false pathological alarms | 1 of 105 | met |
+| Length | 30 minutes | 60 minutes, plus separate values for the last 10 |
+| Position | Begins at most 30 minutes before the end of the first stage | Ends at the end of the first stage (`Pos. II.st.`) |
+| Second stage | Rated separately, as step 3 | Not included |
 
-v5 does not replace v4. Run 2 was not done and the prompt was not revised.
+Both end at the same point. The agent's window starts 30 minutes earlier. That earlier half roughly matches the experts' step 1, which they rated separately. The tool showed consecutive windows, so they had probably seen it, but the sources do not say how it affected their step-2 rating.
 
-The paired difference, v5 minus v4, is -0.041 (95% interval -0.112 to 0.031). It includes zero, so the difference itself is inconclusive. v5 still fails the rule, and it had longer time limits than v4.
+Measured on the 125 records, taking the experts' window as the last 30 minutes:
 
-## v5 run 1 beside v4
-
-Model-only scores on all 125 eligible development records.
-
-| | v4 | v5 run 1 |
-| --- | --- | --- |
-| Balanced accuracy | 0.512 | 0.472 |
-| 95% interval | 0.447 to 0.576 | 0.403 to 0.545 |
-| Recall, normal | 0.660 (0.507 to 0.791) | 0.745 (0.597 to 0.861) |
-| Recall, suspicious | 0.828 (0.706 to 0.914) | 0.621 (0.484 to 0.745) |
-| Recall, pathological | 0.050 (0.001 to 0.249) | 0.050 (0.001 to 0.249) |
-| Pathological records found | 1 of 20 | 1 of 20 |
-| False pathological alarms | 1 of 105 | 1 of 105 |
-| Failures | 0 | 0 |
-| Cannot assess | 0 | 0 |
-| First answer not valid, fixed by the built-in retry | 0 | 23 |
-| Median time per record | 59.0 s | 205.8 s |
-| Time limits, request / record | 120 / 420 s | 360 / 1200 s |
-
-Recall intervals are exact 95% intervals.
-
-v5 run 1:
-
-| Expert consensus | n | normal | suspicious | pathological | no answer |
-| --- | --- | --- | --- | --- | --- |
-| normal | 47 | 35 | 12 | 0 | 0 |
-| suspicious | 58 | 21 | 36 | 1 | 0 |
-| pathological | 20 | 1 | 18 | 1 | 0 |
-
-v5 called more records normal than v4 did: 57 against 41. That helped the normal class and cost more in the suspicious class. The 18 pathological records called suspicious are as many as in v4.
-
-The safety floor changed 1 v5 row, a correct change. After the floor, balanced accuracy is 0.478. The rule uses the model-only score.
-
-### Token-cap cut-offs
-
-23 of 493 requests ended at the 16384-token cap, in 23 records. None of those records failed, so none counts as a miss for that reason. In each one the cut-off left an invalid first answer, and the built-in retry, which asks for the JSON alone, gave a valid one. So 23 scored answers came from that retry. v4 did not log finish reasons, so its number is unknown. 2 requests had a connection error and were retried.
-
-### Evidence check
-
-1714 evidence items: 1542 exact, 171 rounded, 1 mismatch. The mismatch rate is 0.06%. The one mismatch differs only in the last digit: `deceleration_share` in record 1488, 0.6666666666666667 against 0.6666666666666666. The check covers fields and values, not whether the reasoning about them is sound.
-
-### Strict FIGO result against reference-2
-
-They agree on 79 of 125 records, or 79 of the 112 where both gave a category.
-
-| reference-2 | v5 normal | v5 suspicious | v5 pathological | v5 undetermined |
+| Expert consensus | Records | With signal before the experts' window | With detected decelerations before it | Share of detected decelerations before it |
 | --- | --- | --- | --- | --- |
-| normal | 55 | 30 | 1 | 2 |
-| suspicious | 2 | 24 | 0 | 0 |
-| pathological | 0 | 0 | 0 | 0 |
-| undetermined | 3 | 7 | 1 | 0 |
+| Normal | 47 | 47 | 20 | 83 of 224 (37%) |
+| Suspicious | 58 | 58 | 49 | 248 of 624 (40%) |
+| Pathological | 20 | 20 | 13 | 82 of 234 (35%) |
+| **All** | 125 | 125 | 82 | 413 of 1082 (38%) |
 
-The largest disagreement is 30 records that reference-2 calls normal and v5's strict result calls suspicious.
+Two effects are possible. Neither has been tested:
 
-## v5: aborted technical attempt
+- The 60-minute values average or count signal from outside the rated window. The 10-minute values cover only its last third. No agent input covers exactly the 30 minutes that were rated.
+- Some FIGO 2015 rules used here need more than 30 or 50 minutes of a pattern. No pattern can last that long inside a 30-minute window, so an expert calling step 2 pathological used either other signs or what they had seen earlier.
 
-The first start of v5 used the same time limits as v4: 120 seconds per request and 420 seconds per record. It was stopped after three records. It is not scored and not part of run 1. No category from it was looked at.
+## What the experts saw that the agent does not get
 
-| Record | Status | Time | Requests cut off at 120 s |
-| --- | --- | --- | --- |
-| 1004 | completed, valid, leak check passed | 295.7 s | 1 |
-| 1007 | **failed** at the 420-second limit | 421.4 s | 3 |
-| 1008 | completed, valid, leak check passed | 316.1 s | 1 |
-
-The limits were then raised to 360 and 1200 seconds, because of timing alone. v4 was not rerun, so **v5 had more time than v4**. The rows are kept in `evals/results/aborted_technical_attempt_v5_inputs5_dev_120s_limit.jsonl`.
-
-## v4 on inputs-5, beside the original
-
-Model-only scores on all 125 eligible development records. Failures count as misses.
-
-| | Original, inputs-4 | Control, inputs-5 |
+| Item | Experts | Agent |
 | --- | --- | --- |
-| Balanced accuracy | 0.465 | 0.512 |
-| 95% interval | 0.399 to 0.533 | 0.447 to 0.576 |
-| Recall, normal | 0.553 (0.401 to 0.698) | 0.660 (0.507 to 0.791) |
-| Recall, suspicious | 0.793 (0.666 to 0.888) | 0.828 (0.706 to 0.914) |
-| Recall, pathological | 0.050 (0.001 to 0.249) | 0.050 (0.001 to 0.249) |
-| Pathological records found | 1 of 20 | 1 of 20 |
-| False pathological alarms | 2 of 105 | 1 of 105 |
-| Failures | 2 | 0 |
-| Cannot assess | rule did not exist | 0 |
+| Heart-rate trace | The drawn trace, at 1 cm per minute and 30 bpm per cm | No trace. Summary numbers only |
+| Contraction trace | Probably, as part of a standard CTG display. The sources do not say so outright | Counts and usable minutes only |
+| Shape of each deceleration: depth, recovery, variability inside it | Visible | Not given. Three of the eight features in set B cover part of this |
+| Change over time within the window | Visible | Only by comparing the 10- and 60-minute values |
+| Basic clinical information | Shown. The sources do not list the fields | Age, parity, gestation and similar are available from `get_record`, but it was called for 4 of 125 records by v4 and 46 of 125 by v5 |
+| Fever, meconium, induction, presentation | Unknown | In the dataset headers, but not passed to the agent |
 
-Recall intervals are exact 95% intervals. The paired difference is 0.047 (95% interval -0.010 to 0.107). The interval includes zero, so the difference is inconclusive. The safety floor changed 0 rows.
+The agent also gets things the experts did not have: the earlier 30 minutes as numbers, the research risk score and the guideline text.
 
-Control run on inputs-5:
-
-| Expert consensus | n | normal | suspicious | pathological | no answer |
-| --- | --- | --- | --- | --- | --- |
-| normal | 47 | 31 | 16 | 0 | 0 |
-| suspicious | 58 | 9 | 48 | 1 | 0 |
-| pathological | 20 | 1 | 18 | 1 | 0 |
-
-Original run on inputs-4:
-
-| Expert consensus | n | normal | suspicious | pathological | no answer |
-| --- | --- | --- | --- | --- | --- |
-| normal | 47 | 26 | 21 | 0 | 0 |
-| suspicious | 58 | 8 | 46 | 2 | 2 |
-| pathological | 20 | 1 | 18 | 1 | 0 |
-
-### Category changes between the two v4 runs
-
-| Expert consensus | Features identical: changed / records | Features changed: changed / records |
-| --- | --- | --- |
-| normal | 7 / 38 | 4 / 9 |
-| suspicious | 7 / 51 | 1 / 5 |
-| pathological | 0 / 15 | 0 / 5 |
-| **All** | 14 / 104 | 5 / 19 |
-| Became correct / became wrong | 8 / 6 | 4 / 1 |
-
-- "Features identical" means the feature payload is the same and only the risk score and its tool description differ. The 14 changes mix the new score's effect with run-to-run variation. They are not a measure of randomness.
-- The model writes its own guideline searches, so the guideline text it read can also differ between runs.
-- Not compared: the two records that failed in the original run.
-
-## Risk score
-
-The score shown to both prompts was refitted on development records only. Out-of-fold results:
-
-| | Records | Low pH | AUROC | 95% interval |
-| --- | --- | --- | --- | --- |
-| New score, development only | 134 | 27 | 0.595 | 0.474 to 0.706 |
-| Old score, all its records, 369 of them locked | 506 | 98 | 0.633 | 0.571 to 0.692 |
-| Old score, the same 134 development records | 134 | 27 | 0.578 | 0.443 to 0.697 |
-
-The new interval includes 0.5, so the score may be no better than chance. The old score's result on 506 records was already reported before this work. No new locked score was calculated. The last row was calculated during this work and is not saved in a result file.
-
-## What did not go to plan
-
-- v5 needed longer time limits than v4. Its first start was set aside, as described above.
-- v5 also reached the output-token cap in 23 records. The cap was left unchanged.
-- The FIGO wording in v5 was checked against an author manuscript from April 2015, not the final journal version.
-- The Mac was on battery again when run 1 was checked. Its log shows no sleep during the run, and all 125 records completed.
+**The guideline differs too.** The annotators' 2014 paper cites the 1986 FIGO guideline. The agent uses FIGO 2015. The paper adds that experts were expected to follow FIGO but were not specially trained in it.
 
 ## Limits
 
-- One run of v5. v5 changed several things at once, so the result cannot be traced to one of them.
-- There are only 20 pathological records, so the recall intervals are wide.
-- v5 was designed after seeing v4's errors on these same records.
+- The experts' exact start point is not saved. The source says "at maximum 30 minutes before the end", so the last 30 minutes is our reading of it.
+- Decelerations come from an automatic detector and have not been checked by a clinician.
+- The full 2015 agreement paper was not read. The facts above come from the data owner's page and an author manuscript of the group's 2014 paper.
+- This comparison does not show that the window difference causes the missed records.
 
-Sources: `evals/results/score_v5_inputs5_dev_run1.json`, `evals/results/score_v4_inputs5_dev_run1.json`, `evals/results/risk_model_inputs5_dev.json`. The rule is in `evals/PROTOCOL.md`.
+## Locked files opened by the test suite
+
+The full test suite was run once during this work, as after every earlier change. Some of its older tests read all 552 record headers and signals, including the 402 locked ones, and check facts such as file counts and record 1001's header. This broke the instruction not to open locked records, and it should have been checked before the suite was run. The tests do not read locked expert labels, run the agent or score anything, and nothing from them was used here. Those tests will be left out of any further run in this task.
+
+## Decision needed
+
+Continue with steps 3 to 6 unchanged, with this difference stated as a limit, or change the plan first. I recommend continuing. The rule asks whether the numbers the agent receives can separate the experts' labels, and that question still stands when the windows differ. A failure would then have one more possible cause: the inputs cover the wrong time.
+
+## Sources
+
+- [Data owner's page: annotation steps and display](https://people.ciirc.cvut.cz/~spilkjir/data.html)
+- [Spilka et al. 2014, author manuscript, section 2.1](https://jirispilka.github.io/papers/Spilka2014_JBI_AAM.pdf)
+- `evals/results/window_comparison_dev.json`, made by `evals/window_comparison.py`
