@@ -46,7 +46,7 @@ class AssessmentMeta(BaseModel):
     model_figo_category: FigoCategory | None = None
     model_risk_level: RiskLevel | None = None
     model_recommended_actions: list[RecommendedAction] = Field(default_factory=list)
-    reference_category: FigoCategory | None = None
+    reference_category: FigoCategory | Literal["undetermined"] | None = None
     model_latency_ms: int | None = None
     tool_latency_ms: int | None = None
     retry_wait_ms: int | None = None

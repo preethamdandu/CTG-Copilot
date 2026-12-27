@@ -26,7 +26,10 @@ def apply_safety_floor(model_category: str, reference_category: str) -> tuple[Ca
 
     Under-calling a more severe reference is the error this floor blocks.
     A model category that is already as severe as the reference is kept.
+    An ``undetermined`` reference never changes the category.
     """
+    if model_category in _RANK and reference_category == "undetermined":
+        return model_category, False  # type: ignore[return-value]
     if model_category not in _RANK or reference_category not in _RANK:
         raise ValueError("category must be normal, suspicious, or pathological")
     if _RANK[model_category] < _RANK[reference_category]:

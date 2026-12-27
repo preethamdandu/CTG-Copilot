@@ -15,9 +15,8 @@ from agent.run import reference_for_record
 from agent.safety import apply_safety_floor
 from ctg.annotations import annotation_path, load_annotations
 from ctg.config import load_config, repo_root
-from ctg.features import PROLONGED_SECONDS_INPUTS4, reference2_summary
+from ctg.features import compute_features as features_for_record
 from ctg.load import load_record
-from ctg.window import stage_two_end_sample
 from evals.human_benchmark import expert_benchmark, leave_one_out_pairs
 from evals.metrics import score_label_pair, score_with_failures
 from evals.run_evals import refuse_locked_test_ids
@@ -90,16 +89,10 @@ def write_new(files: dict[Path, str]) -> None:
             handle.write(text)
 
 
-def _reference2(record_id: str) -> str:
+def as_run_reference(record_id: str) -> str:
+    """The older end-of-recording reference that the saved v4 run used as its floor."""
     record = load_record(repo_root() / load_config()["data"]["raw_dir"] / record_id)
-    summary = reference2_summary(
-        record.fhr,
-        record.uc,
-        record.fs,
-        end=stage_two_end_sample(record.metadata, int(record.fhr.size)),
-        prolonged_seconds=PROLONGED_SECONDS_INPUTS4,
-    )
-    return str(summary["figo_category_reference2"])
+    return str(features_for_record(record.fhr, record.uc, record.fs).figo_category)
 
 
 def _named(scores: dict[str, Any], name: str) -> dict[str, Any]:
@@ -130,11 +123,11 @@ def build_report() -> dict[str, Any]:
     truth = [eligible[i] for i in ids]
     model = [row["model_category"] if row["schema_valid"] else None for row in rows]
     as_run = [row["final_category"] if row["schema_valid"] else None for row in rows]
-    ref2 = [_reference2(i) for i in ids]
+    ref2 = [reference_for_record(i) for i in ids]
     floor = [protocol_floor(m, r) for m, r in zip(model, ref2, strict=True)]
     for record_id, before, saved in zip(ids, model, as_run, strict=True):
         if before is not None:
-            again = apply_safety_floor(before, reference_for_record(record_id))[0]
+            again = apply_safety_floor(before, as_run_reference(record_id))[0]
             _require_equal(f"as-run floor for {record_id}", again, saved)
 
     # Baselines must reproduce the saved file.

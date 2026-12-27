@@ -23,8 +23,9 @@ from agent.safety import apply_assessment_floor
 from agent.schema import Assessment, AssessmentDraft, AssessmentMeta, RecommendedAction
 from ctg import DISCLAIMER
 from ctg.config import load_config, repo_root
-from ctg.features import compute_features as features_for_record
+from ctg.features import PROLONGED_SECONDS_INPUTS4, reference2_summary
 from ctg.load import load_record
+from ctg.window import stage_two_end_sample
 from kb.retrieve import load_guidelines
 
 SMOKE_RECORDS = ("1001", "1027", "1042", "2019", "2045")
@@ -181,11 +182,21 @@ def parse_draft(text: str, record_id: str) -> AssessmentDraft:
 
 
 def reference_for_record(record_id: str) -> str:
-    """Return the 60-minute FIGO reference for one record. Not shown to the model."""
+    """Return reference-2 on the inputs-4 window, the protocol floor. Not shown to the model.
+
+    The value may be ``undetermined``, which leaves the model category unchanged.
+    """
     config = load_config()
     raw = repo_root() / config["data"]["raw_dir"]
     record = load_record(raw / record_id)
-    return str(features_for_record(record.fhr, record.uc, record.fs).figo_category)
+    summary = reference2_summary(
+        record.fhr,
+        record.uc,
+        record.fs,
+        end=stage_two_end_sample(record.metadata, int(record.fhr.size)),
+        prolonged_seconds=PROLONGED_SECONDS_INPUTS4,
+    )
+    return str(summary["figo_category_reference2"])
 
 
 async def assess_record(
