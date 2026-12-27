@@ -31,7 +31,7 @@ def _answer(**overrides: object) -> dict[str, object]:
         "strict_figo_explanation": "s",
         "evidence": {"suspicious": SIDE, "pathological": SIDE},
         "overall_category": "suspicious",
-        "difference_explanation": "",
+        "category_explanation": "matches",
         "likely_pathophysiology": "l",
         "risk_level": "medium",
         "recommended_actions": [],
@@ -51,17 +51,46 @@ def test_v4_prompt_and_schema_are_unchanged() -> None:
         assert hashlib.sha256((repo_root() / name).read_bytes()).hexdigest() == digest, name
 
 
-def test_a_difference_needs_an_explanation() -> None:
-    AssessmentDraftV5.model_validate(_answer())
-    with pytest.raises(ValidationError, match="difference_explanation"):
-        AssessmentDraftV5.model_validate(_answer(overall_category="pathological"))
-    AssessmentDraftV5.model_validate(
-        _answer(overall_category="pathological", difference_explanation="because")
-    )
+@pytest.mark.parametrize("overall", ["suspicious", "pathological"])
+def test_the_category_explanation_is_always_required(overall: str) -> None:
+    AssessmentDraftV5.model_validate(_answer(overall_category=overall))
+    for blank in ("", "  "):
+        with pytest.raises(ValidationError, match="category_explanation"):
+            AssessmentDraftV5.model_validate(_answer(overall_category=overall, category_explanation=blank))
+    missing = _answer(overall_category=overall)
+    del missing["category_explanation"]
+    with pytest.raises(ValidationError, match="category_explanation"):
+        AssessmentDraftV5.model_validate(missing)
+
+
+ORDER = ["evidence", "overall_category", "strict_figo_result", "strict_figo_explanation", "category_explanation"]
+
+
+def test_evidence_comes_first_and_the_explanation_last() -> None:
+    assert [name for name in AssessmentDraftV5.model_fields if name in ORDER] == ORDER
+    prompt = load_prompt("v5")
+    output = prompt[prompt.index("## Output") :]
+    places = [output.index(f'"{name}"') for name in ORDER]
+    assert places == sorted(places)
+    steps = prompt[prompt.index("## Steps") : prompt.index("## Uncertainty")]
+    places = [
+        steps.index(text)
+        for text in ("list the evidence for", "set `overall_category`", "set `strict_figo_result`", "`category_explanation`")
+    ]
+    assert places == sorted(places)
+    assert "difference_explanation" not in prompt
+
+
+def test_v5_has_no_default_category() -> None:
+    assert (
+        "Do not use suspicious as a default when you are unsure, and do not choose pathological just to be "
+        "cautious. Choose the category the evidence supports best, and put the doubt in uncertainty_notes. "
+        "Choose normal when the evidence against suspicious outweighs the evidence for it."
+    ) in load_prompt("v5")
 
 
 def test_undetermined_is_allowed_only_for_the_strict_result() -> None:
-    AssessmentDraftV5.model_validate(_answer(strict_figo_result="undetermined", difference_explanation="d"))
+    AssessmentDraftV5.model_validate(_answer(strict_figo_result="undetermined"))
     with pytest.raises(ValidationError):
         AssessmentDraftV5.model_validate(_answer(overall_category="undetermined"))
 
@@ -85,7 +114,7 @@ def _run(prompt_version: str, answer: dict[str, object]):  # noqa: ANN202
 
 
 def test_only_the_overall_category_is_scored() -> None:
-    result = _run("v5", _answer(overall_category="pathological", difference_explanation="d"))
+    result = _run("v5", _answer(overall_category="pathological"))
     assert result.meta.model_figo_category == result.figo_category == "pathological"
     assert result.model_answer.strict_figo_result == "suspicious"
     assert result.model_dump(by_alias=True)["model_answer"]["evidence"]["pathological"]["for"]

@@ -35,6 +35,11 @@ The full text of Hruban et al. was not read, so it may say more.
 
 What this means for v5: the experts applied FIGO criteria to a 30-minute view. A criterion such as 50 minutes of reduced variability cannot be completed inside it. This is the documented reason for separating the literal FIGO result from the overall category. That the experts' overall category went beyond the literal criteria is an assumption, not something the page says.
 
+Two assumptions and limits:
+
+- "Clinical judgement" in the prompt's question is our assumption about the expert task. The annotation page mentions FIGO criteria only.
+- The experts saw a 30-minute window. The tools use 10-minute and 60-minute windows, so the model does not see the same stretch of the trace as the experts.
+
 ## Differences from v4
 
 | Topic | v4 | v5 |
@@ -43,13 +48,14 @@ What this means for v5: the experts applied FIGO criteria to a 30-minute view. A
 | Strict result | Not separate | May be `undetermined` when a deciding value is missing |
 | Unmet thresholds | Not addressed | Not evidence by themselves, in either direction. Never claim one was met when it was not |
 | Evidence | Free text | Lists for and against `suspicious` and `pathological`, written before the overall category. Each item gives a returned field and its value |
-| Difference | Not asked | `difference_explanation` is required when the two answers differ. The schema rejects an empty one |
+| Explanation | Not asked | `category_explanation` is always required. It gives the main returned values behind the overall category, and says whether it matches the strict result and why. The schema rejects an empty one |
+| Unsure | Not addressed | `suspicious` is not a default and `pathological` is not a caution. The doubt goes in `uncertainty_notes` |
 | Missing signal | Mentioned under uncertainty | `signal_limits_judgement` and `signal_limits` are required. Null is described as not measured, and not reassuring |
 | Expert task | Not described | The overall category is what an experienced obstetrician would assign, using FIGO criteria and clinical judgement |
 | Risk score | Research output | Same, and it may be null. It must not decide either answer by itself |
 | Detector | Not addressed | Says that decelerations can be missed, split, or mislabelled |
 | Examples | Three synthetic cases with numbers | None. Example numbers could act as hidden cutoffs. A template shows the shape |
-| Field order | Category first | Evidence first, then the overall category |
+| Field order | Category first | Evidence, overall category, strict result and its explanation, then the category explanation |
 
 Unchanged: the tools, the limit of 6 calls, the citation rules, the disclaimer, and what the model may see. The safety floor acts on `overall_category`.
 
@@ -59,7 +65,8 @@ No development record id, development example, class frequency, or cutoff chosen
 
 ## Open points before running it
 
-- The code checks that evidence items exist. It does not yet check that each value equals the returned one.
+- FIGO 2015's published interpretation of the three categories (the likelihood of hypoxia/acidosis) is not in the prompt yet. Its wording has not been checked against the source.
+- After each run, `evals/evidence_check.py` compares every evidence field and value with the tool results. It reports mismatches and changes nothing. A value rounded to the decimals written counts as a match.
 - v5 changes several things at once, so a different score cannot be traced to one change.
 - The longer output may cause more schema failures or timeouts. They count as misses.
 
@@ -127,10 +134,10 @@ Work through these steps in order.
 (i) Read the 10-minute fields and the 60-minute fields. Note where they disagree.
 (ii) Say what is missing: `invalid_fraction`, null fields, and short `usable_uc_minutes`. Decide whether this limits the judgement.
 (iii) Search the guideline summaries for the pattern you saw.
-(iv) Apply the FIGO criteria literally and set `strict_figo_result`.
-(v) Before choosing the overall category, list the evidence for and the evidence against `suspicious`, and the evidence for and the evidence against `pathological`. Each item names one returned field, its returned value, and why it matters. Use only values that a tool returned in this run. An empty list is allowed when there is no such evidence. Do not list an unmet duration or repetition threshold as evidence against a category.
-(vi) Weigh the four lists together and set `overall_category`. Consider combinations, not only single findings: baseline, variability, accelerations, and the type, number, and length of decelerations.
-(vii) If `overall_category` differs from `strict_figo_result`, say so in `difference_explanation`: name both, and give the returned values that justify the difference. If they are the same, leave it empty.
+(iv) Before choosing the overall category, list the evidence for and the evidence against `suspicious`, and the evidence for and the evidence against `pathological`. Each item names one returned field, its returned value, and why it matters. Use only values that a tool returned in this run. An empty list is allowed when there is no such evidence. Do not list an unmet duration or repetition threshold as evidence against a category.
+(v) Weigh the four lists together and set `overall_category`. Consider combinations, not only single findings: baseline, variability, accelerations, and the type, number, and length of decelerations. Do not use suspicious as a default when you are unsure, and do not choose pathological just to be cautious. Choose the category the evidence supports best, and put the doubt in uncertainty_notes. Choose normal when the evidence against suspicious outweighs the evidence for it.
+(vi) Apply the FIGO criteria literally and set `strict_figo_result`.
+(vii) Write `category_explanation`. Give the main returned values behind `overall_category`. Then say whether it matches `strict_figo_result`, and why. This is required whether or not the two answers match.
 (viii) Link the pattern to a likely mechanism. Use uncertain language when more than one mechanism fits.
 (ix) Write recommended actions with urgency `immediate`, `urgent`, or `routine`. Frame each action as what the guidelines advise clinicians to consider, not as an instruction to the reader. Each action should cite guideline ids returned in this run.
 
@@ -147,8 +154,6 @@ When the tools are done, return one JSON object and nothing else, with the field
   "pattern_interpretation": "<what the trace shows>",
   "signal_limits_judgement": <true or false>,
   "signal_limits": "<what is missing and how it limits the judgement>",
-  "strict_figo_result": "<normal, suspicious, pathological, or undetermined>",
-  "strict_figo_explanation": "<which criteria were met or not met, each with its value and threshold>",
   "evidence": {
     "suspicious": {
       "for": [{"field": "<returned field>", "value": <returned value>, "reason": "<why>"}],
@@ -160,7 +165,9 @@ When the tools are done, return one JSON object and nothing else, with the field
     }
   },
   "overall_category": "<normal, suspicious, or pathological>",
-  "difference_explanation": "<empty when the two answers are the same>",
+  "strict_figo_result": "<normal, suspicious, pathological, or undetermined>",
+  "strict_figo_explanation": "<which criteria were met or not met, each with its value and threshold>",
+  "category_explanation": "<the main returned values behind overall_category, and whether it matches strict_figo_result and why>",
   "likely_pathophysiology": "<likely mechanism, with its uncertainty>",
   "risk_level": "<low, medium, or high>",
   "recommended_actions": [
@@ -187,7 +194,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 
 from agent.schema import Assessment, AssessmentDraft, FigoCategory, RecommendedAction, RiskLevel
 from ctg import DISCLAIMER
@@ -224,11 +231,11 @@ class AssessmentDraftV5(BaseModel):
     pattern_interpretation: str = Field(min_length=1)
     signal_limits_judgement: StrictBool
     signal_limits: str = Field(min_length=1)
-    strict_figo_result: StrictFigoResult
-    strict_figo_explanation: str = Field(min_length=1)
     evidence: SeriousCategoryEvidence
     overall_category: FigoCategory
-    difference_explanation: str = ""
+    strict_figo_result: StrictFigoResult
+    strict_figo_explanation: str = Field(min_length=1)
+    category_explanation: str
     likely_pathophysiology: str = Field(min_length=1)
     risk_level: RiskLevel
     recommended_actions: list[RecommendedAction]
@@ -243,11 +250,12 @@ class AssessmentDraftV5(BaseModel):
             raise ValueError("disclaimer must match the project disclaimer")
         return DISCLAIMER
 
-    @model_validator(mode="after")
-    def a_difference_is_explained(self) -> AssessmentDraftV5:
-        if self.overall_category != self.strict_figo_result and not self.difference_explanation.strip():
-            raise ValueError("difference_explanation is required when the two answers differ")
-        return self
+    @field_validator("category_explanation")
+    @classmethod
+    def the_category_is_explained(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("category_explanation is required")
+        return value
 
     def scored_draft(self) -> AssessmentDraft:
         """The shared fields, with the overall category as ``figo_category``."""

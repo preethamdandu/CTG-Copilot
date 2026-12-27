@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 
 from agent.schema import Assessment, AssessmentDraft, FigoCategory, RecommendedAction, RiskLevel
 from ctg import DISCLAIMER
@@ -45,11 +45,11 @@ class AssessmentDraftV5(BaseModel):
     pattern_interpretation: str = Field(min_length=1)
     signal_limits_judgement: StrictBool
     signal_limits: str = Field(min_length=1)
-    strict_figo_result: StrictFigoResult
-    strict_figo_explanation: str = Field(min_length=1)
     evidence: SeriousCategoryEvidence
     overall_category: FigoCategory
-    difference_explanation: str = ""
+    strict_figo_result: StrictFigoResult
+    strict_figo_explanation: str = Field(min_length=1)
+    category_explanation: str
     likely_pathophysiology: str = Field(min_length=1)
     risk_level: RiskLevel
     recommended_actions: list[RecommendedAction]
@@ -64,11 +64,12 @@ class AssessmentDraftV5(BaseModel):
             raise ValueError("disclaimer must match the project disclaimer")
         return DISCLAIMER
 
-    @model_validator(mode="after")
-    def a_difference_is_explained(self) -> AssessmentDraftV5:
-        if self.overall_category != self.strict_figo_result and not self.difference_explanation.strip():
-            raise ValueError("difference_explanation is required when the two answers differ")
-        return self
+    @field_validator("category_explanation")
+    @classmethod
+    def the_category_is_explained(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("category_explanation is required")
+        return value
 
     def scored_draft(self) -> AssessmentDraft:
         """The shared fields, with the overall category as ``figo_category``."""

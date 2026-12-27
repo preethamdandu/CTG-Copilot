@@ -22,11 +22,15 @@ from agent.mcp_tools import sanitize_tool_result
 from agent.run import reference_for_record
 from ctg.config import load_config, repo_root
 from ctg.load import load_record
+from evals.compare_figo_field import compare_figo_field
+from evals.evidence_check import check_evidence
 from evals.metrics import balanced_accuracy, score_label_pair, score_with_failures
 from evals.run_dev import rerun_path, result_path
 from evals.score_baselines import eligible_dev
 from evals.score_v4_dev import CLASSES, RUN_NAME, check_rows, floor_effect, protocol_floor, write_new
 from mcp_server.server import _json_safe, feature_payload
+
+CONTROL_PROMPT = "v4"
 
 
 def predictions(rows: list[dict[str, Any]]) -> list[str | None]:
@@ -155,6 +159,52 @@ def changed_by_payload(rows: list[SimpleNamespace]) -> dict[str, Any]:
     return result
 
 
+def success_rule(
+    score: float, control: float, pathological: tuple[int, int], false_alarms: tuple[int, int]
+) -> dict[str, Any]:
+    """The committed v5 rule in evals/PROTOCOL.md. Needs 8 of 20 and at most 15% false alarms."""
+    if pathological[1] != 20 or false_alarms[1] != 105:
+        raise ValueError("the rule is defined on 20 pathological and 105 other records")
+    conditions = {
+        "balanced_accuracy_above_control": score > control,
+        "pathological_recall_at_least_8_of_20": pathological[0] >= 8,
+        "false_alarms_at_most_15_percent_of_105": false_alarms[0] * 100 <= 15 * false_alarms[1],
+    }
+    return {"conditions": conditions, "passed": all(conditions.values())}
+
+
+def compare_with_control(
+    ids: list[str], truth: list[str], pred: list[str | None], refs: list[str], rows: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """The v5 comparisons fixed in the protocol, against the v4 control run on inputs-5."""
+    saved = json.loads(result_path(CONTROL_PROMPT, 1).read_text())["cases"]
+    check_rows(saved, dict(zip(ids, truth, strict=True)))
+    by_id = {str(row["record_id"]): row for row in saved}
+    control = predictions([by_id[i] for i in ids])
+    model = score_run(truth, pred, "model_only")
+    base = score_run(truth, control, "model_only")
+    key = "model_only_balanced_accuracy"
+    counts = model["counts"]["pathological"]
+    strict = [
+        (row["model_answer"]["strict_figo_result"], ref)
+        for row, ref in zip(rows, refs, strict=True)
+        if row["status"] == "completed"
+    ]
+    return {
+        "control": result_path(CONTROL_PROMPT, 1).name,
+        "control_model_only": base,
+        "difference_from_control": paired_difference(truth, pred, control),
+        "success_rule": success_rule(
+            model["all_eligible"][key],
+            base["all_eligible"][key],
+            (counts["pathological"], counts["n"]),
+            tuple(model["false_alarms"]),
+        ),
+        "strict_figo_vs_reference2": compare_figo_field(strict),
+        "evidence_check": check_evidence(rows),
+    }
+
+
 def build_report(prompt: str, run_number: int) -> dict[str, Any]:
     results = repo_root() / "evals" / "results"
     saved = json.loads(result_path(prompt, run_number).read_text())
@@ -213,6 +263,11 @@ def build_report(prompt: str, run_number: int) -> dict[str, Any]:
         "original_v4_inputs4": score_run(truth, old, "model_only"),
         "difference_from_original": paired_difference(truth, pred, old),
         "category_changes": changed_by_payload(compared),
+        **(
+            {}
+            if prompt == CONTROL_PROMPT
+            else compare_with_control(ids, truth, pred, [ref for _b, _a, ref in pairs], rows)
+        ),
     }
 
 
