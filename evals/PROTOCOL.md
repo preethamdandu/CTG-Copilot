@@ -197,3 +197,42 @@ Decision rule, for the primary model. The bar is a mean of at least 8 of 20 foun
 - Neither meets it: recommend stopping development and taking v4 to the locked test, with its weakness on pathological records stated plainly.
 
 Expert agreement is context and does not change the rule. The outcome is a proposal only. Nothing is built.
+
+## Addendum, 2026-12-27: locked files opened by tests, window limits, and side check C
+
+Written after the window mismatch was found and before expert agreement, sets A, B or C, or any reason count was computed. The primary model, sets A and B, and the decision rule above are unchanged.
+
+### Locked files opened by the test suite
+
+- The full test suite read locked record files. 11 tests open locked headers, signals or both. Some read all 552 records, including umbilical artery pH in the headers. Others run feature code or a mocked agent on locked record 1001.
+- 2 more tests load older result files with rows for all 402 locked records. One of them recalculates the already published AUROC of the old risk score from its saved scores and pH labels. That is a score that includes locked records, although it gives no new number.
+- Earlier full test runs did the same. The first such tests date from 20 December 2026, and no run excluded them.
+- The tests did not read locked expert labels, and did not score anything against expert labels. Nothing from them was used in this analysis.
+- Outside the tests, two things did touch files with locked expert labels. Earlier scripts loaded the whole annotation file before keeping development records. While this note was prepared, a script searched the saved result files for record ids, including the file with all consensus labels. It printed counts of ids only.
+- From here on, tests that need locked files are skipped unless `--allow-locked-records` is given. They are reported as skipped, not passed.
+
+### Known limits
+
+- Window: the experts rated 30 minutes. The agent's summary covers 60 minutes ending at the same point.
+- Guideline: the annotators' 2014 paper cites FIGO 1986. The agent uses FIGO 2015.
+
+### Side check, set C (exploratory)
+
+C is A recalculated on the experts' window, taken as the last 30 minutes before `Pos. II.st.`. The signal is cut to those 30 minutes first, then the inputs-5 code runs unchanged. Same primary model, settings, seed and folds. No tuning.
+
+- Left out, with no replacement: `reduced_variability_minutes`, `increased_variability_minutes` and `late_or_prolonged_span_minutes`. They measure how long a pattern lasts against FIGO 2015 limits of more than 50, 30 and 30 minutes, which 30 minutes of signal cannot reach.
+- So C has 23 values and A has 26. A difference between them mixes the shorter window with the three missing values.
+- `probability_acidosis` keeps its saved value. It is based on the last 10 minutes, which lie inside both windows.
+- Counts and minutes cover half the time, so they are smaller. The model is refitted, so this needs no adjustment.
+- Reported: A and C side by side, and C minus A with a paired 95% interval from the same resampled records.
+- C cannot change the result of the decision rule.
+
+### Borderline results
+
+The limits are applied to the exact means over the 10 repeats, without rounding: at least 80 found in total over the repeats, and at most 157.5 false alarms in total. A mean within one record of either limit is called borderline and weak evidence, even if it passes. No other model, seed or cut-off is tried.
+
+### Reasons given by v4 and v5
+
+Read from the final answers, not the hidden reasoning. For v4: `pattern_interpretation` and `uncertainty_notes`. For v5: `strict_figo_explanation` and `category_explanation`. One v4 answer had been read before these rules were written.
+
+An explanation relied on a long-duration 2015 rule if it uses one of these limits to accept or reject the pathological category: reduced variability over 50 minutes, increased variability over 30, sinusoidal pattern over 30, or repetitive late or prolonged decelerations over 30. The 20-minute limit for late decelerations with reduced variability is counted separately, because 20 minutes fits in the experts' window. The quoted text is saved with each count.
