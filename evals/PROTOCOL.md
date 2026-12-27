@@ -141,3 +141,14 @@ The word "improved" is used only if the paired interval is above zero in both ru
 At most one revision is allowed after v5, under this same rule.
 
 Limits: v5 was designed after seeing development errors, so a pass is not proof that it works on new patients. It says nothing about clinical safety. The locked test is run once, after everything is frozen.
+
+## Addendum, 2026-12-27: prompt v5 frozen
+
+Written after the v4 control run on inputs-5 finished and before any of its scores were calculated. v5 has not been run. It is not edited after this.
+
+SHA-256:
+
+- `agent/prompts/v5.md`: `b845521d94d9a060db458853316013063acf3f3689a56d79b3afa549c747ae81`
+- `agent/schema_v5.py`: `45824b4810e6e3df4c3d1bdbee84c6ac5805219e7cd68856410f74f06ff76a9d`
+
+Evidence check: after each v5 run, `evals/evidence_check.py` compares every evidence field and value with the tool results of that record. An item matches when the field was returned and its value is equal, or equal after rounding to the decimals the model wrote. A nonzero value written as 0 does not match. The mismatch count and rate are reported. They never change a category, cause a retry, or fail a row, and they are not part of the success rule.

@@ -42,8 +42,11 @@ def _answer(**overrides: object) -> dict[str, object]:
     }
 
 
-def test_v4_prompt_and_schema_are_unchanged() -> None:
+def test_frozen_prompts_and_schemas_are_unchanged() -> None:
+    """The v5 hashes are recorded in evals/PROTOCOL.md."""
     expected = {
+        "agent/prompts/v5.md": "b845521d94d9a060db458853316013063acf3f3689a56d79b3afa549c747ae81",
+        "agent/schema_v5.py": "45824b4810e6e3df4c3d1bdbee84c6ac5805219e7cd68856410f74f06ff76a9d",
         "agent/prompts/v4.md": "6f86833d7ea4ebee8799513d16e46d9b631449f39174491ebe55e98be8023cb4",
         "agent/schema.py": "65cfe9281b076591301dfec76f11214f3c3ad3f9e80d3491f71a0f04759bd535",
     }
@@ -79,6 +82,17 @@ def test_evidence_comes_first_and_the_explanation_last() -> None:
     ]
     assert places == sorted(places)
     assert "difference_explanation" not in prompt
+
+
+def test_v5_gives_the_published_interpretation() -> None:
+    """FIGO 2015 cardiotocography chapter, Table 1, Interpretation row."""
+    prompt = load_prompt("v5")
+    for line in (
+        "- normal: Fetus with no hypoxia/acidosis",
+        "- suspicious: Fetus with a low probability of having hypoxia/acidosis",
+        "- pathological: Fetus with a high probability of having hypoxia/acidosis",
+    ):
+        assert line in prompt
 
 
 def test_v5_has_no_default_category() -> None:

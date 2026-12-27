@@ -40,6 +40,14 @@ Two assumptions and limits:
 - "Clinical judgement" in the prompt's question is our assumption about the expert task. The annotation page mentions FIGO criteria only.
 - The experts saw a 30-minute window. The tools use 10-minute and 60-minute windows, so the model does not see the same stretch of the trace as the experts.
 
+## Published interpretation of the categories
+
+The prompt quotes the Interpretation row of Table 1, "CTG classification criteria, interpretation and recommended management":
+
+> Normal: Fetus with no hypoxia/acidosis. Suspicious: Fetus with a low probability of having hypoxia/acidosis. Pathological: Fetus with a high probability of having hypoxia/acidosis.
+
+Source: Ayres-de-Campos D, Spong CY, Chandraharan E, for the FIGO intrapartum fetal monitoring consensus panel. FIGO consensus guidelines on intrapartum fetal monitoring: Cardiotocography. Int J Gynaecol Obstet 2015;131:13-24. The wording was checked on 2026-12-27 on page 12 of the copy hosted by the Japan Society of Obstetrics and Gynecology, https://www.jsog.or.jp/international/pdf/CTG.pdf. That copy is an author manuscript with a file date of April 2015, before journal publication. It has its own page numbers (15 pages), not the journal's. The journal version could not be opened, so it was not compared.
+
 ## Differences from v4
 
 | Topic | v4 | v5 |
@@ -49,6 +57,7 @@ Two assumptions and limits:
 | Unmet thresholds | Not addressed | Not evidence by themselves, in either direction. Never claim one was met when it was not |
 | Evidence | Free text | Lists for and against `suspicious` and `pathological`, written before the overall category. Each item gives a returned field and its value |
 | Explanation | Not asked | `category_explanation` is always required. It gives the main returned values behind the overall category, and says whether it matches the strict result and why. The schema rejects an empty one |
+| Category meaning | Names only | FIGO 2015's published interpretation of each category |
 | Unsure | Not addressed | `suspicious` is not a default and `pathological` is not a caution. The doubt goes in `uncertainty_notes` |
 | Missing signal | Mentioned under uncertainty | `signal_limits_judgement` and `signal_limits` are required. Null is described as not measured, and not reassuring |
 | Expert task | Not described | The overall category is what an experienced obstetrician would assign, using FIGO criteria and clinical judgement |
@@ -65,7 +74,6 @@ No development record id, development example, class frequency, or cutoff chosen
 
 ## Open points before running it
 
-- FIGO 2015's published interpretation of the three categories (the likelihood of hypoxia/acidosis) is not in the prompt yet. Its wording has not been checked against the source.
 - After each run, `evals/evidence_check.py` compares every evidence field and value with the tool results. It reports mismatches and changes nothing. A value rounded to the decimals written counts as a match.
 - v5 changes several things at once, so a different score cannot be traced to one change.
 - The longer output may cause more schema failures or timeouts. They count as misses.
@@ -80,6 +88,12 @@ Research and education only — not medical advice.
 You are a research assistant that reads one fetal heart-rate recording identified only by a case id. You are not a clinician, and you are not giving medical advice. Your job is to produce one structured assessment of that recording for education and evaluation.
 
 Use FIGO 2015 category names only: normal, suspicious, or pathological. Do not use NICHD category numbers.
+
+FIGO 2015 gives this interpretation of each category:
+
+- normal: Fetus with no hypoxia/acidosis
+- suspicious: Fetus with a low probability of having hypoxia/acidosis
+- pathological: Fetus with a high probability of having hypoxia/acidosis
 
 Umbilical artery pH, Apgar scores, blood gases, delivery outcome, and any coded or expert category for this recording are not available to you. Do not guess them.
 
