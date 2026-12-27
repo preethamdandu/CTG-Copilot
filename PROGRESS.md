@@ -8,6 +8,27 @@ Milestone 5 core evals on NVIDIA `nvidia/nemotron-3.5-super-vl-120b-a12b` are sa
 
 Every saved run is labeled with a prompt version and an input version. `inputs-1` is the earlier `compute_features` payload. `inputs-2` is the payload that also returns `n_variable_60min`, `late_or_prolonged_span_minutes`, and `longest_decel_minutes`. New result files save `input_version`. Existing result files were left unchanged.
 
+## v4 development run, inputs-4
+
+Scored against the step-2 expert consensus under `evals/PROTOCOL.md`. Source: `evals/results/score_v4_inputs4_dev.json` and `.md`. The locked test records were not run or scored.
+
+Balanced accuracy, 125 eligible records, 123 completed, failures counted as misses:
+
+- majority class: 0.333
+- reference-2: 0.403 on 114 records, 11 undetermined
+- v4 model-only: 0.465 (95% CI 0.399 to 0.533); completed only: 0.475
+- v4 after-floor: 0.465; the protocol floor changed 0 rows
+- v4 after-floor, as-run, not protocol: 0.487 (95% CI 0.399 to 0.577); 35 rows changed, 14 helped, 20 hurt, 1 still wrong
+
+v4 model-only pathological recall: 0.050. As-run floor: 0.400.
+
+Leave-one-out labels, median balanced accuracy: experts 0.722, v4 model-only 0.470.
+
+Open items:
+
+- The live floor in `agent/run.py` uses an older reference on the end-of-recording window, not the protocol's reference-2 on inputs-4. Not changed yet.
+- Two records have no assessment. The preflight bug behind one of them is fixed. Neither record has been rerun.
+
 ## Input versions
 
 - v1 core run: prompt v1, inputs-1
@@ -17,6 +38,7 @@ Every saved run is labeled with a prompt version and an input version. `inputs-1
 - v3 adversarial run: prompt v3, inputs-2
 - v3 injection repeats: prompt v3, inputs-2
 - v2 pathological rerun on 2026-12-26: prompt v2, inputs-2
+- v4 development run: prompt v4, inputs-4
 
 ## Rescored metrics
 
