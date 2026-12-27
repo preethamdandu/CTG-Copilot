@@ -33,19 +33,22 @@ def eligible_dev_ids() -> list[str]:
     return table_ids
 
 
-def expert_benchmark(record_ids: list[str]) -> dict[str, object]:
-    raw = repo_root() / load_config()["data"]["raw_dir"]
-    rows = load_annotations(annotation_path(raw))
+def leave_one_out_pairs(
+    rows: list[dict[str, str]], record_ids: list[str]
+) -> dict[str, list[tuple[str, str, str]]]:
+    """Return (record id, consensus of the other experts, own vote) for each expert.
+
+    An expert without a vote, and a tie among the others, are not scored.
+    """
+    wanted = set(record_ids)
     grouped: dict[tuple[str, str], list[str]] = defaultdict(list)
     experts_by_record: dict[str, set[str]] = defaultdict(set)
     for row in rows:
-        if row["rec_id"] not in record_ids:
+        if row["rec_id"] not in wanted:
             continue
         grouped[(row["rec_id"], row["expert_id"])].append(row["eval_step2"])
         experts_by_record[row["rec_id"]].add(row["expert_id"])
-    by_expert: dict[str, dict[str, list[str]]] = defaultdict(lambda: {"truth": [], "pred": []})
-    grouped_by_vote = {"normal": 0, "suspicious": 0, "pathological": 0}
-    grouped_by_consensus = {"normal": 0, "suspicious": 0, "pathological": 0}
+    pairs: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
     for record_id in record_ids:
         votes = {
             expert_id: expert_vote(grouped[(record_id, expert_id)])
@@ -62,14 +65,23 @@ def expert_benchmark(record_ids: list[str]) -> dict[str, object]:
             consensus, _split = plurality(others)
             if consensus == "no consensus":
                 continue
-            by_expert[expert_id]["truth"].append(consensus)
-            by_expert[expert_id]["pred"].append(vote)
+            pairs[expert_id].append((record_id, consensus, vote))
+    return dict(pairs)
+
+
+def expert_benchmark(record_ids: list[str]) -> dict[str, object]:
+    raw = repo_root() / load_config()["data"]["raw_dir"]
+    by_expert = leave_one_out_pairs(load_annotations(annotation_path(raw)), record_ids)
+    grouped_by_vote = {"normal": 0, "suspicious": 0, "pathological": 0}
+    grouped_by_consensus = {"normal": 0, "suspicious": 0, "pathological": 0}
+    for pairs in by_expert.values():
+        for _record_id, consensus, vote in pairs:
             grouped_by_vote[vote] += 1
             grouped_by_consensus[consensus] += 1
     experts = []
     for expert_id in sorted(by_expert, key=int):
-        truth = by_expert[expert_id]["truth"]
-        pred = by_expert[expert_id]["pred"]
+        truth = [consensus for _record_id, consensus, _vote in by_expert[expert_id]]
+        pred = [vote for _record_id, _consensus, vote in by_expert[expert_id]]
         recall = class_recall(truth, pred)
         experts.append(
             {

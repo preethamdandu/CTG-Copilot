@@ -312,3 +312,51 @@ def score_label_pair(y_true: list[str], y_pred: list[str], prefix: str) -> dict[
         f"{prefix}_pathological_recall": recall["pathological"],
         f"{prefix}_pathological_false_alarm_rate": pathological_false_alarm_rate(y_true, y_pred),
     }
+
+
+def score_with_failures(
+    y_true: list[str],
+    y_pred: list[str | None],
+    prefix: str,
+    *,
+    n_bootstrap: int = 2000,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """Score every eligible record. A ``None`` prediction is a miss for its class.
+
+    The bootstrap draws the same resamples as ``bootstrap_balanced_accuracy_ci``.
+    """
+    if prefix not in {"model_only", "after_floor"}:
+        raise ValueError("metric prefix must be model_only or after_floor")
+    if not y_true:
+        raise ValueError("no records to score")
+    truth = np.asarray([_RANK[label] for label in y_true], dtype=int)
+    pred = np.asarray([-1 if label is None else _RANK[label] for label in y_pred], dtype=int)
+    if truth.size != pred.size:
+        raise ValueError("labels and predictions differ in length")
+
+    def recalls(t: np.ndarray, p: np.ndarray) -> np.ndarray:
+        counts = np.bincount(t, minlength=3)
+        hits = np.bincount(t[t == p], minlength=3)
+        return np.divide(hits, counts, out=np.zeros(3), where=counts > 0)
+
+    rng = np.random.default_rng(seed)
+    scores = []
+    for _ in range(n_bootstrap):
+        index = rng.integers(0, truth.size, size=truth.size)
+        scores.append(float(recalls(truth[index], pred[index]).mean()))
+    low, high = np.percentile(np.asarray(scores), [2.5, 97.5])
+    recall = recalls(truth, pred)
+    predicted = np.bincount(pred[pred >= 0], minlength=3)
+    hits = np.bincount(truth[truth == pred], minlength=3)
+    precision = np.divide(hits, predicted, out=np.zeros(3), where=predicted > 0)
+    return {
+        "n": int(truth.size),
+        "n_failed": int((pred < 0).sum()),
+        f"{prefix}_balanced_accuracy": float(recall.mean()),
+        f"{prefix}_balanced_accuracy_ci95": [float(low), float(high)],
+        f"{prefix}_recall": {name: float(recall[i]) for i, name in enumerate(_CATEGORIES)},
+        f"{prefix}_precision": {name: float(precision[i]) for i, name in enumerate(_CATEGORIES)},
+        f"{prefix}_pathological_recall": float(recall[2]),
+        f"{prefix}_pathological_false_alarm_rate": rate_or_none((pred[truth != 2] == 2).tolist()),
+    }
