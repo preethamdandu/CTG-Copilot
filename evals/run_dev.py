@@ -22,6 +22,7 @@ from typing import Any
 
 from agent.case_ids import public_case_id
 from agent.mcp_tools import open_mcp_tools
+from agent.providers import recording_requests
 from agent.run import CannotAssess, _git_commit, agent_settings, assess_record_with_guard, load_dotenv
 from ctg.config import repo_root
 from evals.payload_guard import (
@@ -92,23 +93,24 @@ async def _one_row(record_id: str, consensus: str, prompt: str) -> dict[str, Any
     """One attempt. The row always has a status, a start time, and an elapsed time."""
     started_at = datetime.now(timezone.utc).isoformat()
     started = time.monotonic()
-    try:
-        row = {**await _assess(record_id, consensus, prompt), "status": "completed"}
-    except Exception as exc:  # noqa: BLE001 - the real error is saved
-        inner = unwrap_exception(exc)
-        row = {"schema_valid": False, "model_category": None, "final_category": None}
-        if isinstance(inner, CannotAssess):
-            row |= {"status": "cannot_assess", "valid_minutes": inner.check.valid_minutes}
-        else:
-            row |= {
-                "status": "failed",
-                "error_type": type(inner).__name__,
-                "error": str(inner),
-                "outer_error": f"{type(exc).__name__}: {exc}",
-                "error_traceback": format_failure(exc),
-            }
-            if isinstance(inner, PayloadLeak):
-                row["payload_matches"] = inner.matches
+    with recording_requests() as requests:
+        try:
+            row = {**await _assess(record_id, consensus, prompt), "status": "completed"}
+        except Exception as exc:  # noqa: BLE001 - the real error is saved
+            inner = unwrap_exception(exc)
+            row = {"schema_valid": False, "model_category": None, "final_category": None}
+            if isinstance(inner, CannotAssess):
+                row |= {"status": "cannot_assess", "valid_minutes": inner.check.valid_minutes}
+            else:
+                row |= {
+                    "status": "failed",
+                    "error_type": type(inner).__name__,
+                    "error": str(inner),
+                    "outer_error": f"{type(exc).__name__}: {exc}",
+                    "error_traceback": format_failure(exc),
+                }
+                if isinstance(inner, PayloadLeak):
+                    row["payload_matches"] = inner.matches
     return {
         "git_commit": _git_commit(),
         **row,
@@ -117,6 +119,7 @@ async def _one_row(record_id: str, consensus: str, prompt: str) -> dict[str, Any
         "consensus_step2": consensus,
         "prompt_version": prompt,
         "input_version": INPUT_VERSION,
+        "requests": requests,
         "started_at_utc": started_at,
         "elapsed_seconds": round(time.monotonic() - started, 3),
     }

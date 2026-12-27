@@ -159,6 +159,23 @@ def changed_by_payload(rows: list[SimpleNamespace]) -> dict[str, Any]:
     return result
 
 
+def token_cap_cutoffs(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Requests that ended at the output-token cap. None when the run did not log requests."""
+    if not all("requests" in row for row in rows):
+        return None
+    cut = {
+        str(row["record_id"]): n
+        for row in rows
+        if (n := sum(request["finish_reason"] == "length" for request in row["requests"]))
+    }
+    failed = {str(row["record_id"]) for row in rows if row["status"] == "failed"}
+    return {
+        "n_requests": sum(cut.values()),
+        "records_completed_anyway": [i for i in cut if i not in failed],
+        "records_failed": [i for i in cut if i in failed],
+    }
+
+
 def success_rule(
     score: float, control: float, pathological: tuple[int, int], false_alarms: tuple[int, int]
 ) -> dict[str, Any]:
@@ -252,6 +269,7 @@ def build_report(prompt: str, run_number: int) -> dict[str, Any]:
             {k: row.get(k) for k in ("record_id", "consensus_step2", "status", "model_category", "error", "elapsed_seconds")}
             for row in (json.loads(rerun.read_text())["cases"] if rerun.exists() else [])
         ],
+        "token_cap_cutoffs": token_cap_cutoffs(rows),
         "elapsed_seconds": {
             "sum": round(sum(elapsed), 1),
             "median": float(np.median(elapsed)),

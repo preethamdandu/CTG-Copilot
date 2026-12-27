@@ -12,12 +12,47 @@ import json
 import os
 import re
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
 from agent.schema import assessment_json_schema
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+
+
+_REQUEST_LOG: ContextVar[list[dict[str, Any]] | None] = ContextVar("request_log", default=None)
+
+
+@contextmanager
+def recording_requests() -> Iterator[list[dict[str, Any]]]:
+    """Collect one entry per NVIDIA request, including failed ones. Logging only."""
+    log: list[dict[str, Any]] = []
+    token = _REQUEST_LOG.set(log)
+    try:
+        yield log
+    finally:
+        _REQUEST_LOG.reset(token)
+
+
+def _log_request(
+    started: float, *, response: Any | None = None, error: BaseException | None = None
+) -> None:
+    """A request that got no response has no finish reason and no token count."""
+    log = _REQUEST_LOG.get()
+    if log is None:
+        return
+    choices = getattr(response, "choices", None) or [None]
+    log.append(
+        {
+            "finish_reason": getattr(choices[0], "finish_reason", None),
+            "tokens_out": getattr(getattr(response, "usage", None), "completion_tokens", None),
+            "seconds": round(time.monotonic() - started, 3),
+            "error_type": type(error).__name__ if error is not None else None,
+        }
+    )
 
 
 class ProviderError(RuntimeError):
@@ -407,12 +442,17 @@ def nvidia_complete(
             remaining = deadline - time.monotonic()
             if remaining <= 1.0:
                 raise ProviderError("NVIDIA request timed out")
+            request_started = time.monotonic()
             try:
                 response = await asyncio.wait_for(
                     asyncio.to_thread(client.chat.completions.create, **kwargs),
                     timeout=min(request_timeout_s, remaining),
                 )
+            except asyncio.CancelledError as exc:
+                _log_request(request_started, error=exc)
+                raise
             except Exception as exc:  # noqa: BLE001 - provider errors are normalized below
+                _log_request(request_started, error=exc)
                 status = getattr(exc, "status_code", None)
                 wait = retry_after_seconds(exc) if status == 429 else None
                 if (
@@ -441,6 +481,7 @@ def nvidia_complete(
                         retry_wait_ms += int(wait * 1000)
                         continue
                 raise ProviderError(_openai_error_message("nvidia", exc), retry_after=wait) from exc
+            _log_request(request_started, response=response)
             choice = response.choices[0]
             usage = response.usage
             tokens_in = int(getattr(usage, "prompt_tokens", 0) or 0)
