@@ -71,3 +71,10 @@ def test_missing_recent_signal_gives_a_missing_score_not_an_error() -> None:
     assert cleaned["probability_acidosis"] is None
     assert cleaned["score_source"] == "missing"
     assert "last 10 minutes" in cleaned["probability_missing_reason"]
+
+
+def test_the_smoke_set_has_no_locked_record() -> None:
+    from agent.run import SMOKE_RECORDS
+    from evals.run_evals import locked_test_ids
+
+    assert not set(SMOKE_RECORDS) & locked_test_ids()

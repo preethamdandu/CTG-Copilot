@@ -15,7 +15,7 @@ from agent.run import agent_settings, load_dotenv
 from ctg.config import repo_root
 from evals.payload_guard import format_failure, unwrap_exception
 from evals.run_dev_v4 import PROMPT_VERSION, _assess, _consensus
-from evals.run_evals import INPUT_VERSION, refuse_locked_test_ids
+from evals.run_evals import INPUT_VERSION, require_inputs4, refuse_locked_test_ids
 
 # The two ids are not in the public copy: with the published totals they show expert labels.
 RECORDS: tuple[str, ...] = ()
@@ -23,6 +23,7 @@ OUT_NAME = "2026-12-26_v4_inputs4_dev_rerun_failed_nvidia-nemotron-3.5-super-vl-
 
 
 async def run() -> None:
+    require_inputs4()
     out = repo_root() / "evals" / "results" / OUT_NAME
     if out.exists():
         raise FileExistsError(f"refusing to overwrite {out}")

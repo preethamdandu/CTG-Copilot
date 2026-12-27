@@ -9,7 +9,7 @@ from datetime import date
 from agent.case_ids import public_case_id
 from agent.run import assess_record_with_guard, load_dotenv
 from ctg.config import repo_root
-from evals.run_evals import INPUT_VERSION, _row_from_assessment
+from evals.run_evals import INPUT_VERSION, require_inputs4, _row_from_assessment
 
 # (record id, step-2 consensus). Not in the public copy, because it shows expert labels.
 RECORDS: tuple[tuple[str, str], ...] = ()
@@ -34,6 +34,7 @@ async def run_one(record_id: str, consensus: str) -> dict[str, object]:
 
 
 async def main_async() -> None:
+    require_inputs4()
     load_dotenv()
     rows = []
     for record_id, consensus in RECORDS:

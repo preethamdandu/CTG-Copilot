@@ -91,3 +91,16 @@ The locked set was not used to fit the final model, but some early design choice
 - Locked record 1001 was run through an early agent in the five-record smoke test on 20 December 2026, before the split existed. It is also used as an example in unit tests.
 
 Commitment for the final locked test: the main result is on all eligible locked records. A second result without record 1001 is reported beside it.
+
+## Addendum, 2026-12-26: inputs-5 replaces inputs-4
+
+Decided after seeing the v4 development results on inputs-4.
+
+Reason: inputs-4 has confirmed bugs. The 10-minute baseline could sit on decelerations, the 60-minute baseline could miss a sustained level change, a record with no signal in the last 10 minutes lost all its features, and a gap at the window end could be filled from later signal. The change was made because the features are more accurate, not because a score improved. The feature ceiling did not clearly change.
+
+- The live agent, the safety floor, and the risk score move to inputs-5 together. The window and the thresholds are the same as in inputs-4.
+- The safety floor uses reference-2 on inputs-5. `undetermined` still changes nothing.
+- The risk score is `acidosis-logreg-inputs5-dev`, described in the addendum above.
+- The eight extra deceleration features in `evals/NEW_FEATURES.md` are not added.
+- The model may see the inputs-5 features in place of the inputs-4 features. Every other limit on what it may see is unchanged.
+- The original v4 score and its inputs-4 floor stay as reported.

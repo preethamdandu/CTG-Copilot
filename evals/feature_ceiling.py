@@ -22,6 +22,7 @@ from ctg.config import load_config, repo_root
 from ctg.load import load_record
 from evals.human_benchmark import eligible_dev_ids
 from evals.metrics import balanced_accuracy, class_recall, pathological_false_alarm_rate
+from evals.run_evals import require_inputs4
 from mcp_server.server import compute_features
 
 FEATURE_NAMES = (
@@ -156,6 +157,7 @@ def evaluate_model(name: str, model: Pipeline, features: np.ndarray, labels: lis
 
 
 def main() -> None:
+    require_inputs4()
     _ids, features, labels = load_dev_matrix()
     report = {
         "n_eligible_dev": len(labels),

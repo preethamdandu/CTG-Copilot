@@ -3,8 +3,9 @@
 disclaimer: "Research and education only — not medical advice."
 
 eval:
-  # Live tools and new evals use inputs-4. Older versions stay callable.
-  input_version: inputs-4
+  # Live tools, the safety floor, the risk score, and new evals use inputs-5.
+  # Older versions stay callable.
+  input_version: inputs-5
 
 data:
   database: ctu-uhb-ctgdb

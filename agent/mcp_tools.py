@@ -92,6 +92,7 @@ PREDICT_RISK_FIELDS = frozenset(
         "model_version",
         "estimator",
         "score_source",
+        "probability_missing_reason",
     }
 )
 GUIDELINE_SEARCH_FIELDS = frozenset({"ok", "disclaimer", "error", "query", "k", "entries"})

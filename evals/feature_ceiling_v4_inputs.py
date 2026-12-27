@@ -28,6 +28,7 @@ from evals.feature_ceiling import (
     evaluate_model,
     load_dev_matrix,
 )
+from evals.run_evals import require_inputs4
 from mcp_server.server import predict_risk
 
 RISK = "probability_acidosis"
@@ -61,6 +62,7 @@ def _job(args: tuple[str, str, np.ndarray, list[str]]) -> dict[str, Any]:
 
 
 def main() -> None:
+    require_inputs4()
     results = repo_root() / "evals" / "results"
     out = results / "feature_ceiling_dev_v4_inputs.json"
     if out.exists():

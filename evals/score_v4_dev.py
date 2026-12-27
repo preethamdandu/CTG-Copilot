@@ -123,7 +123,7 @@ def build_report() -> dict[str, Any]:
     truth = [eligible[i] for i in ids]
     model = [row["model_category"] if row["schema_valid"] else None for row in rows]
     as_run = [row["final_category"] if row["schema_valid"] else None for row in rows]
-    ref2 = [reference_for_record(i) for i in ids]
+    ref2 = [reference_for_record(i, input_version="inputs-4") for i in ids]
     floor = [protocol_floor(m, r) for m, r in zip(model, ref2, strict=True)]
     for record_id, before, saved in zip(ids, model, as_run, strict=True):
         if before is not None:

@@ -22,10 +22,10 @@ from ctg.config import load_config, repo_root
 from ctg.features import PROLONGED_SECONDS_INPUTS4
 from ctg.features import compute_features as features_for_record
 from ctg.features import compute_model_features, reference2_summary, reference_summary
-from ctg.inputs5 import inputs5_summaries
+from ctg.inputs5 import inputs5_summaries, short_window_fields
 from ctg.load import load_record
 from ctg.window import INPUTS4_MINUTES, INPUTS4_SHORT_MINUTES, slice_ending_at, stage_two_end_sample
-from ctg.risk_model import load_model, predict_probability
+from ctg.risk_model import load_model, missing_features, predict_probability
 from kb.retrieve import load_guidelines
 from kb.retrieve import search as search_guideline_entries
 
@@ -39,8 +39,11 @@ mcp = FastMCP(
 
 _RECORD_ID = re.compile(r"^\d{4}$")
 _DOWNSAMPLE = 4
+RISK_MISSING_REASON = (
+    "The features of the last 10 minutes are incomplete, so there is no research risk score."
+)
 _MAX_K = 10
-# These versions use the 60 minutes ending at Pos. II.st. Inputs-5 reuses the inputs-4 risk model.
+# These versions use the 60 minutes ending at Pos. II.st.
 _FIXED_WINDOW_VERSIONS = frozenset({"inputs-4", "inputs-5"})
 
 
@@ -60,18 +63,22 @@ def _raw_dir() -> Path:
     return path if path.is_absolute() else repo_root() / path
 
 
+# Config key prefix of each version's own risk model. Inputs-1 to inputs-3 share the first one.
+_RISK_PREFIX = {"inputs-4": "inputs4_", "inputs-5": "inputs5_"}
+
+
+def _risk_setting(name: str) -> str:
+    return str(load_config()["risk_model"][_RISK_PREFIX.get(current_input_version(), "") + name])
+
+
 def _model_path() -> Path:
-    config = load_config()
-    key = "inputs4_model_path" if current_input_version() in _FIXED_WINDOW_VERSIONS else "model_path"
-    path = Path(config["risk_model"][key])
+    path = Path(_risk_setting("model_path"))
     return path if path.is_absolute() else repo_root() / path
 
 
 def _oof_scores() -> dict[str, float]:
     """Load out-of-fold scores for records the saved model was trained on."""
-    config = load_config()
-    key = "inputs4_results_json" if current_input_version() in _FIXED_WINDOW_VERSIONS else "results_json"
-    path = Path(config["risk_model"][key])
+    path = Path(_risk_setting("results_json"))
     results_path = path if path.is_absolute() else repo_root() / path
     payload = json.loads(results_path.read_text())
     scores = {}
@@ -293,8 +300,8 @@ def compute_features(record_id: str) -> dict[str, Any]:
 def predict_risk(record_id: str) -> dict[str, Any]:
     """Return the research acidosis probability and the saved model version.
 
-    Features are the mean of up to three 10-minute windows plus Shannon
-    entropy, matching the trained model. This is not a clinical risk score.
+    This is not a clinical risk score. The probability is null, with a
+    reason, when the last 10 minutes have no usable features.
     """
 
     def run() -> dict[str, Any]:
@@ -303,29 +310,34 @@ def predict_risk(record_id: str) -> dict[str, Any]:
         if not model_path.is_file():
             raise ValueError("risk model file is missing; train it with python -m ctg.risk_model")
         model = load_model(model_path)
-        end = None
-        prolonged = 120.0
-        if current_input_version() in _FIXED_WINDOW_VERSIONS:
+        result = {
+            "record_id": record.record_id,
+            "model_version": _risk_setting("version"),
+            "estimator": str(model["estimator"]),
+        }
+        if current_input_version() == "inputs-5":
             end = stage_two_end_sample(record.metadata, int(record.fhr.size))
-            prolonged = PROLONGED_SECONDS_INPUTS4
-        features = compute_model_features(
-            record.fhr, record.uc, record.fs, end=end, prolonged_seconds=prolonged
-        )
+            features = short_window_fields(record.fhr, record.uc, record.fs, end)
+            if missing_features(features):
+                return _ok(
+                    {
+                        **result,
+                        "probability_acidosis": None,
+                        "score_source": "missing",
+                        "probability_missing_reason": RISK_MISSING_REASON,
+                    }
+                )
+        else:
+            end = None
+            prolonged = 120.0
+            if current_input_version() == "inputs-4":
+                end = stage_two_end_sample(record.metadata, int(record.fhr.size))
+                prolonged = PROLONGED_SECONDS_INPUTS4
+            features = compute_model_features(
+                record.fhr, record.uc, record.fs, end=end, prolonged_seconds=prolonged
+            )
         probability, score_source = probability_for_record(record.record_id, model, features)
-        config = load_config()
-        return _ok(
-            {
-                "record_id": record.record_id,
-                "probability_acidosis": probability,
-                "model_version": str(
-                    config["risk_model"]["inputs4_version"]
-                    if current_input_version() in _FIXED_WINDOW_VERSIONS
-                    else config["risk_model"]["version"]
-                ),
-                "estimator": str(model["estimator"]),
-                "score_source": score_source,
-            }
-        )
+        return _ok({**result, "probability_acidosis": probability, "score_source": score_source})
 
     return _call(run)
 

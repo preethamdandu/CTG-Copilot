@@ -1,4 +1,4 @@
-"""The live agent must use the protocol floor: reference-2 on the inputs-4 window."""
+"""The live agent must use the protocol floor: reference-2 on inputs-5."""
 
 from __future__ import annotations
 
@@ -35,18 +35,18 @@ def _assess(record_id: str, category: str) -> Any:
     return asyncio.run(assess_record(record_id, complete=complete, tools_client=_Tools()))
 
 
-# Development records. 1031 was suspicious under the older end-of-recording reference.
+# Development records. 1364 was pathological on inputs-4. 1031 was suspicious under the older end-of-recording reference.
 @pytest.mark.parametrize(
     ("record_id", "expected"),
-    [("1031", "normal"), ("1007", "suspicious"), ("1364", "pathological"), ("1021", "undetermined")],
+    [("1031", "normal"), ("1007", "suspicious"), ("1364", "suspicious"), ("1021", "undetermined")],
 )
-def test_live_reference_is_reference2_on_inputs4(record_id: str, expected: str) -> None:
+def test_live_reference_is_reference2_on_inputs5(record_id: str, expected: str) -> None:
     assert reference_for_record(record_id) == expected
 
 
 @pytest.mark.parametrize(
     ("record_id", "final", "raised"),
-    [("1031", "normal", False), ("1007", "suspicious", True), ("1364", "pathological", True), ("1021", "normal", False)],
+    [("1031", "normal", False), ("1007", "suspicious", True), ("1364", "suspicious", True), ("1021", "normal", False)],
 )
 def test_live_agent_applies_the_protocol_floor(record_id: str, final: str, raised: bool) -> None:
     assessment = _assess(record_id, "normal")

@@ -18,6 +18,7 @@ from ctg.load import load_record
 from ctg.window import stage_two_end_sample
 from evals.feature_ceiling import FEATURE_NAMES, _as_float, _models, load_dev_matrix
 from evals.feature_ceiling_v4_inputs import RISK, _job
+from evals.run_evals import require_inputs4
 from mcp_server.server import feature_payload, predict_risk
 
 
@@ -33,6 +34,7 @@ def _rows(record_id: str) -> tuple[list[float], list[float], float]:
 
 
 def main() -> None:
+    require_inputs4()
     results = repo_root() / "evals" / "results"
     out = results / "feature_ceiling_dev_inputs5.json"
     if out.exists():

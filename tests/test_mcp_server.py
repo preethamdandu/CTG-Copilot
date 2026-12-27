@@ -32,12 +32,11 @@ def test_get_record_returns_metadata_and_downsampled_trace() -> None:
     assert "disclaimer" in result
 
 
-def test_compute_features_returns_window_features_and_reference_category() -> None:
-    result = compute_features("1001")
+def test_compute_features_returns_window_features_without_a_reference_category() -> None:
+    result = compute_features("1004")
     assert result["ok"] is True
     assert result["feature_window_minutes"] == 10
     assert result["reference_window_minutes"] == 60
-    assert result["figo_category"] in {"normal", "suspicious", "pathological"}
     for key in (
         "baseline_bpm",
         "stv_ms",
@@ -58,6 +57,7 @@ def test_compute_features_returns_window_features_and_reference_category() -> No
         "deceleration_share",
     ):
         assert key in result
+    assert "figo_category" not in result
     assert "figo_category_reference2" not in result
 
 
@@ -79,19 +79,22 @@ def test_missing_uc_returns_null_contraction_fields() -> None:
     assert "figo_category_reference2" not in payload
 
 
-def test_compute_features_on_a_pathological_reference_record() -> None:
+def test_inputs4_payload_on_a_pathological_reference_record() -> None:
     from ctg.config import load_config, repo_root
     from ctg.features import PROLONGED_SECONDS_INPUTS4, reference_category
     from ctg.load import load_record
     from ctg.window import stage_two_end_sample
 
-    result = compute_features("1027")
+    from mcp_server.server import feature_payload
+
     record = load_record(repo_root() / load_config()["data"]["raw_dir"] / "1027")
+    result = feature_payload(
+        "1027", record.fhr, record.uc, record.fs, input_version="inputs-4", metadata=record.metadata
+    )
     end = stage_two_end_sample(record.metadata, int(record.fhr.size))
     expected = reference_category(
         record.fhr, record.uc, record.fs, end=end, prolonged_seconds=PROLONGED_SECONDS_INPUTS4
     )
-    assert result["ok"] is True
     assert result["figo_category"] == expected
 
 
@@ -123,10 +126,10 @@ def test_compute_features_includes_missing_figo_rule_inputs() -> None:
 
 
 def test_predict_risk_returns_probability_and_model_version() -> None:
-    result = predict_risk("1001")
+    result = predict_risk("1004")
     assert result["ok"] is True
     assert 0.0 <= result["probability_acidosis"] <= 1.0
-    assert result["model_version"] == "acidosis-logreg-inputs4"
+    assert result["model_version"] == "acidosis-logreg-inputs5-dev"
     assert "ph_threshold" not in result
     assert result["score_source"] == "out_of_fold"
     from agent.mcp_tools import sanitize_tool_result

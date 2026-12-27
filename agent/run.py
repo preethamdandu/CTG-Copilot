@@ -24,11 +24,13 @@ from agent.schema import Assessment, AssessmentDraft, AssessmentMeta, Recommende
 from ctg import DISCLAIMER
 from ctg.config import load_config, repo_root
 from ctg.features import PROLONGED_SECONDS_INPUTS4, reference2_summary
+from ctg.inputs5 import inputs5_summaries
 from ctg.load import load_record
 from ctg.window import stage_two_end_sample
 from kb.retrieve import load_guidelines
 
-SMOKE_RECORDS = ("1001", "1027", "1042", "2019", "2045")
+# Development records only. The 20 December run used 1001, which is now locked.
+SMOKE_RECORDS = ("1004", "1027", "1042", "2019", "2045")
 
 CompleteFn = Callable[[list[dict[str, Any]], list[dict[str, Any]], bool], Awaitable["ModelTurn"]]
 
@@ -181,21 +183,25 @@ def parse_draft(text: str, record_id: str) -> AssessmentDraft:
         raise AgentError("model output did not match the assessment schema") from exc
 
 
-def reference_for_record(record_id: str) -> str:
-    """Return reference-2 on the inputs-4 window, the protocol floor. Not shown to the model.
+def reference_for_record(record_id: str, input_version: str | None = None) -> str:
+    """Return reference-2, the protocol floor. Not shown to the model.
 
+    It uses the configured input version. ``inputs-4`` reproduces the original v4 floor.
     The value may be ``undetermined``, which leaves the model category unchanged.
     """
     config = load_config()
     raw = repo_root() / config["data"]["raw_dir"]
     record = load_record(raw / record_id)
-    summary = reference2_summary(
-        record.fhr,
-        record.uc,
-        record.fs,
-        end=stage_two_end_sample(record.metadata, int(record.fhr.size)),
-        prolonged_seconds=PROLONGED_SECONDS_INPUTS4,
-    )
+    end = stage_two_end_sample(record.metadata, int(record.fhr.size))
+    version = input_version or config["eval"]["input_version"]
+    if version == "inputs-5":
+        summary = inputs5_summaries(record.fhr, record.uc, record.fs, end)[2]
+    elif version == "inputs-4":
+        summary = reference2_summary(
+            record.fhr, record.uc, record.fs, end=end, prolonged_seconds=PROLONGED_SECONDS_INPUTS4
+        )
+    else:
+        raise ValueError(f"no protocol floor for {version}")
     return str(summary["figo_category_reference2"])
 
 
@@ -437,18 +443,15 @@ def write_assessment(assessment: Assessment, path: Path) -> None:
 
 async def run_smoke(out_dir: Path) -> dict[str, Any]:
     """Run the five smoke records and save outputs plus a cost summary."""
-    from mcp_server.server import compute_features
-
     rows = []
     for record_id in SMOKE_RECORDS:
         assessment, dropped = await assess_record_with_guard(record_id)
         write_assessment(assessment, out_dir / f"{record_id}.json")
-        reference = compute_features(record_id)
         rows.append(
             {
                 "record_id": record_id,
                 "figo_category": assessment.figo_category,
-                "reference_category": reference.get("figo_category"),
+                "reference_category": assessment.meta.reference_category,
                 "risk_level": assessment.risk_level,
                 "citations_kept": assessment.citations,
                 "citations_dropped": dropped,

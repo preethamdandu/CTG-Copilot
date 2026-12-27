@@ -91,7 +91,7 @@ def test_success_row_saves_payload_and_accounting() -> None:
     for key in REQUIRED:
         assert key in row, key
     assert row["prompt_version"] == "v3"
-    assert row["input_version"] == "inputs-4"
+    assert row["input_version"] == "inputs-5"
     assert row["tokens_in"] == 39
     assert row["tokens_out"] == 35
     assert row["first_attempt_schema_valid"] is True

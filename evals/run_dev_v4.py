@@ -23,7 +23,7 @@ from evals.payload_guard import (
     review_model_output,
     unwrap_exception,
 )
-from evals.run_evals import INPUT_VERSION, _row_from_assessment, refuse_locked_test_ids
+from evals.run_evals import INPUT_VERSION, require_inputs4, _row_from_assessment, refuse_locked_test_ids
 
 PROMPT_VERSION = "v4"
 MAX_CONSECUTIVE_FAILURES = 3
@@ -114,6 +114,7 @@ async def _assess(record_id: str, consensus: str) -> dict[str, Any]:
 
 
 async def run(limit: int | None = None) -> Path:
+    require_inputs4()
     load_dotenv()
     labels = _consensus()
     record_ids = list(labels)
