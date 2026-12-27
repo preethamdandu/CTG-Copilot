@@ -104,3 +104,15 @@ Reason: inputs-4 has confirmed bugs. The 10-minute baseline could sit on deceler
 - The eight extra deceleration features in `evals/NEW_FEATURES.md` are not added.
 - The model may see the inputs-5 features in place of the inputs-4 features. Every other limit on what it may see is unchanged.
 - The original v4 score and its inputs-4 floor stay as reported.
+
+## Addendum, 2026-12-26: cannot assess
+
+Written before counting how many records it affects.
+
+A record is `cannot assess` when at most half of the 60-minute window has valid heart-rate signal, that is 30 minutes or less. Gaps of up to 15 seconds are filled first, as in the features. Minutes that were never recorded count as missing. The code decides this before any tool or model call. It applies equally to every prompt version.
+
+Reason for the limit: this protocol had no signal rule for the whole window, so the project's existing rule is used. `preprocess.min_valid_fraction` is 0.5 because the CTU-UHB inclusion rule asked for signal in more than half of each quality window. No label or score was used to choose it. Known beforehand: three development records with no signal in the last 10 minutes (1218, 1305, 1309) had more than half of the window valid, so this rule does not remove them.
+
+- In the headline score it is a miss for the consensus class. It is never a pathological call, so it is never a pathological false alarm.
+- It is not a failure, is not rerun, and does not count towards the stop after failures in a row.
+- The number of affected records and the score on assessed records only are also reported.

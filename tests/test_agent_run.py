@@ -44,7 +44,7 @@ class FakeTools:
 def _assessment_json(citation: str = "FIGO-2015-DEC-VARIABLE") -> str:
     return (
         "{"
-        '"record_id": "1001",'
+        '"record_id": "1004",'
         '"figo_category": "suspicious",'
         '"pattern_interpretation": "Variable decelerations are present.",'
         '"likely_pathophysiology": "Cord compression is one possible mechanism.",'
@@ -59,9 +59,9 @@ def _assessment_json(citation: str = "FIGO-2015-DEC-VARIABLE") -> str:
 
 
 def test_parse_draft_reads_json_inside_surrounding_text() -> None:
-    draft = parse_draft("Here is the assessment:\n" + _assessment_json() + "\nThanks.", "1001")
+    draft = parse_draft("Here is the assessment:\n" + _assessment_json() + "\nThanks.", "1004")
     assert draft.figo_category == "suspicious"
-    assert draft.record_id == "1001"
+    assert draft.record_id == "1004"
 
 
 def test_invalid_json_retries_once_in_json_mode() -> None:
@@ -72,7 +72,7 @@ def test_invalid_json_retries_once_in_json_mode() -> None:
         seen_force.append(force_json)
         if not force_json:
             return ModelTurn(
-                content=[{"type": "text", "text": '{"record_id": "1001", "figo_category": "sus'}],
+                content=[{"type": "text", "text": '{"record_id": "1004", "figo_category": "sus'}],
                 stop_reason="end_turn",
                 tokens_in=4,
                 tokens_out=4,
@@ -84,7 +84,7 @@ def test_invalid_json_retries_once_in_json_mode() -> None:
             tokens_out=6,
         )
 
-    assessment = asyncio.run(assess_record("1001", complete=complete, tools_client=tools))
+    assessment = asyncio.run(assess_record("1004", complete=complete, tools_client=tools))
     assert seen_force == [False, True]
     assert assessment.figo_category == "suspicious"
     assert assessment.meta.tokens_in == 9
@@ -139,7 +139,7 @@ def test_loop_returns_a_valid_assessment_and_drops_a_fake_citation() -> None:
                     "type": "tool_use",
                     "id": "t1",
                     "name": "compute_features",
-                    "input": {"record_id": public_case_id("1001")},
+                    "input": {"record_id": public_case_id("1004")},
                 }
             ],
             stop_reason="tool_use",
@@ -170,7 +170,7 @@ def test_loop_returns_a_valid_assessment_and_drops_a_fake_citation() -> None:
     async def complete(messages, tool_defs, force_json):  # noqa: ANN001
         return turns.pop(0)
 
-    assessment = asyncio.run(assess_record("1001", complete=complete, tools_client=tools))
+    assessment = asyncio.run(assess_record("1004", complete=complete, tools_client=tools))
     assert assessment.figo_category == "suspicious"
     assert assessment.citations == []
     assert "FIGO-FAKE-NOT-REAL" in assessment.uncertainty_notes
@@ -192,7 +192,7 @@ def test_seventh_tool_call_is_refused() -> None:
                         "type": "tool_use",
                         "id": f"t{remaining['n']}",
                         "name": "compute_features",
-                        "input": {"record_id": public_case_id("1001")},
+                        "input": {"record_id": public_case_id("1004")},
                     }
                 ],
                 stop_reason="tool_use",
@@ -206,7 +206,7 @@ def test_seventh_tool_call_is_refused() -> None:
             tokens_out=1,
         )
 
-    assessment = asyncio.run(assess_record("1001", complete=complete, tools_client=tools))
+    assessment = asyncio.run(assess_record("1004", complete=complete, tools_client=tools))
     assert len(tools.calls) == 6
     assert assessment.figo_category == "suspicious"
 
@@ -228,7 +228,7 @@ def test_timeout_stops_the_run(monkeypatch: pytest.MonkeyPatch) -> None:
         return ModelTurn(content=[], stop_reason="end_turn", tokens_in=0, tokens_out=0)
 
     with pytest.raises(AgentError, match="timed out"):
-        asyncio.run(assess_record("1001", complete=complete, tools_client=FakeTools()))
+        asyncio.run(assess_record("1004", complete=complete, tools_client=FakeTools()))
 
 
 def test_mcp_client_can_compute_features_for_1001() -> None:
@@ -238,7 +238,7 @@ def test_mcp_client_can_compute_features_for_1001() -> None:
         async with open_mcp_tools() as client:
             names = {tool["name"] for tool in await client.list_anthropic_tools()}
             assert "compute_features" in names
-            return await client.call("compute_features", {"record_id": "1001"})
+            return await client.call("compute_features", {"record_id": "1004"})
 
     result = asyncio.run(call())
     assert result["ok"] is True

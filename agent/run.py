@@ -26,6 +26,7 @@ from ctg.config import load_config, repo_root
 from ctg.features import PROLONGED_SECONDS_INPUTS4, reference2_summary
 from ctg.inputs5 import inputs5_summaries
 from ctg.load import load_record
+from ctg.signal_quality import SignalCheck, signal_check_for_record
 from ctg.window import stage_two_end_sample
 from kb.retrieve import load_guidelines
 
@@ -41,6 +42,16 @@ class AgentError(RuntimeError):
     def __init__(self, message: str, retry_after: float | None = None) -> None:
         super().__init__(message)
         self.retry_after = retry_after
+
+
+class CannotAssess(AgentError):
+    """Too little signal in the whole window. Raised before any tool or model call."""
+
+    def __init__(self, check: SignalCheck) -> None:
+        super().__init__(
+            f"cannot assess: {check.valid_minutes:.1f} valid heart-rate minutes in the 60-minute window"
+        )
+        self.check = check
 
 
 @dataclass
@@ -230,7 +241,13 @@ async def assess_record_with_guard(
     prompt_version: str | None = None,
     payload_guard: bool = False,
 ) -> tuple[Assessment, list[str]]:
-    """Same as ``assess_record``, and also return the citation ids the guard dropped."""
+    """Same as ``assess_record``, and also return the citation ids the guard dropped.
+
+    Raises ``CannotAssess`` first if the whole window has too little signal, for every prompt.
+    """
+    check = signal_check_for_record(record_id)
+    if not check.can_assess:
+        raise CannotAssess(check)
     if complete is None:
         require_api_key()
     config = load_config()
