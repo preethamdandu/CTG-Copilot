@@ -26,8 +26,13 @@ Leave-one-out labels, median balanced accuracy: experts 0.722, v4 model-only 0.4
 
 Open items:
 
-- The live floor in `agent/run.py` uses an older reference on the end-of-recording window, not the protocol's reference-2 on inputs-4. Not changed yet.
-- Two records have no assessment. The preflight bug behind one of them is fixed. Neither record has been rerun.
+- v4 finds 1 of 20 pathological development records. See `report.md`.
+- The 10-minute and 60-minute baselines conflict on several pathological records. Not checked against the traces.
+
+Done after scoring, details in `report.md`:
+
+- The live floor in `agent/run.py` now uses reference-2 on the inputs-4 window.
+- The two failed records were rerun once each into a new file. The headline score is unchanged.
 
 ## Input versions
 
