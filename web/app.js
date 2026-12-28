@@ -1,0 +1,158 @@
+// Local demo of saved results. Nothing is sent anywhere.
+"use strict";
+
+const CLASSES = ["normal", "suspicious", "pathological"];
+const byId = (id) => document.getElementById(id);
+const title = (word) => word[0].toUpperCase() + word.slice(1);
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function shown(value) {
+  if (value === null) return "not measured";
+  if (typeof value === "boolean") return value ? "yes" : "no";
+  return String((Math.sign(value) * Math.round(Math.abs(value) * 100)) / 100);
+}
+
+function drawScores(row) {
+  const box = byId("scores");
+  box.replaceChildren();
+  for (const name of CLASSES) {
+    const share = (row.class_probabilities[name] * 100).toFixed(1);
+    const line = el("div", undefined, name === row.category ? "score chosen" : "score");
+    const track = el("span", undefined, "track");
+    const bar = el("span", undefined, "bar");
+    bar.style.width = `${share}%`;
+    track.append(bar);
+    line.append(el("span", title(name)), track, el("b", `${share}%`));
+    box.append(line);
+  }
+  box.setAttribute("aria-label", "Model scores: " + CLASSES.map((c) => `${c} ${(row.class_probabilities[c] * 100).toFixed(1)}%`).join(", "));
+}
+
+function drawTrace(row) {
+  const { fhr, uc, baseline, decelerations } = row.trace;
+  const minutes = (seconds) => seconds / 60 - fhr.length / 60;
+  const x = fhr.map((_v, k) => minutes(k));
+  const kinds = {};
+  for (const d of decelerations) kinds[d.kind] = (kinds[d.kind] || 0) + 1;
+  const list = Object.entries(kinds).map(([kind, n]) => `${n} ${kind}`).join(", ");
+  byId("trace-note").textContent =
+    `The 60 minutes the model used. Shaded: decelerations found by code (${list || "none"}). Gaps are missing signal, and so is a contraction line that stays flat near zero.`;
+
+  const ink = "#5c6166";
+  const axis = { gridcolor: "#e6e9ec", zeroline: false, tickfont: { color: ink, size: 12 }, fixedrange: true };
+  Plotly.react(
+    "trace",
+    [
+      { x, y: fhr, name: "Heart rate", mode: "lines", line: { color: "#257de0", width: 1.5 }, hovertemplate: "%{y:.0f} bpm" },
+      { x: baseline.map((_v, k) => minutes(k * 15)), y: baseline, name: "Baseline", mode: "lines",
+        line: { color: ink, width: 1.5, dash: "6px,4px" }, hoverinfo: "skip" },
+      { x, y: uc, yaxis: "y2", name: "Contractions", mode: "lines", line: { color: "#f47230", width: 1.5 }, hovertemplate: "%{y:.0f}" },
+    ],
+    {
+      margin: { l: 56, r: 8, t: 28, b: 44 },
+      font: { family: "system-ui, -apple-system, sans-serif", color: "#191919" },
+      paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+      hovermode: "x unified",
+      legend: { orientation: "h", x: 0, y: 1.02, yanchor: "bottom" },
+      xaxis: { ...axis, range: [-60, 0], dtick: 10, anchor: "y2", fixedrange: false, hoverformat: ".1f",
+        title: { text: "Minutes before the end of the first stage", font: { size: 13, color: ink } } },
+      yaxis: { ...axis, domain: [0.36, 1], range: [40, 210], dtick: 40, tick0: 40, title: { text: "Heart rate (bpm)", font: { size: 13, color: ink } } },
+      yaxis2: { ...axis, domain: [0, 0.28], range: [0, 105], dtick: 50, title: { text: "Contractions", font: { size: 13, color: ink } } },
+      shapes: decelerations.map((d) => ({
+        type: "rect", xref: "x", yref: "y", x0: minutes(d.start), x1: minutes(d.end), y0: 40, y1: 210,
+        fillcolor: "#257de0", opacity: 0.12, line: { width: 0 }, layer: "below",
+      })),
+    },
+    { displayModeBar: false, responsive: true },
+  );
+}
+
+function reasonTable(rows, caption) {
+  const table = el("table");
+  table.append(el("caption", caption));
+  const head = el("tr");
+  for (const name of ["Input", "Value", "Typical"]) {
+    const cell = el("th", name);
+    cell.scope = "col";
+    head.append(cell);
+  }
+  table.createTHead().append(head);
+  const body = table.createTBody();
+  for (const r of rows) {
+    const line = body.insertRow();
+    const name = el("th", r.name);
+    name.scope = "row";
+    line.append(name, el("td", [shown(r.value), r.unit].filter(Boolean).join(" ")), el("td", shown(r.typical_value)));
+  }
+  return table;
+}
+
+function drawReasons(row) {
+  const box = byId("reasons");
+  box.replaceChildren();
+  for (const [side, words] of [["towards", "Pushed towards"], ["away", "Pushed away from"]]) {
+    const rows = row.reasons_from_code.filter((r) => r.direction === side);
+    if (rows.length) box.append(reasonTable(rows, `${words} ${row.category}`));
+  }
+}
+
+function drawWords(row) {
+  const box = byId("words");
+  const sources = byId("guidelines");
+  box.replaceChildren();
+  sources.replaceChildren();
+  if (!row.explanation) {
+    box.append(el("p", "The saved explanation for this record is missing or did not pass the checks, so it is not shown. The list from code still applies."));
+    sources.append(el("p", "None saved for this record."));
+    return;
+  }
+  box.append(el("p", row.explanation.summary));
+  const names = Object.fromEntries(row.reasons_from_code.map((r) => [r.field, r.name]));
+  const list = el("dl");
+  for (const item of [...row.explanation.towards, ...row.explanation.away]) {
+    list.append(el("dt", names[item.field]), el("dd", item.plain_words));
+  }
+  box.append(list);
+  for (const entry of row.guidelines) {
+    const part = el("div", undefined, "guideline");
+    part.append(el("strong", entry.pattern), el("p", `${entry.source}, section "${entry.section}" (${entry.id})`, "quiet"), el("p", entry.summary));
+    for (const point of row.explanation.guideline_points.filter((p) => p.guideline_id === entry.id)) {
+      part.append(el("p", `In this record: ${point.point}`));
+    }
+    sources.append(part);
+  }
+}
+
+function show() {
+  const row = window.DEMO.find((r) => r.record_id === location.hash.slice(1)) || window.DEMO[0];
+  for (const link of byId("records").querySelectorAll("a")) {
+    if (link.hash.slice(1) === row.record_id) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  byId("record-name").textContent = `Record ${row.record_id}, category from the simple model`;
+  byId("category").textContent = title(row.category);
+  const doubt = byId("doubt");
+  doubt.className = row.doubtful ? "doubt marked" : "doubt quiet";
+  doubt.textContent = row.doubtful ? `⚠ Doubtful. ${row.doubt_reasons.join(" ")}` : "Not marked doubtful by code. It can still be wrong.";
+  drawScores(row);
+  drawTrace(row);
+  drawReasons(row);
+  drawWords(row);
+}
+
+for (const row of window.DEMO) {
+  const link = el("a");
+  link.href = `#${row.record_id}`;
+  link.append(el("span", row.record_id), el("span", title(row.category) + (row.doubtful ? " ⚠" : "")));
+  const item = el("li");
+  item.append(link);
+  byId("records").append(item);
+}
+window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });
+show();

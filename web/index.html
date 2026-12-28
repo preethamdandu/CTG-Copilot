@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CTG Copilot demo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <p class="notice" role="note"><strong>Research only, not for clinical use.</strong> Saved results from development records. Nothing on this page is medical advice.</p>
+
+  <div class="layout">
+    <nav aria-label="Records">
+      <h1>CTG Copilot</h1>
+      <p class="quiet">Ten recordings of the last hour of the first stage of labour.</p>
+      <ul id="records"></ul>
+    </nav>
+
+    <main>
+      <header class="verdict">
+        <div>
+          <p class="quiet" id="record-name"></p>
+          <h2 id="category"></h2>
+          <p class="doubt" id="doubt"></p>
+        </div>
+        <div class="scores" id="scores" role="img"></div>
+      </header>
+
+      <section aria-labelledby="trace-title">
+        <h3 id="trace-title">Trace</h3>
+        <p class="quiet" id="trace-note"></p>
+        <div id="trace"></div>
+      </section>
+
+      <div class="columns">
+        <section aria-labelledby="why-title">
+          <h3 id="why-title">What moved the model</h3>
+          <p class="quiet">The strongest inputs only, measured and written by code. The model used 33. "Typical" is the middle value in the training records, not a medical limit.</p>
+          <div id="reasons"></div>
+        </section>
+
+        <section aria-labelledby="words-title">
+          <h3 id="words-title">In plain words</h3>
+          <p class="quiet">Written by a language model from that list. It cannot change the category, the directions or the doubt mark.</p>
+          <div id="words"></div>
+        </section>
+      </div>
+
+      <section aria-labelledby="guide-title">
+        <h3 id="guide-title">Guideline sources</h3>
+        <p class="quiet">The model learned from expert ratings. It does not apply these rules, so a limit may not be met.</p>
+        <div id="guidelines"></div>
+      </section>
+
+      <footer class="quiet">
+        <p>The model was trained on these ten records, so this page does not show how accurate it is. In cross-validation it found about half of the pathological records and raised a false alarm on about 15% of the others.</p>
+        <p>Traces: CTU-UHB Intrapartum Cardiotocography Database, PhysioNet. Guideline text: this project's own summaries of the FIGO 2015 consensus.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="vendor/plotly.min.js"></script>
+  <script src="demo_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

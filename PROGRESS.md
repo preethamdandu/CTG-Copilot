@@ -92,6 +92,15 @@ Development results only. Details in `report_v6.md`. Plan and freeze in `evals/P
 - The choice between the forest and logistic regression is not stable.
 - Explanations on 10 records: 9 completed. No wrong measurement was found. Some misdescribe what moved the model, and the agent flags doubt on every record.
 
+## v7: the final version
+
+Development results only. Details in `report_v7.md`.
+
+- Training on vote shares failed its committed rule: balanced accuracy 0.607 against 0.591, false alarms 22.7%. The v6 model stays and tuning has ended.
+- Code states the reasons and the doubt mark. Prompt v7 only rewords them. Trial on the same 10 records: 10 completed, 60 of 60 reasons with the right value and direction.
+- The viewer is rebuilt as static files in `web/`, from saved results of ten development records.
+- Frozen in `evals/final_freeze.json`. Half B is still sealed. Its test plan is `evals/HALF_B_PLAN.md`. The runner and scorer for it are not written.
+
 ## Input versions
 
 - v1 core run: prompt v1, inputs-1
@@ -139,18 +148,6 @@ v2 pathological rerun, inputs-2: 21 cases, model-only agreement 19/21, final agr
 
 Historical v1 and v2 checkpoints store only total `latency_ms`. Model time, tool time, and retry waiting were not logged for those runs. Later live assessments record the breakdown.
 
-## Missing reading-desk files
+## Old reading desk
 
-These source files were lost in the reboot and have not been recreated.
-
-- `api/__init__.py`: package marker for the viewer API.
-- `api/main.py`: FastAPI app for `/`, `/records`, `/guidelines`, and `/assess`.
-- `api/records.py`: chart, feature, and hidden-outcome payload for one record.
-- `web/index.html`: reading-desk page.
-- `web/app.js`: chart, record loading, and assessment rendering.
-- `web/styles.css`: reading-desk layout.
-- `tests/test_api.py`: API tests for the viewer.
-
-Still present: `web/vendor/plotly.min.js` and `api/__pycache__` bytecode.
-
-The agent, MCP tools, and evals do not need these files. The README viewer cannot start without `api/main.py` and the web sources. Current pytest does not collect the missing API tests.
+The source files of the first viewer (`api/`, `web/index.html`, `web/app.js`, `web/styles.css`, `tests/test_api.py`) were lost in a reboot. The static viewer in `web/` replaces them. The API was not rebuilt.

@@ -370,3 +370,10 @@ Both are applied to the unrounded means over the 10 repeats. Otherwise v6 stays.
 - The agent puts them into plain words and links them to guideline entries. Its answer has no category and no doubt field. It must list exactly the inputs that code listed, each under the direction that code gave.
 - An answer with a wrong direction, a missing or extra input, a value that was not returned, or a guideline that was not retrieved is sent back once with the list of problems. If problems remain, they are saved with the answer.
 - Trial on the same 10 records, prompt v7 committed first. One attempt each. A record that fails because of a timeout or the provider may be tried once more, and both attempts are reported.
+
+## Addendum, 2026-12-27: the final version, v7, is frozen
+
+- **The vote-share attempt failed its rule.** Balanced accuracy 0.607 against 0.591, a gain of 0.016 where 0.02 was needed. False alarms 22.7%, where at most 15% was allowed. The v6 model stays. No further tuning is done.
+- **v7 is the v6 category model with the new explanations.** Code states the reasons and the doubt mark, and prompt v7 rewords them. The trial on the same 10 records is in `evals/results/explanations_v7_trial10.json`.
+- `evals/final_freeze.json` lists the SHA-256 of every file that v7 uses, and the package versions. Its own SHA-256 is `b1eb678c6c2b0f58c6f67df108220560def01e78a5cd3a33f0adda2d57e1c90a`. `python -m evals.freeze_final` checks it.
+- The test plan for half B is in `evals/HALF_B_PLAN.md`. Half B stays sealed. Because the class counts of half A are now published, those of half B follow by subtraction. No half B label was opened.

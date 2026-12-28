@@ -32,20 +32,42 @@ Some early design choices were made after seeing results that included these rec
 - **Finding more pathological records costs false alarms.** No system tested here avoids that trade.
 - **The experts disagree too.** Their own scores against each other ranged from 0.458 to 0.766, which limits what any system can reach on these labels.
 
-### v6: a simple model decides, the language model explains (in development)
+### v7, the final version: a simple model decides, the language model explains
 
-Code chooses the category from 33 measured values. The language model then explains that choice with tool values and guideline entries, and flags doubt. Its answer has no category field, so it cannot change the category.
+- **Category:** a small random forest chooses it from 33 measured values.
+- **Reasons and doubt:** code states what moved the model, in which direction, and whether the result is doubtful.
+- **Words:** the language model rewords those reasons and links them to guideline entries. It cannot change the category, the directions or the doubt mark.
 
 Nested cross-validation on 290 development records, which include the 165 above:
 
 | Same 290 records | Balanced accuracy (95% interval) | Pathological records found | False pathological alarms |
 | --- | --- | --- | --- |
-| v6, average of 10 repeats | 0.591 (0.538 to 0.647) | 21 of 39 | 38 of 251 |
+| v7, average of 10 repeats | 0.591 (0.538 to 0.647) | 21 of 39 | 38 of 251 |
 | v4 | 0.480 (0.438 to 0.523) | 2 of 39 | 2 of 251 |
 
-**This is a development estimate, not a test result.** v6 still misses almost half of the pathological records, and about 15% of the other records raise a false alarm. In a trial on 10 records, 9 explanations completed. Their numbers matched the tool values, but some misdescribed what had moved the model.
+**This is a development estimate, not a test result.** v7 still misses almost half of the pathological records, and about 15% of the other records raise a false alarm. That rate was accepted for a research prototype. No result here supports clinical use.
 
-A second set of 201 records stays sealed for a later test. Details are in [report_v6.md](report_v6.md).
+- **Doubt mark:** in cross-validation, marked answers were right 52% of the time and unmarked answers 67%.
+- **Last attempt:** training on the experts' vote shares found more pathological records (28 of 39) but raised false alarms to 23%. It failed a rule fixed in advance and was not used.
+- **Explanations:** in a trial on 10 records, all 60 reasons had the right value and direction.
+
+A second set of 201 records stays sealed. The plan for testing on it is in [evals/HALF_B_PLAN.md](evals/HALF_B_PLAN.md), and that test has not been run. Details of v7 are in [report_v7.md](report_v7.md), and of its model in [report_v6.md](report_v6.md).
+
+## Viewer
+
+Open `web/index.html` in a browser. It needs no server, key or network, and makes no AI call. It shows saved results for ten development records. **Research only, not for clinical use.**
+
+![The viewer: category, class scores and the 60-minute trace with detected decelerations shaded](docs/viewer-trace.png)
+
+Code lists what moved the model. The language model puts the same list into plain words:
+
+![The reasons from code beside the wording by the language model](docs/viewer-reasons.png)
+
+Each explanation shows the guideline entry it refers to:
+
+![A guideline entry with its source and how the record compares with it](docs/viewer-guideline.png)
+
+To rebuild the viewer's data from the saved results, after downloading the records: `PYTHONPATH=. python scripts/build_demo.py`
 
 ## Setup
 
@@ -76,20 +98,14 @@ The Inspector prints a local URL. Open it, connect, and use the Tools tab. Recor
 Copy `.env.example` to `.env` and set the key for the provider named in `config.yaml`. The current provider is NVIDIA, so the key is `NVIDIA_API_KEY`. Anthropic remains configured for later. Model names and prices are in `config.yaml`.
 
 ```bash
-python -m agent.explain --record 1004   # v6: the simple model decides, the language model explains
+python -m agent.explain --record 1004   # v7: the simple model decides, the language model explains
 python -m agent.run --record 1004       # v4: the language model decides
 python -m agent.run --smoke
 ```
 
 `--smoke` writes one assessment per record under `evals/results/m4_smoke/`. Those files are the source for any later cost or latency numbers.
 
-## Research viewer
-
-The viewer cannot start at the moment: its source files were lost and have not been rebuilt (see `PROGRESS.md`). The command it used was:
-
-```bash
-.venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000
-```
+## What the language model sees
 
 Before a tool result is shown to the model, outcome fields are removed: umbilical artery pH, blood gases, Apgar scores, delivery type, and later newborn outcomes. The model cannot read the label.
 
