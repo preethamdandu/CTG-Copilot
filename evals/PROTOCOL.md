@@ -377,3 +377,24 @@ Both are applied to the unrounded means over the 10 repeats. Otherwise v6 stays.
 - **v7 is the v6 category model with the new explanations.** Code states the reasons and the doubt mark, and prompt v7 rewords them. The trial on the same 10 records is in `evals/results/explanations_v7_trial10.json`.
 - `evals/final_freeze.json` lists the SHA-256 of every file that v7 uses, and the package versions. Its own SHA-256 is `b1eb678c6c2b0f58c6f67df108220560def01e78a5cd3a33f0adda2d57e1c90a`. `python -m evals.freeze_final` checks it.
 - The test plan for half B is in `evals/HALF_B_PLAN.md`. Half B stays sealed. Because the class counts of half A are now published, those of half B follow by subtraction. No half B label was opened.
+
+## Addendum, 2026-12-27: the owner approves the half B test
+
+Written before half B is opened. The test follows `evals/HALF_B_PLAN.md`, with one change by the owner: **no AI calls**. So part 4 of the run, the 20 explanations, is not done. It could not have changed the accuracy result.
+
+- `python -m evals.run_half_b run` applies v7 once and saves the answers without labels. That file is committed. Then `python -m evals.score_half_b score` scores it once.
+- Both refuse to start unless the freeze is the one of v7, no frozen file or package version differs, the files below match, and everything is committed. The runner writes a marker before opening half B, so it cannot run twice.
+- Tested on development records only: the 290 eligible ids and the 10 saved v7 answers reproduce. The scorer reproduces v4's published half A scores exactly.
+- If the interval for balanced accuracy lies wholly above 0.591, the plan has no wording. It will be reported as "above the estimate".
+- v7 is not changed after this, whatever the result.
+
+SHA-256 of the test tools:
+
+- `evals/run_half_b.py`: `7ffbd517c150e291c52a808b04a2bbe9b03e81cbb50ef8a7f24e6bea69a79176`
+- `evals/score_half_b.py`: `4ce7cf583e9c8fc2e235de90836fe30b5db21871fbb171d15f39594f92a85608`
+- `evals/freeze.py`: `71986d111be45c086a8203ee97aec60e8714b066e17e2162f5804b25adb1e20f`
+- `evals/freeze_final.py`: `93a6ab360bbb8ba291424068f19dfc6666bd5b2112f78b9eed1c871a4eb62a6e`
+- `evals/score_locked.py`: `a579bf71f977eaa3a89fab7b479600565f6b71d146c360006e9af7f60cfcaad6`
+- `evals/score_dev_run.py`: `ff6c51ed35fa196508535423bdc465c891ce40e124b77c04a90df9926115dc9c`
+- `evals/metrics.py`: `6e91a0c1c0ae0660809bc382f2d97b209ddf6b2bab80a5200dfabb9407a8d3ee`
+- `evals/human_benchmark.py`: `d631b83bbc1775116865cd6803558e03b8c2364b07b54aaea549781fc6764c90`
