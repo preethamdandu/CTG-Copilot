@@ -301,3 +301,7 @@ Written before any half A record is run by the frozen system or scored.
 **Speed check.** Development records 1004, 1007 and 1008 are run first. Speed is normal if all three complete and their median time is at most twice their median in the development run. These rows are not scored.
 
 **Scoring.** Once, by `evals/score_locked.py`, after the raw run is committed. The main result is v4's model-only balanced accuracy on all eligible half A records, with failures and "cannot assess" as misses, and the bootstrap interval defined above. Also reported: exact intervals for each recall, false pathological alarms, the 3x3 table, after-floor scores, and results without record 1001. Comparisons: majority class, reference-2, each expert against the others, the set A model alone, and paired differences from v4. There is no pass mark.
+
+### The freeze
+
+`evals/locked_freeze.json` lists the SHA-256 of every code file, prompt, guideline text, setting, record list and model file used, and the package versions. Its own SHA-256 is `647e89d6e882bcc9e62e41aa04262099270651a544a6d408fa6d2084ec60f3d8`. The runner and the scoring script stop if anything differs. This file is not in the list, because it holds that hash.
