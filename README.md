@@ -71,7 +71,7 @@ Full results are in [report_v7.md](report_v7.md), the test plan in [evals/HALF_B
 
 Open `web/index.html` in a browser. It needs no server, key or network, and makes no AI call. It shows saved results for ten development records. **Research only, not for clinical use.**
 
-![The viewer: category, class scores and the 60-minute trace with detected decelerations shaded](docs/viewer-trace.png)
+![The viewer: final test result, category, class scores and the 60-minute trace with detected decelerations shaded](docs/viewer-trace.png)
 
 Code lists what moved the model. The language model puts the same list into plain words:
 

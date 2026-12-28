@@ -101,6 +101,7 @@ Details in `report_v7.md`.
 - Training on vote shares failed its committed rule: balanced accuracy 0.607 against 0.591, false alarms 22.7%. The v6 model stays and tuning has ended.
 - Code states the reasons and the doubt mark. Prompt v7 only rewords them. Trial on the same 10 records: 10 completed, 60 of 60 reasons with the right value and direction.
 - The viewer is rebuilt as static files in `web/`, from saved results of ten development records.
+- Viewer review fixes (viewer only, v7 and its results unchanged): the final result is above the category, the doubt mark is explained, flat contraction signal (within 2 units for 3 minutes or more) is drawn as a grey gap, heart rate above 210 bpm is marked, and phones get a drop-down list.
 - Frozen in `evals/final_freeze.json`.
 
 ## Input versions

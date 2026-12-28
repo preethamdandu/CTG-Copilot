@@ -14,14 +14,19 @@
       <h1>CTG Copilot</h1>
       <p class="quiet">Ten recordings of the last hour of the first stage of labour.</p>
       <ul id="records"></ul>
+      <label class="pick">Record <select id="pick"></select></label>
+      <p class="quiet key">⚠ means code marked the answer as doubtful.</p>
     </nav>
 
     <main>
+      <p id="final-result"><strong>Final test:</strong> balanced accuracy 0.511 (0.418 to 0.611), 5 of 16 pathological records found, 26 false alarms in 155. Below the typical expert (0.659).</p>
+
       <header class="verdict">
         <div>
           <p class="quiet" id="record-name"></p>
           <h2 id="category"></h2>
           <p class="doubt" id="doubt"></p>
+          <p class="quiet doubt-meaning">In the final test, unmarked answers were right 70% of the time and marked ones 40%.</p>
         </div>
         <div class="scores" id="scores" role="img"></div>
       </header>
@@ -29,6 +34,7 @@
       <section aria-labelledby="trace-title">
         <h3 id="trace-title">Trace</h3>
         <p class="quiet" id="trace-note"></p>
+        <p class="quiet">Drag across the chart to zoom in and double-click to zoom back out. Click a name in the legend to hide or show its line.</p>
         <div id="trace"></div>
       </section>
 
@@ -54,7 +60,7 @@
 
       <footer class="quiet">
         <p>The model was trained on these ten records, so this page does not show how accurate it is.</p>
-        <p><strong>Final test on 171 other records:</strong> balanced accuracy 0.511 (95% interval 0.418 to 0.611), where always giving the same answer scores 0.333. The model found 5 of 16 pathological records and called three of them normal. It raised a false alarm on 26 of the 155 others.</p>
+        <p><strong>More on the final test:</strong> it used 171 other records, and 0.418 to 0.611 is the 95% interval. Always giving the same answer scores 0.333. The model called 3 of the 16 pathological records normal. The typical expert is the median of the experts, each scored against the others. On those same labels the model scored 0.555.</p>
         <p>Traces: CTU-UHB Intrapartum Cardiotocography Database, PhysioNet. Guideline text: this project's own summaries of the FIGO 2015 consensus.</p>
       </footer>
     </main>

@@ -55,3 +55,31 @@ def test_the_saved_data_holds_ten_development_records_and_no_outcome() -> None:
     assert HALF_B.isdisjoint(row["record_id"] for row in rows)
     allowed = {*build_demo.KEEP, "reasons_from_code", "explanation", "guidelines", "trace"}
     assert all(set(row) == allowed and len(row["trace"]["fhr"]) == 3600 for row in rows)
+
+
+def test_the_final_result_is_above_the_category_and_equals_the_saved_scores() -> None:
+    page = (WEB / "index.html").read_text()
+    score = json.loads((repo_root() / "evals" / "results" / "score_v7_half_b.json").read_text())
+    v7 = score["v7"]
+    low, high = v7["all_eligible"]["model_only_balanced_accuracy_ci95"]
+    found = v7["counts"]["pathological"]
+    alarms, others = v7["false_alarms"]
+    line = page[page.index('id="final-result"') : page.index('id="category"')]
+    for text in (
+        f"balanced accuracy {v7['all_eligible']['model_only_balanced_accuracy']:.3f} ({low:.3f} to {high:.3f})",
+        f"{found['pathological']} of {found['n']} pathological records found",
+        f"{alarms} false alarms in {others}",
+        f"Below the typical expert ({score['human']['expert_median_balanced_accuracy']:.3f})",
+    ):
+        assert text in line
+    marked, unmarked = (100 * right / n for right, n in (score["doubt"]["marked"], score["doubt"]["not_marked"]))
+    doubt = page[page.index('id="doubt"') :]
+    assert f"unmarked answers were right {unmarked:.0f}% of the time and marked ones {marked:.0f}%" in doubt
+    assert f"scored {score['human']['system_median_on_the_same_labels']['v7']:.3f}" in page
+
+
+def test_the_note_on_listed_inputs_gives_the_saved_number_of_inputs() -> None:
+    text = (WEB / "demo_data.js").read_text()
+    rows = json.loads(text[text.index("=") + 1 :].rstrip().rstrip(";"))
+    assert {len(row["reasons_from_code"]) for row in rows} == {6}
+    assert "Only the six strongest of 33 inputs are listed" in (WEB / "app.js").read_text()
