@@ -1,0 +1,248 @@
+{
+  "disclaimer": "Research and education only \u2014 not medical advice.",
+  "note": "Development result from nested cross-validation. Not a test result.",
+  "n_records": 290,
+  "class_counts": {
+    "suspicious": 129,
+    "pathological": 39,
+    "normal": 122
+  },
+  "columns": [
+    "baseline_bpm",
+    "stv_ms",
+    "variability_bpm",
+    "n_accelerations",
+    "n_early",
+    "n_late",
+    "n_variable",
+    "n_prolonged",
+    "invalid_fraction",
+    "baseline_bpm_60min",
+    "variability_bpm_60min",
+    "reduced_variability_minutes",
+    "increased_variability_minutes",
+    "n_variable_60min",
+    "n_prolonged_60min",
+    "n_late_60min",
+    "late_or_prolonged_span_minutes",
+    "longest_decel_minutes",
+    "tachycardia_minutes",
+    "bradycardia_minutes",
+    "usable_uc_minutes",
+    "n_contractions_60min",
+    "deceleration_share",
+    "n_repetitive_late_or_prolonged",
+    "repetitive_late_or_prolonged",
+    "decel_depth_mean_bpm",
+    "decel_duration_mean_seconds",
+    "decel_recovery_mean_seconds",
+    "minutes_below_baseline",
+    "decel_variability_bpm",
+    "half_change_baseline_bpm",
+    "half_change_variability_bpm",
+    "half_change_minutes_below"
+  ],
+  "nested": {
+    "n_records": 290,
+    "n_pathological": 39,
+    "found_by_repeat": [
+      23,
+      20,
+      21,
+      22,
+      22,
+      14,
+      20,
+      24,
+      22,
+      22
+    ],
+    "false_alarms_by_repeat": [
+      43,
+      39,
+      39,
+      40,
+      36,
+      32,
+      37,
+      38,
+      42,
+      38
+    ],
+    "found_mean": 21.0,
+    "false_alarms_mean": 38.4,
+    "balanced_accuracy_range": [
+      0.544299115972772,
+      0.6218690023493684
+    ],
+    "balanced_accuracy": 0.5912739376521305,
+    "pathological_recall": 0.5384615384615385,
+    "false_alarm_rate": 0.15298804780876493,
+    "balanced_accuracy_ci95": [
+      0.5384481418702822,
+      0.6467463329023988
+    ],
+    "pathological_recall_ci95": [
+      0.40605614973262033,
+      0.673940217391304
+    ],
+    "false_alarm_rate_ci95": [
+      0.11686586509974324,
+      0.19072600105866233
+    ],
+    "recall": {
+      "normal": 0.7516393442622951,
+      "suspicious": 0.48372093023255813,
+      "pathological": 0.5384615384615384
+    },
+    "mean_table": {
+      "normal": {
+        "normal": 91.7,
+        "suspicious": 24.3,
+        "pathological": 6.0
+      },
+      "suspicious": {
+        "normal": 34.2,
+        "suspicious": 62.4,
+        "pathological": 32.4
+      },
+      "pathological": {
+        "normal": 5.1,
+        "suspicious": 12.9,
+        "pathological": 21.0
+      }
+    },
+    "winners_in_outer_folds": {
+      "random_forest depth=3": 8,
+      "logistic_regression C=0.01": 24,
+      "logistic_regression C=10.0": 4,
+      "random_forest depth=5": 13,
+      "logistic_regression C=0.1": 1
+    },
+    "folds_where_limits_were_met": 46,
+    "by_group": {
+      "dev": {
+        "n": 125,
+        "balanced_accuracy": 0.6436965028124236,
+        "pathological_recall": 0.625,
+        "false_alarm_rate": 0.17619047619047618
+      },
+      "half_a": {
+        "n": 165,
+        "balanced_accuracy": 0.5444467506795158,
+        "pathological_recall": 0.4473684210526316,
+        "false_alarm_rate": 0.1363013698630137
+      }
+    },
+    "doubt": {
+      "share_marked": 0.4386206896551724,
+      "right_when_marked": 0.5220125786163522,
+      "right_when_not_marked": 0.6676904176904177
+    }
+  },
+  "v4_same_records": {
+    "n_records": 290,
+    "n_pathological": 39,
+    "found_by_repeat": [
+      2
+    ],
+    "false_alarms_by_repeat": [
+      2
+    ],
+    "found_mean": 2.0,
+    "false_alarms_mean": 2.0,
+    "balanced_accuracy_range": [
+      0.4795204160434812,
+      0.4795204160434812
+    ],
+    "balanced_accuracy": 0.4795204160434812,
+    "pathological_recall": 0.05128205128205128,
+    "false_alarm_rate": 0.00796812749003984,
+    "balanced_accuracy_ci95": [
+      0.43837673529001664,
+      0.5225830765909903
+    ],
+    "pathological_recall_ci95": [
+      0.0,
+      0.1282051282051282
+    ],
+    "false_alarm_rate_ci95": [
+      0.0,
+      0.0199203187250996
+    ]
+  },
+  "nested_minus_v4": {
+    "balanced_accuracy": {
+      "difference": 0.11175352160864932,
+      "ci95": [
+        0.05084606818604782,
+        0.17687450195392573
+      ]
+    },
+    "pathological_recall": {
+      "difference": 0.4871794871794873,
+      "ci95": [
+        0.3489322781525687,
+        0.623345238095238
+      ]
+    },
+    "false_alarm_rate": {
+      "difference": 0.1450199203187251,
+      "ci95": [
+        0.10930971659919028,
+        0.18400474308300394
+      ]
+    }
+  },
+  "final_choice": {
+    "winner": "random_forest depth=5",
+    "limits_met": true,
+    "scores": {
+      "logistic_regression C=0.01": {
+        "balanced_accuracy": 0.6050220871036731,
+        "pathological_recall": 0.5641025641025641,
+        "false_alarm_rate": 0.1553784860557769
+      },
+      "logistic_regression C=0.1": {
+        "balanced_accuracy": 0.5585598795663608,
+        "pathological_recall": 0.452991452991453,
+        "false_alarm_rate": 0.15537848605577687
+      },
+      "logistic_regression C=1.0": {
+        "balanced_accuracy": 0.5543374249054768,
+        "pathological_recall": 0.4358974358974359,
+        "false_alarm_rate": 0.148738379814077
+      },
+      "logistic_regression C=10.0": {
+        "balanced_accuracy": 0.5483260614789399,
+        "pathological_recall": 0.4444444444444445,
+        "false_alarm_rate": 0.15803452855245684
+      },
+      "decision_tree depth=2": {
+        "balanced_accuracy": 0.4538104191173196,
+        "pathological_recall": 0.358974358974359,
+        "false_alarm_rate": 0.16865869853917662
+      },
+      "decision_tree depth=3": {
+        "balanced_accuracy": 0.49815080924497623,
+        "pathological_recall": 0.4615384615384615,
+        "false_alarm_rate": 0.19256308100929612
+      },
+      "decision_tree depth=4": {
+        "balanced_accuracy": 0.5005664334676916,
+        "pathological_recall": 0.49572649572649574,
+        "false_alarm_rate": 0.21912350597609562
+      },
+      "random_forest depth=3": {
+        "balanced_accuracy": 0.5963458252821577,
+        "pathological_recall": 0.5811965811965812,
+        "false_alarm_rate": 0.1646746347941567
+      },
+      "random_forest depth=5": {
+        "balanced_accuracy": 0.6017945568079003,
+        "pathological_recall": 0.5299145299145299,
+        "false_alarm_rate": 0.1394422310756972
+      }
+    }
+  }
+}
