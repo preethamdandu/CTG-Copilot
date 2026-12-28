@@ -68,3 +68,16 @@ def test_decision_names_the_input_that_moved_it() -> None:
     assert out["main_model_inputs"][0]["field"] == "longest_decel_minutes"
     assert out["main_model_inputs"][0]["influence"] > 0
     assert sum(out["class_probabilities"].values()) == pytest.approx(1.0, abs=0.002)
+
+
+def test_the_frozen_model_is_the_one_in_the_protocol_and_saw_no_half_b_record() -> None:
+    import hashlib
+
+    from ctg.config import repo_root
+    from ctg.sealed import HALF_B
+
+    digest = hashlib.sha256(cm.MODEL_PATH.read_bytes()).hexdigest()
+    assert digest in (repo_root() / "evals" / "PROTOCOL.md").read_text()
+    model = cm.load_category_model()
+    assert len(model["training_record_ids"]) == 290
+    assert HALF_B.isdisjoint(model["training_record_ids"])

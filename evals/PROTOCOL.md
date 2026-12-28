@@ -339,3 +339,12 @@ Then the rule is applied once to all 290 records, and the winner is fitted on th
 **Doubt set by code.** The category is marked doubtful if the two highest class probabilities differ by less than 0.15, or if the last 10 minutes have no usable signal. The nested estimate reports how often marked and unmarked answers are right. The language model can add doubt but cannot remove this mark.
 
 **Trial of the explanations.** Ten records only, drawn with seed 0 by the frozen model's category: 3 normal, 3 suspicious, 4 pathological. The prompt is committed first. One attempt each. Code checks that every listed value equals a returned value, that every number in the text is a returned value or is in a retrieved guideline entry, and that every cited guideline was retrieved. All mismatches are reported. The model was fitted on these records, so the trial says nothing about its accuracy.
+
+## Addendum, 2026-12-27: v6 is frozen
+
+The rule picked the random forest with depth 5. It was fitted once on the 290 records. SHA-256:
+
+- `evals/results/category_model_v6.joblib`: `f3996e3016c8993967c9f1cfee0c42be42b10c677bb7f8c8657b2c918511f5c7`
+- `agent/prompts/v6.md`: `214abc2a360ab89f79968770488edf12b1b3db9b9e5728220905c092ba224404`
+
+The nested estimate is in `evals/results/category_model_v6_nested_cv.json`, the trial of ten explanations in `evals/results/explanations_v6_trial10.json`, and both are described in `report_v6.md`. After the trial, only the error message of a timeout was changed. The freeze of v4 in `locked_freeze.json` belongs to commit d4ae309, the code that ran v4. The project code has changed since, so the v4 runner now refuses to start, as intended.

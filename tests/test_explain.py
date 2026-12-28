@@ -103,3 +103,21 @@ def test_the_category_and_the_code_doubt_survive_the_model(monkeypatch: pytest.M
     assert out["category"] == "suspicious" and out["doubtful"] is True and out["format_retry"] is True
     assert out["check"]["doubt_from_code_ignored"] is True
     assert seen == [("compute_features", {"record_id": "1004"}), ("search_guidelines", {"query": "variability"})]
+
+
+def test_a_timeout_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(explain, "model_values", lambda _record: {})
+    monkeypatch.setattr(explain, "load_category_model", dict)
+    monkeypatch.setattr(explain, "decide", lambda _values, _model: DECISION)
+    settings = explain.agent_settings() | {"timeout_seconds": 0.05}
+    monkeypatch.setattr(explain, "agent_settings", lambda: settings)
+
+    class Tools:
+        async def list_anthropic_tools(self):
+            return []
+
+    async def complete(messages, tools, force_json):
+        await asyncio.sleep(5)
+
+    with pytest.raises(AgentError, match="timed out"):
+        asyncio.run(explain.explain_record("1004", complete=complete, tools_client=Tools()))

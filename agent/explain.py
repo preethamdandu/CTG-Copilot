@@ -216,7 +216,10 @@ async def explain_record(record_id: str, *, complete: Any | None = None, tools_c
         async with open_mcp_tools() as client:
             return await run_with(client)
 
-    return await asyncio.wait_for(bounded(), timeout)
+    try:
+        return await asyncio.wait_for(bounded(), timeout)
+    except TimeoutError as exc:
+        raise AgentError(f"explanation timed out after {timeout:.0f} seconds") from exc
 
 
 def main() -> None:

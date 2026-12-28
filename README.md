@@ -2,9 +2,50 @@
 
 Research and education only — not medical advice.
 
-CTG Copilot reads fetal heart-rate traces from the public [CTU-UHB](https://physionet.org/content/ctu-uhb-ctgdb/1.0.0/) intrapartum CTG database (PhysioNet, open data). It computes interpretable features and trains a logistic regression for acidosis risk (umbilical artery pH ≤ 7.15). It does not use institutional or Stony Brook patient data.
+CTG Copilot reads fetal heart-rate traces from the public [CTU-UHB](https://physionet.org/content/ctu-uhb-ctgdb/1.0.0/) intrapartum CTG database (PhysioNet, open data). It computes interpretable features, chooses a FIGO category with a simple model, and uses a language model to explain that choice. A separate logistic regression estimates acidosis risk (umbilical artery pH ≤ 7.15). It does not use institutional or Stony Brook patient data.
 
 Do not use this project for clinical decisions.
+
+## Results so far
+
+The task is to give each trace one of three FIGO categories: normal, suspicious or pathological. The label is the majority rating of nine expert obstetricians. Balanced accuracy is the mean of the three class recalls, so always giving the same answer scores 0.333.
+
+### v4: a language model decides (final test)
+
+v4 was frozen, then run once on 165 records that were not used to fit it. All 165 runs completed.
+
+| System, same 165 records | Balanced accuracy (95% interval) | Pathological records found | False pathological alarms |
+| --- | --- | --- | --- |
+| **v4, language model with tools** | **0.459 (0.402 to 0.521)** | **1 of 19** | 1 of 146 |
+| Simple model on the same values, no language model | 0.572 (0.476 to 0.662) | 9 of 19 | 16 of 146 |
+| Always "normal" | 0.333 | 0 of 19 | 0 of 146 |
+
+**v4 did not do the job.** It missed 18 of 19 pathological records and called all 18 suspicious. The median expert, scored against the other experts, reached 0.651. On those same labels v4 reached 0.464.
+
+Some early design choices were made after seeing results that included these records, so the test set was not completely unseen. Full details and limits are in [report.md](report.md).
+
+### What v4 taught us
+
+- **The language model added no measurable accuracy.** Logistic regression on the values v4 received scored higher, though the difference was not clear (0.113, interval -0.004 to 0.216).
+- **Applying the written rules literally misses what experts call pathological.** On development records, v4 usually saw the abnormal findings, found no FIGO 2015 pathological rule met, and answered suspicious. The coded FIGO rules also found only 1 of 19.
+- **A new prompt did not fix it.** v5 separated the strict rule from the overall judgement and still found 1 of 20 pathological development records.
+- **Finding more pathological records costs false alarms.** No system tested here avoids that trade.
+- **The experts disagree too.** Their own scores against each other ranged from 0.458 to 0.766, which limits what any system can reach on these labels.
+
+### v6: a simple model decides, the language model explains (in development)
+
+Code chooses the category from 33 measured values. The language model then explains that choice with tool values and guideline entries, and flags doubt. Its answer has no category field, so it cannot change the category.
+
+Nested cross-validation on 290 development records, which include the 165 above:
+
+| Same 290 records | Balanced accuracy (95% interval) | Pathological records found | False pathological alarms |
+| --- | --- | --- | --- |
+| v6, average of 10 repeats | 0.591 (0.538 to 0.647) | 21 of 39 | 38 of 251 |
+| v4 | 0.480 (0.438 to 0.523) | 2 of 39 | 2 of 251 |
+
+**This is a development estimate, not a test result.** v6 still misses almost half of the pathological records, and about 15% of the other records raise a false alarm. In a trial on 10 records, 9 explanations completed. Their numbers matched the tool values, but some misdescribed what had moved the model.
+
+A second set of 201 records stays sealed for a later test. Details are in [report_v6.md](report_v6.md).
 
 ## Setup
 
@@ -35,7 +76,8 @@ The Inspector prints a local URL. Open it, connect, and use the Tools tab. Recor
 Copy `.env.example` to `.env` and set the key for the provider named in `config.yaml`. The current provider is NVIDIA, so the key is `NVIDIA_API_KEY`. Anthropic remains configured for later. Model names and prices are in `config.yaml`.
 
 ```bash
-python -m agent.run --record 1001
+python -m agent.explain --record 1004   # v6: the simple model decides, the language model explains
+python -m agent.run --record 1004       # v4: the language model decides
 python -m agent.run --smoke
 ```
 
@@ -43,13 +85,13 @@ python -m agent.run --smoke
 
 ## Research viewer
 
+The viewer cannot start at the moment: its source files were lost and have not been rebuilt (see `PROGRESS.md`). The command it used was:
+
 ```bash
 .venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000`. Pick a record, read the trace, then assess it. Outcome fields stay hidden. The disclaimer stays on the page.
-
-Before a tool result is shown to the model, outcome fields are removed: umbilical artery pH, blood gases, Apgar scores, delivery type, and later newborn outcomes. The agent has to judge the trace. It cannot read the label.
+Before a tool result is shown to the model, outcome fields are removed: umbilical artery pH, blood gases, Apgar scores, delivery type, and later newborn outcomes. The model cannot read the label.
 
 ## Data
 
@@ -63,4 +105,4 @@ Header fields are parsed into `data/processed/records.parquet`. The FIGO 2015 re
 
 The first acidosis model used one 10-minute window and a plain logistic regression, with patient-level stratified 5-fold cross-validation. Its out-of-fold AUROC and 95% interval are in `evals/results/risk_model_single_window.json`. Two later changes, averaging the same features over up to three consecutive 10-minute windows and adding one Shannon-entropy feature, are scored in `evals/results/risk_model.json`. Both files use the same cross-validation setup. The model only supplies a probability to the later agent. It is not the evaluation suite.
 
-This README does not repeat those numbers. Read them from the result files.
+This README does not repeat the risk-model numbers. Read them from the result files.

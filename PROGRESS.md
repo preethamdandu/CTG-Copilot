@@ -82,6 +82,16 @@ Exploratory, development records only, no model calls. The plan and decision rul
 - Set A model alone: 0.572 (0.476 to 0.662), 9 of 19, 16 of 146.
 - Half A may now become development data. Half B is still sealed.
 
+## v6: a simple model decides, the language model explains
+
+Development results only. Details in `report_v6.md`. Plan and freeze in `evals/PROTOCOL.md`.
+
+- Half A is now development data. Half B is still sealed.
+- `agent/category_model.py` chooses the category with a random forest of depth 5 on 33 values, fitted on 290 records. `agent/explain.py` explains it with prompt v6 and cannot change it.
+- Nested cross-validation: balanced accuracy 0.591 (95% CI 0.538 to 0.647), 21.0 of 39 pathological found, 38.4 of 251 false alarms. v4 on the same records: 0.480, 2 of 39, 2 of 251.
+- The choice between the forest and logistic regression is not stable.
+- Explanations on 10 records: 9 completed. No wrong measurement was found. Some misdescribe what moved the model, and the agent flags doubt on every record.
+
 ## Input versions
 
 - v1 core run: prompt v1, inputs-1
