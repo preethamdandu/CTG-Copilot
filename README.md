@@ -125,9 +125,16 @@ Before a tool result is shown to the model, outcome fields are removed: umbilica
 
 ## Data
 
-CTU-UHB: Chudáček et al., *Open access intrapartum CTG database*, BMC Pregnancy and Childbirth, 2014. 552 records, fetal heart rate and uterine contraction sampled at 4 Hz.
+**CTG recordings.** 552 records, fetal heart rate and uterine contraction sampled at 4 Hz. This repository contains information from the [CTU-CHB Intrapartum Cardiotocography Database v1.0.0](https://physionet.org/content/ctu-uhb-ctgdb/1.0.0/), which is made available under the [Open Data Commons Attribution License v1.0](https://opendatacommons.org/licenses/by/1-0/). The raw recordings are not included. The one-hour traces of ten records in `web/demo_data.js`, the trace plots, and the values measured from the recordings in `evals/` are derived from that database, were changed by this project, and stay under the same license. Please cite:
+
+- V. Chudáček, J. Spilka, M. Burša, P. Janků, L. Hruban, M. Huptych, L. Lhotská. Open access intrapartum CTG database. *BMC Pregnancy and Childbirth*, 14:16, 2014.
+- T. Pollard, B. E. Moody, L. Lehman, B. Gow, C. Fernandes, C. Xie, A. Johnson, R. G. Mark, T. Heldt. PhysioNet as a global platform for biomedical research. *Nature Health*, 2026. https://doi.org/10.1038/s44360-026-00096-z
 
 Expert annotations for those records are in `ExpertAnnCTU-UHB-CTG_20150203.csv`, from [Jiri Spilka's data page](https://people.ciirc.cvut.cz/~spilkjir/data.html). The file is stored under `data/raw/` and is git-ignored. The annotations are free to use for non-commercial purposes. Any publication that uses them must cite: L. Hruban, J. Spilka, V. Chudáček, P. Janků, et al., Agreement on intrapartum cardiotocogram recordings between expert obstetricians, *Journal of Evaluation in Clinical Practice*, 21(4):694-702, 2015. Steps 1 to 3 are FIGO classes: 1 normal, 2 suspicious, 3 pathological, -1 uninterpretable. Step 1 is the 30-minute window beginning at most one hour before the end of the first stage. Step 2 is the 30-minute window beginning at most 30 minutes before the end of the first stage. Step 3 is the second-stage signal when at least 5 minutes are available.
+
+## Commit IDs
+
+The author's email address was replaced in the history on 2026-12-28, so every earlier commit ID changed. File contents, dates and messages did not. Saved results and notes may quote the old IDs. [COMMIT_ID_MAP.tsv](COMMIT_ID_MAP.tsv) lists the old and new ID of each commit.
 
 ## Milestone 1
 
