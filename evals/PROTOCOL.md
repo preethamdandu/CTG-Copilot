@@ -305,3 +305,37 @@ Written before any half A record is run by the frozen system or scored.
 ### The freeze
 
 `evals/locked_freeze.json` lists the SHA-256 of every code file, prompt, guideline text, setting, record list and model file used, and the package versions. Its own SHA-256 is `647e89d6e882bcc9e62e41aa04262099270651a544a6d408fa6d2084ec60f3d8`. The runner and the scoring script stop if anything differs. This file is not in the list, because it holds that hash.
+
+## Addendum, 2026-12-27: half A is now development data
+
+v4's result on half A is final (`report.md`) and is never changed or rerun. From now on the 201 half A records are development data. No later result on them is a test result. Half B stays sealed. The next version is not run on it without a new decision.
+
+## Addendum, 2026-12-27: plan for the next version (v6)
+
+Written after seeing all v4 results, including half A, and before any model below was fitted on half A.
+
+**System.** Code chooses normal, suspicious or pathological with a simple model. The language model receives that category, explains it with returned values and guideline entries, and flags doubt. Its answer format has no category field, and an extra field is refused, so it cannot change the category.
+
+**Data.** The 125 eligible development records and the 165 eligible half A records, 290 in total. The label is the step-2 consensus, as before.
+
+**Inputs.** 33 values: the 25 inputs-5 feature values and the eight deceleration-shape and trend features already defined in `NEW_FEATURES.md`. The risk score is left out: it is made from the same features, was fitted on pH, and was fitted on the development records only, so it would mean different things in the two groups.
+
+**Candidates**, simplest first, all with median imputation and balanced class weights:
+
+1. Logistic regression on standardised values, C = 0.01, 0.1, 1 or 10.
+2. Decision tree, depth 2, 3 or 4, at least 10 records per leaf.
+3. Random forest, 200 trees, depth 3 or 5, at least 5 records per leaf.
+
+**Rule for picking the winner**, applied by code:
+
+1. Score every candidate by stratified 5-fold cross-validation with 3 repeats. Balanced accuracy, pathological recall and false-alarm rate are computed on all held-out answers of a repeat together, then averaged over repeats.
+2. Keep candidates with pathological recall of at least 0.40 and a false-alarm rate of at most 0.15. These are the limits used on 27 December. If none qualifies, keep all and say so.
+3. Find the best balanced accuracy among those kept. Pick the first candidate in the order above, with the smallest C or depth first, that is within 0.01 of it.
+
+**Honest estimate.** Nested cross-validation: 5 outer folds, 10 repeats, seed 0. The whole rule, including the choice of model, is repeated inside each outer training part. The outer answers give the headline: balanced accuracy with a 95% bootstrap interval over records (2000 resamples, seed 0), recall per class, and false alarms. The same records are used to compare it with v4's saved answers, as a paired difference. The estimate is for the procedure, not for one fitted model. It is a development result, not a test.
+
+Then the rule is applied once to all 290 records, and the winner is fitted on them and frozen. No other candidate, feature or limit is tried after the results are seen.
+
+**Doubt set by code.** The category is marked doubtful if the two highest class probabilities differ by less than 0.15, or if the last 10 minutes have no usable signal. The nested estimate reports how often marked and unmarked answers are right. The language model can add doubt but cannot remove this mark.
+
+**Trial of the explanations.** Ten records only, drawn with seed 0 by the frozen model's category: 3 normal, 3 suspicious, 4 pathological. The prompt is committed first. One attempt each. Code checks that every listed value equals a returned value, that every number in the text is a returned value or is in a retrieved guideline entry, and that every cited guideline was retrieved. All mismatches are reported. The model was fitted on these records, so the trial says nothing about its accuracy.
