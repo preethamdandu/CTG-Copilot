@@ -56,12 +56,12 @@ Open items:
 
 - Neither prompt finds more than 1 of 20 pathological records.
 - The protocol allows at most one prompt revision after v5. It is not being used.
-- The time limits in `config.yaml` stay at 360 and 1200 seconds. `agent.prompt_version` in `config.yaml` is still v1.
+- `config.yaml` now names prompt v4 and its limits of 120 and 420 seconds.
 - Check whether brief spikes split long decelerations.
 
 ## Why pathological records are called suspicious
 
-Exploratory, development records only, no model calls. The plan and decision rule are in `evals/PROTOCOL.md`. Details in `report.md`.
+Exploratory, development records only, no model calls. The plan and decision rule are in `evals/PROTOCOL.md`. Details in `report_pathological_misses.md`.
 
 - v5 is accepted as a fail. v4 stays the current best. The one allowed revision is not used.
 - Set A (the values v4 and v5 received), logistic regression: 9.8 of 20 pathological found, 15.1 of 105 false alarms, balanced accuracy 0.566. It meets the bar but is **borderline, weak evidence**.
@@ -76,7 +76,11 @@ Exploratory, development records only, no model calls. The plan and decision rul
 
 - The 402 locked records are split by id: 201 in half A, which includes smoke-test record 1001, and 201 in half B. No labels were read for the split. The rule is in `evals/PROTOCOL.md`, the lists are in `evals/splits/`.
 - Half A is the one final test of v4 and the secondary system. Half B is sealed in code for the next version (`ctg/sealed.py`).
-- The locked test has not been run. The secondary system is not defined or built. The test plan is waiting for the user's approval.
+- **The locked test is done and final.** Details in `report.md`. v4 ran once on the 165 eligible half A records, with 0 failures, and was scored once.
+- v4: balanced accuracy 0.459 (95% CI 0.402 to 0.521), 1 of 19 pathological found, 1 of 146 false alarms.
+- Secondary system: 0.543 (0.451 to 0.636), 9 of 19, 16 of 146. Minus v4: 0.084 (-0.015 to 0.174), not a clear improvement.
+- Set A model alone: 0.572 (0.476 to 0.662), 9 of 19, 16 of 146.
+- Half A may now become development data. Half B is still sealed.
 
 ## Input versions
 
@@ -118,6 +122,7 @@ v2 pathological rerun, inputs-2: 21 cases, model-only agreement 19/21, final agr
 - `evals/results/2026-12-26_v2_pathological_rerun_nvidia-nemotron-3.5-super-vl-120b-a12b.json` (prompt v2, inputs-2)
 - `evals/results/v4_inputs5_dev_run1.json`, scored in `score_v4_inputs5_dev_run1.json` (prompt v4, inputs-5)
 - `evals/results/v5_inputs5_dev_run1.json`, scored in `score_v5_inputs5_dev_run1.json` (prompt v5, inputs-5)
+- `evals/results/v4_inputs5_locked_half_a.json`, scored in `score_v4_inputs5_locked_half_a.json` (prompt v4, inputs-5)
 - `evals/results/aborted_technical_attempt_v5_inputs5_dev_120s_limit.jsonl` (not scored)
 
 ## Notes
