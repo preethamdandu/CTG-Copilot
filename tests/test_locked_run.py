@@ -9,6 +9,7 @@ import pytest
 
 from agent.case_ids import public_case_id
 from ctg.config import repo_root
+from tests.label_files import needs
 
 ROOT = repo_root()
 
@@ -147,6 +148,7 @@ def test_secondary_rule() -> None:
     assert combine(v4, alone) == ["pathological", "suspicious", "pathological", "suspicious", None, None]
 
 
+@needs("secondary_model_set_a.joblib")
 def test_secondary_model_is_fitted_on_the_125_dev_records() -> None:
     from evals.secondary_model import COLUMNS, load_secondary, predict
 

@@ -8,6 +8,7 @@ import pytest
 from agent import category_model as cm
 from evals import train_category_model as train
 from evals.feature_ceiling import FEATURE_NAMES
+from tests.label_files import needs
 
 
 def _score(ba: float, recall: float = 0.5, alarms: float = 0.1) -> dict[str, float]:
@@ -70,6 +71,7 @@ def test_decision_names_the_input_that_moved_it() -> None:
     assert sum(out["class_probabilities"].values()) == pytest.approx(1.0, abs=0.002)
 
 
+@needs("category_model_v6.joblib")
 def test_the_frozen_model_is_the_one_in_the_protocol_and_saw_no_half_b_record() -> None:
     import hashlib
 

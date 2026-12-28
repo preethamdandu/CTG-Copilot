@@ -4,6 +4,7 @@ import pytest
 
 from evals import freeze_final, run_half_b, score_half_b
 from evals.freeze import FreezeError
+from tests.label_files import needs
 
 
 def _row(record_id="1", category="normal", **change):
@@ -26,6 +27,7 @@ def ready(monkeypatch, tmp_path):
     return monkeypatch
 
 
+@needs("category_model_v6.joblib")
 def test_frozen_v7_is_accepted_and_anything_else_is_refused(ready) -> None:
     assert run_half_b.verify()["freeze_sha256"] == run_half_b.V7_FREEZE
     with ready.context() as m:
@@ -46,12 +48,14 @@ def test_frozen_v7_is_accepted_and_anything_else_is_refused(ready) -> None:
             run_half_b.verify()
 
 
+@needs("category_model_v6.joblib")
 def test_a_training_record_in_half_b_stops_the_run(ready) -> None:
     ready.setattr(run_half_b, "load_category_model", lambda: {"training_record_ids": [min(run_half_b.HALF_B)]})
     with pytest.raises(run_half_b.LeakError):
         run_half_b.verify()
 
 
+@needs("category_model_v6.joblib")
 def test_the_run_needs_the_flag_and_happens_once(ready) -> None:
     with pytest.raises(PermissionError, match="sealed"):
         run_half_b.run()

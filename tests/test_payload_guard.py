@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from agent.case_ids import public_case_id
+from agent.case_ids import public_case_id, rewrite_ids
 from agent.run import ModelTurn, assess_record_with_guard
 from ctg.config import repo_root
 from evals.payload_guard import (
@@ -19,6 +19,7 @@ from evals.payload_guard import (
     review_model_output,
 )
 from evals.run_dev_v4 import consecutive_failure_limit_reached, format_failure
+from tests.label_files import THREE_DEV, needs
 from tests.test_agent_run import FakeTools, _assessment_json
 
 
@@ -178,6 +179,7 @@ def test_model_output_match_is_review_only() -> None:
     assert review[0]["path"] == "$[1].content[0].text"
 
 
+@needs(THREE_DEV)
 def test_saved_v4_payloads_have_no_outbound_record_id_leak() -> None:
     path = (
         repo_root()

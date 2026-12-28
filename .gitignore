@@ -17,3 +17,11 @@ data/processed/*
 !data/processed/.gitkeep
 
 .DS_Store
+
+# Shows the expert label of single records. See "Expert labels" in README.md.
+evals/results/category_model_v6.joblib
+evals/results/secondary_model_set_a.joblib
+evals/results/secondary_model_set_a.json
+evals/results/expert_annotation_summary.json
+evals/results/pathological_reasons_coding.json
+evals/results/baseline_conflict_plots/
