@@ -1,0 +1,2375 @@
+{
+  "note": "The one run of frozen v7 on half B. No labels.",
+  "freeze_sha256": "b1eb678c6c2b0f58c6f67df108220560def01e78a5cd3a33f0adda2d57e1c90a",
+  "git_commit": "b2a3493eee849be2d8ae3586b2054c4b718e418a",
+  "rows": [
+    {
+      "record_id": "1003",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.595,
+        "suspicious": 0.329,
+        "pathological": 0.075
+      }
+    },
+    {
+      "record_id": "1005",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.5,
+        "suspicious": 0.401,
+        "pathological": 0.099
+      }
+    },
+    {
+      "record_id": "1006",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.557,
+        "suspicious": 0.303,
+        "pathological": 0.14
+      }
+    },
+    {
+      "record_id": "1011",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.252,
+        "suspicious": 0.502,
+        "pathological": 0.246
+      }
+    },
+    {
+      "record_id": "1015",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.469,
+        "suspicious": 0.418,
+        "pathological": 0.114
+      }
+    },
+    {
+      "record_id": "1019",
+      "category": "pathological",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.107,
+        "suspicious": 0.317,
+        "pathological": 0.576
+      }
+    },
+    {
+      "record_id": "1024",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.243,
+        "suspicious": 0.5,
+        "pathological": 0.257
+      }
+    },
+    {
+      "record_id": "1040",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.242,
+        "suspicious": 0.505,
+        "pathological": 0.253
+      }
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.472,
+        "suspicious": 0.447,
+        "pathological": 0.08
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1043",
+      "status": "completed"
+    },
+    {
+      "category": "pathological",
+      "class_probabilities": {
+        "normal": 0.124,
+        "suspicious": 0.433,
+        "pathological": 0.443
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1045",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.337,
+        "suspicious": 0.529,
+        "pathological": 0.134
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1046",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.398,
+        "suspicious": 0.331,
+        "pathological": 0.272
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1048",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.535,
+        "suspicious": 0.284,
+        "pathological": 0.182
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1050",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.647,
+        "suspicious": 0.248,
+        "pathological": 0.106
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1055",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.558,
+        "suspicious": 0.361,
+        "pathological": 0.081
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1056",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.506,
+        "suspicious": 0.18,
+        "pathological": 0.315
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The last 10 minutes have no usable signal."
+      ],
+      "doubtful": true,
+      "record_id": "1058",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.193,
+        "suspicious": 0.443,
+        "pathological": 0.363
+      },
+      "category": "suspicious",
+      "record_id": "1061",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.371,
+        "suspicious": 0.492,
+        "pathological": 0.137
+      },
+      "category": "suspicious",
+      "record_id": "1062",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.171,
+        "suspicious": 0.369,
+        "pathological": 0.461
+      },
+      "category": "pathological",
+      "record_id": "1070",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.519,
+        "suspicious": 0.383,
+        "pathological": 0.098
+      },
+      "category": "normal",
+      "record_id": "1084",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.241,
+        "suspicious": 0.5,
+        "pathological": 0.259
+      },
+      "category": "suspicious",
+      "record_id": "1087",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.611,
+        "suspicious": 0.323,
+        "pathological": 0.066
+      },
+      "category": "normal",
+      "record_id": "1090",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.465,
+        "suspicious": 0.242,
+        "pathological": 0.293
+      },
+      "category": "normal",
+      "record_id": "1093",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.262,
+        "suspicious": 0.451,
+        "pathological": 0.287
+      },
+      "category": "suspicious",
+      "record_id": "1097",
+      "status": "completed"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.196,
+        "suspicious": 0.498,
+        "pathological": 0.307
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1101",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.164,
+        "suspicious": 0.484,
+        "pathological": 0.352
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1104",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.224,
+        "suspicious": 0.491,
+        "pathological": 0.285
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1105",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.415,
+        "suspicious": 0.494,
+        "pathological": 0.091
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1110",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.531,
+        "suspicious": 0.387,
+        "pathological": 0.082
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1112",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.082,
+        "suspicious": 0.421,
+        "pathological": 0.497
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1115",
+      "error_type": null,
+      "category": "pathological"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.431,
+        "suspicious": 0.381,
+        "pathological": 0.188
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1121",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.578,
+        "suspicious": 0.353,
+        "pathological": 0.069
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1122",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "record_id": "1123",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.558,
+        "suspicious": 0.319,
+        "pathological": 0.123
+      }
+    },
+    {
+      "record_id": "1124",
+      "category": "pathological",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.243,
+        "suspicious": 0.334,
+        "pathological": 0.423
+      }
+    },
+    {
+      "record_id": "1125",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.685,
+        "suspicious": 0.249,
+        "pathological": 0.066
+      }
+    },
+    {
+      "record_id": "1128",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.483,
+        "suspicious": 0.433,
+        "pathological": 0.085
+      }
+    },
+    {
+      "record_id": "1129",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.444,
+        "suspicious": 0.454,
+        "pathological": 0.102
+      }
+    },
+    {
+      "record_id": "1130",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.159,
+        "suspicious": 0.551,
+        "pathological": 0.29
+      }
+    },
+    {
+      "record_id": "1131",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.552,
+        "suspicious": 0.361,
+        "pathological": 0.088
+      }
+    },
+    {
+      "record_id": "1133",
+      "category": "pathological",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.107,
+        "suspicious": 0.403,
+        "pathological": 0.49
+      }
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.556,
+        "suspicious": 0.371,
+        "pathological": 0.073
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1135",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.53,
+        "suspicious": 0.39,
+        "pathological": 0.08
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1137",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.341,
+        "suspicious": 0.481,
+        "pathological": 0.178
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1138",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.208,
+        "suspicious": 0.573,
+        "pathological": 0.22
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1145",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.443,
+        "suspicious": 0.186,
+        "pathological": 0.371
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1146",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.487,
+        "suspicious": 0.409,
+        "pathological": 0.104
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1149",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.584,
+        "suspicious": 0.335,
+        "pathological": 0.08
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1152",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.22,
+        "suspicious": 0.468,
+        "pathological": 0.311
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1153",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.108,
+        "suspicious": 0.259,
+        "pathological": 0.633
+      },
+      "category": "pathological",
+      "record_id": "1156",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.313,
+        "suspicious": 0.334,
+        "pathological": 0.352
+      },
+      "category": "pathological",
+      "record_id": "1157",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.701,
+        "suspicious": 0.241,
+        "pathological": 0.058
+      },
+      "category": "normal",
+      "record_id": "1159",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.351,
+        "suspicious": 0.371,
+        "pathological": 0.277
+      },
+      "category": "suspicious",
+      "record_id": "1161",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.273,
+        "suspicious": 0.58,
+        "pathological": 0.147
+      },
+      "category": "suspicious",
+      "record_id": "1166",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.494,
+        "suspicious": 0.31,
+        "pathological": 0.196
+      },
+      "category": "normal",
+      "record_id": "1167",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.149,
+        "suspicious": 0.378,
+        "pathological": 0.473
+      },
+      "category": "pathological",
+      "record_id": "1169",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.325,
+        "suspicious": 0.32,
+        "pathological": 0.355
+      },
+      "category": "pathological",
+      "record_id": "1170",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.55,
+        "suspicious": 0.31,
+        "pathological": 0.141
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1173",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.285,
+        "suspicious": 0.488,
+        "pathological": 0.228
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1177",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.125,
+        "suspicious": 0.471,
+        "pathological": 0.403
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1178",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.331,
+        "suspicious": 0.409,
+        "pathological": 0.259
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1179",
+      "status": "completed"
+    },
+    {
+      "category": "pathological",
+      "class_probabilities": {
+        "normal": 0.179,
+        "suspicious": 0.295,
+        "pathological": 0.526
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1182",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.625,
+        "suspicious": 0.254,
+        "pathological": 0.122
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1184",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.23,
+        "suspicious": 0.642,
+        "pathological": 0.127
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1185",
+      "status": "completed"
+    },
+    {
+      "category": "pathological",
+      "class_probabilities": {
+        "normal": 0.172,
+        "suspicious": 0.31,
+        "pathological": 0.518
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1188",
+      "status": "completed"
+    },
+    {
+      "record_id": "1190",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.258,
+        "suspicious": 0.546,
+        "pathological": 0.196
+      }
+    },
+    {
+      "record_id": "1195",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.346,
+        "suspicious": 0.545,
+        "pathological": 0.109
+      }
+    },
+    {
+      "record_id": "1205",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.246,
+        "suspicious": 0.583,
+        "pathological": 0.171
+      }
+    },
+    {
+      "record_id": "1206",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.579,
+        "suspicious": 0.296,
+        "pathological": 0.125
+      }
+    },
+    {
+      "record_id": "1212",
+      "category": "pathological",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.233,
+        "suspicious": 0.36,
+        "pathological": 0.406
+      }
+    },
+    {
+      "record_id": "1217",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.563,
+        "suspicious": 0.358,
+        "pathological": 0.079
+      }
+    },
+    {
+      "record_id": "1219",
+      "category": "pathological",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.123,
+        "suspicious": 0.359,
+        "pathological": 0.517
+      }
+    },
+    {
+      "record_id": "1225",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.331,
+        "suspicious": 0.558,
+        "pathological": 0.111
+      }
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.669,
+        "suspicious": 0.27,
+        "pathological": 0.061
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1226",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.324,
+        "suspicious": 0.559,
+        "pathological": 0.117
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1228",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.133,
+        "suspicious": 0.35,
+        "pathological": 0.518
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1229",
+      "error_type": null,
+      "category": "pathological"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.154,
+        "suspicious": 0.61,
+        "pathological": 0.236
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1235",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.5,
+        "suspicious": 0.416,
+        "pathological": 0.084
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1238",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.288,
+        "suspicious": 0.55,
+        "pathological": 0.162
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1239",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.751,
+        "suspicious": 0.195,
+        "pathological": 0.054
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1245",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.156,
+        "suspicious": 0.36,
+        "pathological": 0.484
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1247",
+      "error_type": null,
+      "category": "pathological"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.287,
+        "suspicious": 0.567,
+        "pathological": 0.146
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1248",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.169,
+        "suspicious": 0.444,
+        "pathological": 0.387
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1249",
+      "status": "completed"
+    },
+    {
+      "category": "pathological",
+      "class_probabilities": {
+        "normal": 0.365,
+        "suspicious": 0.217,
+        "pathological": 0.418
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1252",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.837,
+        "suspicious": 0.101,
+        "pathological": 0.062
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1257",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.355,
+        "suspicious": 0.408,
+        "pathological": 0.237
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1258",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.736,
+        "suspicious": 0.228,
+        "pathological": 0.037
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1262",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.437,
+        "suspicious": 0.276,
+        "pathological": 0.288
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1268",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.4,
+        "suspicious": 0.505,
+        "pathological": 0.095
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1270",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.477,
+        "suspicious": 0.36,
+        "pathological": 0.163
+      },
+      "category": "normal",
+      "record_id": "1271",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.24,
+        "suspicious": 0.463,
+        "pathological": 0.297
+      },
+      "category": "suspicious",
+      "record_id": "1272",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.253,
+        "suspicious": 0.37,
+        "pathological": 0.377
+      },
+      "category": "pathological",
+      "record_id": "1273",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.389,
+        "suspicious": 0.45,
+        "pathological": 0.162
+      },
+      "category": "suspicious",
+      "record_id": "1276",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.674,
+        "suspicious": 0.266,
+        "pathological": 0.059
+      },
+      "category": "normal",
+      "record_id": "1277",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.314,
+        "suspicious": 0.479,
+        "pathological": 0.207
+      },
+      "category": "suspicious",
+      "record_id": "1281",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.451,
+        "suspicious": 0.374,
+        "pathological": 0.175
+      },
+      "category": "normal",
+      "record_id": "1282",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.085,
+        "suspicious": 0.191,
+        "pathological": 0.725
+      },
+      "category": "pathological",
+      "record_id": "1284",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.588,
+        "suspicious": 0.314,
+        "pathological": 0.098
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1285",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.241,
+        "suspicious": 0.593,
+        "pathological": 0.166
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1288",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.359,
+        "suspicious": 0.471,
+        "pathological": 0.17
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1289",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.504,
+        "suspicious": 0.378,
+        "pathological": 0.119
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1290",
+      "status": "completed"
+    },
+    {
+      "category": "pathological",
+      "class_probabilities": {
+        "normal": 0.185,
+        "suspicious": 0.331,
+        "pathological": 0.484
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1291",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.737,
+        "suspicious": 0.216,
+        "pathological": 0.047
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1292",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.21,
+        "suspicious": 0.62,
+        "pathological": 0.17
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1296",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.654,
+        "suspicious": 0.23,
+        "pathological": 0.117
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1300",
+      "status": "completed"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.593,
+        "suspicious": 0.296,
+        "pathological": 0.111
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1301",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.378,
+        "suspicious": 0.481,
+        "pathological": 0.142
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1302",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.173,
+        "suspicious": 0.65,
+        "pathological": 0.177
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1307",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.527,
+        "suspicious": 0.37,
+        "pathological": 0.103
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1308",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.463,
+        "suspicious": 0.4,
+        "pathological": 0.137
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1310",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.261,
+        "suspicious": 0.561,
+        "pathological": 0.177
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1314",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.321,
+        "suspicious": 0.406,
+        "pathological": 0.273
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1318",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.322,
+        "suspicious": 0.516,
+        "pathological": 0.162
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1319",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.25,
+        "suspicious": 0.618,
+        "pathological": 0.132
+      },
+      "category": "suspicious",
+      "record_id": "1320",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.567,
+        "suspicious": 0.337,
+        "pathological": 0.096
+      },
+      "category": "normal",
+      "record_id": "1322",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.165,
+        "suspicious": 0.575,
+        "pathological": 0.26
+      },
+      "category": "suspicious",
+      "record_id": "1324",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.326,
+        "suspicious": 0.204,
+        "pathological": 0.47
+      },
+      "category": "pathological",
+      "record_id": "1327",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.431,
+        "suspicious": 0.365,
+        "pathological": 0.204
+      },
+      "category": "normal",
+      "record_id": "1333",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.194,
+        "suspicious": 0.366,
+        "pathological": 0.44
+      },
+      "category": "pathological",
+      "record_id": "1337",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.251,
+        "suspicious": 0.544,
+        "pathological": 0.206
+      },
+      "category": "suspicious",
+      "record_id": "1341",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.606,
+        "suspicious": 0.258,
+        "pathological": 0.136
+      },
+      "category": "normal",
+      "record_id": "1343",
+      "status": "completed"
+    },
+    {
+      "record_id": "1344",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.456,
+        "suspicious": 0.344,
+        "pathological": 0.201
+      }
+    },
+    {
+      "record_id": "1346",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.199,
+        "suspicious": 0.437,
+        "pathological": 0.364
+      }
+    },
+    {
+      "record_id": "1348",
+      "category": "pathological",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.113,
+        "suspicious": 0.275,
+        "pathological": 0.612
+      }
+    },
+    {
+      "record_id": "1355",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.286,
+        "suspicious": 0.421,
+        "pathological": 0.292
+      }
+    },
+    {
+      "record_id": "1357",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close.",
+        "The last 10 minutes have no usable signal."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.413,
+        "suspicious": 0.481,
+        "pathological": 0.106
+      }
+    },
+    {
+      "record_id": "1358",
+      "category": "pathological",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.061,
+        "suspicious": 0.231,
+        "pathological": 0.708
+      }
+    },
+    {
+      "record_id": "1360",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.711,
+        "suspicious": 0.232,
+        "pathological": 0.057
+      }
+    },
+    {
+      "record_id": "1373",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.505,
+        "suspicious": 0.393,
+        "pathological": 0.103
+      }
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.513,
+        "suspicious": 0.378,
+        "pathological": 0.109
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1376",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.467,
+        "suspicious": 0.3,
+        "pathological": 0.233
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1378",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.288,
+        "suspicious": 0.5,
+        "pathological": 0.212
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1380",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.5,
+        "suspicious": 0.383,
+        "pathological": 0.117
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1383",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.593,
+        "suspicious": 0.225,
+        "pathological": 0.183
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1384",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.786,
+        "suspicious": 0.133,
+        "pathological": 0.081
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1387",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.624,
+        "suspicious": 0.298,
+        "pathological": 0.078
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1391",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.38,
+        "suspicious": 0.364,
+        "pathological": 0.256
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1401",
+      "status": "completed"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.145,
+        "suspicious": 0.298,
+        "pathological": 0.557
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1404",
+      "error_type": null,
+      "category": "pathological"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.167,
+        "suspicious": 0.482,
+        "pathological": 0.351
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1412",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.644,
+        "suspicious": 0.293,
+        "pathological": 0.063
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1413",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.107,
+        "suspicious": 0.29,
+        "pathological": 0.603
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1414",
+      "error_type": null,
+      "category": "pathological"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.709,
+        "suspicious": 0.228,
+        "pathological": 0.064
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1416",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.192,
+        "suspicious": 0.405,
+        "pathological": 0.403
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1418",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.671,
+        "suspicious": 0.258,
+        "pathological": 0.071
+      },
+      "doubt_reasons": [],
+      "doubtful": false,
+      "status": "completed",
+      "record_id": "1421",
+      "error_type": null,
+      "category": "normal"
+    },
+    {
+      "class_probabilities": {
+        "normal": 0.254,
+        "suspicious": 0.389,
+        "pathological": 0.357
+      },
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "status": "completed",
+      "record_id": "1422",
+      "error_type": null,
+      "category": "suspicious"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.196,
+        "suspicious": 0.492,
+        "pathological": 0.313
+      },
+      "category": "suspicious",
+      "record_id": "1423",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.578,
+        "suspicious": 0.273,
+        "pathological": 0.149
+      },
+      "category": "normal",
+      "record_id": "1426",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.138,
+        "suspicious": 0.475,
+        "pathological": 0.387
+      },
+      "category": "suspicious",
+      "record_id": "1427",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.585,
+        "suspicious": 0.246,
+        "pathological": 0.169
+      },
+      "category": "normal",
+      "record_id": "1430",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.311,
+        "suspicious": 0.563,
+        "pathological": 0.126
+      },
+      "category": "suspicious",
+      "record_id": "1433",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.155,
+        "suspicious": 0.377,
+        "pathological": 0.467
+      },
+      "category": "pathological",
+      "record_id": "1434",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [],
+      "error_type": null,
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.532,
+        "suspicious": 0.228,
+        "pathological": 0.24
+      },
+      "category": "normal",
+      "record_id": "1439",
+      "status": "completed"
+    },
+    {
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "error_type": null,
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.247,
+        "suspicious": 0.36,
+        "pathological": 0.393
+      },
+      "category": "pathological",
+      "record_id": "1447",
+      "status": "completed"
+    },
+    {
+      "record_id": "1448",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.505,
+        "suspicious": 0.301,
+        "pathological": 0.194
+      }
+    },
+    {
+      "record_id": "1451",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.203,
+        "suspicious": 0.542,
+        "pathological": 0.255
+      }
+    },
+    {
+      "record_id": "1452",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.558,
+        "suspicious": 0.37,
+        "pathological": 0.072
+      }
+    },
+    {
+      "record_id": "1453",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.229,
+        "suspicious": 0.428,
+        "pathological": 0.343
+      }
+    },
+    {
+      "record_id": "1455",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.602,
+        "suspicious": 0.322,
+        "pathological": 0.076
+      }
+    },
+    {
+      "record_id": "1460",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.758,
+        "suspicious": 0.164,
+        "pathological": 0.078
+      }
+    },
+    {
+      "record_id": "1462",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.488,
+        "suspicious": 0.371,
+        "pathological": 0.141
+      }
+    },
+    {
+      "record_id": "1465",
+      "category": "pathological",
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "status": "completed",
+      "doubtful": true,
+      "class_probabilities": {
+        "normal": 0.198,
+        "suspicious": 0.342,
+        "pathological": 0.46
+      }
+    },
+    {
+      "category": "pathological",
+      "class_probabilities": {
+        "normal": 0.212,
+        "suspicious": 0.389,
+        "pathological": 0.399
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1467",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.489,
+        "suspicious": 0.419,
+        "pathological": 0.092
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1470",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.221,
+        "suspicious": 0.506,
+        "pathological": 0.273
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1477",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.161,
+        "suspicious": 0.472,
+        "pathological": 0.368
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1482",
+      "status": "completed"
+    },
+    {
+      "category": "pathological",
+      "class_probabilities": {
+        "normal": 0.127,
+        "suspicious": 0.426,
+        "pathological": 0.447
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1490",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.473,
+        "suspicious": 0.222,
+        "pathological": 0.305
+      },
+      "error_type": null,
+      "doubt_reasons": [],
+      "doubtful": false,
+      "record_id": "1491",
+      "status": "completed"
+    },
+    {
+      "category": "normal",
+      "class_probabilities": {
+        "normal": 0.521,
+        "suspicious": 0.392,
+        "pathological": 0.087
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1499",
+      "status": "completed"
+    },
+    {
+      "category": "suspicious",
+      "class_probabilities": {
+        "normal": 0.431,
+        "suspicious": 0.487,
+        "pathological": 0.083
+      },
+      "error_type": null,
+      "doubt_reasons": [
+        "The two highest class probabilities are close."
+      ],
+      "doubtful": true,
+      "record_id": "1501",
+      "status": "completed"
+    },
+    {
+      "record_id": "1503",
+      "category": "normal",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.799,
+        "suspicious": 0.157,
+        "pathological": 0.045
+      }
+    },
+    {
+      "record_id": "1504",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.298,
+        "suspicious": 0.504,
+        "pathological": 0.198
+      }
+    },
+    {
+      "record_id": "2043",
+      "category": "suspicious",
+      "error_type": null,
+      "doubt_reasons": [],
+      "status": "completed",
+      "doubtful": false,
+      "class_probabilities": {
+        "normal": 0.239,
+        "suspicious": 0.519,
+        "pathological": 0.242
+      }
+    }
+  ]
+}
