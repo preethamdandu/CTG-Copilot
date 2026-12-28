@@ -348,3 +348,25 @@ The rule picked the random forest with depth 5. It was fitted once on the 290 re
 - `agent/prompts/v6.md`: `214abc2a360ab89f79968770488edf12b1b3db9b9e5728220905c092ba224404`
 
 The nested estimate is in `evals/results/category_model_v6_nested_cv.json`, the trial of ten explanations in `evals/results/explanations_v6_trial10.json`, and both are described in `report_v6.md`. After the trial, only the error message of a timeout was changed. The freeze of v4 in `locked_freeze.json` belongs to commit d4ae309, the code that ran v4. The project code has changed since, so the v4 runner now refuses to start, as intended.
+
+## Addendum, 2026-12-27: last accuracy attempt, training on vote shares
+
+Written after the v6 result and before any model below is fitted. A false-alarm rate of about 15% is accepted for a research prototype.
+
+**What changes.** v6 learns only the majority label. Here each training record teaches every class by the share of expert step-2 votes it received. A record with 6 votes suspicious and 3 pathological counts as two thirds suspicious and one third pathological. Class weights are balanced on the summed shares of the training part, so each class has the same total weight.
+
+**What stays the same.** The 290 records, the 33 inputs, the nine candidates and their settings, the outer and inner folds, seed 0, and the inner selection rule. Imputation and scaling are fitted once per training record. A record becomes one weighted row for each class with a vote, so the minimum leaf size of the trees counts these rows. Answers are always scored against the majority label. Votes of held-out records are never used in training.
+
+**Rule.** The vote-share version replaces the v6 model only if, in the nested cross-validation:
+
+1. its balanced accuracy is at least 0.02 higher than that of v6, and
+2. its false-alarm rate is at most 0.15.
+
+Both are applied to the unrounded means over the 10 repeats. Otherwise v6 stays. Nothing is tuned after this, whatever the result.
+
+## Addendum, 2026-12-27: plan for the final explanations (v7)
+
+- Code states which inputs moved the model, in which direction, and whether the result is doubtful. These statements are shown as written by code.
+- The agent puts them into plain words and links them to guideline entries. Its answer has no category and no doubt field. It must list exactly the inputs that code listed, each under the direction that code gave.
+- An answer with a wrong direction, a missing or extra input, a value that was not returned, or a guideline that was not retrieved is sent back once with the list of problems. If problems remain, they are saved with the answer.
+- Trial on the same 10 records, prompt v7 committed first. One attempt each. A record that fails because of a timeout or the provider may be tried once more, and both attempts are reported.
