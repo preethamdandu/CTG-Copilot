@@ -80,13 +80,13 @@ Exploratory, development records only, no model calls. The plan and decision rul
 - v4: balanced accuracy 0.459 (95% CI 0.402 to 0.521), 1 of 19 pathological found, 1 of 146 false alarms.
 - Secondary system: 0.543 (0.451 to 0.636), 9 of 19, 16 of 146. Minus v4: 0.084 (-0.015 to 0.174), not a clear improvement.
 - Set A model alone: 0.572 (0.476 to 0.662), 9 of 19, 16 of 146.
-- Half A may now become development data. Half B is still sealed.
+- Half A may now become development data. Half B was still sealed at that point.
 
 ## v6: a simple model decides, the language model explains
 
 Development results only. Details in `report_v6.md`. Plan and freeze in `evals/PROTOCOL.md`.
 
-- Half A is now development data. Half B is still sealed.
+- Half A is now development data. Half B was still sealed at that point. It was used later for v7, see below.
 - `agent/category_model.py` chooses the category with a random forest of depth 5 on 33 values, fitted on 290 records. `agent/explain.py` explains it with prompt v6 and cannot change it.
 - Nested cross-validation: balanced accuracy 0.591 (95% CI 0.538 to 0.647), 21.0 of 39 pathological found, 38.4 of 251 false alarms. v4 on the same records: 0.480, 2 of 39, 2 of 251.
 - The choice between the forest and logistic regression is not stable.
@@ -94,12 +94,14 @@ Development results only. Details in `report_v6.md`. Plan and freeze in `evals/P
 
 ## v7: the final version
 
-Development results only. Details in `report_v7.md`.
+Details in `report_v7.md`.
 
+- **Final test on half B, run once and scored once:** balanced accuracy 0.511 (95% CI 0.418 to 0.611) on 171 records, 5 of 16 pathological found, 26 of 155 false alarms. It agrees with the development estimate under the fixed rule, but the interval is wide. v4 scored 0.459 on half A, which is other records. No AI call was made, so the planned 20 explanations were not done.
+- Half B is used up. v7 is not changed after the test.
 - Training on vote shares failed its committed rule: balanced accuracy 0.607 against 0.591, false alarms 22.7%. The v6 model stays and tuning has ended.
 - Code states the reasons and the doubt mark. Prompt v7 only rewords them. Trial on the same 10 records: 10 completed, 60 of 60 reasons with the right value and direction.
 - The viewer is rebuilt as static files in `web/`, from saved results of ten development records.
-- Frozen in `evals/final_freeze.json`. Half B is still sealed. Its test plan is `evals/HALF_B_PLAN.md`. The runner and scorer for it are not written.
+- Frozen in `evals/final_freeze.json`.
 
 ## Input versions
 

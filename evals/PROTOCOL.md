@@ -398,3 +398,7 @@ SHA-256 of the test tools:
 - `evals/score_dev_run.py`: `ff6c51ed35fa196508535423bdc465c891ce40e124b77c04a90df9926115dc9c`
 - `evals/metrics.py`: `6e91a0c1c0ae0660809bc382f2d97b209ddf6b2bab80a5200dfabb9407a8d3ee`
 - `evals/human_benchmark.py`: `d631b83bbc1775116865cd6803558e03b8c2364b07b54aaea549781fc6764c90`
+
+## Addendum, 2026-12-27: the half B result is final
+
+v7 was run once on the 171 eligible half B records (commit 7469b76) and scored once: balanced accuracy 0.511 (95% interval 0.418 to 0.611), 5 of 16 pathological records found, 26 of 155 false alarms. By the wording fixed in the plan, the result agrees with the estimate, and the accepted false-alarm rate is not shown to be exceeded. No AI call was made. Half B is used up as a test set. v7 is not changed.

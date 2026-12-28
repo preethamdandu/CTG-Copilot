@@ -38,20 +38,34 @@ Some early design choices were made after seeing results that included these rec
 - **Reasons and doubt:** code states what moved the model, in which direction, and whether the result is doubtful.
 - **Words:** the language model rewords those reasons and links them to guideline entries. It cannot change the category, the directions or the doubt mark.
 
-Nested cross-validation on 290 development records, which include the 165 above:
+**Final test.** v7 was frozen, then run once and scored once on 171 other records that were not used to fit it:
+
+| System | Records | Balanced accuracy (95% interval) | Pathological records found | False pathological alarms |
+| --- | --- | --- | --- | --- |
+| **v7** | second test set, 171 | **0.511 (0.418 to 0.611)** | **5 of 16** | 26 of 155 (17%) |
+| v4 | first test set, 165 | 0.459 (0.402 to 0.521) | 1 of 19 | 1 of 146 (1%) |
+
+**The two rows are different records, and their accuracy intervals overlap.** This test does not show that v7 is more accurate than v4.
+
+**v7 is not good enough to rely on.** It missed 11 of 16 pathological records and called three of them normal. Only 5 of its 31 pathological answers were right. The median expert, scored against the other experts, reached 0.659. On those same labels v7 reached 0.555. No result here supports clinical use.
+
+- **Against the estimate:** the test agrees with the development estimate of 0.591 under the rule fixed in advance, but only because the interval is wide. The result itself is lower.
+- **Doubt mark:** marked answers were right 40% of the time (29 of 72) and unmarked answers 70% (69 of 99).
+- **Limits:** some early design choices were made after seeing results that included these records. They come from the same database and experts as the training records.
+
+**Development estimate, before the test.** Nested cross-validation on 290 development records, which include v4's 165:
 
 | Same 290 records | Balanced accuracy (95% interval) | Pathological records found | False pathological alarms |
 | --- | --- | --- | --- |
 | v7, average of 10 repeats | 0.591 (0.538 to 0.647) | 21 of 39 | 38 of 251 |
 | v4 | 0.480 (0.438 to 0.523) | 2 of 39 | 2 of 251 |
 
-**This is a development estimate, not a test result.** v7 still misses almost half of the pathological records, and about 15% of the other records raise a false alarm. That rate was accepted for a research prototype. No result here supports clinical use.
+A false-alarm rate of about 15% was accepted for a research prototype.
 
-- **Doubt mark:** in cross-validation, marked answers were right 52% of the time and unmarked answers 67%.
 - **Last attempt:** training on the experts' vote shares found more pathological records (28 of 39) but raised false alarms to 23%. It failed a rule fixed in advance and was not used.
 - **Explanations:** in a trial on 10 records, all 60 reasons had the right value and direction.
 
-A second set of 201 records stays sealed. The plan for testing on it is in [evals/HALF_B_PLAN.md](evals/HALF_B_PLAN.md), and that test has not been run. Details of v7 are in [report_v7.md](report_v7.md), and of its model in [report_v6.md](report_v6.md).
+Full results are in [report_v7.md](report_v7.md), the test plan in [evals/HALF_B_PLAN.md](evals/HALF_B_PLAN.md), and details of the model in [report_v6.md](report_v6.md).
 
 ## Viewer
 

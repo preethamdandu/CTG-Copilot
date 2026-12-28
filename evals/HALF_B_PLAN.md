@@ -1,6 +1,6 @@
 # Test plan for half B
 
-Research and education only — not medical advice. **Half B has not been run. This plan does not open it.** Running it needs a separate, explicit decision by the project owner.
+Research and education only — not medical advice. **Status, 2026-12-27: approved by the owner, run once and scored once.** Part 4 of the run, the explanations, was not done because no AI calls were allowed. The result is in `report_v7.md`. The rest of this plan is unchanged since before the test.
 
 ## What is tested
 
