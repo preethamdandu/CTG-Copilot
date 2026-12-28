@@ -12,6 +12,7 @@ from typing import Any
 
 from agent.run import AgentError, _git_commit, assess_record_with_guard, load_dotenv
 from ctg.config import repo_root
+from ctg.sealed import refuse_half_b
 from evals.metrics import score_rows
 from mcp_server.server import current_input_version
 
@@ -102,7 +103,11 @@ def locked_test_ids() -> set[str]:
 
 
 def refuse_locked_test_ids(cases: list[dict[str, Any]], *, unlock_test: bool) -> None:
-    """Refuse locked test records unless the caller passed unlock_test."""
+    """Refuse locked test records unless the caller passed unlock_test.
+
+    ``unlock_test`` never opens half B, which has its own flag.
+    """
+    refuse_half_b(case.get("record_id") for case in cases)
     if unlock_test:
         return
     locked = locked_test_ids()

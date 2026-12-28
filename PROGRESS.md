@@ -72,7 +72,11 @@ Exploratory, development records only, no model calls. The plan and decision rul
 - The experts rated 30 minutes and their paper cites FIGO 1986. The agent uses 60 minutes and FIGO 2015. The 1986 limits could not be confirmed from an open source.
 - 13 tests that read locked files are now skipped unless `--allow-locked-records` is given. Earlier full test runs did read them.
 
-Waiting for the user's decision: try the proposed change, or stop and take v4 to the locked test.
+## Locked test: split into two halves
+
+- The 402 locked records are split by id: 201 in half A, which includes smoke-test record 1001, and 201 in half B. No labels were read for the split. The rule is in `evals/PROTOCOL.md`, the lists are in `evals/splits/`.
+- Half A is the one final test of v4 and the secondary system. Half B is sealed in code for the next version (`ctg/sealed.py`).
+- The locked test has not been run. The secondary system is not defined or built. The test plan is waiting for the user's approval.
 
 ## Input versions
 

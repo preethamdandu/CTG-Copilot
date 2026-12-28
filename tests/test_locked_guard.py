@@ -17,13 +17,13 @@ def _locked_id() -> str:
 @pytest.mark.parametrize("folder", ["data/raw/ctu-uhb-ctgdb"])
 def test_opening_a_locked_record_is_refused_before_the_file_is_read(folder: str, locked_guard) -> None:
     # The name does not exist, so without the guard this is FileNotFoundError, not a read.
-    with pytest.raises(PermissionError, match="locked"):
+    with pytest.raises(PermissionError, match="locked|sealed"):
         open(ROOT / folder / f"{_locked_id()}.no-such-file")
     locked_guard.clear()
 
 
 def test_the_annotation_file_is_refused(locked_guard) -> None:
-    with pytest.raises(PermissionError, match="locked"):
+    with pytest.raises(PermissionError, match="locked|sealed"):
         open(ROOT / "data" / "raw" / "ExpertAnnCTU-UHB-CTG_no-such-file.csv")
     locked_guard.clear()
 

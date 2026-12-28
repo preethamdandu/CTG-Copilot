@@ -256,6 +256,13 @@ Half A is the one final test of v4 and of the secondary system. Wherever this pr
 
 Half B is sealed for the next version. Code refuses to open its record files, its expert labels, and the older result files with rows for it, unless a separate flag is given. The flag that unlocks the test set does not open half B.
 
+What the seal covers: any Python program that imports this project, including the tool server. It does not stop a shell command, git, or a program that does not use the project. The two saved parquet tables, which are not in git, are opened by a library the seal cannot see, so a test checks that no project code reads them. The code is in `ctg/sealed.py`.
+
+SHA-256 of the lists:
+
+- `evals/splits/test_half_a_record_ids.txt`, 201 records: `1ea9a465dffbfa5b0c8fe9c55dfe17d9a623b7db4f1dfc54609aa77d62444bbc`
+- `evals/splits/test_half_b_record_ids.txt`, 201 records: `77638593b387d5378e0eb7008d1061a411ff9e87efcf4afb0fca3d6db803247f`
+
 Limits of half B:
 
 - It shares the early design-choice limits and the file-access limits described above. Older risk scores were fitted on its traces and pH. Its files were opened by tests. Its payloads were built in leak checks. The label counts of all 402 locked records together were published here.

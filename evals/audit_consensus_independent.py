@@ -11,6 +11,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import ctg  # noqa: F401  (seals half B; nothing else is used from the project)
+
 CLASS_NAME = {"1": "normal", "2": "suspicious", "3": "pathological"}
 ROOT = Path(__file__).resolve().parents[1]
 CSV_PATH = ROOT / "data" / "raw" / "ExpertAnnCTU-UHB-CTG_20150203.csv"

@@ -21,6 +21,7 @@ def _require_download() -> None:
 
 
 @pytest.mark.locked_records
+@pytest.mark.sealed_half_b
 def test_all_552_records_load() -> None:
     _require_download()
     ids = local_record_ids(RAW)
@@ -54,6 +55,7 @@ def test_record_1001_ph_from_the_real_header() -> None:
 
 
 @pytest.mark.locked_records
+@pytest.mark.sealed_half_b
 def test_records_parquet_has_one_row_per_record(tmp_path: Path) -> None:
     _require_download()
     frame = write_records_table(RAW, tmp_path / "records.parquet")
@@ -78,6 +80,7 @@ def test_records_parquet_has_one_row_per_record(tmp_path: Path) -> None:
 
 
 @pytest.mark.locked_records
+@pytest.mark.sealed_half_b
 def test_risk_model_results_match_out_of_fold_scores() -> None:
     import json
 
@@ -99,6 +102,7 @@ def test_risk_model_results_match_out_of_fold_scores() -> None:
 
 
 @pytest.mark.locked_records
+@pytest.mark.sealed_half_b
 def test_configured_records_table_can_be_built() -> None:
     _require_download()
     config = load_config()

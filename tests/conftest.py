@@ -4,6 +4,9 @@ A test that needs a locked file carries ``@pytest.mark.locked_records``. It is s
 unless ``--allow-locked-records`` is given. Without the flag, an audit hook also refuses
 to open a locked file, so an unmarked test fails instead of reading it.
 The hook covers this process only, not a child process.
+
+``--allow-locked-records`` does not open half B. Tests that also need half B carry
+``@pytest.mark.sealed_half_b`` and need ``--open-sealed-half-b`` as well.
 """
 
 from __future__ import annotations
@@ -14,8 +17,11 @@ import sys
 import pytest
 
 from ctg.config import repo_root
+from ctg.sealed import FLAG as SEAL_VARIABLE
+from ctg.sealed import FLAG_VALUE
 
 FLAG = "--allow-locked-records"
+HALF_B_FLAG = "--open-sealed-half-b"
 ROOT = os.path.realpath(repo_root())
 LOCKED_IDS = frozenset((repo_root() / "evals" / "splits" / "test_record_ids.txt").read_text().split())
 # Files with rows for every record, locked ones included.
@@ -59,19 +65,27 @@ sys.addaudithook(_refuse)
 
 def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption(FLAG, action="store_true", help="run tests that read locked records")
+    parser.addoption(HALF_B_FLAG, action="store_true", help="also run tests that read sealed half B")
 
 
 def pytest_configure(config: pytest.Config) -> None:
     global _enabled
     _enabled = not config.getoption(FLAG)
+    # A variable left in the shell must not open half B during tests.
+    os.environ.pop(SEAL_VARIABLE, None)
+    if config.getoption(HALF_B_FLAG):
+        os.environ[SEAL_VARIABLE] = FLAG_VALUE
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    if config.getoption(FLAG):
-        return
     for item in items:
-        if item.get_closest_marker("locked_records"):
-            item.add_marker(pytest.mark.skip(reason=f"reads locked records; needs {FLAG}"))
+        needed = [
+            flag
+            for marker, flag in (("locked_records", FLAG), ("sealed_half_b", HALF_B_FLAG))
+            if item.get_closest_marker(marker) and not config.getoption(flag)
+        ]
+        if needed:
+            item.add_marker(pytest.mark.skip(reason=f"reads locked records; needs {' and '.join(needed)}"))
 
 
 @pytest.fixture(autouse=True)

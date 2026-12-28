@@ -7,6 +7,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+from ctg.sealed import HALF_B, annotation_reader, half_b_is_open
+
 CLASS_NAME = {"1": "normal", "2": "suspicious", "3": "pathological"}
 STEPS = ("eval_step1", "eval_step2", "eval_step3")
 ANNOTATION_NAME = "ExpertAnnCTU-UHB-CTG_20150203.csv"
@@ -22,9 +24,9 @@ def annotation_path(raw_dir: Path) -> Path:
 
 
 def load_annotations(path: Path) -> list[dict[str, str]]:
-    """Read the expert annotation CSV."""
-    with path.open(newline="") as handle:
-        return list(csv.DictReader(handle))
+    """Read the expert annotation CSV. Rows of sealed half B records are dropped."""
+    with annotation_reader(), path.open(newline="") as handle:
+        return [row for row in csv.DictReader(handle) if half_b_is_open() or row["rec_id"] not in HALF_B]
 
 
 def expert_vote(labels: list[str]) -> str | None:

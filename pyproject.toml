@@ -34,4 +34,5 @@ testpaths = ["tests"]
 markers = [
     "integration: needs the downloaded CTU-UHB records",
     "locked_records: reads locked test records; skipped unless --allow-locked-records is given",
+    "sealed_half_b: reads sealed half B records; skipped unless --open-sealed-half-b is given",
 ]

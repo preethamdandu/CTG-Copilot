@@ -8,6 +8,7 @@ from ctg.config import load_config, repo_root
 
 
 @pytest.mark.locked_records
+@pytest.mark.sealed_half_b
 def test_missing_stage_two_position_is_not_exactly_2001_to_2046() -> None:
     raw = repo_root() / load_config()["data"]["raw_dir"]
     missing = []

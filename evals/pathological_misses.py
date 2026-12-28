@@ -6,7 +6,6 @@ are dropped as the file is read. Models, folds and seed are those of evals/featu
 
 from __future__ import annotations
 
-import csv
 import json
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -16,7 +15,7 @@ import numpy as np
 from sklearn.base import clone
 from sklearn.model_selection import RepeatedStratifiedKFold
 
-from ctg.annotations import annotation_path, consensus_table
+from ctg.annotations import annotation_path, consensus_table, load_annotations
 from ctg.config import load_config, repo_root
 from ctg.decel_features import NEW_FEATURE_NAMES, deceleration_features
 from ctg.inputs5 import analysis_window
@@ -155,8 +154,7 @@ def decision(a_meets: bool, b_meets: bool) -> str:
 
 def dev_annotation_rows(wanted: set[str]) -> list[dict[str, str]]:
     path = annotation_path(repo_root() / load_config()["data"]["raw_dir"])
-    with path.open(newline="") as handle:
-        return [row for row in csv.DictReader(handle) if row["rec_id"] in wanted]
+    return [row for row in load_annotations(path) if row["rec_id"] in wanted]
 
 
 def expert_agreement(rows: list[dict[str, str]], ids: list[str]) -> list[dict[str, Any]]:

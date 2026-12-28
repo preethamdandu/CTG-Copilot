@@ -47,6 +47,7 @@ def test_the_scaler_saw_only_the_training_rows() -> None:
 
 
 @pytest.mark.locked_records
+@pytest.mark.sealed_half_b
 def test_recipe_is_the_original_nine_features_on_one_window() -> None:
     model = load_model(_saved("inputs5_model_path"))
     original = json.loads((repo_root() / "evals/results/risk_model_single_window.json").read_text())
