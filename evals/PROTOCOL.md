@@ -236,3 +236,28 @@ The limits are applied to the exact means over the 10 repeats, without rounding:
 Read from the final answers, not the hidden reasoning. For v4: `pattern_interpretation` and `uncertainty_notes`. For v5: `strict_figo_explanation` and `category_explanation`. One v4 answer had been read before these rules were written.
 
 An explanation relied on a long-duration 2015 rule if it uses one of these limits to accept or reject the pathological category: reduced variability over 50 minutes, increased variability over 30, sinusoidal pattern over 30, or repetitive late or prolonged decelerations over 30. The 20-minute limit for late decelerations with reduced variability is counted separately, because 20 minutes fits in the experts' window. The quoted text is saved with each count.
+
+## Addendum, 2026-12-27: the locked test is split into two halves
+
+This changes the earlier plan, which was to run the one locked test on all eligible locked records. The change was made before the agent or any secondary system was run or scored on the locked set, and before any locked prediction was scored against the expert labels. What had already happened with locked records is listed in the addenda "locked records used in early design choices" and "locked files opened by tests".
+
+Reason: a single test on all locked records would leave no unused records in this project for judging the next version. The cost is that **v4's result becomes less precise**. It rests on about half the records, so its intervals are wider, most of all for the few pathological records.
+
+The split:
+
+- All 402 ids in `evals/splits/test_record_ids.txt` are split, not only the eligible ones. Eligibility depends on expert ties, so an eligible-only list cannot be made without reading labels. Eligibility is applied later, inside a half, when that half is scored. The number of eligible records in each half is therefore not known now, and the halves may differ in it.
+- `evals/split_locked.py` uses record ids only. Record 1001, from the smoke test on 20 December, goes in half A. A random draw with seed 0 fills the rest of half A. The other records are half B.
+- The rule, seed and script are committed before the draw. The split is not redone for any reason, including an uneven number of eligible or pathological records.
+
+Half A is the one final test of v4 and of the secondary system. Wherever this protocol says "all eligible locked records" or "the locked test", it now means the eligible records of half A. The second result without record 1001 is still reported.
+
+- The secondary system is not defined yet. Its exact definition must be committed before half A is run.
+- After v4's result on half A is final and committed, half A may become development data for the next version. v4's result is never changed or rerun.
+
+Half B is sealed for the next version. Code refuses to open its record files, its expert labels, and the older result files with rows for it, unless a separate flag is given. The flag that unlocks the test set does not open half B.
+
+Limits of half B:
+
+- It shares the early design-choice limits and the file-access limits described above. Older risk scores were fitted on its traces and pH. Its files were opened by tests. Its payloads were built in leak checks. The label counts of all 402 locked records together were published here.
+- It comes from the same database, hospital and annotators as the rest. A good result on it would not show that the system works elsewhere.
+- It is not used to fit or tune anything while it is sealed.
