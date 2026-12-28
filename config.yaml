@@ -36,16 +36,16 @@ acidosis:
   ph_threshold: 7.15
 
 agent:
-  prompt_version: v1
+  # v4 is frozen for the locked test. See evals/PROTOCOL.md.
+  prompt_version: v4
   # NVIDIA is the active provider. Groq is unused.
   provider: nvidia
   max_tool_calls: 6
   # Thinking plus several tool turns can take longer than one completion.
-  # Raised from 420 on 2026-12-27, for timing alone. See evals/PROTOCOL.md.
-  timeout_seconds: 1200
+  # v4's own limits. The v5 runs used 1200 and 360. See evals/PROTOCOL.md.
+  timeout_seconds: 420
   # One NVIDIA HTTP call must fail before the whole assessment budget is gone.
-  # Raised from 120 on 2026-12-27.
-  request_timeout_seconds: 360
+  request_timeout_seconds: 120
   # Reasoning tokens count toward this budget on NVIDIA.
   max_tokens: 16384
   # Sent on every NVIDIA request. The endpoint accepted 0 on 2026-12-26.

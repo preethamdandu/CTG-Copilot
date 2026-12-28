@@ -268,3 +268,36 @@ Limits of half B:
 - It shares the early design-choice limits and the file-access limits described above. Older risk scores were fitted on its traces and pH. Its files were opened by tests. Its payloads were built in leak checks. The label counts of all 402 locked records together were published here.
 - It comes from the same database, hospital and annotators as the rest. A good result on it would not show that the system works elsewhere.
 - It is not used to fit or tune anything while it is sealed.
+
+## Addendum, 2026-12-27: which scripts opened locked expert labels
+
+Checked from the code, the commit history and the saved session record, before the freeze and before half A was run.
+
+Scripts that used the labels of locked records:
+
+- The summary `evals/results/expert_annotation_summary.json` (commit e66abda) was made for all 552 records. It holds the consensus, votes and agreement of locked records.
+- `evals/audit_consensus_independent.py` (4c57396) rebuilt the step-2 consensus of all 552 records and compared it with that summary.
+- `evals/check_locked_payloads.py` (63822e8) and `evals/locked_tool_errors.py` (1203282) used locked labels only to pick eligible records. They print no labels.
+- The label counts of all eligible locked records together were computed and published in this file (c8f7155).
+
+Scripts that loaded the whole annotation file into memory and then kept development rows only: `human_benchmark.py`, `score_baselines.py`, `feature_ceiling.py`, `run_dev_v4.py`, `score_v4_dev.py`, and the scripts that import them: `run_dev.py`, `score_dev_run.py`, `feature_ceiling_v4_inputs.py`, `feature_ceiling_inputs5.py`. Their results are for development records only. `pathological_misses.py` dropped other rows while reading. Searches for record ids on 27 December also opened result files that contain locked labels, and printed ids and counts only.
+
+Did a locked label influence a choice? No evidence of it was found. The prompts, inputs, risk score, secondary system and decision rules have recorded reasons, and those reasons use development results. **One point cannot be settled:** the summary of all 552 records was committed one minute before this protocol fixed step 2 as the label (e66abda, then 175b8bb), and no reason for choosing step 2 was recorded. That work was done in another tool, and its record is not in this project. This is a gap in the evidence, not proof that the choice was independent.
+
+Half A is therefore described as: not used to fit the final model, but some early design choices were made after seeing results that included it. It is not called unseen.
+
+## Addendum, 2026-12-27: definitions for the one locked test on half A
+
+Written before any half A record is run by the frozen system or scored.
+
+**v4.** Prompt v4, the shared schema, inputs-5, the development-only risk score, and the settings of its development run on inputs-5, including 120 seconds per request and 420 seconds per record. `config.yaml` still named prompt v1 and the longer v5 limits. It now names v4 and v4's limits. `evals/run_locked.py` has no option for another prompt and checks the settings and every frozen file before each record.
+
+**Set A model alone.** The primary model of the pathological-miss analysis, fitted once on the 125 eligible development records: median imputation, standard scaling, and logistic regression with balanced class weights, on the 25 feature values and the risk score that v4 receives. Its answer is its most likely class. Nothing was tuned. It is a comparison.
+
+**Secondary system.** If the set A model says pathological, the answer is pathological. Otherwise v4's answer stands, except that a v4 "pathological" becomes suspicious. If v4 gave no answer, the secondary system has none, and the record is a miss. It was chosen after seeing development results and cannot replace v4's result.
+
+**The run.** One attempt per eligible record. The file holds no expert label. A failed record stays a miss and is not rerun. After 3 failures in a row, or 5 since the last wait, the run waits for the provider, tests it with a request that holds no record data, and continues with records never attempted. This replaces the earlier rule of stopping for good at 5 failures. A record that was started when the program stopped counts as failed. The run ends without a result after 3 hours of waiting with no completed record in between, or at once on a data leak or a changed file.
+
+**Speed check.** Development records 1004, 1007 and 1008 are run first. Speed is normal if all three complete and their median time is at most twice their median in the development run. These rows are not scored.
+
+**Scoring.** Once, by `evals/score_locked.py`, after the raw run is committed. The main result is v4's model-only balanced accuracy on all eligible half A records, with failures and "cannot assess" as misses, and the bootstrap interval defined above. Also reported: exact intervals for each recall, false pathological alarms, the 3x3 table, after-floor scores, and results without record 1001. Comparisons: majority class, reference-2, each expert against the others, the set A model alone, and paired differences from v4. There is no pass mark.

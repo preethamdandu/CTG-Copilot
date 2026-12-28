@@ -78,9 +78,9 @@ def test_five_failures_in_total_stop_the_run(monkeypatch, tmp_path) -> None:  # 
     assert calls == ids[:9]
 
 
-def test_time_limits_are_raised_and_nothing_else() -> None:
+def test_settings_are_those_of_v4() -> None:
     settings = run_dev.agent_settings()
-    assert (settings["request_timeout_seconds"], settings["timeout_seconds"]) == (360, 1200)
+    assert (settings["request_timeout_seconds"], settings["timeout_seconds"]) == (120, 420)
     assert (settings["max_tokens"], settings["max_tool_calls"], settings["temperature"]) == (16384, 6, 0)
     assert (settings["enable_thinking"], settings["reasoning_effort"]) == (True, "low")
     assert settings["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
