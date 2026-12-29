@@ -1,0 +1,89 @@
+# Rules for the measurements on the website
+
+Research only, not for clinical use.
+
+Written on 2026-12-29, before any of these rules was run on a recording. The limits come from FIGO
+2015 where it gives one, and otherwise from `ctg/` or from a choice that is named here. They were
+checked on invented traces, not fitted to recordings. The code is in `viewer/measure.py`. The model v7
+does not use these rules: it used the older measurements in `ctg/`, which did not change.
+
+If a rule is changed after the count, the change and its reason are added at the end.
+
+## 1. Baseline
+
+FIGO: the mean level of the most horizontal and least oscillating parts, estimated over 10 minutes.
+It may differ from one 10-minute part to the next.
+
+1. The hour is read once per second, with gaps under 15 seconds bridged as before.
+2. A second is *horizontal* when the 15-second mean moves by 15 bpm or less in the minute around it.
+   Horizontal seconds count fully, the others a quarter.
+3. The hour is divided into one or more levels. A point costs its distance from the level, up to
+   15 bpm. The division with the lowest cost is taken. Each extra level costs as much as 5 minutes
+   that are 15 bpm away, so small wobbles make no new level.
+4. A new level must hold for 10 minutes: at least 600 counted seconds within 15 bpm of it, and at
+   least half of its own part. So a fall shorter than 10 minutes cannot become the baseline. A level
+   that holds longer is a change of baseline, as in FIGO (tachycardia, bradycardia).
+5. The baseline at a moment is the mean of the nearest 10 minutes of signal in the same part that lies
+   within 15 bpm of its level. It is worked out every 10 seconds and joined by straight lines.
+6. This line is drawn, and every other measurement uses it. A 10-minute column shows its median. The
+   full hour shows the lowest and highest column.
+7. A column gives a baseline only if at least 2 minutes of it lie within 15 bpm of the line (the 2
+   minutes are from ACOG 2025). Otherwise it says "not visible".
+
+## 2. Accelerations and falls (decelerations)
+
+1. A fall is 15 bpm or more below the baseline for 15 seconds or longer. There is no upper limit.
+2. Two neighbouring falls are one when the part between them is shorter than 60 seconds and the rate
+   does not truly return in it. A true return is a 15-second mean within 5 bpm of the baseline, or
+   above it. Missing signal is not a return. The 5 bpm and the 60 seconds are choices of this site.
+3. The length of a joined fall is from its first to its last moment below the line.
+4. Longer than 3 minutes: prolonged.
+5. Otherwise, lowest point of the first part under 30 seconds after the start: variable.
+6. Otherwise the fall is slow. It is compared with the contraction whose peak is nearest to its lowest
+   point, among those that overlap the fall or ended at most 30 seconds before it. Lowest point within
+   15 seconds of the peak: early. Later than that: late. No such contraction, an earlier lowest point,
+   or contractions that cannot be separated there: type not clear.
+7. An acceleration is 15 bpm or more above the baseline for 15 seconds or longer, and under 10 minutes.
+
+## 3. Contractions
+
+FIGO: bell-shaped, 45 to 120 seconds in total.
+
+1. The signal is read once per second and smoothed over 15 seconds. Missing signal, and signal that
+   stays flat for 5 minutes, is left out as in `ctg/`.
+2. The resting tone follows the signal: at each moment it is the highest level that holds for 4 minutes
+   around it (a morphological opening). So a rise of 4 minutes or longer is a change of tone.
+3. The line for a contraction lies above that tone by 30% of the 95th percentile of the height above
+   the tone, and by at least 5 units.
+4. A stretch above the line is split at its deepest valley if the signal there is at most half as high
+   as the lower of the two peaks beside it, and if both parts last 30 seconds or longer.
+5. A contraction is a stretch of 30 seconds or longer above the line. Its feet are below the line, so
+   its real length is greater. That is why 30 seconds is used here and not 45.
+6. Longer than 2 minutes: it is drawn with the word "check".
+7. Contractions can be separated in a 10-minute column when at least half of the time above the line
+   belongs to stretches of 30 seconds to 2 minutes, or when nothing is above the line. Otherwise the
+   column says "cannot separate contractions": no count, no marks, and no early or late label.
+8. The full hour has a count only if every column with enough signal has one.
+
+## 4. Alerts
+
+1. **Slow or fast:** the baseline, or the one-minute median of the rate, is below 100 or above 160 bpm
+   for more than 10 minutes without a break, with signal in more than half of that time.
+2. **Fall over 3 minutes, fall over 5 minutes:** from rule 2. Each fall is listed once.
+3. **Low variability:** below 5 bpm in more than 50 one-minute pieces of the hour; or for more than 3
+   minutes without a break inside a fall. **High variability:** above 25 bpm in more than 30 pieces.
+   A piece is measured as in `ctg/`: 10th to 90th percentile, within 20 bpm of the baseline. Inside a
+   fall all points of the piece count.
+4. **Too many contractions:** more than 5 in 10 minutes in two 10-minute periods in a row, or more than
+   15 in 30 minutes. Only where contractions can be separated.
+5. **Much missing signal:** a 10-minute column without heart rate in half or more of it.
+6. If a check could not be done for part of the hour, the page says so.
+
+## 5. Filters in the list
+
+Fast baseline: alert "fast". Low variability: at least one 10-minute column below 5 bpm. Prolonged
+fall: a fall over 3 minutes. Signal loss: alert "much missing signal". No alerts: the list is empty.
+
+## 6. Second stage
+
+Offered as a trace only, when the file has at least 60 seconds of heart rate after the mark.
