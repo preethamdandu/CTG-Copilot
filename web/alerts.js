@@ -4,7 +4,10 @@
 const minutesBefore = (seconds) => Math.round((HOUR_SECONDS - seconds) / 60);
 
 const fall = (a) => `Fall of ${lasting(a.seconds)} to ${a.lowest} bpm`;
-const SITE_RULES = ["close", "fall_near", "fall_open"];
+const SITE_RULES = ["close", "fall_near", "fall_open", "variability_columns"];
+const NICE_RULES = ["variability_30"];
+const withShallow = (a) => (a.shallow ? `, with ${a.shallow} shallow ${a.shallow === 1 ? "fall" : "falls"}` : "");
+const lowFor = (a) => `Variability below 5 bpm for ${a.minutes} min${withShallow(a)}`;
 const ALERTS = {
   slow: (a) => `Rate below 100 bpm for ${lasting(a.end - a.start)}`,
   fast: (a) => `Rate above 160 bpm for ${lasting(a.end - a.start)}`,
@@ -14,7 +17,9 @@ const ALERTS = {
   fall_open: fall,
   close: (a) => `${a.count} close falls: ${lasting(a.seconds)}, to ${a.lowest} bpm`,
   repeated: (a) => `Falls with ${a.count} of ${a.contractions} contractions`,
-  variability_low: (a) => `Variability below 5 bpm in ${a.minutes} of 60 minutes`,
+  variability_low: lowFor,
+  variability_30: lowFor,
+  variability_columns: (a) => `Variability below 5 bpm in every 10-minute part that could be measured (${a.count} of 6)${withShallow(a)}`,
   variability_high: (a) => `Variability above 25 bpm in ${a.minutes} of 60 minutes`,
   variability_low_in_fall: (a) => `Variability below 5 bpm for ${lasting(a.end - a.start)} inside a fall`,
   contractions: (a) => `Too many contractions: ${a.count} in ${lasting(a.end - a.start)}`,
@@ -33,7 +38,8 @@ const place = (alert) => alert.unrecovered === "end" ? (shownData.whole ? "not r
 
 const NOT_CHECKED = {
   contractions: (row) => `Contractions could not be judged ${row.parts.map(when).join(" and ")}: signal missing, or they cannot be separated.`,
-  variability: (row) => `Low variability over 50 minutes could not be checked: only ${row.minutes} minutes could be measured.`,
+  variability: (row) => `Variability could not be judged ${row.parts.map(when).join(" and ")}: too little signal outside falls and accelerations.`,
+  rate: (row) => `Heart rate could not be judged ${row.parts.map(when).join(" and ")}: half or more is missing.`,
 };
 
 function countIn30(part) {
@@ -51,6 +57,7 @@ function alertButton(alert, position) {
   const words = alertWords(alert);
   button.append(el("span", words, "what"));
   if (SITE_RULES.includes(alert.kind)) button.append(" ", el("span", "site rule", "tag"));
+  if (NICE_RULES.includes(alert.kind)) button.append(" ", el("span", "NICE NG229 amber limit", "tag"));
   if (alert.near_gap) button.append(" ", el("span", NEAR_GAP, "near-gap"));
   button.addEventListener("click", () => choose(button, { start: alert.start, end: alert.end, marks: [] }, words));
   return button;
@@ -83,10 +90,16 @@ function alertGroup(heading, items, className = "group", note = "") {
   return items.length ? [box] : [];
 }
 
+// Missing heart rate is an alert of its own, so the same minutes are not named again.
+function signalFacts(data) {
+  const rate = JSON.stringify(data.not_checked.find((row) => row.check === "rate")?.parts);
+  return data.not_checked.filter((row) => row.check !== "rate" && (row.check !== "variability" || JSON.stringify(row.parts) !== rate));
+}
+
 function drawAlerts(data) {
   const { heart, limit, signal } = data.alert_groups;
   const fact = (text, id) => { const item = el("li", text); item.id = id; return item; };
-  const facts = data.not_checked.map((row) => fact(NOT_CHECKED[row.check](row), `not-checked-${row.check}`));
+  const facts = signalFacts(data).map((row) => fact(NOT_CHECKED[row.check](row), `not-checked-${row.check}`));
   if (data.falls_in_30.length) facts.push(fact(`Falls, only counted because contractions cannot be judged throughout: ${data.falls_in_30.map(countIn30).join("; ")}.`, "falls-in-30"));
   byId("alerts").replaceChildren(
     ...alertGroup("Heart rate and contractions", heart.map((line) => alertLine(data, line))),

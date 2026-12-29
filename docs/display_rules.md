@@ -192,3 +192,31 @@ lasts more than 15 seconds. It does not spell out from where to where that time 
    heart rate of the hour and the rate after its end is on average more than 5 bpm below the baseline, or there is
    none after it.
 9. This one length is used everywhere: marks, table, alerts, report, replay and opened files.
+
+## 11. Low variability and shallow falls
+
+Written on 2026-12-29, before it was run on a recording. It replaces the part of rule 4.3 on low variability
+over the hour. Reason: falls hid low variability. Their slopes widened the spread of a minute, and minutes inside a
+fall left too few to count more than 50. The rules for more than 3 minutes inside a fall and for high variability do
+not change.
+
+1. **Baseline segments.** Low variability, and the variability in the table, are judged without the seconds inside a
+   marked fall or acceleration and the 10 seconds on each side, because its shoulders are not baseline. A minute is judged when at least 40% of it is left (as in rule 4.3). A column has a
+   variability when at least 60 seconds are left.
+2. **A low stretch** begins and ends with a judged minute below 5 bpm. At least 5 in 6 of its judged minutes are below
+   5 bpm (the old rule, more than 50 of 60, allowed as much), and at least half of its minutes can be judged. Its length
+   is the number of its minutes that have heart rate in at least 40%, with falls inside it. So missing signal adds nothing. The longest one is used.
+3. **Longer than 50 minutes:** the FIGO alert.
+4. **30 to 50 minutes:** an alert with the words "NICE NG229 amber limit".
+5. **All columns low:** when the FIGO alert is not given, at least 30 minutes have been seen, and every column that has a
+   variability is below 5 bpm. The alert says how many of the columns that is. Display choice of this site.
+6. **Shallow falls.** FIGO, 4.1.4: in a tracing with no accelerations and reduced variability, late decelerations also
+   include those of 10 to 15 bpm. The site does not say which falls are late. So it marks a fall as "shallow fall" when it
+   is found by section 10 with 10 bpm in place of 15, reaches less than 15 bpm, does not overlap another fall, no
+   acceleration is marked in the hour, and the variability of the column in which it starts is below 5 bpm once such
+   falls are left out too. Where shallow falls are marked, they are left out of the baseline segments.
+7. Shallow falls have their own row and are not in the count of decelerations, nor in the alerts about falls. The alert
+   for low variability gives their number.
+8. **Not checked:** the page names the columns that have no variability, in place of the number of minutes.
+9. **Changed after the first count, 2026-12-29.** Rule 5 first gave its alert only when the NICE alert was not given either.
+   The task asked for it as well as the NICE alert, so it now has its own line beside that one.

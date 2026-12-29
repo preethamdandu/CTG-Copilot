@@ -427,3 +427,4 @@ button.link { padding: 0; border: 0; background: none; color: var(--link); font:
 #sheet h3 + ul li { line-height: 1.2; }
 #sheet .report-falls { columns: 4; column-gap: 0.3cm; padding: 0; list-style: none; }
 #sheet .report-falls li { font-size: 7pt; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.deceleration.shallow { fill: #b7791f; opacity: 0.22; }

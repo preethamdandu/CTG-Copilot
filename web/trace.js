@@ -22,6 +22,7 @@ let bare = false; // true while the visitor reads the trace without the code's f
 window.highlighted = null;
 
 const isFall = (mark) => mark.kind === "fall";
+const isListed = (mark) => isFall(mark) || mark.kind === "shallow"; // numbered, and in the list of falls
 let printed = 0; // the report is always at 1 cm per minute
 const speed = () => printed || Number(document.querySelector("#speed input:checked").value);
 
@@ -63,7 +64,7 @@ function paper(trace, marks, label, attributes) {
     const at = { x: x(mark.start), width: x(mark.end - mark.start), "data-kind": mark.kind };
     if (mark.kind === "contraction") chart.append(svg("rect", { ...at, y: UC_TOP + UC_HEIGHT + 3, height: 6, class: mark.check ? "contraction check" : "contraction" }));
     else if (mark.kind === "acceleration") chart.append(svg("rect", { ...at, y: 0, height: 6, class: "acceleration" }));
-    else chart.append(svg("rect", { ...at, y: 0, height: RATE_HEIGHT, class: mark.near_gap ? "deceleration near" : "deceleration" }));
+    else chart.append(svg("rect", { ...at, y: 0, height: RATE_HEIGHT, class: `deceleration${mark.near_gap ? " near" : ""}${mark.kind === "shallow" ? " shallow" : ""}` }));
   }
   for (const part of trace.unusable) chart.append(svg("rect", { x: x(part.start), y: UC_TOP, width: x(part.end - part.start), height: UC_HEIGHT, class: "unusable" }));
 
@@ -90,7 +91,7 @@ function paper(trace, marks, label, attributes) {
     if (mark.kind === "acceleration") chart.append(svg("text", { x: middle, y: 20, "text-anchor": "middle", class: "letter" }, "A"));
   }
   if (!bare) {
-    marks.filter(isFall).forEach((mark, k) => {
+    marks.filter(isListed).forEach((mark, k) => {
       chart.append(svg("text", { x: x((mark.start + mark.end) / 2), y: RATE_HEIGHT - 6, "text-anchor": "middle", class: "letter", "data-fall": k + 1 }, `${k + 1}${mark.near_gap ? "*" : ""}`));
     });
   }
@@ -132,7 +133,7 @@ function overviewChart(data, width, size = OVERVIEW) {
   const ucY = (v) => size.rate + 4 + size.uc * (1 - Math.max(0, Math.min(v, 130)) / 130);
   const bottom = size.rate + 4 + size.uc;
   const chart = svg("svg", { width, height: size.height, class: "small" });
-  for (const mark of (bare ? ownMarks : data.marks).filter(isFall)) chart.append(svg("rect", { x: x(mark.start), width: x(mark.end - mark.start), y: 0, height: size.rate, class: "deceleration" }));
+  for (const mark of (bare ? ownMarks : data.marks).filter(isListed)) chart.append(svg("rect", { x: x(mark.start), width: x(mark.end - mark.start), y: 0, height: size.rate, class: mark.kind === "shallow" ? "deceleration shallow" : "deceleration" }));
   for (let k = 0; k <= 60; k += 10) {
     chart.append(svg("line", { x1: x(k * 60), x2: x(k * 60), y1: 0, y2: bottom, class: "minute" }));
     chart.append(svg("text", { x: x(k * 60), y: size.height - 4, "text-anchor": k === 0 ? "start" : k === 60 ? "end" : "middle" }, k === 60 ? "0" : `−${60 - k}`));
@@ -187,6 +188,7 @@ function traceNote(data) {
   const words = [`Minutes before the end of ${endWords}. Gaps are missing signal.`];
   if (high > TOP) words.push(`▲ marks heart rate above the chart, up to ${Math.round(high)} bpm.`);
   if (!bare) words.push(`Dashed line: baseline. Blue areas: decelerations (${countWords(data.marks)}), numbered as in the list of falls.`);
+  if (!bare && data.marks.some((mark) => mark.kind === "shallow")) words.push("Yellow areas: shallow falls of 10 to 15 bpm, marked where variability is low and there are no accelerations.");
   if (!bare && data.marks.some((mark) => mark.near_gap)) words.push("* near missing signal, check trace.");
   return words.join(" ");
 }

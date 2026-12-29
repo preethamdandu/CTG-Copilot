@@ -350,6 +350,86 @@ def test_variability_uses_the_durations_of_figo() -> None:
     assert "variability_high" not in alerts(read(np.r_[rate((35, 140), swing=6), rate((25, 140), swing=16)]))
 
 
+LOW = ("variability_low", "variability_30", "variability_columns")
+
+
+def low(data: dict) -> list[dict]:
+    return [alert for alert in data["alerts"] if alert["kind"] in LOW]
+
+
+def shallow(data: dict) -> list[dict]:
+    return marks(data, "shallow")
+
+
+def dips(depth: float, every: int = 180, length: int = 60, swing: float = 1.8) -> np.ndarray:
+    """An hour with smooth falls of ``length`` seconds."""
+    seconds = np.arange(3600 * FS) / FS
+    fhr = rate((60, 140), swing=swing)
+    for start in range(90, 3500, every):
+        inside = (seconds >= start) & (seconds < start + length)
+        fhr[inside] -= depth * np.sin(np.pi * (seconds[inside] - start) / length)
+    return fhr
+
+
+def test_40_minutes_of_low_variability_give_the_nice_alert() -> None:
+    (alert,) = low(read(np.r_[rate((40, 140), swing=1), rate((20, 140), swing=6)]))
+    assert alert["kind"] == "variability_30" and (alert["start"], alert["end"]) == (0, 2400)
+
+
+@pytest.mark.parametrize(("minutes", "kind"), [(28, None), (31, "variability_30"), (49, "variability_30"), (52, "variability_low")])
+def test_the_length_of_low_variability_decides_between_nice_and_figo(minutes: int, kind: str | None) -> None:
+    data = read(np.r_[rate((minutes, 140), swing=1), rate((60 - minutes, 140), swing=6)])
+    assert [alert["kind"] for alert in low(data)] == ([kind] if kind else [])
+
+
+def test_an_hour_of_low_variability_with_shallow_falls_gives_an_alert_and_marks_them() -> None:
+    data = read(dips(13))
+    assert [alert["kind"] for alert in low(data)] == ["variability_low"]
+    assert len(shallow(data)) == data["hour"]["shallow"] == low(data)[0]["shallow"] == 19
+    assert data["hour"]["decelerations"] == 0 and all(10 <= m["depth"] <= 15 for m in shallow(data))
+    assert data["hour"]["variability"] < 4
+
+
+@pytest.mark.parametrize("fhr", [dips(13, swing=6), put(dips(13), 3400, 3440, 25), dips(8)])
+def test_shallow_falls_need_low_variability_no_accelerations_and_10_bpm(fhr: np.ndarray) -> None:
+    assert not shallow(read(fhr))
+
+
+def test_deep_falls_do_not_hide_low_variability() -> None:
+    data = read(dips(45, every=150, length=80, swing=1))
+    assert [alert["kind"] for alert in low(data)] == ["variability_low"]
+    assert data["hour"]["variability_range"] == "outside, low" and data["hour"]["decelerations"] > 20
+
+
+def test_low_in_every_column_that_can_be_measured() -> None:
+    fhr = rate((60, 140), swing=1)
+    fhr[1200 * FS :] = 0
+    fhr[600 * FS : 780 * FS] = rate((3, 140), swing=9)
+    (alert,) = low(read(fhr))
+    assert (alert["kind"], alert["count"]) == ("variability_columns", 2)
+    fhr[600 * FS : 1200 * FS] = rate((10, 140), swing=6)
+    assert not low(read(fhr))
+
+
+def test_low_in_every_column_is_said_beside_the_nice_alert() -> None:
+    minutes = [rate((1, 140), swing=6 if k % 10 in (1, 4, 7) and k < 38 else 1) for k in range(60)]
+    assert [alert["kind"] for alert in low(read(np.concatenate(minutes)))] == ["variability_30", "variability_columns"]
+
+
+def test_missing_signal_adds_nothing_to_the_length_of_low_variability() -> None:
+    fhr = rate((60, 140), swing=1)
+    fhr[1200 * FS : 2700 * FS] = 0
+    alert = low(read(fhr))[0]
+    assert (alert["kind"], alert["minutes"]) == ("variability_30", 35)
+
+
+def test_what_has_no_variability_is_named_as_not_checked() -> None:
+    fhr = rate((60, 140))
+    fhr[1200 * FS : 1900 * FS] = 0
+    parts = {row["check"]: row["parts"] for row in read(fhr, bells(range(60, 3500, 240)))["not_checked"]}
+    assert parts == {"rate": [{"start": 1200, "end": 1800}], "variability": [{"start": 1200, "end": 1800}]}
+
+
 def test_low_variability_inside_a_fall_counts_after_three_minutes() -> None:
     for swing, found in ((1, True), (6, False)):
         fhr = rate((60, 140), swing=6)
@@ -370,7 +450,7 @@ def test_missing_signal_is_listed_and_the_other_checks_say_what_they_could_not_d
     data = read(fhr)
     (alert,) = [a for a in data["alerts"] if a["kind"] == "missing"]
     assert (alert["start"], alert["end"]) == (1200, 1800)
-    assert {part["check"] for part in data["not_checked"]} == {"contractions", "variability"}
+    assert {part["check"] for part in data["not_checked"]} == {"contractions", "rate", "variability"}
 
 
 # ---- 7. alerts, second round
@@ -497,7 +577,7 @@ def test_alerts_about_the_same_minutes_become_one_line() -> None:
 def test_a_fall_near_the_limit_elsewhere_keeps_its_own_group() -> None:
     fhr = put(put(rate((60, 140), swing=0), 600, 1000, -40), 2400, 2560, -40)
     fhr[1500 * FS : 1900 * FS] = 0
-    assert grouped(read(fhr)) == {"heart": [("fall_5", ["variability_low_in_fall"])], "limit": [("fall_near", [])], "signal": ["missing"]}
+    assert grouped(read(fhr)) == {"heart": [("fall_5", ["variability_low_in_fall"]), ("variability_low", [])], "limit": [("fall_near", [])], "signal": ["missing"]}
 
 
 def test_a_pattern_of_the_hour_is_never_hidden_behind_a_fall() -> None:

@@ -235,3 +235,8 @@ New alerts by section 7 of [display_rules.md](display_rules.md), written before 
 | Recordings with no alert except signal | 59 | 39 |
 
 The first accuracy results belong to the older rule. They are kept in accuracy_first.json until the new test.
+2. **Low variability and shallow falls** (display_rules.md, section 11). Only baseline segments are judged. In the 149 saved recordings:
+   - FIGO alert, over 50 minutes: 0 recordings before, 0 after. NICE amber limit, 30 to 50 minutes: 0 before, 2 after (1155, 1350).
+     Low in every column that can be measured: 0 before, 2 after (the same two).
+   - 11 shallow falls are marked, in 8 recordings. Alerts in all: 417 before this step, 421 after.
+   - 1183, 1192 and 1364 get no alert: each has columns above 5 bpm and no low stretch of 30 minutes.

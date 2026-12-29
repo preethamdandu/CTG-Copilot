@@ -87,7 +87,7 @@ def test_an_empty_column_and_an_empty_hour() -> None:
     fhr[-2400:] = 0
     assert _read(fhr)["columns"][-1] | {"contractions": None} == {
         "from": -10, "to": 0, "missing": 100.0, "baseline": None, "variability": None, "accelerations": None,
-        "decelerations": None, "prolonged": None, "near_gap": None, "contractions": None,
+        "decelerations": None, "prolonged": None, "near_gap": None, "shallow": None, "contractions": None,
         "contractions_note": None, "baseline_note": None,
         "baseline_range": None, "variability_range": None,
     }

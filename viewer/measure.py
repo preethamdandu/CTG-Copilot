@@ -54,7 +54,9 @@ ALERT_ORDER = (
     ("fall_near",),
     ("fall_open",),
     ("repeated",),
-    ("variability_low_in_fall", "variability_low", "variability_high"),
+    ("variability_low_in_fall", "variability_low", "variability_30"),
+    ("variability_columns",),
+    ("variability_high",),
     ("contractions",),
     ("missing",),
 )
@@ -63,6 +65,10 @@ SLOW_BPM, FAST_BPM = 100.0, 160.0
 RATE_SECONDS = 600
 LOW_VARIABILITY, HIGH_VARIABILITY = 5.0, 25.0
 LOW_MINUTES, HIGH_MINUTES = 50, 30
+NICE_LOW_MINUTES = 30  # NICE NG229, amber: 30 to 50 minutes
+LOW_SHARE, JUDGED_SHARE = 5 / 6, 1 / 2
+SHOULDER_SECONDS = 10  # beside a fall or acceleration, not judged as baseline
+SHALLOW_BPM = 10.0  # FIGO 4.1.4
 VARIABILITY_BAND = 20.0  # as ctg.features.variability_bpm
 MINUTE_SIGNAL = 0.4  # as ctg.features.variability_bpm
 
@@ -193,14 +199,14 @@ def _returned(rate: np.ndarray, line: np.ndarray, fs: float, start: int, end: in
     return bool(whole.size and whole.mean(axis=1).max() >= -RETURN_BPM)
 
 
-def _outside(rate: np.ndarray, line: np.ndarray, fs: float, side: int) -> list[tuple[int, int]]:
-    """Runs of 15 bpm or more below (-1) or above (1) the baseline.
+def _outside(rate: np.ndarray, line: np.ndarray, fs: float, side: int, bpm: float = ACCEL_DECEL_BPM) -> list[tuple[int, int]]:
+    """Runs of 15 bpm (``bpm``) or more below (-1) or above (1) the baseline.
 
     Where the baseline steps to a new level, the slope of the rate is no fall and no rise. So a run
     that touches the step must be outside both levels.
     """
     known = np.isfinite(rate)
-    outside = known & (side * (rate - line) >= ACCEL_DECEL_BPM)
+    outside = known & (side * (rate - line) >= bpm)
     grid = int(round(GRID_SECONDS * fs))
     points = np.r_[line[::grid], line[-1]]
     for k in np.flatnonzero(np.abs(np.diff(points)) > STEP_BPM):
@@ -208,7 +214,7 @@ def _outside(rate: np.ndarray, line: np.ndarray, fs: float, side: int) -> list[t
         both = side * max(side * points[k], side * points[k + 1])
         for start, end in _runs(outside):
             if start < last and end > first:
-                outside[start:end] &= side * (rate[start:end] - both) >= ACCEL_DECEL_BPM
+                outside[start:end] &= side * (rate[start:end] - both) >= bpm
     return _runs(outside)
 
 
@@ -252,14 +258,14 @@ def _edge(away: np.ndarray, fs: float, start: int, step: int) -> int:
     return part.size if stopped else int(np.argmax(part)) + 1
 
 
-def find_falls(rate: np.ndarray, line: np.ndarray, fs: float) -> list[Fall]:
+def find_falls(rate: np.ndarray, line: np.ndarray, fs: float, bpm: float = ACCEL_DECEL_BPM) -> list[Fall]:
     """Falls from leaving the baseline to the return. ``rate`` ends where the signal seen ends."""
     smooth = without_jumps(rate, fs)
     curve = moving_median(smooth, fs, CURVE_SECONDS)
     lowest = np.fmin(moving_median(smooth, fs, LOWEST_SECONDS), curve)
     away = curve - line
     groups: list[list[int]] = []  # start, end, and the end at the 15 bpm line
-    for first, last in _outside(curve, line, fs, -1):
+    for first, last in _outside(curve, line, fs, -1, bpm):
         start = first - _edge(away, fs, first - 1, -1) if first else 0
         end = last + _edge(away, fs, last, 1)
         if groups:
@@ -275,6 +281,57 @@ def find_falls(rate: np.ndarray, line: np.ndarray, fs: float) -> list[Fall]:
             low = start + int(np.nanargmin(lowest[start:end]))
             falls.append(Fall(start / fs, end / fs, low / fs, float(lowest[low])))
     return falls
+
+
+def find_shallow(rate: np.ndarray, line: np.ndarray, fs: float, falls: list[Fall]) -> list[Fall]:
+    """Falls of 10 to 15 bpm that overlap none of ``falls``. Whether they are shown depends on the variability."""
+    return [
+        some
+        for some in find_falls(rate, line, fs, SHALLOW_BPM)
+        if line[int(round(some.low * fs))] - some.lowest < ACCEL_DECEL_BPM and not any(f.start < some.end and f.end > some.start for f in falls)
+    ]
+
+
+def leave_out(away: np.ndarray, fs: float, parts: list[tuple[float, float]]) -> np.ndarray:
+    """NaN inside the parts, so that only baseline segments remain."""
+    rest = away.copy()
+    for start, end in parts:
+        rest[max(0, int(round((start - SHOULDER_SECONDS) * fs))) : int(round((end + SHOULDER_SECONDS) * fs))] = np.nan
+    return rest
+
+
+def low_stretch(spreads: list[float | None], seen: np.ndarray) -> tuple[int, int, int] | None:
+    """The longest stretch of low variability: first minute, minute after the last, minutes with heart rate."""
+    signal = np.r_[0, np.cumsum(seen)]
+    judged = np.r_[0, np.cumsum([v is not None for v in spreads])]
+    low = [v is not None and v < LOW_VARIABILITY for v in spreads]
+    counted = np.r_[0, np.cumsum(low)]
+    minutes = np.flatnonzero(low)
+    found = [
+        (int(a), int(b) + 1, int(signal[b + 1] - signal[a]))
+        for a in minutes
+        for b in minutes[minutes >= a]
+        if judged[b + 1] - judged[a] >= JUDGED_SHARE * (b + 1 - a) and counted[b + 1] - counted[a] >= LOW_SHARE * (judged[b + 1] - judged[a])
+    ]
+    return max(found, key=lambda part: part[2]) if found else None
+
+
+def low_alerts(spreads: list[float | None], seen: np.ndarray, columns: list[float | None], shallow: list[Fall], now: int) -> list[dict[str, Any]]:
+    """Low variability in the baseline segments. ``columns`` has the variability of each column."""
+    def alert(kind: str, start: int, end: int, **more: int) -> dict[str, Any]:
+        inside = sum(start <= fall.start < end for fall in shallow)
+        return _alert(kind, start, end, **more, **({"shallow": inside} if inside else {}))
+
+    found = []
+    part = low_stretch(spreads, seen)
+    if part and part[2] >= NICE_LOW_MINUTES:
+        found.append(alert("variability_low" if part[2] > LOW_MINUTES else "variability_30", 60 * part[0], 60 * part[1], minutes=part[2]))
+        if part[2] > LOW_MINUTES:
+            return found
+    known = {k: value for k, value in enumerate(columns) if value is not None}
+    if now >= REPEATED_SECONDS and known and max(known.values()) < LOW_VARIABILITY:
+        found.append(alert("variability_columns", LEVEL_SECONDS * min(known), LEVEL_SECONDS * (max(known) + 1), count=len(known)))
+    return found
 
 
 def find_accelerations(rate: np.ndarray, line: np.ndarray, fs: float) -> list[tuple[float, float]]:
@@ -390,7 +447,7 @@ def rate_alerts(rate: np.ndarray, line: np.ndarray) -> list[dict[str, Any]]:
     return found
 
 
-PATTERNS = ("repeated", "contractions", "variability_low", "variability_high")
+PATTERNS = ("repeated", "contractions", "variability_low", "variability_30", "variability_columns", "variability_high")
 
 
 def group_alerts(alerts: list[dict[str, Any]]) -> dict[str, list[Any]]:
@@ -450,12 +507,9 @@ def _low_inside(rate: np.ndarray, fs: float, fall: Fall) -> tuple[float, float] 
 def variability_alerts(rate: np.ndarray, line: np.ndarray, fs: float, falls: list[Fall]) -> list[dict[str, Any]]:
     spreads = minute_spreads(rate, line, fs)
     found = []
-    for kind, limit, minutes in (
-        ("variability_low", LOW_MINUTES, [k for k, v in enumerate(spreads) if v is not None and v < LOW_VARIABILITY]),
-        ("variability_high", HIGH_MINUTES, [k for k, v in enumerate(spreads) if v is not None and v > HIGH_VARIABILITY]),
-    ):
-        if len(minutes) > limit:
-            found.append(_alert(kind, 60 * minutes[0], 60 * (minutes[-1] + 1), minutes=len(minutes)))
+    minutes = [k for k, v in enumerate(spreads) if v is not None and v > HIGH_VARIABILITY]
+    if len(minutes) > HIGH_MINUTES:
+        found.append(_alert("variability_high", 60 * minutes[0], 60 * (minutes[-1] + 1), minutes=len(minutes)))
     for fall in falls:
         if fall.seconds > PROLONGED_SECONDS and (part := _low_inside(rate, fs, fall)):
             found.append(_alert("variability_low_in_fall", *part))

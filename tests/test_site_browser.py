@@ -303,10 +303,10 @@ def test_no_alert_has_a_warning_and_sinusoidal_is_always_named(site: Site, tab: 
 
 
 def test_a_check_that_could_not_be_done_is_named(site: Site, tab: Browser) -> None:
-    record_id = next(i for i in shown_ids() if {p["check"] for p in record(i)["not_checked"]} == {"contractions", "variability"})
+    record_id = next(i for i in shown_ids() if [p["check"] for p in record(i)["not_checked"]] == ["variability", "contractions"])
     _show(tab, site, record_id)
     text = _text(tab, "#alerts .signal")
-    assert "Contractions could not be judged" in text and "Low variability over 50 minutes could not be checked" in text
+    assert "Contractions could not be judged" in text and "Variability could not be judged" in text
 
 
 # ---- readings
@@ -315,7 +315,7 @@ def test_a_check_that_could_not_be_done_is_named(site: Site, tab: Browser) -> No
 ROWS = {
     "Baseline": "baseline", "Variability (estimate)": "variability", "Accelerations": "accelerations",
     "Decelerations": "decelerations", "Of these over 3 minutes": "prolonged", "Of these near missing signal": "near_gap",
-    "Contractions": "contractions", "Missing signal": "missing",
+    "Shallow falls (10 to 15 bpm)": "shallow", "Contractions": "contractions", "Missing signal": "missing",
 }
 LIMITS = {"baseline": (110, 160), "variability": (5, 25)}
 
@@ -345,7 +345,7 @@ def test_the_readings_table_shows_the_saved_readings(site: Site, tab: Browser, r
     _show(tab, site, record_id)
     data = record(record_id)
     rows = tab.js("[...document.querySelectorAll('#readings tbody tr')].map(r => [...r.children].map(c => c.innerText.replace(/\\s+/g, ' ').trim()))")
-    assert [row[0].removesuffix(" bpm") for row in rows] == list(ROWS)
+    assert [row[0].removesuffix(" bpm") for row in rows] == [name for name in ROWS if data["hour"]["shallow"] or ROWS[name] != "shallow"]
     for row in rows:
         field = ROWS[row[0].removesuffix(" bpm")]
         assert row[1:] == [_expected(field, column) for column in [*data["columns"], data["hour"]]]

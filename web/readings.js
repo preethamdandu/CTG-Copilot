@@ -8,6 +8,7 @@ const ROWS = [
   ["decelerations", "Decelerations", "", "fall"],
   ["prolonged", "Of these over 3 minutes", "", "fall", (mark) => mark.seconds > PROLONGED_SECONDS],
   ["near_gap", "Of these near missing signal", "", "fall", (mark) => mark.near_gap],
+  ["shallow", "Shallow falls (10 to 15 bpm)", "", "shallow"],
   ["contractions", "Contractions", "", "contraction"],
   ["missing", "Missing signal", "%"],
 ];
@@ -72,7 +73,7 @@ function showMore() {
 
 // Every fall with what was measured. Its type is not named.
 function drawFalls(data) {
-  const falls = data.marks.filter(isFall);
+  const falls = data.marks.filter(isListed);
   const table = el("table", undefined, "falls");
   table.append(el("caption", falls.length ? "Each fall" : "No falls marked"));
   if (falls.length) {
@@ -91,6 +92,7 @@ function drawFalls(data) {
       const name = el("th");
       name.scope = "row";
       name.append(button);
+      if (mark.kind === "shallow") name.append(" ", el("span", "shallow fall", "near-gap"));
       const timing = el("td", timingWords(mark), mark.lag === null ? "quiet" : undefined);
       if (mark.near_gap) timing.append(" ", el("span", NEAR_GAP, "near-gap"));
       body.insertRow().append(name, el("td", lasting(mark.seconds)), el("td", mark.lowest), el("td", mark.depth), timing);
@@ -113,7 +115,7 @@ function drawReadings(data) {
   });
   table.createTHead().append(head);
   const body = table.createTBody();
-  for (const row of ROWS) {
+  for (const row of ROWS.filter(([field]) => field !== "shallow" || data.hour.shallow)) { // only where such falls are marked
     const line = body.insertRow();
     const name = el("th", row[1]);
     name.scope = "row";

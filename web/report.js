@@ -39,7 +39,7 @@ function reportTable(data) {
     head.append(cell);
   });
   const body = table.createTBody();
-  for (const [field, name, unit] of ROWS.filter(([some]) => some !== "near_gap")) { // the * in the list of falls says it
+  for (const [field, name, unit] of ROWS.filter(([some]) => some !== "near_gap" && (some !== "shallow" || data.hour.shallow))) { // the * in the list of falls says it
     const line = body.insertRow();
     const cell = el("th", unit === "bpm" ? `${name} bpm` : name);
     cell.scope = "row";
@@ -54,8 +54,8 @@ function reportTable(data) {
 // What was found on the left, what the signal did not allow on the right.
 function reportAlerts(data) {
   const { heart, limit, signal } = data.alert_groups;
-  const lines = (some) => some.flatMap((line) => [line.main, ...line.details]).map((k) => alertWords(data.alerts[k]) + (SITE_RULES.includes(data.alerts[k].kind) ? " (site rule)" : "") + (data.alerts[k].near_gap ? " *" : ""));
-  const facts = [...signal.map((k) => alertWords(data.alerts[k])), ...data.not_checked.map((row) => NOT_CHECKED[row.check](row))];
+  const lines = (some) => some.flatMap((line) => [line.main, ...line.details]).map((k) => alertWords(data.alerts[k]) + (SITE_RULES.includes(data.alerts[k].kind) ? " (site rule)" : "") + (NICE_RULES.includes(data.alerts[k].kind) ? " (NICE NG229 amber limit)" : "") + (data.alerts[k].near_gap ? " *" : ""));
+  const facts = [...signal.map((k) => alertWords(data.alerts[k])), ...signalFacts(data).map((row) => NOT_CHECKED[row.check](row))];
   const part = (heading, words) => {
     if (!words.length) return [];
     const list = el("ul");
@@ -74,10 +74,10 @@ function reportAlerts(data) {
 
 // Every fall in four columns of short text, so that the page stays one page.
 function reportFalls(data) {
-  const falls = data.marks.filter(isFall);
+  const falls = data.marks.filter(isListed);
   if (!falls.length) return [];
   const list = el("ul", undefined, "report-falls");
-  list.append(...falls.map((mark, k) => el("li", `${k + 1}${mark.near_gap ? "*" : ""} ${clock(mark.start)}: ${Math.floor(mark.seconds / 60)}:${String(mark.seconds % 60).padStart(2, "0")}, ${mark.lowest} (−${mark.depth}), ${mark.lag === null ? "t?" : `${mark.lag < 0 ? "−" : "+"}${Math.abs(mark.lag)} s`}`)));
+  list.append(...falls.map((mark, k) => el("li", `${k + 1}${mark.near_gap ? "*" : ""}${mark.kind === "shallow" ? "s" : ""} ${clock(mark.start)}: ${Math.floor(mark.seconds / 60)}:${String(mark.seconds % 60).padStart(2, "0")}, ${mark.lowest} (−${mark.depth}), ${mark.lag === null ? "t?" : `${mark.lag < 0 ? "−" : "+"}${Math.abs(mark.lag)} s`}`)));
   return [list];
 }
 
@@ -101,7 +101,7 @@ function drawReport() {
     reportTable(data),
     ...reportFalls(data),
     limits,
-    el("p", `Falls: start, length in min:s, lowest rate (depth) in bpm, seconds from the contraction's peak to the lowest point, or t? where the timing is not clear. * near missing signal, check trace. A: acceleration. Dashed line: baseline. Orange bars: contractions.${saved ? " Recording: CTU-UHB database, PhysioNet, ODC-BY 1.0." : ""} CTG Copilot.`, "quiet"),
+    el("p", `Falls: start, length in min:s, lowest rate (depth) in bpm, seconds from the contraction's peak to the lowest point, or t? where the timing is not clear. * near missing signal, check trace.${data.hour.shallow ? " s: shallow fall." : ""} A: acceleration. Dashed line: baseline. Orange bars: contractions.${saved ? " Recording: CTU-UHB database, PhysioNet, ODC-BY 1.0." : ""} CTG Copilot.`, "quiet"),
   );
 }
 
