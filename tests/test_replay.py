@@ -88,3 +88,32 @@ def test_the_end_of_the_signal_seen_so_far_is_not_a_gap() -> None:
     fhr[1150 * FS : 1300 * FS] -= 40
     (fall,) = [m for m in read_so_far(fhr, None, FS, fhr.size, 20)["marks"] if m["kind"] == "fall"]
     assert fall["end"] == 1200 and "near_gap" not in fall
+
+
+def _going_on(minute_seconds: int) -> dict:
+    """The hour at minute 26, with a fall that began so many seconds before."""
+    fhr = put(rate((60, 140), swing=2), 1560 - minute_seconds, 1800, -74)
+    return read_so_far(fhr, None, FS, fhr.size, 26)
+
+
+@pytest.mark.parametrize("seconds", [40, 163, 178, 250, 400])
+def test_a_fall_that_is_going_on_comes_first_and_is_never_just_under_a_limit(seconds: int) -> None:
+    data = _going_on(seconds)
+    (k,) = data["alert_groups"]["now"]
+    alert = data["alerts"][k]
+    assert alert["now"] == pytest.approx(66, abs=3) and alert["seconds"] == pytest.approx(seconds, abs=2)
+    others = [n for name in ("heart", "limit") for line in data["alert_groups"][name] for n in (line["main"], *line["details"])]
+    assert k not in others and not data["alert_groups"]["limit"]
+
+
+def test_a_fall_that_has_come_back_is_not_happening_now() -> None:
+    fhr = put(rate((60, 140), swing=2), 1300, 1465, -60)
+    data = read_so_far(fhr, None, FS, fhr.size, 26)
+    assert data["alert_groups"]["now"] == [] and len(data["alert_groups"]["limit"]) == 1
+
+
+def test_at_the_end_of_the_hour_nothing_is_happening_now_and_an_open_fall_is_not_under_a_limit() -> None:
+    fhr = put(rate((60, 140), swing=2), 3435, 3600, -60)
+    data = read_hour(fhr, None, FS, fhr.size)
+    assert data["alert_groups"]["now"] == [] and data["alert_groups"]["limit"] == []
+    assert [data["alerts"][line["main"]]["kind"] for line in data["alert_groups"]["heart"]][0] == "fall_near"

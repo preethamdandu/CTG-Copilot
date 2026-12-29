@@ -34,7 +34,7 @@ def test_the_replay_shows_only_what_has_been_seen(site: Site, tab: Browser) -> N
     assert tab.js("shownData.trace.fhr.length") == 3600 and tab.js("shownData.trace.fhr.slice(57 * 60).every(v => v === null)")
     assert data["trace"]["fhr"][57 * 60 + 5] is not None
     assert tab.js("shownData.marks.every(m => m.end <= 57 * 60)")
-    assert "not recovered yet" in _text(tab, "#alerts")
+    assert "Happening now" in _text(tab, "#alerts")
     assert _text(tab, "#readings button[data-field=baseline][data-column='5']") == "not yet"
     for part in ("#model-section", "#outcome", "#second"):
         assert not tab.js(f"{SEEN}('{part}')")
@@ -172,3 +172,24 @@ def test_the_tools_do_not_push_the_trace_down_on_a_phone(site: Site, phone: Brow
     _open(phone, site, "1198")
     top = "(s => document.querySelector(s).getBoundingClientRect().top + scrollY)"
     assert phone.js(f"{top}('#scale-scroll')") < phone.js(f"{top}('#caliper')") and phone.js(f"{top}('#scale-scroll')") < 1.5 * 844
+
+
+def test_a_fall_that_is_going_on_comes_first_in_the_replay(site: Site, tab: Browser) -> None:  # noqa: F811
+    _show(tab, site, "1198")
+    tab.click("#replay-open")
+    tab.wait("document.getElementById('replay-bar').dataset.minute")
+    found = 0
+    for minute in (55, 56, 57, 58, 59):
+        _replay_to(tab, minute)
+        now = tab.js("shownData.alert_groups.now.map(k => shownData.alerts[k])[0] || null")
+        heads = tab.js("[...document.querySelectorAll('#alerts h3')].map(e => e.textContent)")
+        assert ("Happening now" in heads) == bool(now)
+        if now:
+            found += 1
+            assert heads[0] == "Happening now"
+            minutes, rest = divmod(now["seconds"], 60)
+            words = " ".join([f"{minutes} min"] * bool(minutes) + [f"{rest} s"] * bool(rest))
+            first = _text(tab, "#alerts .now")
+            assert f"{now['now']} bpm, low for {words}" in first and "not recovered yet" not in first
+            assert "Just under a limit" not in heads or words not in _text(tab, "#alerts .group:last-of-type")
+    assert found

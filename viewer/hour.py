@@ -204,7 +204,7 @@ def read_so_far(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int, min
     seen_minutes = np.isfinite(rate.reshape(HOUR, -1)).mean(axis=1) >= measure.MINUTE_SIGNAL
     alerts = [
         *measure.rate_alerts(slow_rate[:now], line_seconds[:now]),
-        *measure.fall_alerts(falls, still_low, near_gap),
+        *measure.fall_alerts(falls, still_low, near_gap, measure.rate_now(seen_rate, fs, falls) if minutes < HOUR else None),
         *measure.close_falls(falls, now, still_low, near_gap),
         *measure.repeated_falls(slow_rate, falls, contractions, counted),
         *measure.low_alerts(measure.minute_spreads(quiet, np.zeros(quiet.size), fs), seen_minutes, [c["variability"] for c in columns], shallow, now),

@@ -47,7 +47,8 @@ function countIn30(part) {
   return `${part.falls} ${part.falls === 1 ? "fall" : "falls"} ${when(part)}${missing}`;
 }
 
-const alertWords = (alert) => `${ALERTS[alert.kind](alert)}, ${place(alert)}`;
+const nowWords = (a) => `${a.now} bpm, low for ${lasting(a.seconds)}${a.lowest < a.now ? `, lowest ${a.lowest} bpm` : ""}`;
+const alertWords = (alert) => (alert.now === undefined ? `${ALERTS[alert.kind](alert)}, ${place(alert)}` : `Happening now: ${nowWords(alert)}`);
 
 function alertButton(alert, position) {
   const button = el("button");
@@ -55,7 +56,7 @@ function alertButton(alert, position) {
   button.dataset.alert = position;
   button.setAttribute("aria-pressed", "false");
   const words = alertWords(alert);
-  button.append(el("span", words, "what"));
+  button.append(el("span", alert.now === undefined ? words : nowWords(alert), "what")); // its heading says "Happening now"
   if (SITE_RULES.includes(alert.kind)) button.append(" ", el("span", "site rule", "tag"));
   if (NICE_RULES.includes(alert.kind)) button.append(" ", el("span", "NICE NG229 amber limit", "tag"));
   if (alert.near_gap) button.append(" ", el("span", NEAR_GAP, "near-gap"));
@@ -116,17 +117,18 @@ function nothingWords(data) {
 }
 
 function drawAlerts(data) {
-  const { heart, limit, signal } = data.alert_groups;
+  const { now, heart, limit, signal } = data.alert_groups;
   const fact = (text, id) => { const item = el("li", text); item.id = id; return item; };
   const facts = signalFacts(data).map((row) => fact(NOT_CHECKED[row.check](row), `not-checked-${row.check}`));
   if (data.falls_in_30.length) facts.push(fact(`Falls, only counted because contractions cannot be judged throughout: ${data.falls_in_30.map(countIn30).join("; ")}.`, "falls-in-30"));
   byId("alerts").replaceChildren(
+    ...alertGroup("Happening now", now.map((k) => alertLine(data, { main: k, details: [] })), "group now"),
     ...alertGroup("Heart rate and contractions", heart.map((line) => alertLine(data, line))),
     ...alertGroup("Just under a limit", limit.map((line) => alertLine(data, line)), "group", "2.5 to 3 minutes long. Check the trace."),
     ...alertGroup("Signal quality", [...signal.map((k) => alertLine(data, { main: k, details: [] })), ...facts], "group signal"),
   );
   byId("alert-times").hidden = !data.alerts.length;
   byId("no-alerts").textContent = nothingWords(data);
-  byId("no-alerts").hidden = heart.length + limit.length > 0;
+  byId("no-alerts").hidden = now.length + heart.length + limit.length > 0;
   byId("site-rule").hidden = !data.alerts.some((alert) => SITE_RULES.includes(alert.kind));
 }

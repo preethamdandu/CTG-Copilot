@@ -228,3 +228,17 @@ part could be checked. Otherwise it says "None met in the parts that could be ch
 columns without enough heart rate, a baseline that is not visible, columns without a variability, columns in which
 contractions cannot be judged (so that repeated falls and too many contractions are not checked there), and the minutes
 without heart rate in all, when that is a minute or more. Both boxes add that this does not mean the trace is normal.
+
+## 13. A fall that is going on
+
+Written on 2026-12-29, before it was run on a recording.
+
+1. During a replay, the last fall is *going on* when it goes up to the last heart rate seen, by rules 10.3 and 10.4, and that is
+   less than 15 seconds ago.
+2. It comes first, above every group, with the heading "Happening now": the rate now (the median of the last second), how
+   long it has been low, and its lowest rate so far. It never becomes a detail of another line, and no other line becomes
+   a detail of it.
+3. A fall of 2.5 to 3 minutes that has not recovered at the end of the signal seen is not "just under a limit",
+   because it can still pass that limit. It is in the group "Heart rate and contractions". This also holds at the end of
+   the hour, where rule 7.5 says that it has not recovered.
+4. At minute 60 the replay shows the same as the page without replay (rule 9.5), so "Happening now" ends there.

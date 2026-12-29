@@ -241,3 +241,4 @@ The first accuracy results belong to the older rule. They are kept in accuracy_f
    - 11 shallow falls are marked, in 8 recordings. Alerts in all: 417 before this step, 421 after.
    - 1183, 1192 and 1364 get no alert: each has columns above 5 bpm and no low stretch of 30 minutes.
 3. **Nothing found.** The box names every part that could not be checked (display_rules.md, section 12).
+5. **Replay.** A fall that is going on comes first, as "Happening now", and is never "just under a limit" (display_rules.md, section 13). Done before step 4, so that all display rules were frozen before the scoring.

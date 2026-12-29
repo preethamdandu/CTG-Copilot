@@ -250,7 +250,7 @@ def test_alerts_are_in_three_groups_and_missing_signal_is_no_alert(site: Site, t
         "Signal quality": lambda g: bool(g["signal"]),
     }
     only_signal = next(i for i in shown_ids() if (g := record(i)["alert_groups"])["signal"] and not g["heart"] and not g["limit"])
-    all_three = next(i for i in shown_ids() if all(record(i)["alert_groups"].values()))
+    all_three = next(i for i in shown_ids() if all(record(i)["alert_groups"][name] for name in ("heart", "limit", "signal")))
     for record_id in (only_signal, all_three):
         _show(tab, site, record_id)
         heads = tab.js("[...document.querySelectorAll('#alerts h3')].map(e => e.textContent)")

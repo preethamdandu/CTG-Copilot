@@ -452,11 +452,14 @@ PATTERNS = ("repeated", "contractions", "variability_low", "variability_30", "va
 
 def group_alerts(alerts: list[dict[str, Any]]) -> dict[str, list[Any]]:
     """Positions in ``alerts``: one main line for the same minutes, with the others as its details."""
-    groups: dict[str, list[Any]] = {"heart": [], "limit": [], "signal": []}
+    groups: dict[str, list[Any]] = {"now": [], "heart": [], "limit": [], "signal": []}
     lines: list[dict[str, Any]] = []
     for k, alert in enumerate(alerts):
         if alert["kind"] == "missing":
             groups["signal"].append(k)
+            continue
+        if "now" in alert:
+            groups["now"].append(k)
             continue
         for line in [] if alert["kind"] in PATTERNS else lines:
             main = alerts[line["main"]]
@@ -468,7 +471,7 @@ def group_alerts(alerts: list[dict[str, Any]]) -> dict[str, list[Any]]:
         else:
             line = {"main": k, "details": []}
             lines.append(line)
-            groups["limit" if alert["kind"] == "fall_near" else "heart"].append(line)
+            groups["limit" if alert["kind"] == "fall_near" and alert.get("unrecovered") != "end" else "heart"].append(line)
     return groups
 
 
@@ -527,7 +530,16 @@ def unrecovered(rate: np.ndarray, line: np.ndarray, fs: float, falls: list[Fall]
     return "end" if (rate.size - last) / fs < BRIDGED_SECONDS else "signal"
 
 
-def fall_alerts(falls: list[Fall], still_low: str | None, near_gap: list[Fall]) -> list[dict[str, Any]]:
+def rate_now(rate: np.ndarray, fs: float, falls: list[Fall]) -> int | None:
+    """The present rate when the last fall is still going on. ``rate`` ends where the signal seen ends."""
+    seen = np.flatnonzero(np.isfinite(rate))
+    if not falls or not seen.size or (rate.size - seen[-1] - 1) / fs >= BRIDGED_SECONDS or round(falls[-1].end * fs) <= seen[-1]:
+        return None
+    last = int(seen[-1]) + 1
+    return round(float(np.nanmedian(rate[max(0, last - int(round(fs))) : last])))
+
+
+def fall_alerts(falls: list[Fall], still_low: str | None, near_gap: list[Fall], now: int | None = None) -> list[dict[str, Any]]:
     """Long falls, falls just under the limit, and a shorter last fall that has not recovered."""
     found = []
     for fall in falls:
@@ -542,6 +554,8 @@ def fall_alerts(falls: list[Fall], still_low: str | None, near_gap: list[Fall]) 
             continue
         if fall in near_gap:
             more["near_gap"] = True
+        if now is not None and fall is falls[-1]:
+            more["now"] = now
         found.append(_alert(kind, fall.start, fall.end, seconds=shown_seconds(fall.seconds), lowest=round(fall.lowest), **more))
     return found
 
