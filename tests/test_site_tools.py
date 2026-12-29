@@ -41,7 +41,7 @@ def test_the_replay_shows_only_what_has_been_seen(site: Site, tab: Browser) -> N
     _replay_to(tab, 2)
     assert "Fall of 5 min" not in _text(tab, "#alerts-section")
     tab.click("#replay-leave")
-    assert "Fall of 5 min 44 s to 61 bpm, not recovered at the end" in _text(tab, "#alerts") and tab.js(f"{SEEN}('#outcome')")
+    assert "Fall of 6 min 9 s to 61 bpm, not recovered at the end" in _text(tab, "#alerts") and tab.js(f"{SEEN}('#outcome')")
 
 
 def test_the_replay_plays_pauses_changes_speed_and_stops_at_the_end(site: Site, tab: Browser) -> None:  # noqa: F811

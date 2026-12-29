@@ -26,6 +26,10 @@ STEP_BPM = 3.0  # a change between two points of the line that only a new level 
 RETURN_BPM = 5.0
 RETURN_SECONDS = 15
 MAX_JOIN_SECONDS = 60
+JUMP_BPM = 25.0  # between two neighbouring samples
+JUMP_SECONDS = 15
+CURVE_SECONDS, LOWEST_SECONDS = 3, 1  # moving medians
+EDGE_SECONDS = 60  # how far the start and end of a fall are searched for
 PROLONGED_SECONDS = 180  # FIGO
 VERY_PROLONGED_SECONDS = 300  # FIGO
 AFTER_CONTRACTION_SECONDS = 30
@@ -170,8 +174,7 @@ def baseline_line(rate: np.ndarray) -> np.ndarray:
 class Fall:
     start: float
     end: float
-    first_low: float  # lowest point of the first part
-    low: float  # lowest point of all parts
+    low: float  # lowest point
     lowest: float  # bpm
 
     @property
@@ -209,21 +212,68 @@ def _outside(rate: np.ndarray, line: np.ndarray, fs: float, side: int) -> list[t
     return _runs(outside)
 
 
-def find_falls(rate: np.ndarray, line: np.ndarray, fs: float) -> list[Fall]:
-    groups: list[list[tuple[int, int]]] = []
-    for start, end in _outside(rate, line, fs, -1):
-        if (end - start) / fs < MIN_EVENT_SECONDS:
+def without_jumps(rate: np.ndarray, fs: float) -> np.ndarray:
+    """Bridge short stretches that begin and end with a jump of the signal, in opposite directions."""
+    rate = rate.copy()
+    steps = np.diff(rate)
+    jumps = np.flatnonzero(np.abs(steps) > JUMP_BPM)  # a missing sample gives no jump
+    done = -1
+    for k, first in enumerate(jumps):
+        if first <= done:
             continue
-        before = groups[-1][-1][1] if groups else 0
-        if groups and (start - before) / fs < MAX_JOIN_SECONDS and not _returned(rate, line, fs, before, start):
-            groups[-1].append((start, end))
-        else:
-            groups.append([(start, end)])
+        for last in jumps[k + 1 :]:
+            if (last - first) / fs >= JUMP_SECONDS or not np.isfinite(rate[first : last + 2]).all():
+                break
+            if steps[first] * steps[last] < 0:
+                rate[first + 1 : last + 1] = np.interp(np.arange(first + 1, last + 1), [first, last + 1], [rate[first], rate[last + 1]])
+                done = last
+                break
+    return rate
+
+
+def moving_median(rate: np.ndarray, fs: float, seconds: float) -> np.ndarray:
+    """Centred, over the finite samples. NaN stays NaN."""
+    windows = np.sort(_windows(rate, 2 * int(round(seconds * fs / 2)) + 1), axis=1)  # NaN goes last
+    count = np.isfinite(windows).sum(axis=1)
+    row = np.arange(rate.size)
+    middle = (windows[row, np.maximum(count - 1, 0) // 2] + windows[row, count // 2]) / 2
+    return np.where(np.isfinite(rate), middle, np.nan)
+
+
+def _edge(away: np.ndarray, fs: float, start: int, step: int) -> int:
+    """Samples from ``start``, in the direction of ``step``, until the curve is back near the baseline."""
+    part = away[start::step][: int(round(EDGE_SECONDS * fs))]
+    missing = np.flatnonzero(~np.isfinite(part))
+    stopped = bool(missing.size) or part.size < int(round(EDGE_SECONDS * fs))
+    part = part[: missing[0]] if missing.size else part
+    back = np.flatnonzero(part >= -RETURN_BPM)
+    if back.size:
+        return int(back[0])
+    return part.size if stopped else int(np.argmax(part)) + 1
+
+
+def find_falls(rate: np.ndarray, line: np.ndarray, fs: float) -> list[Fall]:
+    """Falls from leaving the baseline to the return. ``rate`` ends where the signal seen ends."""
+    smooth = without_jumps(rate, fs)
+    curve = moving_median(smooth, fs, CURVE_SECONDS)
+    lowest = np.fmin(moving_median(smooth, fs, LOWEST_SECONDS), curve)
+    away = curve - line
+    groups: list[list[int]] = []  # start, end, and the end at the 15 bpm line
+    for first, last in _outside(curve, line, fs, -1):
+        start = first - _edge(away, fs, first - 1, -1) if first else 0
+        end = last + _edge(away, fs, last, 1)
+        if groups:
+            before = groups[-1]
+            close = (first - before[2]) / fs < MAX_JOIN_SECONDS and not _returned(rate, line, fs, before[2], first)
+            if close or start < before[1]:
+                before[1:] = [max(before[1], end), last]
+                continue
+        groups.append([start, end, last])
     falls = []
-    for group in groups:
-        lows = [start + int(np.argmin(rate[start:end])) for start, end in group]
-        low = min(lows, key=lambda k: rate[k])
-        falls.append(Fall(group[0][0] / fs, group[-1][1] / fs, lows[0] / fs, low / fs, float(rate[low])))
+    for start, end, _last in groups:
+        if (end - start) / fs >= MIN_EVENT_SECONDS:
+            low = start + int(np.nanargmin(lowest[start:end]))
+            falls.append(Fall(start / fs, end / fs, low / fs, float(lowest[low])))
     return falls
 
 
@@ -413,11 +463,12 @@ def variability_alerts(rate: np.ndarray, line: np.ndarray, fs: float, falls: lis
 
 
 def unrecovered(rate: np.ndarray, line: np.ndarray, fs: float, falls: list[Fall]) -> str | None:
-    """Whether the last fall has not come back at the "end" of the hour, or when the "signal" stops."""
+    """Whether the last fall has not come back at the "end" of the signal seen, or when the "signal" stops."""
     if not falls:
         return None
     end, last = int(round(falls[-1].end * fs)), int(np.flatnonzero(np.isfinite(rate))[-1]) + 1
-    if (last - end) / fs >= MAX_JOIN_SECONDS or _returned(rate, line, fs, end, rate.size):
+    after = (rate - line)[end:last]
+    if (last - end) / fs >= MAX_JOIN_SECONDS or (after.size and np.nanmean(after) >= -RETURN_BPM):
         return None
     return "end" if (rate.size - last) / fs < BRIDGED_SECONDS else "signal"
 

@@ -41,6 +41,8 @@ def test_saved_falls_that_touch_a_gap_are_marked() -> None:
 
 def _words(seconds: int) -> str:
     minutes, rest = divmod(seconds, 60)
+    if seconds >= 600:
+        return f"{round(seconds / 60)} min"
     return " ".join([f"{minutes} min"] * bool(minutes) + [f"{rest} s"] * bool(rest))
 
 
@@ -129,9 +131,8 @@ def test_a_clinician_may_choose_a_type_and_sees_no_answer(site: Site, tab: Brows
     assert not re.search(r"\b(right|wrong|correct|code says)\b", _text(tab, "#my-marks"))
 
 
-def test_the_rule_for_a_type_is_only_in_the_accuracy_script() -> None:
-    found = [p.name for p in (repo_root() / "viewer").glob("*.py") if "fall_kind" in p.read_text()]
-    assert found == [] and "def fall_kind" in (repo_root() / "scripts" / "measure_accuracy.py").read_text()
+def test_no_code_has_a_rule_for_a_type() -> None:
+    assert not [p.name for name in ("viewer", "scripts") for p in (repo_root() / name).glob("*.py") if "fall_kind" in p.read_text()]
 
 
 @browser

@@ -425,5 +425,5 @@ button.link { padding: 0; border: 0; background: none; color: var(--link); font:
 .deceleration.near { stroke: var(--quiet); stroke-dasharray: 4 3; }
 #my-marks select { min-height: 2.25rem; font: inherit; font-size: 0.875rem; }
 #sheet h3 + ul li { line-height: 1.2; }
-#sheet .report-falls { columns: 3; column-gap: 0.4cm; padding: 0; list-style: none; }
+#sheet .report-falls { columns: 4; column-gap: 0.3cm; padding: 0; list-style: none; }
 #sheet .report-falls li { font-size: 7pt; white-space: nowrap; font-variant-numeric: tabular-nums; }

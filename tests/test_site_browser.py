@@ -216,7 +216,7 @@ def test_alerts_say_what_and_when_and_highlight_the_trace(site: Site, tab: Brows
     assert tab.js("document.querySelectorAll('#alerts button').length") == len(alerts) > 1
     long = next(k for k, a in enumerate(alerts) if a["kind"] == "fall_5")
     words = tab.js(f"document.querySelector('#alerts [data-alert=\"{long}\"]').innerText")
-    assert words == "Fall of 5 min 44 s to 61 bpm, not recovered at the end"
+    assert words == "Fall of 6 min 9 s to 61 bpm, not recovered at the end"
     _press(tab, long)
     assert tab.js("window.highlighted.start") == alerts[long]["start"]
     assert tab.js("document.querySelectorAll('#scale-chart .chosen').length") >= 1

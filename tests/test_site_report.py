@@ -28,7 +28,7 @@ def test_the_report_has_every_part_and_fits_one_page(site: Site, tab: Browser) -
     tab.click("#report-open")
     assert tab.js(f"{SEEN}('#report')") and not tab.js(f"{SEEN}('#trace-section')") and not tab.js(f"{SEEN}('#records')")
     text = _text(tab, "#sheet")
-    for part in ("Research only, not for clinical use", "Record 1198", "39 weeks", "Fall of 5 min 44 s to 61 bpm", "Baseline", "144 to 155", "Sinusoidal patterns are not looked for", "1 cm/min", "20 bpm/cm"):
+    for part in ("Research only, not for clinical use", "Record 1198", "39 weeks", "Fall of 6 min 9 s to 61 bpm", "Baseline", "144 to 155", "Sinusoidal patterns are not looked for", "1 cm/min", "20 bpm/cm"):
         assert part in text, part
     assert _pages(tab) == 1
     tab.click("#report-close")

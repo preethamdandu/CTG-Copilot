@@ -9,57 +9,24 @@ from __future__ import annotations
 
 import json
 import os
-from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
 
 from ctg.config import repo_root
-from ctg.features import ABRUPT_SECONDS, NADIR_ALIGN_SECONDS, usable_uc_mask
-from ctg.preprocess import fill_short_gaps
 from scripts.invented_traces import SETS, Trace, invent
 from scripts.matching import pair
-from viewer import measure as rules
 from viewer.hour import SPANS, read_hour
 
 OUT = repo_root() / "docs" / "accuracy.json"
+FIRST = repo_root() / "docs" / "accuracy_first.json"  # the rules and the matching of the first test
 PER_SET = 50
 SORTS = {"falls": "Decelerations", "accelerations": "Accelerations", "contractions": "Contractions"}
 NAMES = {"clean": "Clean", "noisy": "Noisy", "gaps": "Gaps", "hard": "Hard"}
 TYPES = ("variable", "early", "late", "prolonged")
 
 TIMING_SECONDS = 15
-
-
-# The site named the type of a fall until 2026-12-29. The rule is kept only to show why that stopped.
-def fall_kind(fall: rules.Fall, contractions: list[rules.Contraction], separable: bool) -> str:
-    if fall.seconds > rules.PROLONGED_SECONDS:
-        return "prolonged"
-    if fall.first_low - fall.start < ABRUPT_SECONDS:
-        return "variable"
-    near = [c for c in contractions if rules._near(c, fall)]
-    if not separable or not near:
-        return "unclear"
-    lag = fall.low - min(near, key=lambda c: abs(c.peak - fall.low)).peak
-    if abs(lag) <= NADIR_ALIGN_SECONDS:
-        return "early"
-    return "late" if lag > 0 else "unclear"
-
-
-def retired_types(trace: Trace) -> list[str]:
-    """The type that the site gave to each fall, in order of time."""
-    rate = fill_short_gaps(trace.fhr, fs=trace.fs)
-    line = rules.baseline_line(rules.per_second(rate, trace.fs))
-    line = np.interp(np.arange(rate.size) / trace.fs, np.arange(line.size) * rules.GRID_SECONDS, line)
-    uc = np.where(usable_uc_mask(trace.uc, trace.fs), trace.uc, np.nan)
-    contractions, separable = rules.find_contractions(rules.per_second(uc, trace.fs), SPANS)
-
-    def clear(start: float) -> bool:
-        return separable[min(int(start // SPANS[0][1]), len(SPANS) - 1)]
-
-    contractions = [c for c in contractions if clear(c.start)]
-    return [fall_kind(fall, contractions, clear(fall.start)) for fall in rules.find_falls(rate, line, trace.fs)]
 
 
 def true_lag(trace: Trace, start: int, end: int) -> float:
@@ -96,8 +63,6 @@ def score(job: tuple[str, int]) -> dict[str, Any]:
             "lengths": [abs((found[j][1] - found[j][0]) - (events[i][1] - events[i][0])) for i, j in pairs],
         }
         if sort == "falls":
-            said = retired_types(trace)
-            result["types"] = [(types[i], said[j]) for i, j in pairs]
             result["timing"] = [
                 None if marks["falls"][j]["lag"] is None else abs(marks["falls"][j]["lag"] - true_lag(trace, *events[i]))
                 for i, j in pairs
@@ -124,11 +89,6 @@ def measure() -> dict[str, Any]:
             here[sort] = {**total, "missed": total["true"] - total["found"], "length_seconds": round(float(np.median(lengths)), 1) if lengths else None}
         away = np.array([value for row in rows for value in row["baseline"]])
         here["baseline"] = {"middle_bpm": round(float(np.median(away)), 1), "within_5_percent": round(100 * float((away <= 5).mean()))}
-        types = Counter(tuple(pairing) for row in rows for pairing in row["types"])
-        here["types"] = {
-            kind: {"found": sum(n for (true, _said), n in types.items() if true == kind), "right": types[kind, kind], "unclear": types[kind, "unclear"]}
-            for kind in TYPES
-        }
         lags = [value for row in rows for value in row["timing"]]
         clear = np.array([value for value in lags if value is not None])
         here["timing"] = {
@@ -150,7 +110,7 @@ def table_rows(report: dict[str, Any]) -> list[str]:
         for name in SETS:
             r = report[name][sort]
             rows.append(f'<tr><th scope="row">{words}, {NAMES[name].lower()}</th><td>{r["true"]}</td><td>{r["found"]}</td><td>{r["missed"]}</td><td>{r["invented"]}</td></tr>')
-    for kind in TYPES:
+    for kind in TYPES if "types" in report["clean"] else ():  # the first results only
         cells = "".join(f"<td>{report[name]['types'][kind]['right']} of {report[name]['types'][kind]['found']}</td>" for name in SETS)
         rows.append(f'<tr><th scope="row">{kind.capitalize()}</th>{cells}</tr>')
     for label, key, unit in (("Middle difference", "middle_bpm", " bpm"), ("Within 5 bpm", "within_5_percent", "%")):

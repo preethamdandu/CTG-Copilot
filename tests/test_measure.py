@@ -165,6 +165,55 @@ def slow_fall(fhr: np.ndarray, lowest: float) -> np.ndarray:
     return fhr + np.interp(seconds, [lowest - 60, lowest, lowest + 40], [0, -40, 0])
 
 
+def _curve(*points: tuple[float, float], swing: float = 1) -> np.ndarray:
+    """An hour at 140 with a change that goes through these (second, bpm) points."""
+    return rate((60, 140), swing=swing) + np.interp(np.arange(3600 * FS) / FS, *zip(*points, strict=True))
+
+
+def test_a_quick_deep_fall_counts_from_leaving_the_baseline_to_the_return() -> None:
+    fhr = _curve((1000, 0), (1015, -12), (1020, -50), (1024, -50), (1030, -12), (1045, 0))
+    (fall,) = marks(read(fhr), *FALLS)
+    assert fall["start"] == pytest.approx(1006, abs=2) and fall["end"] == pytest.approx(1039, abs=2)
+    assert fall["seconds"] == pytest.approx(33, abs=3) and fall["lowest"] == pytest.approx(90, abs=2)
+
+
+def test_a_fall_that_is_short_in_total_does_not_count() -> None:
+    assert not marks(read(_curve((1000, 0), (1005, -40), (1007, -40), (1012, 0))), *FALLS)
+
+
+def test_a_fall_that_does_not_reach_15_below_does_not_count() -> None:
+    assert not marks(read(_curve((1000, 0), (1010, -13), (1040, -13), (1050, 0), swing=0.5)), *FALLS)
+
+
+@pytest.mark.parametrize("samples", [1, 3, 5])
+def test_spikes_are_no_fall_and_do_not_set_the_lowest_rate(samples: int) -> None:
+    fhr = rate((60, 140), swing=6)
+    for start in range(100, 3500, 9):
+        fhr[start * FS : start * FS + samples] -= 60
+    assert not marks(read(fhr), *FALLS)
+    fhr = put(rate((60, 140), swing=0), 1000, 1060, -30)
+    fhr[1030 * FS] = 50
+    assert [m["lowest"] for m in marks(read(fhr), *FALLS)] == [110]
+
+
+@pytest.mark.parametrize("seconds", [4, 8, 14])
+def test_a_jump_of_the_signal_and_back_is_no_fall(seconds: int) -> None:
+    fhr = _curve((990, 0), (995, -8), (1025, -8), (1030, 0))
+    fhr[1000 * FS : (1000 + seconds) * FS] = 70
+    assert not marks(read(fhr), *FALLS)
+
+
+def test_a_slow_return_is_searched_for_one_minute() -> None:
+    (fall,) = marks(read(_curve((1000, 0), (1010, -40), (1040, -40), (1045, -13), (1105, -8), (1130, -8), (1135, 0))), *FALLS)
+    assert 1090 < fall["end"] <= 1106
+
+
+def test_the_alert_has_the_same_length_as_the_mark() -> None:
+    data = read(_curve((1000, 0), (1030, -40), (1170, -40), (1200, 0)))
+    (fall,), (alert,) = marks(data, *FALLS), [a for a in data["alerts"] if a["kind"] == "fall_3"]
+    assert (fall["start"], fall["end"], fall["seconds"]) == (alert["start"], alert["end"], alert["seconds"])
+
+
 # One contraction every 5 minutes. The second one lasts from 1200 to 1280, with its peak at 1240.
 @pytest.mark.parametrize(("lowest", "lag"), [(1240, 0), (1275, 35), (1215, -25), (1450, None)])
 def test_a_fall_is_timed_against_its_own_contraction(lowest: float, lag: int | None) -> None:

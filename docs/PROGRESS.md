@@ -208,7 +208,7 @@ New alerts by section 7 of [display_rules.md](display_rules.md), written before 
 ## Tools for clinicians (2026-12-29)
 
 - **Alerts:** same rules, now in three groups (section 8 of [display_rules.md](display_rules.md)). 86 of the 149 recordings have an alert in the group "Heart rate and contractions".
-- **Accuracy on 200 invented traces:** counts are in [accuracy.json](accuracy.json) and on the Results page. Weakest: only 94 of 749 early and late falls got the right type, and most were called variable. The rule was not changed.
+- **Accuracy on 200 invented traces:** counts are in [accuracy_first.json](accuracy_first.json) and on the Results page. Weakest: only 94 of 749 early and late falls got the right type, and most were called variable. The rule was not changed.
 - **New:** replay without later signal, cursor, caliper, links to a moment, practice round, clinician study with a comparison script, one-page report and a short tour.
 - **No clinician has taken part yet**, so there are no clinician results.
 - v7 and its saved results did not change.
@@ -220,3 +220,18 @@ New alerts by section 7 of [display_rules.md](display_rules.md), written before 
 - A fall that touches a gap is marked "near missing signal, check trace". All 38 invented falls carry it, and 79 of the 557 true ones in the sets with gaps. The rule was chosen after seeing these traces.
 - In the 149 saved recordings there are 925 falls: 446 say "timing not clear" and 100 are near missing signal.
 - v7, its inputs and its saved texts did not change. They still use type names from the older measurements, and the page says so.
+
+## m14: second clinical review (2026-12-29)
+
+1. **Length of a fall.** From leaving the baseline to the return (display_rules.md, section 10). In the 149 saved recordings:
+
+| | Before | After |
+| --- | --- | --- |
+| Falls | 925 | 1561 |
+| Falls over 3 minutes | 46 in 37 recordings | 104 in 69 recordings |
+| Falls over 5 minutes | 17 | 35 |
+| Alerts | 273 | 417 |
+| Recordings with a heart rate or contraction alert | 86 | 109 |
+| Recordings with no alert except signal | 59 | 39 |
+
+The first accuracy results belong to the older rule. They are kept in accuracy_first.json until the new test.

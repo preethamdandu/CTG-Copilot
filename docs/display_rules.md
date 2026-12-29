@@ -165,3 +165,30 @@ Written on 2026-12-29, before it was counted. No rule or limit above changes. On
 - **Rule 1.6, 2026-12-29.** The line is not drawn where there is no signal within 30 seconds. This
   changes the drawing. A column shows the median of the line at the moments that have signal, so that the
   table never shows a baseline that no signal supports.
+
+## 10. The length of a fall
+
+Written on 2026-12-29, before it was run on a recording. It replaces rules 2.1 and 2.3 for falls. Rises
+(accelerations) keep rule 2.8. Reason: a clinical review found that short, deep falls were missed, because
+only the time 15 bpm or more below the baseline counted. FIGO 2015 asks for a fall of more than 15 bpm that
+lasts more than 15 seconds. It does not spell out from where to where that time runs, so this is our reading.
+
+1. **Signal jumps.** A stretch shorter than 15 seconds that begins and ends with a jump of more than 25 bpm
+   between two neighbouring samples, in opposite directions, is bridged like a short gap. Then the moving
+   median over 3 seconds is taken, so that single samples and spikes of up to a second do not count. The
+   drawn trace does not change.
+2. **Fall.** This curve must reach 15 bpm or more below the baseline.
+3. **Start and end.** The fall starts at the last moment before that at which the curve was within 5 bpm of the
+   baseline, and ends at the first moment after it at which the curve is within 5 bpm again. The 5 bpm are those
+   of rule 2.2.
+4. The search goes 60 seconds each way from the 15 bpm line. If the curve does not come within 5 bpm in that
+   time, the point nearest to the baseline in those 60 seconds is taken. Missing signal, and the end of
+   the signal seen, stop the search: the fall then goes up to there.
+5. **Joined falls:** as in rule 2.2, with the time between them measured at the 15 bpm line. Falls whose lengths
+   overlap are also one.
+6. From its start to its end, joined falls included, a fall must last 15 seconds or more.
+7. The lowest rate is taken after a moving median over 1 second, so that a single wrong sample does not set it.
+8. **Not recovered** (rule 7.5): the last fall has not recovered when it ends less than 60 seconds before the last
+   heart rate of the hour and the rate after its end is on average more than 5 bpm below the baseline, or there is
+   none after it.
+9. This one length is used everywhere: marks, table, alerts, report, replay and opened files.

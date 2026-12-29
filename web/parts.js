@@ -95,7 +95,7 @@ const PARTS = {
     <summary>What is checked</summary>
     <ul class="quiet">
       <li>Heart rate below 100 or above 160 bpm for more than 10 minutes.</li>
-      <li>A fall of 15 bpm or more that lasts over 3 minutes, or over 5 minutes.</li>
+      <li>A fall that lasts over 3 minutes, or over 5 minutes, from leaving the baseline to the return.</li>
       <li>Repeated falls: with more than half of the contractions in 30 minutes or longer, as FIGO defines it, and at least 3 falls.</li>
       <li>Variability below 5 bpm for more than 50 minutes, or for more than 3 minutes inside a fall. Variability above 25 bpm for more than 30 minutes.</li>
       <li>More than 5 contractions in 10 minutes, twice in a row or on average over 30 minutes.</li>
@@ -124,7 +124,7 @@ const PARTS = {
       <li><strong>Baseline:</strong> it follows the trace, and is the dashed line. A new level counts when it holds for about 10 minutes. A shorter fall does not move it. In the first or last minutes of the hour, a new level shorter than that can be marked as a fall or a rise.</li>
       <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it can read lower than the eye does.</li>
       <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
-      <li><strong>Decelerations:</strong> 15 bpm or more below the baseline for 15 seconds or longer, counted in the column where they start. Neighbouring falls under a minute apart are one, unless there is a true return: 15 seconds within 5 bpm of the baseline.</li>
+      <li><strong>Decelerations:</strong> a fall must reach 15 bpm or more below the baseline and last 15 seconds or longer in total, from leaving the baseline to the return to it (within 5 bpm). FIGO does not spell out how to time a fall, so this is our reading. If the rate is not back within a minute, the nearest point to the baseline in that minute is taken. Spikes and jumps of the signal are left out. A fall counts in the column where it starts. Neighbouring falls under a minute apart are one, unless there is a true return: 15 seconds within 5 bpm of the baseline.</li>
       <li><strong>Depth</strong> is the baseline minus the lowest rate. <strong>Timing</strong> is from the peak of the nearest contraction to the lowest point of the fall. It is not clear when no contraction matches, when contractions cannot be separated, or when that contraction may be several.</li>
       <li><strong>Why no type:</strong> in a <a href="results.html#readings-accuracy">test on invented traces</a>, only 94 of 749 slow falls got the right name.</li>
       <li><strong>Near missing signal:</strong> the fall touches a gap, so part of it may be missing or it may not be real. It is still counted.</li>

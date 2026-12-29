@@ -4,7 +4,7 @@
 - [Data, expert labels and licenses](data.md): sources, what was removed, how to rebuild it, and the old commit IDs.
 - [Progress notes](PROGRESS.md) and the first [build plan](CTG_COPILOT_PLAN.md).
 - [Rules of the website's measurements](display_rules.md), written before they were counted.
-- [How the accuracy of the readings is measured](accuracy_rules.md), with [the counts](accuracy.json).
+- [How the accuracy of the readings is measured](accuracy_rules.md), with [the counts](accuracy_first.json).
 - [Rules of the practice set and the clinician study](study_rules.md).
 - [Reports](reports): one file per version. The final one is [report_v7.md](reports/report_v7.md).
 

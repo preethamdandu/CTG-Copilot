@@ -111,7 +111,7 @@ def read_so_far(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int, min
         return min(int(seconds // SPANS[0][1]), len(SPANS) - 1)
 
     contractions = [c for c in contractions if separable[column_of(c.start)]]
-    falls = measure.find_falls(rate, line, fs)
+    falls = measure.find_falls(rate[: now * step], line[: now * step], fs)
     near_gap = [f for f in falls if measure.touches_gap(rate[: now * step], fs, f)]
 
     def fall_mark(fall: measure.Fall) -> dict[str, Any]:
