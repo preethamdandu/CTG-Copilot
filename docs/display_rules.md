@@ -135,6 +135,18 @@ Written on 2026-12-29, before it was counted. No rule or limit above changes. On
 5. "Site rule" marks the display choices of this site: rules 7.3, 7.4 and 7.5.
 6. The filter "no alerts" now means that groups 1 and 2 are empty.
 
+## 9. Replay
+
+1. The hour is read again after every minute, with the signal up to that minute only. Later signal is not
+   given to the code at all.
+2. A 10-minute column gets its values when its 10 minutes are over. Until then it says "not yet". The same
+   holds for missing signal, for the count of falls in 30 minutes, and for contractions in the alerts.
+3. "Not recovered" then means: not recovered yet at this minute.
+4. A gap that is still open at that minute stays empty, even if it is bridged later.
+5. After the last minute, the result is the same as without replay.
+6. An early reading can change later, as it would in labour. For example, a new baseline level needs 10
+   minutes, so its first minutes can be marked as a fall or a rise.
+
 ## Changes after the first count
 
 - **Rule 3.7, 2026-12-29.** The first version weighed the stretches by time. On an invented trace with a
