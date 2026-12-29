@@ -117,7 +117,7 @@ function message(text) {
 function draw(data) {
   message("");
   drawV7(data.v7);
-  drawTrace(data);
+  drawTrace(data, "Minutes before the end of the first stage");
   drawReadings(data);
   document.body.dataset.ready = "yes";
 }

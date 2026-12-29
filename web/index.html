@@ -53,14 +53,34 @@
             <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
             <li><strong>Cannot assess</strong> means that half or more of that signal is missing. Gaps shorter than 15 seconds are bridged first and do not count as missing. Contractions are judged on their own signal.</li>
             <li>Accelerations and decelerations are measured from the baseline of the whole hour and counted in the column where they start. Early and late cannot be told apart without a contraction signal: the code then calls the deceleration variable.</li>
+            <li><strong>One long deceleration can be counted as several.</strong> The code ends a deceleration when the rate comes back to within 15 bpm of the baseline, even for a moment. Check the trace for a prolonged deceleration that the table shows as shorter ones.</li>
           </ul>
         </section>
 
         <section aria-labelledby="trace-title">
-          <h3 id="trace-title">Trace</h3>
+          <h3 id="trace-title">Trace, one hour</h3>
           <p class="quiet" id="trace-note"></p>
           <p class="quiet">Drag across the chart to zoom in and double-click to zoom back out. Click a name in the legend to hide or show its line.</p>
           <div id="trace"></div>
+        </section>
+
+        <section id="scale-section" aria-labelledby="scale-title">
+          <h3 id="scale-title">Trace at the standard scale</h3>
+          <div class="scale-bar">
+            <fieldset id="speed">
+              <legend>Paper speed</legend>
+              <label><input type="radio" name="speed" value="1" checked> 1 cm/min</label>
+              <label><input type="radio" name="speed" value="2"> 2 cm/min</label>
+              <label><input type="radio" name="speed" value="3"> 3 cm/min</label>
+            </fieldset>
+            <strong id="scale-text"></strong>
+          </div>
+          <div class="scale-frame">
+            <div id="scale-ruler"></div>
+            <div id="scale-scroll" class="scroll-x" tabindex="0" role="region" aria-label="Trace at the standard scale, scrolls sideways"></div>
+          </div>
+          <p class="quiet">Scroll sideways. Each small square is half a centimetre: 10 bpm high. V variable, E early, L late and P prolonged deceleration, A acceleration. Bars under the contraction line mark contractions: timing only, not strength.</p>
+          <p class="quiet">Real centimetres depend on your screen and zoom, so read against the grid, not with a ruler. The proportions are always right. The line has one point per second.</p>
         </section>
 
         <div class="columns v7">

@@ -47,6 +47,7 @@ def test_the_page_carries_the_notice_and_loads_nothing_from_the_network() -> Non
     assert page.count(link) == 1
     for name in ("index.html", "app.js", "common.js", "trace.js", "readings.js", "styles.css"):
         text = (WEB / name).read_text().replace(link, "")
+        text = text.replace('"http://www.w3.org/2000/svg"', "")  # the name of the SVG format, never loaded
         assert not re.search(r"https?://|fetch\(|XMLHttpRequest|innerHTML", text)
 
 

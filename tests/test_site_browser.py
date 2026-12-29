@@ -91,7 +91,7 @@ def test_the_readings_table_shows_the_saved_readings(site: Site, tab: Browser, r
 def test_the_table_states_its_limits_in_words(site: Site, tab: Browser) -> None:
     _show(tab, site, "1417")
     text = tab.js("document.getElementById('readings-section').innerText")
-    for part in ("10th to 90th percentile", "lower than the eye", "half or more", "FIGO 2015", "more than 50 minutes"):
+    for part in ("10th to 90th percentile", "lower than the eye", "half or more", "FIGO 2015", "more than 50 minutes", "One long deceleration can be counted as several"):
         assert part in text
 
 
@@ -122,6 +122,59 @@ def test_the_table_works_with_the_keyboard(site: Site, tab: Browser) -> None:
     assert tab.js("window.highlighted.start") == 600
     tab.key("Escape", 27)
     assert tab.js("window.highlighted") is None
+
+
+LINES = """(kind => [...document.querySelectorAll('#scale-chart line.' + kind)].map(l => l.getBoundingClientRect())
+    .map(r => kind === 'minute' ? r.x : r.y))"""
+
+
+@pytest.mark.parametrize("speed", [1, 2, 3])
+def test_the_standard_scale_keeps_its_ratio(site: Site, tab: Browser, speed: int) -> None:
+    _show(tab, site, "1488")
+    assert tab.js("document.querySelector('#speed input:checked').value") == "1"
+    tab.click(f"#speed input[value='{speed}']")
+    minutes, twenties = tab.js(f"{LINES}('minute')"), tab.js(f"{LINES}('twenty')")
+    assert len(minutes) == 61
+    minute = (minutes[-1] - minutes[0]) / 60
+    twenty_bpm = abs(twenties[-1] - twenties[0]) / (len(twenties) - 1)
+    assert minute == pytest.approx(speed * twenty_bpm, rel=1e-3)
+    assert twenty_bpm == pytest.approx(96 / 2.54, rel=1e-3)
+    assert f"{speed} cm/min" in tab.js("document.getElementById('scale-text').innerText")
+    assert "20 bpm/cm" in tab.js("document.getElementById('scale-text').innerText")
+
+
+def test_the_heart_rate_is_drawn_on_the_grid(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1417")
+    fhr = record("1417")["trace"]["fhr"]
+    second = next(k for k, v in enumerate(fhr) if v is not None and k % 60 == 0 and k > 0)
+    point = tab.js(f"""(() => {{
+        const at = document.querySelector('#scale-chart path.rate').getAttribute('d').match(/[ML][^ML]+/g)
+            .map(p => p.slice(1).split(' ').map(Number));
+        const k = {sum(v is not None for v in fhr[:second])};
+        const x = +document.querySelectorAll('#scale-chart line.minute')[{second // 60}].getAttribute('x1');
+        const y = [...document.querySelectorAll('#scale-chart line.twenty')].map(l => [+l.dataset.bpm, +l.getAttribute('y1')]);
+        return [at[k][0] - x, y[0][0] + (at[k][1] - y[0][1]) / (y[1][1] - y[0][1]) * (y[1][0] - y[0][0])];
+    }})()""")
+    assert point[0] == pytest.approx(0, abs=0.1) and point[1] == pytest.approx(fhr[second], abs=0.3)
+
+
+def test_the_standard_view_scrolls_sideways_and_marks_events(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1488")
+    wide, seen = tab.js("(e => [e.scrollWidth, e.clientWidth])(document.getElementById('scale-scroll'))")
+    assert wide > 2 * seen
+    drawn = tab.js("[...document.querySelectorAll('#scale-chart [data-kind]')].map(e => e.dataset.kind)")
+    assert sorted(drawn) == sorted(m["kind"] for m in record("1488")["marks"])
+    text = tab.js("document.getElementById('scale-section').innerText")
+    assert "timing only, not strength" in text and "depend" in text and "screen" in text
+    tab.click("#readings button[data-field='variable'][data-column='5']")
+    tab.wait("document.getElementById('scale-scroll').scrollLeft > 0")
+    assert tab.js("document.querySelectorAll('#scale-chart .chosen').length") == 1 + record("1488")["columns"][5]["variable"]
+
+
+def test_no_strength_is_shown_for_contractions(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1488")
+    assert tab.js("document.getElementById('trace').layout.yaxis2.showticklabels") is False
+    assert tab.js("document.getElementById('trace').data.find(d => d.name === 'Contractions').hoverinfo") == "skip"
 
 
 @pytest.fixture(scope="module")
