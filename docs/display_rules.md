@@ -120,6 +120,21 @@ rule is a display choice of this site, not a FIGO rule.
    falls; variability; contractions; missing signal last. Within a kind: longest first.
 7. The filter "no alerts" follows the new list. "Prolonged fall" stays a fall over 3 minutes.
 
+## 8. How the alerts are grouped
+
+Written on 2026-12-29, before it was counted. No rule or limit above changes. Only the display does.
+
+1. **Heart rate and contractions:** every alert of rules 4.1 to 4.4, 7.1, 7.3 and 7.5.
+2. **Just under a limit:** falls of 2.5 to 3 minutes (rule 7.4).
+3. **Signal quality:** missing signal, checks that could not be done, and the plain count of falls (rule
+   7.2). These are not alerts and are not counted as alerts.
+4. **One line for the same minutes.** The alerts are taken in the order of rule 7.6. An alert goes under
+   "Details" of an earlier line when the time they share is at least half of the shorter one. It then
+   leaves its own group. Alerts about a pattern of 20 minutes or more (repeated falls, contractions, low
+   or high variability of the hour) always keep their own line, so no pattern is hidden behind one fall.
+5. "Site rule" marks the display choices of this site: rules 7.3, 7.4 and 7.5.
+6. The filter "no alerts" now means that groups 1 and 2 are empty.
+
 ## Changes after the first count
 
 - **Rule 3.7, 2026-12-29.** The first version weighed the stretches by time. On an invented trace with a
