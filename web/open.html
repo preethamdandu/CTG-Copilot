@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Open your own · CTG Copilot</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <p class="notice" role="note"><strong>Research only, not for clinical use.</strong> Nothing on this page is medical advice.</p>
+  <header class="top">
+    <strong>CTG Copilot</strong>
+    <nav class="site" aria-label="Pages">
+      <a href="index.html">Recordings</a>
+      <a href="open.html" aria-current="page">Open your own</a>
+      <a href="definitions.html">Definitions</a>
+      <a href="results.html">Results</a>
+      <a href="how.html">How it works</a>
+    </nav>
+  </header>
+
+  <main id="main" class="page wide">
+    <h1>Open your own recording</h1>
+    <p class="lead"><strong>The file never leaves your browser.</strong> It is read on your device and is gone when you close the page. Nothing is sent or saved.</p>
+    <p class="note"><strong>Use de-identified files only.</strong> No names, dates of birth or hospital numbers, in the file or in its name.</p>
+
+    <section aria-labelledby="choose-title">
+      <h2 id="choose-title">Choose a file</h2>
+      <p><label for="file">One CSV file, or a PhysioNet .hea and .dat file together</label></p>
+      <input type="file" id="file" multiple accept=".csv,.hea,.dat">
+      <p id="message" role="status" hidden></p>
+      <details class="format">
+        <summary>What the file needs</summary>
+        <ul>
+          <li><strong>CSV:</strong> three columns: time in seconds, heart rate in bpm, contractions. The first row may name them: <code>time, heart rate, contractions</code>. Contractions can have any unit.</li>
+          <li><strong>PhysioNet:</strong> a .hea and a .dat file in format 16, with signals named FHR and UC.</li>
+          <li><strong>Time:</strong> evenly spaced, 1 to 20 rows per second. For missing signal, keep the row and leave the cell empty or write 0.</li>
+          <li><strong>Length:</strong> at least 20 minutes. With 30 minutes or less, the "Full hour" column says "cannot assess".</li>
+          <li><strong>Signal:</strong> a heart rate in more than half of the part that is read.</li>
+        </ul>
+        <p>The site reads the last hour. If a PhysioNet header marks the start of the second stage, it reads the hour before that. The 20 minutes, the 20 rows per second and the 20 MB size limit are choices of this site, not of a guideline.</p>
+      </details>
+    </section>
+
+    <div id="reading" class="stack" hidden>
+      <div>
+        <h2>Your recording</h2>
+        <p class="quiet" id="which-hour"></p>
+      </div>
+      <p class="note"><strong>No v7 category is shown.</strong> In its final test, v7 missed 11 of 16 pathological recordings. It was tested only on recordings from one hospital, so nobody knows how it does on yours.</p>
+
+      <section id="readings-section" aria-labelledby="readings-title">
+          <h2 id="readings-title">Readings</h2>
+          <p class="quiet">Measured by code. "Inside" and "outside" refer to the FIGO 2015 normal range: baseline 110 to 160 bpm, variability 5 to 25 bpm.</p>
+          <div id="readings" class="scroll-x"></div>
+          <p class="quiet" id="highlight-note" role="status"></p>
+          <ul class="quiet facts">
+            <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it can read lower than the eye does.</li>
+            <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
+            <li><strong>Cannot assess</strong> means that half or more of that signal is missing. Gaps shorter than 15 seconds are bridged first and do not count as missing. Contractions are judged on their own signal.</li>
+            <li>Accelerations and decelerations are measured from the baseline of the whole hour and counted in the column where they start. Early and late cannot be told apart without a contraction signal: the code then calls the deceleration variable.</li>
+            <li><strong>One long deceleration can be counted as several.</strong> The code ends a deceleration when the rate comes back to within 15 bpm of the baseline, even for a moment. Check the trace for a prolonged deceleration that the table shows as shorter ones.</li>
+          </ul>
+        </section>
+
+      <section aria-labelledby="trace-title">
+          <h2 id="trace-title">Trace, one hour</h2>
+          <p class="quiet" id="trace-note"></p>
+          <p class="quiet">Drag across the chart to zoom in and double-click to zoom back out. Click a name in the legend to hide or show its line.</p>
+          <div id="trace"></div>
+        </section>
+
+      <section id="scale-section" aria-labelledby="scale-title">
+          <h2 id="scale-title">Trace at the standard scale</h2>
+          <div class="scale-bar">
+            <fieldset id="speed">
+              <legend>Paper speed</legend>
+              <label><input type="radio" name="speed" value="1" checked> 1 cm/min</label>
+              <label><input type="radio" name="speed" value="2"> 2 cm/min</label>
+              <label><input type="radio" name="speed" value="3"> 3 cm/min</label>
+            </fieldset>
+            <strong id="scale-text"></strong>
+          </div>
+          <div class="scale-frame">
+            <div id="scale-ruler"></div>
+            <div id="scale-scroll" class="scroll-x" tabindex="0" role="region" aria-label="Trace at the standard scale, scrolls sideways"></div>
+          </div>
+          <p class="quiet">Scroll sideways. Each small square is half a centimetre: 10 bpm high. V variable, E early, L late and P prolonged deceleration, A acceleration. Bars under the contraction line mark contractions: timing only, not strength.</p>
+          <p class="quiet">Real centimetres depend on your screen and zoom, so read against the grid, not with a ruler. The proportions are always right. The line has one point per second.</p>
+        </section>
+    </div>
+    <p class="quiet">The readings come from the same Python code as the saved recordings. It runs here with <a href="https://pyodide.org/">Pyodide</a>. <a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>
+  </main>
+
+  <script src="vendor/plotly.min.js"></script>
+  <script src="common.js"></script>
+  <script src="trace.js"></script>
+  <script src="readings.js"></script>
+  <script src="open.js"></script>
+</body>
+</html>

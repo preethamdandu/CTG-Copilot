@@ -68,6 +68,7 @@ class Browser:
         self.loop = asyncio.new_event_loop()
         self.events: list[dict[str, Any]] = []
         self.count = 0
+        self.workers: list[str] = []
         self.loop.run_until_complete(self._connect())
         for domain in ("Page", "Runtime", "Log", "Network", "DOM"):
             self.call(f"{domain}.enable")
@@ -109,13 +110,14 @@ class Browser:
             self.events.append(reply)
             if reply["method"] == "Target.attachedToTarget":
                 worker = reply["params"]["sessionId"]
+                self.workers.append(worker)
                 await self._send("Network.enable", {}, worker)
                 await self._send("Runtime.enable", {}, worker)
                 await self._send("Runtime.runIfWaitingForDebugger", {}, worker)
         return reply
 
-    async def _call(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
-        number = await self._send(method, params)
+    async def _call(self, method: str, params: dict[str, Any], session: str | None = None) -> dict[str, Any]:
+        number = await self._send(method, params, session)
         while True:
             reply = await self._receive()
             if reply.get("id") == number:
@@ -126,8 +128,10 @@ class Browser:
     def call(self, method: str, **params: Any) -> dict[str, Any]:
         return self.loop.run_until_complete(asyncio.wait_for(self._call(method, params), 60))
 
-    def js(self, expression: str) -> Any:
-        reply = self.call("Runtime.evaluate", expression=expression, returnByValue=True, awaitPromise=True)
+    def js(self, expression: str, worker: str | None = None) -> Any:
+        """Run in the page, or in one of ``self.workers``."""
+        params = {"expression": expression, "returnByValue": True, "awaitPromise": True}
+        reply = self.loop.run_until_complete(asyncio.wait_for(self._call("Runtime.evaluate", params, worker), 60))
         if "exceptionDetails" in reply:
             raise RuntimeError(reply["exceptionDetails"].get("exception", reply["exceptionDetails"]))
         return reply["result"].get("value")

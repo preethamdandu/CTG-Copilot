@@ -1,0 +1,142 @@
+"""Opening an own recording in a real browser: the project's Python, no request, the same readings."""
+
+import json
+import re
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+from ctg.config import load_config, repo_root
+from tests.browser import CHROME, Browser, Site
+from tests.site_files import WEB, index, record
+
+RAW = repo_root() / load_config()["data"]["raw_dir"]
+READY = "document.body?.dataset.ready === 'yes'"
+STATE = "document.body.dataset.ready"
+EXAMPLES = [row["record_id"] for row in index() if row["v7"]]
+KEYS = ("columns", "hour", "marks", "trace")
+
+needs_browser = pytest.mark.skipif(CHROME is None or not (RAW / "1417.dat").is_file(), reason="needs Chrome and the recordings")
+
+
+@pytest.fixture(scope="module")
+def site() -> Iterator[Site]:
+    with Site() as running:
+        yield running
+
+
+@pytest.fixture(scope="module")
+def tab(site: Site) -> Iterator[Browser]:
+    """One tab for the module, because the Python engine is loaded once per page."""
+    with Browser() as browser:
+        browser.open(f"{site.url}open.html", READY)
+        yield browser
+
+
+def _pair(record_id: str) -> list[Path]:
+    return [RAW / f"{record_id}.hea", RAW / f"{record_id}.dat"]
+
+
+def _choose(tab: Browser, paths: list[Path]) -> None:
+    tab.js("document.body.dataset.ready = 'no'")
+    tab.choose_files("#file", paths)
+    tab.wait(READY, 90)
+
+
+@needs_browser
+def test_the_engine_is_loaded_only_when_a_file_is_chosen_and_only_from_this_site(site: Site, tab: Browser) -> None:
+    assert not [url for url in tab.requests() if "pyodide" in url or url.endswith(".py")]
+    assert not tab.js("document.getElementById('reading').checkVisibility()")
+    _choose(tab, _pair("1417"))
+    assert tab.js("document.getElementById('reading').checkVisibility()"), tab.js("document.getElementById('message').textContent")
+    urls = [url for url in tab.requests() if not url.startswith(("data:", "about:"))]
+    assert any(url.endswith("ctg/features.py") for url in urls) and any(url.endswith(".wasm") for url in urls)
+    outside = [url for url in urls if not url.startswith((site.origin, f"blob:{site.origin}"))]
+    assert outside == []
+
+
+@needs_browser
+def test_opening_a_file_makes_no_request_and_the_reader_cannot_make_one(tab: Browser) -> None:
+    before = len(tab.requests())
+    _choose(tab, _pair("1488"))
+    tab.js("new Promise(done => setTimeout(done, 300))")
+    assert tab.requests()[before:] == []
+    (worker,) = tab.workers
+    for name in ("fetch", "XMLHttpRequest", "WebSocket", "EventSource", "WebTransport", "Worker", "importScripts", "indexedDB", "caches"):
+        assert tab.js(f"typeof self.{name}", worker) == "undefined", name
+    assert tab.js("import('https://example.com/x.js').then(() => 'loaded', () => 'blocked')", worker) == "blocked"
+    assert tab.js("[localStorage.length, sessionStorage.length, document.cookie, location.search + location.hash]") == [0, 0, "", ""]
+
+
+@needs_browser
+@pytest.mark.parametrize("record_id", EXAMPLES)
+def test_the_ten_examples_give_exactly_the_readings_of_the_build(tab: Browser, record_id: str) -> None:
+    _choose(tab, _pair(record_id))
+    opened = json.loads(tab.js("JSON.stringify(shownData)"))
+    saved = record(record_id)
+    for key in KEYS:
+        assert opened[key] == saved[key], key
+
+
+@needs_browser
+def test_an_opened_recording_has_no_category_and_says_why(tab: Browser) -> None:
+    _choose(tab, _pair("1417"))
+    text = tab.js("document.querySelector('main').innerText")
+    assert "No v7 category" in text and "11 of 16" in text
+    for word in ("Suspicious", "Pathological", "balanced accuracy"):
+        assert word not in text
+    assert "outcome" not in text.lower() and "Apgar" not in text
+    assert "1417" not in text
+    assert tab.js("document.querySelectorAll('#readings button').length") == 63
+    assert tab.js("document.querySelectorAll('#scale-scroll svg').length") == 1
+
+
+@needs_browser
+def test_a_csv_is_read_and_a_wrong_file_is_refused_with_the_reason(tab: Browser, tmp_path: Path) -> None:
+    before = len(tab.problems())
+    rows = [f"{k / 4},{140 + k % 9},{10 + 40 * (k // 240 % 3 == 0)}" for k in range(14400)]
+    good, wrong = tmp_path / "good.csv", tmp_path / "wrong.csv"
+    good.write_text("time,heart rate,contractions\n" + "\n".join(rows))
+    wrong.write_text("time,heart rate,contractions\n" + "\n".join(f"{k / 4},{2.3},{10}" for k in range(14400)))
+    _choose(tab, [good])
+    assert tab.js("shownData.ends") == "the recording"
+    assert "end of the recording" in tab.js("document.querySelector('main').innerText")
+    _choose(tab, [wrong])
+    assert "beats per second" in tab.js("document.getElementById('message').innerText")
+    assert not tab.js("document.getElementById('reading').checkVisibility()")
+    assert tab.js("shownData") is None
+    big = tmp_path / "big.csv"
+    with big.open("wb") as handle:
+        handle.truncate(21_000_000)
+    _choose(tab, [big])
+    assert "20 MB" in tab.js("document.getElementById('message').innerText")
+    assert tab.problems()[before:] == []
+
+
+def test_the_page_says_what_happens_to_the_file() -> None:
+    page = re.sub(r"\s+", " ", (WEB / "open.html").read_text())
+    assert "never leaves your browser" in page and "de-identified" in page
+    assert page.index("de-identified") < page.index('type="file"')
+    for part in ("at least 20 minutes", "more than half", "seconds", "bpm", ".hea", ".dat"):
+        assert part in page
+
+
+@pytest.mark.parametrize("part", ["readings-section", "scale-section"])
+def test_both_pages_explain_the_readings_in_the_same_words(part: str) -> None:
+    def section(name: str) -> str:
+        page = (WEB / name).read_text()
+        start = page.index(f'<section id="{part}"')
+        return re.sub(r"\s+", " ", page[start : page.index("</section>", start)])
+
+    assert section("open.html") == section("index.html")
+
+
+def test_the_engine_files_are_the_published_ones() -> None:
+    import hashlib
+
+    folder = WEB / "vendor" / "pyodide"
+    lock = json.loads((folder / "pyodide-lock.json").read_text())
+    for name in ("numpy", "pyyaml"):
+        entry = lock["packages"][name]
+        assert hashlib.sha256((folder / entry["file_name"]).read_bytes()).hexdigest() == entry["sha256"]

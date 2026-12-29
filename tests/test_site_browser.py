@@ -6,7 +6,7 @@ from tests.browser import CHROME, Browser, Site
 from tests.site_files import index, record, shown_ids
 
 pytestmark = pytest.mark.skipif(CHROME is None, reason="needs Google Chrome or Chromium")
-READY = "document.body.dataset.ready === 'yes'"
+READY = "document.body?.dataset.ready === 'yes'"
 
 
 @pytest.fixture(scope="module")
@@ -31,7 +31,7 @@ def test_only_the_opened_recording_is_loaded(site: Site, tab: Browser) -> None:
     loaded = [url for url in tab.requests()[before:] if "/records/" in url]
     assert loaded == [f"{site.url}records/index.js", f"{site.url}records/1417.js"]
     tab.click("a[href='#1004']")
-    tab.wait(f"document.getElementById('record-name').textContent.includes('1004') && {READY}")
+    tab.wait(f"document.getElementById('record-name')?.textContent.includes('1004') && {READY}")
     assert [url for url in tab.requests() if "/records/" in url][-1] == f"{site.url}records/1004.js"
 
 
@@ -191,7 +191,7 @@ def test_background_is_shown_and_the_outcome_is_closed(site: Site, tab: Browser)
         assert f"{record(record_id)['outcome']['cord_ph']:.2f}" in outcome and "often do not match" in outcome
         assert ("not recorded" in outcome) == (None in record(record_id)["outcome"].values())
     tab.js("location.hash = '#1417'")
-    tab.wait("document.getElementById('record-name').textContent.includes('1417') && document.body.dataset.ready === 'yes'")
+    tab.wait("document.getElementById('record-name')?.textContent.includes('1417') && document.body?.dataset.ready === 'yes'")
     assert tab.js("document.getElementById('outcome').open") is False
 
 
@@ -232,7 +232,7 @@ def test_the_next_recording_is_hidden_again_and_the_mode_can_be_left(site: Site,
     tab.click("#self")
     tab.click("#choices button[value='cannot assess']")
     tab.js("location.hash = '#1004'")
-    tab.wait(f"document.getElementById('record-name').textContent.includes('1004') && {READY}")
+    tab.wait(f"document.getElementById('record-name')?.textContent.includes('1004') && {READY}")
     assert not tab.js(f"{SEEN}('#outcome')") and not tab.js(f"{SEEN}('#compare')")
     tab.click("#choices button[value='normal']")
     both = tab.js("[...document.querySelectorAll('#compare dd')].map(e => e.innerText)")

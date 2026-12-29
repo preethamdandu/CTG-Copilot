@@ -11,7 +11,7 @@ from ctg.config import repo_root
 from ctg.window import INPUTS4_PROLONGED_SECONDS
 from tests.site_files import WEB, index
 
-PAGES = ("index.html", "definitions.html", "results.html", "how.html")
+PAGES = ("index.html", "open.html", "definitions.html", "results.html", "how.html")
 RESULT = json.loads((repo_root() / "evals" / "results" / "score_v7_half_b.json").read_text())
 
 

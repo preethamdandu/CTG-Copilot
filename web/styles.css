@@ -159,6 +159,11 @@ main {
 #compare dt { color: var(--quiet); font-size: 0.875rem; }
 #compare dd { margin: 0; font-size: 1.25rem; font-weight: 600; }
 
+.page > .stack { margin-top: 2.25rem; }
+#file { max-width: 100%; font: inherit; }
+#file::file-selector-button { min-height: 2.75rem; margin-right: 0.75rem; padding: 0 1rem; border: 1px solid var(--quiet); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.format > * + * { margin-top: 0.75rem; }
+
 .scale-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; margin: 0.5rem 0; }
 fieldset { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; padding: 0; border: 0; }
 legend { float: left; margin-right: 1rem; padding: 0; color: var(--quiet); font-size: 0.875rem; line-height: 1.75rem; }
