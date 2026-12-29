@@ -92,6 +92,7 @@ main:focus { outline: none; }
 .compare thead th { position: sticky; top: 2.25rem; background: var(--surface); }
 .compare td:last-child, .compare th:last-child { padding-left: 1rem; background: var(--ground); }
 .counts { max-width: 40rem; }
+.numbers { min-width: 26rem; }
 
 .layout {
   display: grid;

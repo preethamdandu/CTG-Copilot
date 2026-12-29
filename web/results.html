@@ -75,6 +75,60 @@
       </ul>
       <p>The ten examples on the recordings page were used to train the model. They do not show how accurate it is.</p>
     </section>
+    <section id="readings-accuracy">
+      <h2>How accurate are the readings?</h2>
+      <p>This is about the readings and marks on the trace, not about the model. They were tested on 200 invented one-hour traces in which every event is known: 50 clean, 50 noisy, 50 with gaps, and 50 hard ones with gaps, weak or merged contractions and baseline steps.</p>
+      <p><strong>Invented traces are easier than real ones.</strong> Take these numbers as a best case. They say nothing about clinical use.</p>
+      <ul>
+        <li><strong>Weak: the type of a fall.</strong> Only 94 of 749 early or late decelerations got the right type. Most were called variable, because the code times the drop from 15 bpm below the baseline and not from its true start. Judge the shape yourself.</li>
+        <li><strong>Weaker with a poor belt signal: contractions.</strong> In the hard set, the code missed 118 of 874. In 21 of 300 ten-minute columns it gave no count.</li>
+        <li><strong>With gaps, some falls are invented:</strong> 16 in the gaps set and 22 in the hard set.</li>
+        <li><strong>Good on these traces:</strong> finding falls, and the baseline.</li>
+      </ul>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Events found, missed and invented">
+      <table class="counts numbers">
+        <caption>Events found, missed and invented</caption>
+        <thead><tr><td></td><th scope="col">True events</th><th scope="col">Found</th><th scope="col">Missed</th><th scope="col">Invented</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Decelerations, clean</th><td>308</td><td>307</td><td>1</td><td>0</td></tr>
+          <tr><th scope="row">Decelerations, noisy</th><td>326</td><td>318</td><td>8</td><td>0</td></tr>
+          <tr><th scope="row">Decelerations, gaps</th><td>294</td><td>289</td><td>5</td><td>16</td></tr>
+          <tr><th scope="row">Decelerations, hard</th><td>280</td><td>268</td><td>12</td><td>22</td></tr>
+          <tr><th scope="row">Accelerations, clean</th><td>99</td><td>92</td><td>7</td><td>3</td></tr>
+          <tr><th scope="row">Accelerations, noisy</th><td>90</td><td>77</td><td>13</td><td>2</td></tr>
+          <tr><th scope="row">Accelerations, gaps</th><td>83</td><td>75</td><td>8</td><td>3</td></tr>
+          <tr><th scope="row">Accelerations, hard</th><td>63</td><td>54</td><td>9</td><td>1</td></tr>
+          <tr><th scope="row">Contractions, clean</th><td>831</td><td>826</td><td>5</td><td>0</td></tr>
+          <tr><th scope="row">Contractions, noisy</th><td>834</td><td>827</td><td>7</td><td>0</td></tr>
+          <tr><th scope="row">Contractions, gaps</th><td>835</td><td>831</td><td>4</td><td>0</td></tr>
+          <tr><th scope="row">Contractions, hard</th><td>874</td><td>756</td><td>118</td><td>27</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Falls that got the right type, of those found">
+      <table class="counts numbers">
+        <caption>Falls that got the right type, of those found</caption>
+        <thead><tr><th scope="col">True type</th><th scope="col">Clean</th><th scope="col">Noisy</th><th scope="col">Gaps</th><th scope="col">Hard</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Variable</th><td>69 of 106</td><td>72 of 100</td><td>62 of 91</td><td>70 of 84</td></tr>
+          <tr><th scope="row">Early</th><td>14 of 90</td><td>15 of 104</td><td>14 of 91</td><td>4 of 87</td></tr>
+          <tr><th scope="row">Late</th><td>15 of 99</td><td>12 of 103</td><td>12 of 94</td><td>8 of 81</td></tr>
+          <tr><th scope="row">Prolonged</th><td>12 of 12</td><td>11 of 11</td><td>9 of 13</td><td>12 of 16</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Drawn baseline against the true one">
+      <table class="counts numbers">
+        <caption>Drawn baseline against the true one</caption>
+        <thead><tr><td></td><th scope="col">Clean</th><th scope="col">Noisy</th><th scope="col">Gaps</th><th scope="col">Hard</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Middle difference</th><td>0.1 bpm</td><td>0.3 bpm</td><td>0.3 bpm</td><td>0.3 bpm</td></tr>
+          <tr><th scope="row">Within 5 bpm</th><td>100%</td><td>100%</td><td>100%</td><td>99%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="quiet">Variability was not tested, because the site gives its own kind of estimate. The <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/accuracy_rules.md">scoring rules</a> were written before the test, and no measuring rule was changed after it.</p>
+    </section>
     <p class="quiet"><a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>
   </main>
 </body>

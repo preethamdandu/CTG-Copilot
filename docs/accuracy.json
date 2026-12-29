@@ -1,0 +1,206 @@
+{
+ "clean": {
+  "falls": {
+   "true": 308,
+   "found": 307,
+   "invented": 0,
+   "missed": 1,
+   "length_seconds": 1.0
+  },
+  "accelerations": {
+   "true": 99,
+   "found": 92,
+   "invented": 3,
+   "missed": 7,
+   "length_seconds": 1.0
+  },
+  "contractions": {
+   "true": 831,
+   "found": 826,
+   "invented": 0,
+   "missed": 5,
+   "length_seconds": 3.5
+  },
+  "baseline": {
+   "middle_bpm": 0.1,
+   "within_5_percent": 100
+  },
+  "types": {
+   "variable": {
+    "found": 106,
+    "right": 69,
+    "unclear": 1
+   },
+   "early": {
+    "found": 90,
+    "right": 14,
+    "unclear": 0
+   },
+   "late": {
+    "found": 99,
+    "right": 15,
+    "unclear": 0
+   },
+   "prolonged": {
+    "found": 12,
+    "right": 12,
+    "unclear": 0
+   }
+  },
+  "columns_counted": 300,
+  "columns": 300
+ },
+ "noisy": {
+  "falls": {
+   "true": 326,
+   "found": 318,
+   "invented": 0,
+   "missed": 8,
+   "length_seconds": 2.0
+  },
+  "accelerations": {
+   "true": 90,
+   "found": 77,
+   "invented": 2,
+   "missed": 13,
+   "length_seconds": 1.0
+  },
+  "contractions": {
+   "true": 834,
+   "found": 827,
+   "invented": 0,
+   "missed": 7,
+   "length_seconds": 3.0
+  },
+  "baseline": {
+   "middle_bpm": 0.3,
+   "within_5_percent": 100
+  },
+  "types": {
+   "variable": {
+    "found": 100,
+    "right": 72,
+    "unclear": 0
+   },
+   "early": {
+    "found": 104,
+    "right": 15,
+    "unclear": 0
+   },
+   "late": {
+    "found": 103,
+    "right": 12,
+    "unclear": 0
+   },
+   "prolonged": {
+    "found": 11,
+    "right": 11,
+    "unclear": 0
+   }
+  },
+  "columns_counted": 300,
+  "columns": 300
+ },
+ "gaps": {
+  "falls": {
+   "true": 294,
+   "found": 289,
+   "invented": 16,
+   "missed": 5,
+   "length_seconds": 2.0
+  },
+  "accelerations": {
+   "true": 83,
+   "found": 75,
+   "invented": 3,
+   "missed": 8,
+   "length_seconds": 1.0
+  },
+  "contractions": {
+   "true": 835,
+   "found": 831,
+   "invented": 0,
+   "missed": 4,
+   "length_seconds": 4.0
+  },
+  "baseline": {
+   "middle_bpm": 0.3,
+   "within_5_percent": 100
+  },
+  "types": {
+   "variable": {
+    "found": 91,
+    "right": 62,
+    "unclear": 0
+   },
+   "early": {
+    "found": 91,
+    "right": 14,
+    "unclear": 0
+   },
+   "late": {
+    "found": 94,
+    "right": 12,
+    "unclear": 0
+   },
+   "prolonged": {
+    "found": 13,
+    "right": 9,
+    "unclear": 2
+   }
+  },
+  "columns_counted": 300,
+  "columns": 300
+ },
+ "hard": {
+  "falls": {
+   "true": 280,
+   "found": 268,
+   "invented": 22,
+   "missed": 12,
+   "length_seconds": 3.0
+  },
+  "accelerations": {
+   "true": 63,
+   "found": 54,
+   "invented": 1,
+   "missed": 9,
+   "length_seconds": 2.0
+  },
+  "contractions": {
+   "true": 874,
+   "found": 756,
+   "invented": 27,
+   "missed": 118,
+   "length_seconds": 5.0
+  },
+  "baseline": {
+   "middle_bpm": 0.3,
+   "within_5_percent": 99
+  },
+  "types": {
+   "variable": {
+    "found": 84,
+    "right": 70,
+    "unclear": 3
+   },
+   "early": {
+    "found": 87,
+    "right": 4,
+    "unclear": 0
+   },
+   "late": {
+    "found": 81,
+    "right": 8,
+    "unclear": 2
+   },
+   "prolonged": {
+    "found": 16,
+    "right": 12,
+    "unclear": 1
+   }
+  },
+  "columns_counted": 279,
+  "columns": 300
+ }
+}
