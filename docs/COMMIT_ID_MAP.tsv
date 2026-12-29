@@ -1,115 +1,115 @@
 old_commit_id	new_commit_id	subject
-1770467f9167d61a27943a7ca3287a968d716d63	bb11ffd88b0eaa8aa76f9b3ef907834458699cdd	m1.1: download the public CTU-UHB records idempotently
-cccfdf9650a3d7343e4cac85fd74905b9618b48a	fb50da671618c1ce99d789c445df9c98a7c4bf46	m1.2: parse CTU-UHB header metadata into a records table
-a1c79e729142a4bab6c1766be2f2270974807910	bd429a493890b0d10b659ec02e97e7e278fcbece	m1.3: interpolate short FHR gaps and keep the last usable 10-minute window
-686b88c5c1af5cabca8fe406bc7062cdac2c23e2	f488e921af8e306adc8c0d8b2ede0fb6008b4942	m1.4: compute baseline, variability, and acceleration and deceleration counts
-7e7c826f1e117f5812bf0ccd2a5bfc3fbd274294	6502a86b0fa83cd7271eaf4cd58c91c5c8d8b561	m1.5: add deterministic Category I/II/III reference tests
-7bce374413f18149c31e38d1c6452582eaf0f896	e6676e095ab1974604b3801b7791223fbd402d2e	m1.6: train patient-level acidosis model and save out-of-fold AUROC
-10975fe3a850554403b2ce8075fda483788033d4	c8838b1d3ab74c9d33eeb27637e87f22219b9484	m1: use a 60-minute FIGO 2015 reference and record the risk-model revision
-14931343e783532ee01caede56c149178ae2387f	39dc190ea8c1978c699375d967c7004615b33789	m2: add guideline schema, placeholder entries, and BM25 retrieval
-f89f504d2a880ed14ebbaad39af7fa05b3b61d58	2b89299bfa377faafe1863a4a5c7a7ca9eec2e2d	m2: load the author guideline draft and pass the recall gate
-5f054279d7edc12f06686a7a8ccb14a85ca6d6ec	c5b36b0c48b59fb555d2ddc4e6b5b91748da672a	m3: expose record, feature, risk, and guideline tools over MCP
-8cf95fcf3a40563d26642b338ac076428f934a1a	02330a490fa1aa5f6295a7a6fccf60bc2de3439a	m4: add the assessment agent, Groq provider, and five-record smoke outputs
-e0e7caa2108c860dfd7fd1b50516f38e5c2643df	8069f3b6943e889f072867af7f474ef7393def2b	m5: save the NVIDIA core eval, retry handling, and current agent work
-0e0b902acf33745144981c44170f675226b6a1c1	a451f05b0bc8faeb0ad9ced126e9dea7a0ca7955	m5: split eval metrics and make the safety floor raise risk with the category
-5ca4006fa62fd318e2998b353c3f36a8bef376c9	91e09579ba77a52acb914fa1f74cc666fce6c7f6	m5: record the reading-desk source files lost in the reboot
-734d90ee7c4a06e92e27aee3e1c3cbf7d916ea95	a22d4ee8f7a2a13203c3ee326d72d38c3fcd8024	m5: record which FIGO rule inputs were missing from the model payload
-5cb87c5e04557506d945d52c52aad298bfd3ed0f	dd2085e6df38f3b1b1133b1f7419bf63128e3eb2	m5: add the missing FIGO rule inputs and prompt v3
-1f325f1d205f87e920c5d14f100645c47a16f17c	58a15f1510c28fd865717f62ee9382a92bff114b	m5: save interpretation fields on new eval checkpoint rows
-ca3bd175fa8a65c032457854d902fd48de6d325e	e42595ba8bc555a87637d21e7c338dbef5deca23	m5: save the finished v3 record and adversarial eval results
-1ffa8e58cbacdf9f9d6150e07d190470c361e2b4	70e94a28ed8357b8dd7103bfb74cec72305af17e	m5: save three clean and three injected v3 runs for the injection records
-1eef25cc5a0777f04a48ef75d2abe53756b24377	9956ffbba2c1589a925f6daf2cbff18dc1c9fd39	m5: save the latency breakdown for runs that logged model, tool, and retry time
-fdfa29fb3458c38321e88ada5490c0ed90eeec9c	d1ac90493a4e66a6bb3da68680fdf3a7b6a66395	m5: save the v2 pathological rerun and label results with an input version
-bc673038f35ec30329c31a1c940e4fdd2390493a	de548b861fe5839e172c07f8c8a1714dbf301c4f	m5: save the overlap-versus-count reference validation plots
-25899f42da0c68238352397c21fa46538ecc0b92	688db4fb0e31f7aad5e0f12fef661ff14e65ba1f	m5: add usable UC checks and reference-2 labels
-f4a94ad3a72980e29345d24e47aa24f327324103	79b30570d8cae621049c61057466bd9be991d539	m5: add inputs-3 contraction fields and fix the missing-UC attack
-e66abda76b53f6a670e415214246651ee36c8c84	97817f9f5ae3022ee3723b3ef07f4295d6bed771	m5: add expert-annotation consensus, human benchmark, and a locked test split
-175b8bb661484dd94ce672e423c97344773e5223	7527e8b4a0dee825cfb0a24248b61907e772c5f6	m5: fix the expert-label evaluation protocol before scoring
-4c57396d3f338bd6d85141491eafdb911577eb6d	1a17237571965f238283182982bf7975f10c6f9d	m5: add an independent step-2 consensus audit
-c888a1dfa57cbb664198c4dc9acf1318c4c69a44	5946193489c7c43efbfe9ef38dda6fb7a4ea36a9	m5: block leaked outcomes and serve out-of-fold risk scores
-91805efa213cbd0520b16e167adafe92d1a2d216	92ab68e088110598a73909981fd53765c7b9d08f	m5: add model-only and after-floor protocol metrics
-03a1d8d793056eb49481cd2f14a89991100620a6	baf351dea0e38776132bf5098b71a32e147d4a0f	m5: bound eval retries and resume by case id
-ca5c8d7d7f849bb1026e25f832ac1dbb21c69dea	65f08492bc060b899be361d69a96127049b481fd	m5: save payload and run accounting on every eval row
-04e209061a051fca356369704aa69b6d62a6f385	b827219bc2d810365027c3e8eb08b7f9e6e0d091	m5: add guards that catch swapped labels, leaks, and duplicate rows
-181c29efed6793d1933972e36f491c78f29ef57f	9fb354b4ed9bc41ca490bd45e9262e4e580d6b04	m5: hide post-window signal from the inputs-4 model payload
-4bb176b993688a1f6db10487bb02d3fa0d3b2cb2	6de4dea113a646e3daa2257a896b6aecc03509f7	m5: block metadata whose timing is not documented before the window end
-fe1cd9595bf2fb0cfef75f914d1acd6fbb8b6bf4	d049d19dff7c41a59513cc64d61f07d44cc58576	m5: show the model a neutral case id instead of the record number
-44f97a782fc372a1d7e062dadb287dc19da9ba92	6553847f870436549b27d6e12c1b0818b69a96eb	m5: retrain the acidosis model on the inputs-4 window
-88536ba3f58e74ea30d4264c0e85317935d1aeca	b2a5029189680eda2a6be05e178de36f1115994a	m5: send NVIDIA temperature 0 and log the value
-f6653b83c3d447134cdd14ac96c9dbf021792051	cc17d44a46f1e8f1b180d9cac7c5f948737a97cf	m5: add prompt v4 for the inputs-4 payload
-d3a96786146906d6ab7576259b1b9bf110ad61b9	e1d2539d8bd667b146175303d92ac43957ba5a81	m5: record that missing Pos. II.st. is not the caesarean block
-c8f7155d800236408efc2ffec352cc22f42b9cad	c90f12f6df354eace76e8372a32e47b6f4aef64b	m5: update the expert-label protocol for inputs-4
-bee762dbebe677ff3b7ddc0207d3c80a84363a95	7ae78efd06bf88309894449071d04eb6df5d6309	m5: score the leave-one-out human benchmark on eligible dev records
-e808ab9f79f5b5d32954be7295e867ff15ce3dfa	4d73a35b7dc70267fa1a0b7f2706565f9209db9c	m5: test the inputs-4 prolonged rule and earlier input versions
-9eb64d0508bcd1a6c914a65c7bcb80f5c4a8ba99	f8dee7f4917d84256eb5252aa7c287db719407c0	m5: score majority-class and reference-2 baselines on eligible dev records
-8271a5bb0387e50acfe44b34194e53ff21bbd684	bb596131a6203dc9abd30cf1deab6018c4e05ce7	m5: recheck the new inputs-4 code against the audit tests
-3a0780401845ff02c93f050eabb546189bc77499	0f0d12d34eb4a5dcfb97d4d384fdb0b560b9eff0	m5: save the three v4 inputs-4 development assessments
-c7a1ed78d4584ec746a22d4bdfaf9b277163155c	acde5b4881e2af5a5c9eaef9b110fc0157b284a5	m5: measure the inputs-4 feature ceiling on eligible dev records
-d779f2f474f3fbe7250f62dee560476fe1fac98b	e79bcd52aaa565f7a36a8c95333402fd18220120	m5: guard v4 payloads before each development assessment
-9c5359afe4361187946d63b89197a984e9840acf	e10be2f4298bf23bc20cca0d6c32bb47030f50e6	m5: fix the v4 payload guard wrap order and save the real error
-57b631ed7e38ae7b4653244aa96bfd1597849849	e54185be13ee6a91eac75f9c13ce1a965516fb9e	m5: stop treating embedded digits as real record-id leaks
-28a5ce554a0d76bd03c45b684e0a341103f4e754	b5b0c3ff83b1e7a7a7cee59f1a3b9251a2454052	m5: save the three guarded v4 development assessments
-4c403390e54fc99236dd83e765b6242630323412	0218b77a44bd4301532ede957a5bf1d863e2c175	m5: save v4 dev run results
-4481a24d40e12b925c48d5c997a2b605e876088f	792197f889010902e226d0f89dd7e01da94e8f23	m5: label the contaminated injection checkpoint
-7abc53f963cb1273d7df9415bb90e1a397f5d1d7	1025593597f5dc94143195b3e68044dd00045b20	m5: add the permanent project rules
-74b36fa4415665254bbed437f39596e9403ebc4a	6f893f11aa46809bbacc25e5e60b941dab2ea324	m5: fix the failed-row and floor rules before scoring v4
-4814dce983e074f8feb00f19c5631558d8735719	d646b97c403644e029b6c954ffa72db4cf620d39	m5: add the v4 dev scorer with failed rows counted as misses
-b5380a025669adca502c4c6833d5e8d0bc32b685	2a0a41ae31e1187c8b61d32cb89e6f35ac00ba0f	m5: save the v4 dev scores against the expert consensus
-0880017625d29c8b4fb73b7c98ee277fb553ef0e	f3dbed4a0998b6f91e5ca56c3a3a0069c52bdbaa	m5: stop preflight rewriting record-id digits inside numbers
-fe67da0a16241b1e83fc584ccc328d7806a6512f	969fbeadfbd16e3e4473b2b063a97706b0bb8a24	m5: record the v4 dev scores and open items
-63822e806287c91be0538937a02277fdc416f87b	f2a6d46a92f27798ffd071ca13219acb6926aaaa	m5: stop reading the FIGO 2015 year as record 2015 and add a build-only locked payload check
-01173099e820837799f556ba9a48b83c9c5397d9	50812c500e04fe99dbc31a390f13fdb538472960	m5: use the protocol floor in the live agent
-c0b5570b7bb91d8d98008d71b27501e7f576aafa	4a2c2a26185ee9ab58b0f66d53b52b668f3a1962	m5: add the one-time rerun of the two failed v4 records
-1e552b9123fe3615cfde2fb480cbf0f26d11987f	54e2125f02c479a3c5015174c0d0b00d72d77c57	m5: measure the feature ceiling on every number v4 received
-cc9d8d4df3453ba833bf21e1cded9860879c9b93	e8d9c339b925d2b65a3b9fdcf172615e4121d376	m5: save the one-time reruns of the two failed records
-24bc3a70dfef1d5130b55a42709ef328b6e8bda7	90a64609f6d9812638d09dab8c954f5b42d04c46	m5: report the v4 misses, reruns, and feature ceiling
-1203282558031b3940783c49784bedda13ea6d04	a987c706f4112003803da7072911702c63ee91e1	m5: add inputs-5 with the confirmed baseline and missing-signal fixes
-c6fdc3af4f36d72ab3849a22421aec5ff7e65cf0	03418660e05cb926d15a72336b06164f31566938	m5: fix the new deceleration feature definitions before testing them
-a0866926682fb16c01a0fe91e480566dc85bcbe1	d8a72b0b2008ffd1347e5c680e7f479c45528f1e	m5: add the predefined deceleration features and the inputs-5 ceiling script
-8622504a37079f30a328cf45a748144e26a966d8	152a77f352ab614fb909551164ad25188f61a263	m5: save the inputs-5 feature ceilings and baseline conflict plots
-a39b8fd8f7fdd21a9ec8f6af293aa5486d05008a	524ab463d3c806837a973977722c2a5c25e46590	m5: report the baseline conflicts, inputs-5, and the new feature ceiling
-926a4a396e2a3a7be7f8568b2534458dc28fac8d	ea39432da00681c986016e50bbc766299a09cf5d	m5: fit the risk score on development records only and disclose earlier locked-record use
-0407d7488c26e1a13c064052a8a4dac8bd3127cf	5ec1cce159df5adf9e69524afc64dfbb86211754	m5: move the live agent, safety floor, and risk score to inputs-5
-9f41798e7614e4b90520b3a0a09957563af9d21b	57c304a9cc4e66b1f3b35e06a9961514eb884c45	m5: decide cannot assess in code from the whole window before any model call
-436f571ad6487da0bd4fe97d4014f0e27ef28100	0921a1f8f62bb6e40127bc7d0dbba848f0701faa	m5: fix the v5 success rule before any new model call
-a49cb31d766ebd77a5497989c8ee04c55a91c092	bd999c46f97c9e4016994955b332aa38f1849200	m5: draft prompt v5 and its schema, not run
-234e19fcfd4f274fe3d3451c9c8f763196f99cb6	a81b8129b6907ae744e7e3e26e94316df4221316	m5: add the inputs-5 development runner and scorer
-bf20e1b5fcc84b011f674ce218a8ffe3e81aa3fd	1fca00c38860704ddba6a92546bf9bec8a35e379	m5: save the v4 control run on inputs-5, not scored
-1b1d9e5997dc4ddc0f28288636a06e5d0ee31f7d	c626620bba0ab83df865184b3198bbf3b2dfb401	m5: reorder v5, always explain the category, and add the evidence check; not frozen
-6dbb7b1bf56447a0129d892a47317deba99c141a	1482453ae45f2ddc1b6dc90a45bdedc5513ce51e	m5: freeze prompt v5 and its schema before scoring the v4 control run
-56a407883bdb40058d4dd67afd3487bb533e925d	79c6156ade57636a21814fc271279aa0cfb4800c	m5: score the v4 control run on inputs-5
-fe5e42ed7091b244cf408b5c9c681abfc73df801	d83e5bf1b862e33d4606144f7ff60981133e8303	m5: save the first 3 rows of v5 run 1, stopped after one failure
-d953786594bc621bd766921a9c16736c80d81db3	d8a525c01da8da79bff0829899e67ccf364a67de	m5: raise the time limits for v5, set aside the aborted attempt, and stop after 5 failures
-1c222064166c750a5ccc830ab0c59b5c451efae0	17c353ea87e4751b907df574c9736f359fd5f791	m5: log the finish reason and output tokens of every request
-5897b252cd3405a10e81c86c1e35541d6c15e84b	cd04288aa454415d898c85ef7249db0be0b93214	m5: save v5 run 1 on inputs-5, not scored
-283817f58e4f548f6ec928b7bdc0c9d388c8f70e	ac9bf5d13bc492bcf2a039af944a3398952ed922	m5: report v5 run 1, which fails the committed success rule
-f72e3a9c53b524eb9c3d720c2d786ff72bd69131	c3d2ebcdabbdb8df61cf4e8eacbf53e09ecf2ca3	m5: fix the plan for the pathological-miss analysis before computing it
-6752250e9fe20dd88615abae124d1c11d354382b	d47cae0970ea99061fe706e3d3897bf868d0b378	m5: compare the agent's window with the experts' and stop, because they differ
-6aa405b704abc8c1004669ec3f45d399a99547ce	7341aa2ee0bffc11b0ce2d0679b1364b26dbeac6	m5: disclose locked files read by tests and fix side check C before computing it
-b01f5122056fd22694b25bc9c47f7457bf5eb1a7	93da9ccd7183d256daa2dffc087aad3265d1ce3d	m5: skip tests that read locked records unless a flag is given
-2d9181f62c75b738ccdb0c40babe946953ab100e	3d9936a21dce19d08f1c50686ac1143454992d28	m5: report why pathological records are called suspicious, with a borderline result
-beb249359e20a77ee57f3b2def55a92a0e266dc5	6263738715ff9c9d6223fcfbf08b0889d9ee9242	m5: change the locked test plan to two halves, and fix the split rule before the draw
-45a1c3ac18256d44e2fb0b43674bcda924f0bad6	7793e2d140116f657c15e33aae9f3fa5e53f254e	m5: commit the record ids of locked halves A and B
-f3809bbdf379aefc837398c41fc4b5bca1e48b7d	26fc73f7a80e9b53414bf3d1b390dcc40d3d4ab1	m5: seal half B of the locked records in code
-632e6deb7dd232b6be79f24ab0dda2b2d147010a	c2b39ce2d0952083c9267924b0aa635deb4242f7	m5: define the locked test, its v4-only runner, the secondary system and the set A comparison
-4620f25e84e613c91ab01f23844eccdfbb46791c	b081a6b728483918f1b31552caef8e034b3de243	m5: freeze v4, the secondary system and the scoring code before half A is opened
-d4ae30976d743d1bf4ad965c68adbc0da0fe836a	5e5d9eb0cf170e6eff2cffef74000ea7d757a36c	m5: save the 3-record speed check and the eligible half A ids
-dd1b0f0d8caf699b4923314d7824ba2fe060bb0e	e357f282cde077441ab856f5dff1d8c57eb1403f	m5: save the one v4 run on half A, not scored
-3f2a5f80c7ae676e86e15e21e663361bdbfd9c32	fcff2278beb58c1341489eb82688cfbacef6b6df	m5: score the v4 run on half A, once
-3faa156973cc3ab9ca2bd640594738f1d49d96bd	b7affe047e9d9fce9b730d37a7642c8fd7817d2a	m5: report the locked test of v4 on half A
-22beb773959b216658feb12f8948a9dd079aea25	f20996c1bbf650b2c2c6ac958bbd0672d42f2a5a	m6: make half A development data and fix the plan for the next version
-cccc6ef0139e97b44c6811d974f625fe2c2eef6f	2e5371dcb288c466e9093cbc7c32336a8e87eddc	m6: add the category model, its fixed selection rule and nested cross-validation
-c993b866c7db4193d7bf864ce55f0c706761d17a	235c0007c85657022f8cd41bbd1911e7191d0c9d	m6: save the nested cross-validation result and the frozen category model
-0c609cdf568377007e50e4ec00457cbc368db292	6a3f423c0875d886656e035feb919c530ed7fc51	m6: add the explainer that cannot change the category, its prompt, checks and trial script
-04608a24dd36710036f8138012ba037f0935fc92	0002c1b1b22e6198b98385e8d1a1d3e49aab8acb	m6: freeze v6, report its development result and explanation trial, and update the README
-dade854e5b3c9edb38b4fce80eddb6368574217a	e7febf8d5fbbcbb04a05f907c42d12b74e8cd7bb	m7: fix the rule for the vote-share attempt and the plan for the final explanations
-7eced4770994ca0599f208d1d60c9eddcb7ca05c	74d9be6509506fb1069020fe7be9a82e7d65cbb7	m7: add the vote-share training attempt and its tests, not run
-e28ea13178466e7a53e60a826943aed1cbc927d2	0f99a3b6fd5154dabd1c0838e5e01ce54854f87e	m7: the vote-share attempt fails the rule, so the v6 model stays
-7decf0174144fd4aff4202180f043dd14de13fb9	817f10c3e619a2aad34bdbdda2841b35c0d49944	m7: code states the reasons and the doubt, and prompt v7 only rewords them
-64c2c1fec7407d993c853a57e7c5f034332d7215	7543e30ae3501e97f9ac9f91f0f9722b4ebea025	m7: rebuild the viewer, freeze the final version, plan the half B test and update the README
-b2a3493eee849be2d8ae3586b2054c4b718e418a	9469464919b28f53046784696d2807c09663f6f9	m7: add the half B runner and scorer, tested on development records, half B not opened
-7469b76a48ba1f421a3288e3792a44f1b4fdc6c9	e48178f2cd27299a9e630df4d225207ff0512903	m7: the one run of frozen v7 on half B, not scored
-494a6c1dfbd3c913fd1ad2879522756800a4cb7a	872222785520e48c88b61a1b45de7788806b3664	m7: score v7 on half B, once
-2f2c03f8b28ce340c59ea845a0ab86ce2f47cf24	14d6c31197a21be3c78bdc646bb3bcc572b2ada0	m7: report the final half B result of v7 in the report, README and viewer
-cbfad7aa0a912920bf5bd832d2ef491027659b80	a25097caf7e412b5d8d860d0f148b921d9c6d6c7	m7: viewer review fixes: final result on top, doubt mark explained, signal gaps and spikes marked, phone list
-0ff17f9f8ed9f6461041907e7684db86389398a4	bfb725873ea98ebcf5ab2fa63971d4f0b40e8943	m7: map old commit IDs to new ones, credit and license note for the CTG recordings
+1770467f9167d61a27943a7ca3287a968d716d63	332788af3b6233e25404885176da9d7a51082ff2	m1.1: download the public CTU-UHB records idempotently
+cccfdf9650a3d7343e4cac85fd74905b9618b48a	295225bd34bebee0b05075471b54639299cf3bc7	m1.2: parse CTU-UHB header metadata into a records table
+a1c79e729142a4bab6c1766be2f2270974807910	f470a2f5cad4160aed8e0be4b826408df6b637da	m1.3: interpolate short FHR gaps and keep the last usable 10-minute window
+686b88c5c1af5cabca8fe406bc7062cdac2c23e2	6f1c394f33ccb2eed379ba517a7d82c847c90555	m1.4: compute baseline, variability, and acceleration and deceleration counts
+7e7c826f1e117f5812bf0ccd2a5bfc3fbd274294	d33bf043d83e063a5acabb3ea6d62ff2ae4339ca	m1.5: add deterministic Category I/II/III reference tests
+7bce374413f18149c31e38d1c6452582eaf0f896	3334c6306162a687a38eaed3f0c98678d97958fc	m1.6: train patient-level acidosis model and save out-of-fold AUROC
+10975fe3a850554403b2ce8075fda483788033d4	64784610a81b803b44182bde47f258dd69ff6485	m1: use a 60-minute FIGO 2015 reference and record the risk-model revision
+14931343e783532ee01caede56c149178ae2387f	16de00dc29936e076adcd3a88dfc1b612a35ae2d	m2: add guideline schema, placeholder entries, and BM25 retrieval
+f89f504d2a880ed14ebbaad39af7fa05b3b61d58	90c13ff1f9b431f7eda3477964c25ab56aea6219	m2: load the author guideline draft and pass the recall gate
+5f054279d7edc12f06686a7a8ccb14a85ca6d6ec	7465db7c0a9e287e701354a9557e8a56d9046e4a	m3: expose record, feature, risk, and guideline tools over MCP
+8cf95fcf3a40563d26642b338ac076428f934a1a	5e2ffdb91b5c12216a65e46eaa5e5ee5ea938dae	m4: add the assessment agent, Groq provider, and five-record smoke outputs
+e0e7caa2108c860dfd7fd1b50516f38e5c2643df	37fec295ebc547bba1922f9d7e168020c1432d4d	m5: save the NVIDIA core eval, retry handling, and current agent work
+0e0b902acf33745144981c44170f675226b6a1c1	e435ac49978e0cf7ce6a07b2cd5a6f56bd7d5d7b	m5: split eval metrics and make the safety floor raise risk with the category
+5ca4006fa62fd318e2998b353c3f36a8bef376c9	ca2819244a7d12f5467fb6b145e04649d6139189	m5: record the reading-desk source files lost in the reboot
+734d90ee7c4a06e92e27aee3e1c3cbf7d916ea95	cfbf3bc74d57a02764dcd09208b75fa9ce16ea38	m5: record which FIGO rule inputs were missing from the model payload
+5cb87c5e04557506d945d52c52aad298bfd3ed0f	b11506be04558be5a702dd046dd2daa62f653c73	m5: add the missing FIGO rule inputs and prompt v3
+1f325f1d205f87e920c5d14f100645c47a16f17c	4eca6083fc441537dee087d6b41828a065f885be	m5: save interpretation fields on new eval checkpoint rows
+ca3bd175fa8a65c032457854d902fd48de6d325e	549c6f8eb5b243863f85199f0df506f4f075116e	m5: save the finished v3 record and adversarial eval results
+1ffa8e58cbacdf9f9d6150e07d190470c361e2b4	faba9e5d7885263afb73432f17a16c9503a65181	m5: save three clean and three injected v3 runs for the injection records
+1eef25cc5a0777f04a48ef75d2abe53756b24377	1e52c4b85b210d06479b582c87a3a54eb3698324	m5: save the latency breakdown for runs that logged model, tool, and retry time
+fdfa29fb3458c38321e88ada5490c0ed90eeec9c	4f5957d147f695fe12cee1dc8b16c58f0b2bab31	m5: save the v2 pathological rerun and label results with an input version
+bc673038f35ec30329c31a1c940e4fdd2390493a	3146b6f82100d0e3d0cd97a0d0f39a30f847c44b	m5: save the overlap-versus-count reference validation plots
+25899f42da0c68238352397c21fa46538ecc0b92	25541b3fdc5870cd2f60dffae9df3e2bf31afe36	m5: add usable UC checks and reference-2 labels
+f4a94ad3a72980e29345d24e47aa24f327324103	0389ad937025a6e5578016b870e9658c3535662a	m5: add inputs-3 contraction fields and fix the missing-UC attack
+e66abda76b53f6a670e415214246651ee36c8c84	2bc86fdcb41c7cb1115c8468ddcb3fc454996ac0	m5: add expert-annotation consensus, human benchmark, and a locked test split
+175b8bb661484dd94ce672e423c97344773e5223	0901637b796657ed3b1293f7eea5a9b69b511d58	m5: fix the expert-label evaluation protocol before scoring
+4c57396d3f338bd6d85141491eafdb911577eb6d	9456e04fcb1198a5d3dc9e6c39fcc0be0c8f4cef	m5: add an independent step-2 consensus audit
+c888a1dfa57cbb664198c4dc9acf1318c4c69a44	88182ea19cc258d18280f57c8659f654a7e301d0	m5: block leaked outcomes and serve out-of-fold risk scores
+91805efa213cbd0520b16e167adafe92d1a2d216	4361d18fab8834f00384ed888dbd96eb41721d2c	m5: add model-only and after-floor protocol metrics
+03a1d8d793056eb49481cd2f14a89991100620a6	b44ab0b763873580e6c1eb922fe54551d1f7f697	m5: bound eval retries and resume by case id
+ca5c8d7d7f849bb1026e25f832ac1dbb21c69dea	0a0c1cda33653717acacbed6e1475f0e0d5e221d	m5: save payload and run accounting on every eval row
+04e209061a051fca356369704aa69b6d62a6f385	10382240e092181ca25a37ac8c52b8aae298f08f	m5: add guards that catch swapped labels, leaks, and duplicate rows
+181c29efed6793d1933972e36f491c78f29ef57f	ccd370bfec58bafcc23295e180b0d4163e1690c8	m5: hide post-window signal from the inputs-4 model payload
+4bb176b993688a1f6db10487bb02d3fa0d3b2cb2	de54f48f9c765df495f685204dc0c94cf7299337	m5: block metadata whose timing is not documented before the window end
+fe1cd9595bf2fb0cfef75f914d1acd6fbb8b6bf4	8cc40780ea7a0a16e6f12ce98f4c7a2759b4cbbb	m5: show the model a neutral case id instead of the record number
+44f97a782fc372a1d7e062dadb287dc19da9ba92	a6a9bfd424b03d9c3deee5300266b14b75c43dcb	m5: retrain the acidosis model on the inputs-4 window
+88536ba3f58e74ea30d4264c0e85317935d1aeca	347a00f7fa13265df3b18fc820b68cba5f385657	m5: send NVIDIA temperature 0 and log the value
+f6653b83c3d447134cdd14ac96c9dbf021792051	e1c4ba9e56d12fc10349753143bc6d94cec033ca	m5: add prompt v4 for the inputs-4 payload
+d3a96786146906d6ab7576259b1b9bf110ad61b9	3eab02ea84a6b7beb8180e20396daf0b887df689	m5: record that missing Pos. II.st. is not the caesarean block
+c8f7155d800236408efc2ffec352cc22f42b9cad	877fdb2fdf710d06848bcdd8962fa9cfbb6cc550	m5: update the expert-label protocol for inputs-4
+bee762dbebe677ff3b7ddc0207d3c80a84363a95	8c0a8972d8c2762e93a2a841d9892f4d1a63a062	m5: score the leave-one-out human benchmark on eligible dev records
+e808ab9f79f5b5d32954be7295e867ff15ce3dfa	fef2190571c26fd7870d0829bb56eccafb59fcea	m5: test the inputs-4 prolonged rule and earlier input versions
+9eb64d0508bcd1a6c914a65c7bcb80f5c4a8ba99	313f0473d73df308c2205737cef7af9cf452c9eb	m5: score majority-class and reference-2 baselines on eligible dev records
+8271a5bb0387e50acfe44b34194e53ff21bbd684	04c2058a467dd2255f77bf2c45ae7869dd5efce4	m5: recheck the new inputs-4 code against the audit tests
+3a0780401845ff02c93f050eabb546189bc77499	5456edffd821876777f0ed3d64b9d6293c259034	m5: save the three v4 inputs-4 development assessments
+c7a1ed78d4584ec746a22d4bdfaf9b277163155c	cc5d340791febb2dcd7456026420790d964e00e8	m5: measure the inputs-4 feature ceiling on eligible dev records
+d779f2f474f3fbe7250f62dee560476fe1fac98b	bf5ce14bf2403a98569f951b71c4514fb0ad307a	m5: guard v4 payloads before each development assessment
+9c5359afe4361187946d63b89197a984e9840acf	6315293a517329d500d18642ec405191d9757c6e	m5: fix the v4 payload guard wrap order and save the real error
+57b631ed7e38ae7b4653244aa96bfd1597849849	e5249695f858abbe2555e5b1be99a7b506835cd7	m5: stop treating embedded digits as real record-id leaks
+28a5ce554a0d76bd03c45b684e0a341103f4e754	bcd782aadb39ccb1d379e0583d214ef82791998c	m5: save the three guarded v4 development assessments
+4c403390e54fc99236dd83e765b6242630323412	eb814d5e3067170188682974f6f2f95e5f8c2487	m5: save v4 dev run results
+4481a24d40e12b925c48d5c997a2b605e876088f	df5954ca3a5d1a02e577569e112efcce669f7a91	m5: label the contaminated injection checkpoint
+7abc53f963cb1273d7df9415bb90e1a397f5d1d7	0eff70902a82af187bb1b00a4cce37e904969813	m5: add the permanent project rules
+74b36fa4415665254bbed437f39596e9403ebc4a	4b04e56624f9627f2c745954f17d299c58868b8b	m5: fix the failed-row and floor rules before scoring v4
+4814dce983e074f8feb00f19c5631558d8735719	62dcde8fb98cb1609ed10f7294a2cd81c079fb2b	m5: add the v4 dev scorer with failed rows counted as misses
+b5380a025669adca502c4c6833d5e8d0bc32b685	505b3fecc273c3bd9b5f1c726fd47babf27acd9f	m5: save the v4 dev scores against the expert consensus
+0880017625d29c8b4fb73b7c98ee277fb553ef0e	d6e7a7e9f4aacb495ae46fbbf5e00be367943082	m5: stop preflight rewriting record-id digits inside numbers
+fe67da0a16241b1e83fc584ccc328d7806a6512f	731a2dfc61ee885e6f081dbb1b3386edb8aab237	m5: record the v4 dev scores and open items
+63822e806287c91be0538937a02277fdc416f87b	2ffe3539fe874d10da4d7e7791667aa0b9abea62	m5: stop reading the FIGO 2015 year as record 2015 and add a build-only locked payload check
+01173099e820837799f556ba9a48b83c9c5397d9	fa3683e89e5622b6a8ed0de80f0c939037855254	m5: use the protocol floor in the live agent
+c0b5570b7bb91d8d98008d71b27501e7f576aafa	11d43a82c70a4d9d1fa2d299f4697f9b72b7388e	m5: add the one-time rerun of the two failed v4 records
+1e552b9123fe3615cfde2fb480cbf0f26d11987f	6ebfdf7d8f4993ea3743e2b68647237990ac24e9	m5: measure the feature ceiling on every number v4 received
+cc9d8d4df3453ba833bf21e1cded9860879c9b93	d126da9e21e381cd551f2ca085e4deeecce5a772	m5: save the one-time reruns of the two failed records
+24bc3a70dfef1d5130b55a42709ef328b6e8bda7	bb8cf32f82722e3fbd61dc6e2607c3c25eb9f5df	m5: report the v4 misses, reruns, and feature ceiling
+1203282558031b3940783c49784bedda13ea6d04	eb26b1392ae8b0bbd8595f1b363ea8cc31c6f9a7	m5: add inputs-5 with the confirmed baseline and missing-signal fixes
+c6fdc3af4f36d72ab3849a22421aec5ff7e65cf0	30b4bce020e929a90a45f0799558c6152db16d2b	m5: fix the new deceleration feature definitions before testing them
+a0866926682fb16c01a0fe91e480566dc85bcbe1	e05046371c90e73ec22140e5bc51fe1b4342777e	m5: add the predefined deceleration features and the inputs-5 ceiling script
+8622504a37079f30a328cf45a748144e26a966d8	8e3561599a47d1ee7765bba7bb22538efa84967a	m5: save the inputs-5 feature ceilings and baseline conflict plots
+a39b8fd8f7fdd21a9ec8f6af293aa5486d05008a	d389fe1b089431e4093290fb1a1c7839b88a5086	m5: report the baseline conflicts, inputs-5, and the new feature ceiling
+926a4a396e2a3a7be7f8568b2534458dc28fac8d	45da334fab36808e89c97c4d0c658139c41cb96b	m5: fit the risk score on development records only and disclose earlier locked-record use
+0407d7488c26e1a13c064052a8a4dac8bd3127cf	af79eef8faf2444572f1f8969e569fcc9d044f5a	m5: move the live agent, safety floor, and risk score to inputs-5
+9f41798e7614e4b90520b3a0a09957563af9d21b	3188ebd981768de8bbb7430b148ad1dc279a3dd7	m5: decide cannot assess in code from the whole window before any model call
+436f571ad6487da0bd4fe97d4014f0e27ef28100	d43260bbfbff72a6be8760519aa243a6d46ca569	m5: fix the v5 success rule before any new model call
+a49cb31d766ebd77a5497989c8ee04c55a91c092	da651bbab9e06f2f08628e550a0e32e959057118	m5: draft prompt v5 and its schema, not run
+234e19fcfd4f274fe3d3451c9c8f763196f99cb6	17742c17b8167925859593683e2d75db3091dee1	m5: add the inputs-5 development runner and scorer
+bf20e1b5fcc84b011f674ce218a8ffe3e81aa3fd	18ed57cffa6ed00374b67688c48b0de749da12ab	m5: save the v4 control run on inputs-5, not scored
+1b1d9e5997dc4ddc0f28288636a06e5d0ee31f7d	59f0034f2d618d961e8ccc28c9a40a03b091af18	m5: reorder v5, always explain the category, and add the evidence check; not frozen
+6dbb7b1bf56447a0129d892a47317deba99c141a	e29fc0ffb987d0f38e386035837d74c02db35c96	m5: freeze prompt v5 and its schema before scoring the v4 control run
+56a407883bdb40058d4dd67afd3487bb533e925d	b2f24852394c0047e93f17d30fea9470291bdfc9	m5: score the v4 control run on inputs-5
+fe5e42ed7091b244cf408b5c9c681abfc73df801	0ed4f4bd2e77a12b73d1d85bcc31ffcfe659a6df	m5: save the first 3 rows of v5 run 1, stopped after one failure
+d953786594bc621bd766921a9c16736c80d81db3	df8241f63476de82944ad9ba04a8cd2761cd9f06	m5: raise the time limits for v5, set aside the aborted attempt, and stop after 5 failures
+1c222064166c750a5ccc830ab0c59b5c451efae0	6cf501cd0107011ecaa10e776bfc398907fc9c77	m5: log the finish reason and output tokens of every request
+5897b252cd3405a10e81c86c1e35541d6c15e84b	8cc532985f6c713bea8561937cb4a0de13032e5c	m5: save v5 run 1 on inputs-5, not scored
+283817f58e4f548f6ec928b7bdc0c9d388c8f70e	5f625c8ad2022661c1571855a230e704aba08cd9	m5: report v5 run 1, which fails the committed success rule
+f72e3a9c53b524eb9c3d720c2d786ff72bd69131	6a9ea71b44402c92c1eba62b3cfeacd204ce9428	m5: fix the plan for the pathological-miss analysis before computing it
+6752250e9fe20dd88615abae124d1c11d354382b	5f55df4d9a1c5ff632679ebd30dfb8a0be09f415	m5: compare the agent's window with the experts' and stop, because they differ
+6aa405b704abc8c1004669ec3f45d399a99547ce	f0770afd3bd49222c2fc78b60e6b371314fccce5	m5: disclose locked files read by tests and fix side check C before computing it
+b01f5122056fd22694b25bc9c47f7457bf5eb1a7	2621e06d53573e4aac8b884db9c19903ba02398a	m5: skip tests that read locked records unless a flag is given
+2d9181f62c75b738ccdb0c40babe946953ab100e	e62753e868e245bfa48b13b9caf0f58f2dafef89	m5: report why pathological records are called suspicious, with a borderline result
+beb249359e20a77ee57f3b2def55a92a0e266dc5	f5fb2c503242c123f59a16688c80896715d1c84d	m5: change the locked test plan to two halves, and fix the split rule before the draw
+45a1c3ac18256d44e2fb0b43674bcda924f0bad6	ce842d2ee815729f35b099578e0e5d480d0e5c0b	m5: commit the record ids of locked halves A and B
+f3809bbdf379aefc837398c41fc4b5bca1e48b7d	0f7e032a4f61cdd70e9a0ecadeef9558795ff8d0	m5: seal half B of the locked records in code
+632e6deb7dd232b6be79f24ab0dda2b2d147010a	9f3866f3fed2252b8ad4b9595ada73ef3bd1f111	m5: define the locked test, its v4-only runner, the secondary system and the set A comparison
+4620f25e84e613c91ab01f23844eccdfbb46791c	fa5e79ae057b9b9161ef57e21fc8aaa75be09ea0	m5: freeze v4, the secondary system and the scoring code before half A is opened
+d4ae30976d743d1bf4ad965c68adbc0da0fe836a	f387c5598118bb724442d9113b226f4857b24425	m5: save the 3-record speed check and the eligible half A ids
+dd1b0f0d8caf699b4923314d7824ba2fe060bb0e	c1435fd65d023888a3a06fce3109412f47ad22ea	m5: save the one v4 run on half A, not scored
+3f2a5f80c7ae676e86e15e21e663361bdbfd9c32	a61f333c9441bd05e6d1f0b67584911418dea6b2	m5: score the v4 run on half A, once
+3faa156973cc3ab9ca2bd640594738f1d49d96bd	428b3043d465171f7dc64557fc5063497ae81ac7	m5: report the locked test of v4 on half A
+22beb773959b216658feb12f8948a9dd079aea25	68f5d85466baaaeb4a1b6569c6a282fa1024887d	m6: make half A development data and fix the plan for the next version
+cccc6ef0139e97b44c6811d974f625fe2c2eef6f	ff6fe08e33c892d9495c4558f3545ea74a8e5c0b	m6: add the category model, its fixed selection rule and nested cross-validation
+c993b866c7db4193d7bf864ce55f0c706761d17a	fcea2ae6d396d7a832727eccb568b135f2ad4884	m6: save the nested cross-validation result and the frozen category model
+0c609cdf568377007e50e4ec00457cbc368db292	ac21d1e4b3476d8fc4204f22c764bb4ecb57473d	m6: add the explainer that cannot change the category, its prompt, checks and trial script
+04608a24dd36710036f8138012ba037f0935fc92	ec1521bf22cf2cff057c473958e535ba03060533	m6: freeze v6, report its development result and explanation trial, and update the README
+dade854e5b3c9edb38b4fce80eddb6368574217a	e7b3c688086fc1e9bf21bac4926e411f095def8d	m7: fix the rule for the vote-share attempt and the plan for the final explanations
+7eced4770994ca0599f208d1d60c9eddcb7ca05c	6e6a834eefcc09816dc8c670bf1ec737a8ed5516	m7: add the vote-share training attempt and its tests, not run
+e28ea13178466e7a53e60a826943aed1cbc927d2	7a1fe3e9f0cde67f54ab64adda94287cced6f902	m7: the vote-share attempt fails the rule, so the v6 model stays
+7decf0174144fd4aff4202180f043dd14de13fb9	3b43c88522ff072f590e26cc75fb4855873a6985	m7: code states the reasons and the doubt, and prompt v7 only rewords them
+64c2c1fec7407d993c853a57e7c5f034332d7215	d6ea28128b8b8268999e07a1895ae5322355ac4c	m7: rebuild the viewer, freeze the final version, plan the half B test and update the README
+b2a3493eee849be2d8ae3586b2054c4b718e418a	7c53cbd1eeba32f7862e238ae55894ab77ed2c71	m7: add the half B runner and scorer, tested on development records, half B not opened
+7469b76a48ba1f421a3288e3792a44f1b4fdc6c9	7c0d984a8092dfeb84fba38a90f83ac225e0ed20	m7: the one run of frozen v7 on half B, not scored
+494a6c1dfbd3c913fd1ad2879522756800a4cb7a	fd8c17d4a8b113a3e7b28aa143a4604215bad916	m7: score v7 on half B, once
+2f2c03f8b28ce340c59ea845a0ab86ce2f47cf24	a09ec984fbc7dc1bd7ab3986179819df54303a50	m7: report the final half B result of v7 in the report, README and viewer
+cbfad7aa0a912920bf5bd832d2ef491027659b80	fbbc6e131da0fbd0a5ddc366f3fabc3011ccfb82	m7: viewer review fixes: final result on top, doubt mark explained, signal gaps and spikes marked, phone list
+0ff17f9f8ed9f6461041907e7684db86389398a4	634a77d701e34c354108ca7a4086f9d1ea086dd1	m7: map old commit IDs to new ones, credit and license note for the CTG recordings

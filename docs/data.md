@@ -38,5 +38,10 @@ Do not publish the rebuilt files. Tests that need a removed file are skipped and
 
 ## Commit IDs
 
-The history was rewritten on 2026-12-28, before this repository was published. It removed the files above and replaced the author's email address, so every commit ID changed. Commit dates did not, and one commit message was reworded. Saved results and notes may quote the old IDs. [COMMIT_ID_MAP.tsv](COMMIT_ID_MAP.tsv) lists the old and new ID of each commit.
+The history was rewritten twice on 2026-12-28, so every commit ID changed. Commit dates and authors' names did not.
+
+- **Before this repository was published:** the files above were removed, the author's email address was replaced, and one commit message was reworded.
+- **After it was published:** the co-author lines of the coding tools were removed from the commit messages. No file changed. IDs seen on GitHub before this no longer match.
+
+Saved results and notes may quote the original IDs. [COMMIT_ID_MAP.tsv](COMMIT_ID_MAP.tsv) lists each original ID with the current one. Commits made after the first rewrite have no original ID and are not listed.
 
