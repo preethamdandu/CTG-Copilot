@@ -68,3 +68,51 @@ Written before these were run.
   in these traces, so they have no single lowest point and are left out.
 - **Near missing signal:** how many found and how many invented falls carry the mark. This rule was chosen
   after seeing that all invented falls in these sets touch a gap, so it is not an independent test.
+
+# The second test (2026-12-29)
+
+Everything above describes the first test. Its results are kept in [accuracy_first.json](accuracy_first.json). This part was
+written before the second test was run, and after all display rules were frozen (commit `1f4ef37`).
+
+## Why the test changed
+
+- **What counted as a true fall came from the code's own rule** (15 bpm below the baseline), so quick deep falls that
+  the code missed were not counted as missed. Now an event is true from where it was built to start to where it was built to end.
+- **The match was easy:** half of the shorter event. A mark ten times too short still counted as found. Now the shared time
+  must be at least half of the longer one.
+- **Short deep falls, shallow falls and low variability were not in the traces.** Now they are.
+- The mark "near missing signal" was chosen after seeing the first traces. Now it is scored on new ones.
+
+## The traces
+
+As in the first test, with these changes:
+
+- **New random seeds**, never used before this test. The first test used other ones.
+- **Five sets of 50.** The four sets, and a set "low": variability 1.5 to 4.5 bpm wide for the whole hour in half of the traces, and
+  for the first 35 to 50 minutes in the others, with 8 to 18 bpm after that. No accelerations. No gaps. A drifting, noisy contraction signal.
+- **Falls** come with about half of the contractions, a quarter each: quick (as "variable" above), slow at the peak, slow after the
+  peak, and **short and deep**: 30 to 60 bpm deep, 4 to 9 seconds down, 0 to 6 at the bottom and 6 to 14 back.
+- In the low set, while variability is low, half of the falls are **shallow**: 11 to 14 bpm deep, 40 to 80 seconds long.
+- Falls may be 30 seconds apart. Before, it was a minute.
+- The width of the variability is the full height of its slow waves. The site's estimate reads lower, because it takes the 10th to 90th percentile.
+
+## What counts as true
+
+- **Fall:** every fall that was built 15 seconds or longer in total, from its first to its last moment away from the baseline. All are built 20 bpm or
+  deeper, except the shallow ones. Small dips of 6 to 11 bpm in the noisy sets are not events.
+- **Acceleration and contraction:** also from the first to the last moment as built. The code measures both only above a line, so
+  its lengths must come out shorter. That is part of what is tested.
+- An event is left out when half or more of it lies in missing signal, as before.
+- **Low variability:** the minutes with a built width below 5 bpm.
+
+## Scoring
+
+1. **Found:** the shared time is at least half of the **longer** event. Each event is in one pair only, the most shared time first.
+2. **Missed and invented** as before. A fall and a shallow fall count alike here. The number found is also given for each kind of fall.
+3. **Length:** for the pairs, the middle size of the error, and the middle error with its sign: below zero means too short.
+4. **Timing** (slow falls), **baseline** and **near missing signal** as before, the last one as the share of found and of invented falls with the mark.
+5. **Low variability:** in how many traces of the low set the site gives any alert for low variability over the hour, in how many of
+   these the FIGO or NICE label fits the built length (over 50 minutes, or 30 to 50), and in how many traces of the other sets it gives
+   such an alert although the built variability is never below 6 bpm.
+6. **Once.** The rules were frozen first, the test is run once on these seeds, and no display rule changes after it. The results file holds the
+   checksums of the measuring code, and a test compares them.

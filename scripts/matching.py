@@ -1,4 +1,4 @@
-"""Pair the events of two readers. The rule is in docs/accuracy_rules.md, "Scoring", 1."""
+"""Pair the events of two readers. The rule is in docs/accuracy_rules.md, second test."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ def pair(first: Sequence[tuple[float, float]], second: Sequence[tuple[float, flo
     for i, (a, b) in enumerate(first):
         for j, (c, d) in enumerate(second):
             both = min(b, d) - max(a, c)
-            if both > 0 and 2 * both >= min(b - a, d - c):
+            if both > 0 and 2 * both >= max(b - a, d - c):
                 shared.append((-both, i, j))
     pairs: list[tuple[int, int]] = []
     for _both, i, j in sorted(shared):
