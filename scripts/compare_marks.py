@@ -140,15 +140,15 @@ def _one(place: str, a: dict[str, Any], b: dict[str, Any], with_code: bool) -> d
     return result
 
 
-def _differences(pairs: list[Any]) -> dict[str, float | None]:
+def _differences(pairs: list[Any]) -> dict[str, int | None]:
     """First minus second, in seconds: the middle difference and the middle size of it."""
     if not pairs:
         return dict.fromkeys(("start", "start_size", "length", "length_size"))
     start = np.array([a[0] - b[0] for a, b in pairs])
     length = np.array([(a[1] - a[0]) - (b[1] - b[0]) for a, b in pairs])
     return {
-        "start": float(np.median(start)), "start_size": float(np.median(np.abs(start))),
-        "length": float(np.median(length)), "length_size": float(np.median(np.abs(length))),
+        "start": round(float(np.median(start))), "start_size": round(float(np.median(np.abs(start)))),
+        "length": round(float(np.median(length))), "length_size": round(float(np.median(np.abs(length)))),
     }
 
 
@@ -196,11 +196,11 @@ def print_comparison(names: tuple[str, str], result: dict[str, Any]) -> None:
         agreement = "nothing marked" if r["agreement"] is None else f"agreement {r['agreement']}%"
         print(f"{sort.capitalize()}: {r['first']} and {r['second']} marks, {r['pairs']} pairs, {agreement}, in {r['recordings']} recordings. {r['not_assessed']} not assessed.")
         if r["pairs"]:
-            print(f"  Difference in start: {r['start']:+.0f} s (middle size {r['start_size']:.0f} s). Difference in length: {r['length']:+.0f} s (middle size {r['length_size']:.0f} s).")
+            print(f"  Difference in start: {r['start']:+} s (middle size {r['start_size']} s). Difference in length: {r['length']:+} s (middle size {r['length_size']} s).")
     if names[1] == CODE:
         print(f"  {total['contractions']['left_out']} contraction marks were left out because the code gave no count in that window.")
     for name, words in (("baseline", "Baseline within 5 bpm"), ("variability", "Same variability"), ("impression", "Same overall impression"), ("types", "Same type of fall")):
-        if name in total:
+        if name in total and total[name]["of"]:
             print(f"{words}: {total[name]['same']} of {total[name]['of']}")
 
 
