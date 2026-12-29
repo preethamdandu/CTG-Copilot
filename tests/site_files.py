@@ -25,4 +25,4 @@ def record(record_id: str) -> dict[str, Any]:
 
 
 def shown_ids() -> list[str]:
-    return [row["record_id"] for row in index() if row["problem"] is None]
+    return [row["record_id"] for row in index()]

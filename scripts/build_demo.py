@@ -20,17 +20,19 @@ from agent.reasons import LABELS
 from ctg.config import load_config, repo_root
 from ctg.load import load_record
 from ctg.sealed import refuse_half_b
+from ctg.preprocess import MIN_VALID_FRACTION
 from ctg.window import stage_two_end_sample
 from viewer.header import background, outcome
-from viewer.hour import read_hour
+from viewer.hour import filters, read_recording, signal_share
 
 TRIAL = repo_root() / "evals" / "results" / "explanations_v7_trial10.json"
 SPLITS = repo_root() / "evals" / "splits"
 OUT = repo_root() / "web" / "records"
 KEEP = ("category", "class_probabilities", "doubtful", "doubt_reasons")
-RECORD_FIELDS = {"record_id", "v7", "columns", "hour", "marks", "possible_prolonged", "trace", "background", "outcome"}
+READING_FIELDS = {"columns", "hour", "marks", "alerts", "not_checked", "trace", "ends", "second_stage"}
+RECORD_FIELDS = {"record_id", "v7", "background", "outcome", *READING_FIELDS}
 HALF_A_EXAMPLES = {"1382", "1165"}
-NO_END = "The file does not mark the end of the first stage of labour, so the hour to read cannot be placed."
+TOO_LITTLE = "a heart rate in only {share:.0f}% of the last hour"
 
 
 def _ids(name: str) -> list[str]:
@@ -59,15 +61,18 @@ def build_record(record_id: str, saved: dict[str, Any] | None) -> dict[str, Any]
     refuse_test_records([record_id])
     record = load_record(repo_root() / load_config()["data"]["raw_dir"] / record_id)
     try:
-        end = stage_two_end_sample(record.metadata, int(record.fhr.size))
-    except ValueError as error:
-        raise ValueError(NO_END) from error
+        stage_two = stage_two_end_sample(record.metadata, int(record.fhr.size))
+    except ValueError:
+        stage_two = None  # not marked, so the last hour of the recording is read
+        share = signal_share(record.fhr, record.fs, int(record.fhr.size))
+        if share <= MIN_VALID_FRACTION:
+            raise ValueError(TOO_LITTLE.format(share=100 * share)) from None
     return {
         "record_id": record_id,
         "v7": demo_row(saved) if saved else None,
         "background": background(record.metadata),
         "outcome": outcome(record.metadata),
-        **read_hour(record.fhr, record.uc, record.fs, end),
+        **read_recording(record.fhr, record.uc, record.fs, stage_two),
     }
 
 
@@ -90,17 +95,19 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
         results = list(pool.map(_build, [(i, rows.get(i)) for i in ids], chunksize=8))
-    index = []
+    index: list[dict[str, Any]] = []
+    left_out: list[str] = []
     for record_id, result in zip(ids, results, strict=True):
-        problem = result if isinstance(result, str) else None
-        v7 = None if problem else result["v7"]
+        if isinstance(result, str):
+            left_out.append(f"{record_id}: {result}")
+            continue
+        v7 = result["v7"]
         summary = {"category": v7["category"], "doubtful": v7["doubtful"]} if v7 else None
-        index.append({"record_id": record_id, "v7": summary, "problem": problem})
-        if not problem:
-            _write(OUT / f"{record_id}.js", "window.openRecord", result)
+        marked = result["ends"] == "the first stage"
+        index.append({"record_id": record_id, "v7": summary, "end_marked": marked, "filters": filters(result)})
+        _write(OUT / f"{record_id}.js", "window.openRecord", result)
     _write(OUT / "index.js", "window.setIndex", index)
-    failed = [row["record_id"] for row in index if row["problem"]]
-    print(f"{len(ids) - len(failed)} recordings written, {len(failed)} could not be processed: {' '.join(failed)}")
+    print(f"{len(index)} recordings written. Left out: {'; '.join(left_out)}")
 
 
 if __name__ == "__main__":

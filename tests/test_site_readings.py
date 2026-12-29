@@ -1,19 +1,18 @@
-"""The readings table: the same numbers as ctg/, no new rule, and "cannot assess" where due."""
+"""The readings table of the website, and "cannot assess" where due. The rules are tested in test_measure.py."""
 
 import numpy as np
 import pytest
 
 from ctg.config import load_config, repo_root
-from ctg.features import count_accelerations
 from ctg.figo import figo_category
-from ctg.inputs5 import analysis_window, inputs5_summaries, short_window_fields
+from ctg.inputs5 import inputs5_summaries
 from ctg.load import load_record
 from ctg.window import stage_two_end_sample
-from tests.site_files import record, shown_ids
+from tests.site_files import index, record, shown_ids
 from viewer import hour
 
 FS = 4
-KINDS = ("variable", "early", "late", "prolonged")
+KINDS = ("variable", "early", "late", "prolonged", "unclear")
 # Two ordinary ones, a baseline that sat on decelerations, a level change, an empty last column.
 RECORDS = ["1004", "1417", "1127", "1047", "1218"]
 
@@ -40,42 +39,21 @@ def test_there_are_six_ten_minute_columns_and_the_hour() -> None:
     assert data["hour"]["accelerations"] == 0 and data["hour"]["missing"] == 0
 
 
-@pytest.mark.parametrize("record_id", RECORDS)
-def test_the_hour_and_the_last_column_equal_the_inputs_of_v7(record_id: str) -> None:
-    raw, end = _load(record_id)
-    short, summary, summary2 = inputs5_summaries(raw.fhr, raw.uc, raw.fs, end)
-    data = hour.read_hour(raw.fhr, raw.uc, raw.fs, end)
-    whole, last = data["hour"], data["columns"][-1]
-    assert whole["baseline"] == round(summary["baseline_bpm"], 1)
-    assert whole["variability"] == round(summary["variability_bpm"], 1)
-    for kind in KINDS:
-        assert whole[kind] == summary[f"n_{kind}"]
-    if whole["contractions"] is not None:
-        assert whole["contractions"] == summary2["n_contractions_60min"]
-    assert last["missing"] == round(100 * short["invalid_fraction"], 1)
-    if last["baseline"] is not None:
-        assert last["baseline"] == round(short["baseline_bpm"], 1)
-        assert last["variability"] == round(short["variability_bpm"], 1)
+def test_the_table_does_not_use_the_measurements_of_v7() -> None:
+    """The model used one value for the hour. On this recording the rate changes its level."""
+    raw, end = _load("1305")
+    _short, summary, _summary2 = inputs5_summaries(raw.fhr, raw.uc, raw.fs, end)
+    hour_row = record("1305")["hour"]
+    assert hour_row["baseline_low"] < summary["baseline_bpm"] < hour_row["baseline_high"]
 
 
 @pytest.mark.parametrize("record_id", RECORDS)
-def test_an_earlier_column_uses_the_same_function_as_the_last_one(record_id: str) -> None:
-    raw, end = _load(record_id)
-    data = hour.read_hour(raw.fhr, raw.uc, raw.fs, end)
-    for back, column in enumerate(reversed(data["columns"])):
+def test_the_table_agrees_with_the_drawn_baseline(record_id: str) -> None:
+    data = record(record_id)
+    for k, column in enumerate(data["columns"]):
         if column["baseline"] is not None:
-            fields = short_window_fields(raw.fhr, raw.uc, raw.fs, end - back * 600 * FS)
-            assert column["baseline"] == round(fields["baseline_bpm"], 1)
-            assert column["variability"] == round(fields["variability_bpm"], 1)
-
-
-@pytest.mark.parametrize("record_id", RECORDS)
-def test_marked_accelerations_are_the_ones_that_ctg_counts(record_id: str) -> None:
-    raw, end = _load(record_id)
-    window = analysis_window(raw.fhr, raw.uc, raw.fs, end)
-    expected = count_accelerations(window.leveled, raw.fs, window.baseline_60min)
-    data = hour.read_hour(raw.fhr, raw.uc, raw.fs, end)
-    assert data["hour"]["accelerations"] == expected == sum(m["kind"] == "acceleration" for m in data["marks"])
+            line = [v for v in data["trace"]["baseline"][60 * k : 60 * (k + 1)] if v is not None]
+            assert column["baseline"] == pytest.approx(float(np.median(line)), abs=1)
 
 
 def test_every_count_in_every_file_equals_its_marks() -> None:
@@ -106,7 +84,8 @@ def test_an_empty_column_and_an_empty_hour() -> None:
     fhr[-2400:] = 0
     assert _read(fhr)["columns"][-1] | {"contractions": None} == {
         "from": -10, "to": 0, "missing": 100.0, "baseline": None, "variability": None, "accelerations": None,
-        "variable": None, "early": None, "late": None, "prolonged": None, "contractions": None,
+        "variable": None, "early": None, "late": None, "prolonged": None, "unclear": None, "contractions": None,
+        "contractions_note": None, "baseline_note": None,
         "baseline_range": None, "variability_range": None,
     }
     with pytest.raises(ValueError):
@@ -117,7 +96,7 @@ def test_minutes_that_were_never_recorded_count_as_missing() -> None:
     data = _read(_signal(minutes=35))
     assert [c["missing"] for c in data["columns"]] == [100.0, 100.0, 50.0, 0.0, 0.0, 0.0]
     assert [c["baseline"] is None for c in data["columns"]] == [True, True, True, False, False, False]
-    assert len(data["trace"]["fhr"]) == 35 * 60
+    assert data["trace"]["fhr"][: 25 * 60] == [None] * (25 * 60) and data["trace"]["baseline"][0] is None
 
 
 def test_contractions_need_their_own_signal() -> None:
@@ -210,54 +189,34 @@ def test_no_development_header_has_the_mothers_pulse_oxytocin_or_an_epidural() -
         assert not any(word in text for word in ("oxytocin", "syntocinon", "epidural", "analg", "anaesth", "pulse", "mhr"))
 
 
-# "Possible prolonged": a display check by this site, not a rule of FIGO or ctg/.
+def test_no_contraction_over_two_minutes_is_drawn_without_check() -> None:
+    long = [m for i in shown_ids() for m in record(i)["marks"] if m["kind"] == "contraction" and m["end"] - m["start"] > 121]
+    assert long and all(m.get("check") for m in long)
 
 
-def _falls(*parts: tuple[float, float]) -> np.ndarray:
-    """140 bpm with falls to 105 bpm. Each part is (start, end) in seconds of the hour."""
-    fhr = _signal()
-    for start, end in parts:
-        fhr[int(start * FS) : int(end * FS)] = 105
-    return fhr
-
-
-@pytest.mark.parametrize(
-    ("parts", "expected"),
-    [
-        ([(1000, 1100), (1010 + 100, 1210)], [(1000, 1210)]),  # 10 s of recovery, 210 s together
-        ([(1000, 1100), (1115, 1200)], [(1000, 1200)]),  # exactly 15 s is still brief
-        ([(1000, 1100), (1116, 1200)], []),  # 16 s is not
-        ([(1000, 1080), (1090, 1180)], []),  # 180 s together is not over 3 minutes
-        ([(1000, 1070), (1080, 1140), (1150, 1210)], [(1000, 1210)]),  # three in a row
-        ([(1000, 1170)], []),  # one alone
-        ([(1000, 1200), (1210, 1300)], []),  # already counted as prolonged
-        ([(600, 700), (710, 810), (2000, 2100), (2110, 2210)], [(600, 810), (2000, 2210)]),
-    ],
-)
-def test_neighbours_with_brief_recoveries_are_flagged(parts: list, expected: list) -> None:
-    data = _read(_falls(*parts))
-    assert [(p["start"], p["end"]) for p in data["possible_prolonged"]] == expected
-    if expected:
-        assert data["hour"]["prolonged"] == 0  # the count itself stays that of ctg/
-
-
-def test_the_flag_uses_one_fixed_gap_and_the_limit_in_ctg() -> None:
-    from ctg.features import MIN_EVENT_SECONDS
-    from ctg.window import INPUTS4_PROLONGED_SECONDS
-
-    assert hour.MAX_RECOVERY_SECONDS == 15 == MIN_EVENT_SECONDS
-    assert INPUTS4_PROLONGED_SECONDS == 180
-
-
-def test_record_1488_is_flagged_where_the_long_low_part_is() -> None:
-    parts = record("1488")["possible_prolonged"]
-    assert any(p["start"] <= 60 * 44.2 and p["end"] >= 60 * 50.4 for p in parts)
-
-
-def test_every_saved_flag_joins_neighbours_and_no_counted_prolonged_one() -> None:
+def test_no_early_or_late_and_no_count_where_contractions_cannot_be_separated() -> None:
+    seen = 0
     for record_id in shown_ids():
         data = record(record_id)
-        for part in data["possible_prolonged"]:
-            inside = [m for m in data["marks"] if m["kind"] in KINDS and part["start"] <= m["start"] < part["end"]]
-            assert len(inside) >= 2 and all(m["kind"] != "prolonged" for m in inside)
-            assert part["end"] - part["start"] > 180
+        for column in data["columns"]:
+            if column["contractions_note"]:
+                seen += 1
+                first, last = (60 * (column[side] + 60) for side in ("from", "to"))
+                kinds = {m["kind"] for m in data["marks"] if first <= m["start"] < last}
+                assert column["contractions"] is None and not kinds & {"early", "late", "contraction"}
+    assert seen
+
+
+def test_every_long_fall_has_an_alert_and_the_filters_follow_the_alerts() -> None:
+    for row in index():
+        data = record(row["record_id"])
+        long = [m["start"] for m in data["marks"] if m["kind"] == "prolonged"]
+        assert long == [a["start"] for a in data["alerts"] if a["kind"] in ("fall_3", "fall_5")]
+        assert ("none" in row["filters"]) == (data["alerts"] == []) and ("prolonged" in row["filters"]) == bool(long)
+
+
+def test_the_second_stage_has_a_trace_and_no_reading() -> None:
+    offered = [record(i)["second_stage"] for i in shown_ids() if record(i)["second_stage"]]
+    assert offered and all(set(part) == {"fhr", "uc"} for part in offered)
+    assert all(sum(v is not None for v in part["fhr"]) >= 58 for part in offered)
+    assert all(record(row["record_id"])["second_stage"] is None for row in index() if not row["end_marked"])

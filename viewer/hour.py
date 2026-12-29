@@ -1,40 +1,30 @@
-"""One hour of a recording: the readings table, the trace and the marks. All rules come from ctg/."""
+"""One hour of a recording: the readings table, the trace, the marks and the alerts.
+
+The measurements are in viewer/measure.py and their rules in docs/display_rules.md. The model v7
+does not use them.
+"""
 
 from __future__ import annotations
 
-from math import ceil
 from typing import Any
 
 import numpy as np
 
-from ctg.features import (
-    ACCEL_DECEL_BPM,
-    MIN_EVENT_SECONDS,
-    _runs,
-    contractions_on_usable_uc,
-    count_accelerations,
-    usable_uc_mask,
-    variability_bpm,
-)
-from ctg.inputs5 import LOCAL_BASELINE_STEP_SECONDS, Inputs5Window, analysis_window, short_window_fields
-from ctg.preprocess import MIN_VALID_FRACTION
-from ctg.window import INPUTS4_MINUTES, INPUTS4_PROLONGED_SECONDS, INPUTS4_SHORT_MINUTES
+from ctg.features import ACCEL_DECEL_BPM, _runs, usable_uc_mask, variability_bpm
+from ctg.preprocess import MIN_VALID_FRACTION, fill_short_gaps
+from ctg.window import INPUTS4_MINUTES, INPUTS4_SHORT_MINUTES
+from viewer import measure
 
 HOUR = int(INPUTS4_MINUTES)
 COLUMN = int(INPUTS4_SHORT_MINUTES)
+SECONDS = HOUR * 60
+SPANS = [(first, first + COLUMN * 60) for first in range(0, SECONDS, COLUMN * 60)]
+SECOND_STAGE_SECONDS = 60  # less heart rate than this is not offered as a trace
 # The FIGO 2015 normal ranges, as in ctg/figo.py. A test compares the two.
 NORMAL = {"baseline": (110.0, 160.0), "variability": (5.0, 25.0)}
-# The display check "possible prolonged". A choice of this site, not a rule of FIGO or ctg/.
-# Fixed on 2026-12-28 before any recording was counted: the shortest time that ctg/ calls an
-# event. A shorter recovery is not an event of its own. Not to be tuned by record.
-MAX_RECOVERY_SECONDS = MIN_EVENT_SECONDS
-COUNTS = {
-    "accelerations": "acceleration",
-    "variable": "variable",
-    "early": "early",
-    "late": "late",
-    "prolonged": "prolonged",
-}
+COUNTS = {"accelerations": "acceleration", **{kind: kind for kind in measure.DECELERATIONS}}
+NOT_VISIBLE = "not visible"
+CANNOT_SEPARATE = "cannot separate contractions"
 
 
 def normal_range(name: str, value: float | None) -> str | None:
@@ -44,125 +34,198 @@ def normal_range(name: str, value: float | None) -> str | None:
     return "outside, low" if value < low else "outside, high" if value > high else "inside"
 
 
-def _series(values: np.ndarray, step: int) -> list[float | None]:
+def _series(values: np.ndarray, step: int = 1) -> list[float | None]:
     return [None if np.isnan(v) else round(float(v), 1) for v in values[::step]]
 
 
-def _seconds(start: int, end: int, fs: float) -> dict[str, int]:
-    return {"start": int(start / fs), "end": ceil(end / fs)}
+def _last_hour(values: np.ndarray, fs: float, end: int) -> np.ndarray:
+    """The hour before ``end``. Minutes that were never recorded are NaN."""
+    size = int(round(SECONDS * fs))
+    part = np.asarray(values, dtype=float)[max(0, end - size) : end]
+    return np.r_[np.full(size - part.size, np.nan), part]
 
 
-def _accelerations(window: Inputs5Window) -> list[tuple[int, int]]:
-    """Where the accelerations are that ``count_accelerations`` counts."""
-    level = window.baseline_60min
-    above = np.isfinite(window.leveled) & (window.leveled >= level + ACCEL_DECEL_BPM)
-    found = [(a, b) for a, b in _runs(above) if (b - a) / window.fs >= MIN_EVENT_SECONDS]
-    if len(found) != count_accelerations(window.leveled, window.fs, level):
-        raise RuntimeError("the marked accelerations differ from the counted ones")
-    return found
+def _mark(kind: str, start: float, end: float, **more: Any) -> dict[str, Any]:
+    return {"start": int(start), "end": int(np.ceil(end)), "kind": kind, **more}
 
 
-def _marks(window: Inputs5Window, uc: np.ndarray, usable: np.ndarray) -> list[tuple[int, int, str]]:
-    return sorted(
-        [
-            *window.events(),
-            *((a, b, "acceleration") for a, b in _accelerations(window)),
-            *((a, b, "contraction") for a, _peak, b in contractions_on_usable_uc(uc, window.fs, usable)),
-        ]
-    )
-
-
-def _possible_prolonged(falls: list[tuple[int, int, str]], fs: float) -> list[tuple[int, int]]:
-    """Neighbouring decelerations with only brief recoveries between them, over 3 minutes together.
-
-    A group with a deceleration that ctg/ already counts as prolonged is left out.
-    """
-    groups: list[list[tuple[int, int, str]]] = []
-    for fall in falls:
-        if groups and (fall[0] - groups[-1][-1][1]) / fs <= MAX_RECOVERY_SECONDS:
-            groups[-1].append(fall)
-        else:
-            groups.append([fall])
-    return [
-        (group[0][0], group[-1][1])
-        for group in groups
-        if len(group) > 1
-        and (group[-1][1] - group[0][0]) / fs > INPUTS4_PROLONGED_SECONDS
-        and all(kind != "prolonged" for _a, _b, kind in group)
-    ]
-
-
-def _readings(
-    valid: np.ndarray, usable: np.ndarray, starts: dict[str, list[int]], first: int, last: int
-) -> dict[str, Any]:
-    """Missing signal and counts for samples ``first`` to ``last``. A mark counts where it starts."""
-    share = float(np.mean(valid[first:last]))
-    counts = {kind: sum(first <= start < last for start in where) for kind, where in starts.items()}
-    # More than half must be valid, as everywhere in this project.
-    assessed = share > MIN_VALID_FRACTION
-    contractions = float(np.mean(usable[first:last])) > MIN_VALID_FRACTION
+def _levels(away: np.ndarray, line: np.ndarray, fs: float) -> dict[str, Any]:
+    """Baseline and variability of one column. ``away`` is the rate minus the baseline."""
+    near = np.isfinite(away) & (np.abs(away) <= ACCEL_DECEL_BPM)
+    if near.sum() / fs < measure.VISIBLE_SECONDS:
+        return {"baseline": None, "variability": None, "baseline_note": NOT_VISIBLE}
     return {
-        "missing": round(100 * (1 - share), 1),
-        **{field: counts[kind] if assessed else None for field, kind in COUNTS.items()},
-        "contractions": counts["contraction"] if contractions else None,
+        "baseline": round(float(np.median(line)), 1),
+        "variability": round(variability_bpm(away, fs, baseline=0.0), 1),
+        "baseline_note": None,
     }
 
 
-def _levels(baseline: float | None, variability: float | None) -> dict[str, Any]:
-    levels = {
-        "baseline": None if baseline is None else round(float(baseline), 1),
-        "variability": None if variability is None or np.isnan(variability) else round(float(variability), 1),
-    }
-    return levels | {f"{name}_range": normal_range(name, value) for name, value in levels.items()}
+def _spans(parts: list[tuple[int, int]]) -> list[dict[str, int]]:
+    """Neighbouring parts joined."""
+    joined: list[dict[str, int]] = []
+    for start, end in parts:
+        if joined and joined[-1]["end"] == start:
+            joined[-1]["end"] = end
+        else:
+            joined.append({"start": start, "end": end})
+    return joined
 
 
 def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> dict[str, Any]:
-    """Read up to 60 minutes ending at sample ``end``.
-
-    The hour, its events and its last column are the inputs of v7 (inputs-5). Baseline and
-    variability of an earlier column are the same 10-minute fields, taken at the end of that
-    column. Counts are of the marks on the trace, which use the baseline of the hour. Minutes
-    that were never recorded count as missing.
-    """
-    window = analysis_window(fhr, uc, fs, end)
-    uc_hour = np.full(window.fhr.size, np.nan) if window.uc is None else window.uc
+    """Read the 60 minutes that end at sample ``end``. No later signal is used."""
+    filled = fill_short_gaps(np.asarray(fhr, dtype=float)[:end], fs=fs)
+    rate = _last_hour(filled, fs, end)
+    uc_hour = np.full(rate.size, np.nan) if uc is None else _last_hour(uc, fs, end)
     usable = usable_uc_mask(uc_hour, fs)
-    marks = _marks(window, uc_hour, usable)
+    slow_rate = measure.per_second(rate, fs)
 
-    size = int(round(HOUR * 60 * fs))
-    width = int(round(COLUMN * 60 * fs))
-    before = size - window.fhr.size  # samples of the hour that were never recorded
-    valid = np.r_[np.zeros(before, dtype=bool), np.isfinite(window.fhr)]
-    usable_hour = np.r_[np.zeros(before, dtype=bool), usable]
-    starts = {kind: [a + before for a, _b, k in marks if k == kind] for kind in (*COUNTS.values(), "contraction")}
+    grid = measure.baseline_line(slow_rate)
+    points = np.arange(grid.size) * measure.GRID_SECONDS
+    line = np.interp(np.arange(rate.size) / fs, points, grid)
+    line_seconds = np.interp(np.arange(SECONDS), points, grid)
+
+    step = int(round(fs))
+    enough_rate = [float(np.isfinite(rate[a * step : b * step]).mean()) > MIN_VALID_FRACTION for a, b in SPANS]
+    enough_uc = [float(usable[a * step : b * step].mean()) > MIN_VALID_FRACTION for a, b in SPANS]
+    uc_seconds = measure.per_second(np.where(usable, uc_hour, np.nan), fs)
+    contractions, separable = measure.find_contractions(uc_seconds, SPANS)
+
+    def column_of(seconds: float) -> int:
+        return min(int(seconds // SPANS[0][1]), len(SPANS) - 1)
+
+    contractions = [c for c in contractions if separable[column_of(c.start)]]
+    falls = measure.find_falls(rate, line, fs)
+    marks = [
+        *(_mark(measure.fall_kind(f, contractions, separable[column_of(f.start)]), f.start, f.end) for f in falls),
+        *(_mark("acceleration", a, b) for a, b in measure.find_accelerations(rate, line, fs)),
+        *(_mark("contraction", c.start, c.end, **({"check": True} if c.too_long else {})) for c in contractions),
+    ]
+    marks.sort(key=lambda mark: (mark["start"], mark["end"], mark["kind"]))
+
+    def counts(first: int, last: int, assessed: bool) -> dict[str, int | None]:
+        starts = {field: sum(m["kind"] == kind and first <= m["start"] < last for m in marks) for field, kind in COUNTS.items()}
+        return {field: number if assessed else None for field, number in starts.items()}
+
+    def contraction_count(first: int, last: int) -> int:
+        return sum(m["kind"] == "contraction" and first <= m["start"] < last for m in marks)
 
     columns = []
-    for first in range(0, size, width):
-        last = first + width
-        row = _readings(valid, usable_hour, starts, first, last)
-        fields: dict[str, Any] = {}
-        if row["accelerations"] is not None:
-            fields = short_window_fields(fhr, uc, fs, end - size + last)
-        minutes = {"from": first // width * COLUMN - HOUR, "to": last // width * COLUMN - HOUR}
-        columns.append(minutes | row | _levels(fields.get("baseline_bpm"), fields.get("variability_bpm")))
+    away = rate - line
+    for k, (first, last) in enumerate(SPANS):
+        part = slice(first * step, last * step)
+        levels: dict[str, Any] = {"baseline": None, "variability": None, "baseline_note": None}
+        if enough_rate[k]:
+            levels = _levels(away[part], line[part], fs)
+        columns.append(
+            {
+                "from": first // 60 - HOUR,
+                "to": last // 60 - HOUR,
+                "missing": round(100 * (1 - float(np.isfinite(rate[part]).mean())), 1),
+                **counts(first, last, enough_rate[k]),
+                "contractions": contraction_count(first, last) if enough_uc[k] and separable[k] else None,
+                "contractions_note": CANNOT_SEPARATE if enough_uc[k] and not separable[k] else None,
+                **levels,
+                **{f"{name}_range": normal_range(name, levels[name]) for name in NORMAL},
+            }
+        )
 
-    hour = {"from": -HOUR, "to": 0} | _readings(valid, usable_hour, starts, 0, size)
-    level = window.baseline_60min
-    assessed = hour["accelerations"] is not None
-    spread = variability_bpm(window.leveled, fs, baseline=level)
-    hour |= _levels(level, spread) if assessed else _levels(None, None)
+    whole = float(np.isfinite(rate).mean())
+    levels = _levels(away, line, fs) if whole > MIN_VALID_FRACTION else {"baseline": None, "variability": None, "baseline_note": None}
+    seen = [column["baseline"] for column in columns if column["baseline"] is not None]
+    low, high = (min(seen), max(seen)) if seen and levels["baseline"] is not None else (None, None)
+    ranges = {normal_range("baseline", low), normal_range("baseline", high)} - {"inside"}
+    not_separable = any(uc_here and not apart for uc_here, apart in zip(enough_uc, separable, strict=True))
+    enough_contractions = float(usable.mean()) > MIN_VALID_FRACTION
+    hour = {
+        "from": -HOUR,
+        "to": 0,
+        "missing": round(100 * (1 - whole), 1),
+        **counts(0, SECONDS, whole > MIN_VALID_FRACTION),
+        "contractions": contraction_count(0, SECONDS) if enough_contractions and not not_separable else None,
+        "contractions_note": CANNOT_SEPARATE if enough_contractions and not_separable else None,
+        **levels,
+        "baseline_low": low,
+        "baseline_high": high,
+        "baseline_range": "outside, low and high" if len(ranges) == 2 else ranges.pop() if ranges else normal_range("baseline", low),
+        "variability_range": normal_range("variability", levels["variability"]),
+    }
 
-    falls = [mark for mark in marks if mark[2] not in ("acceleration", "contraction")]
-    step = int(fs)
+    counted = np.repeat([a and b for a, b in zip(enough_uc, separable, strict=True)], SPANS[0][1])
+    alerts = [
+        *measure.rate_alerts(slow_rate, line_seconds),
+        *measure.fall_alerts(falls),
+        *measure.variability_alerts(rate, line, fs, falls),
+        *measure.contraction_alerts(contractions, counted),
+        *({"kind": "missing", **part} for part in _spans([s for s, enough in zip(SPANS, enough_rate, strict=True) if not enough])),
+    ]
+    not_checked: list[dict[str, Any]] = []
+    uncounted = _spans([s for k, s in enumerate(SPANS) if not (enough_uc[k] and separable[k])])
+    if uncounted:
+        not_checked.append({"check": "contractions", "parts": uncounted})
+    measured = sum(spread is not None for spread in measure.minute_spreads(rate, line, fs))
+    if measured <= measure.LOW_MINUTES:
+        not_checked.append({"check": "variability", "minutes": measured})
+
+    recorded = np.flatnonzero(points >= SECONDS - min(end, rate.size) / fs - measure.GRID_SECONDS)
+    drawn = np.full(grid.size, np.nan)
+    drawn[recorded] = grid[recorded]
     return {
         "columns": columns,
         "hour": hour,
-        "marks": [_seconds(a + before, b + before, fs) | {"kind": kind} for a, b, kind in marks],
-        "possible_prolonged": [_seconds(a + before, b + before, fs) for a, b in _possible_prolonged(falls, fs)],
+        "marks": marks,
+        "alerts": alerts,
+        "not_checked": not_checked,
         "trace": {
-            "fhr": _series(window.fhr, step),
+            "fhr": _series(rate, step),
             "uc": _series(uc_hour, step),
-            "baseline": _series(window.baseline, step * int(LOCAL_BASELINE_STEP_SECONDS)),
-            "uc_unusable": [_seconds(a + before, b + before, fs) for a, b in _runs(~usable)],
+            "baseline": _series(drawn),
+            "uc_unusable": [_part(a, b, fs) for a, b in _runs(~usable)],
+            "uc_not_separable": _spans([s for k, s in enumerate(SPANS) if enough_uc[k] and not separable[k]]),
         },
     }
+
+
+def _part(start: int, end: int, fs: float) -> dict[str, int]:
+    return {"start": int(start / fs), "end": int(np.ceil(end / fs))}
+
+
+def signal_share(fhr: np.ndarray, fs: float, end: int) -> float:
+    """Share of the hour before ``end`` that has a heart rate, after short gaps are bridged."""
+    return float(np.isfinite(_last_hour(fill_short_gaps(np.asarray(fhr, dtype=float)[:end], fs=fs), fs, end)).mean())
+
+
+def second_stage(fhr: np.ndarray, uc: np.ndarray | None, fs: float, start: int) -> dict[str, Any] | None:
+    """The signal after the start of the second stage, as a trace without any reading."""
+    rate = np.asarray(fhr, dtype=float)[start:]
+    if rate.size == 0:
+        return None
+    rate = fill_short_gaps(rate, fs=fs)
+    if np.isfinite(rate).sum() / fs < SECOND_STAGE_SECONDS:
+        return None
+    step = int(round(fs))
+    pressure = np.full(rate.size, np.nan) if uc is None else np.asarray(uc, dtype=float)[start:]
+    return {"fhr": _series(rate, step), "uc": _series(pressure, step)}
+
+
+def read_recording(fhr: np.ndarray, uc: np.ndarray | None, fs: float, stage_two: int | None) -> dict[str, Any]:
+    """The hour before the second stage or, if the file does not mark it, the last hour."""
+    end = stage_two or int(np.asarray(fhr).size)
+    return {
+        **read_hour(fhr, uc, fs, end),
+        "ends": "the first stage" if stage_two else "the recording",
+        "second_stage": second_stage(fhr, uc, fs, end) if stage_two else None,
+    }
+
+
+def filters(data: dict[str, Any]) -> list[str]:
+    """The filters of the recordings list that this hour belongs to."""
+    kinds = {alert["kind"] for alert in data["alerts"]}
+    found = {
+        "fast": "fast" in kinds,
+        "low_variability": any(column["variability_range"] == "outside, low" for column in data["columns"]),
+        "prolonged": bool(kinds & {"fall_3", "fall_5"}),
+        "missing": "missing" in kinds,
+        "none": not kinds,
+    }
+    return [name for name, yes in found.items() if yes]

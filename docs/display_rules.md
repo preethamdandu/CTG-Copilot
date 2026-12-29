@@ -87,3 +87,14 @@ fall: a fall over 3 minutes. Signal loss: alert "much missing signal". No alerts
 ## 6. Second stage
 
 Offered as a trace only, when the file has at least 60 seconds of heart rate after the mark.
+
+## Changes after the first count
+
+- **Rule 3.7, 2026-12-29.** The first version weighed the stretches by time. On an invented trace with a
+  contraction every 4 minutes, a single one of 2.4 minutes then made its whole column "cannot separate",
+  against rule 3.6, which draws it with "check". The rule now counts stretches: contractions can be
+  separated in a column when it has more stretches of 30 seconds to 2 minutes than longer ones, and
+  those cover at least as much time as the stretches under 30 seconds; or when nothing is above the line.
+- **Rules 2.1 and 2.7, 2026-12-29.** Where the baseline steps to a new level, the slope between the two
+  levels was marked as a fall or an acceleration. A mark that touches such a step must now be 15 bpm
+  outside both levels.

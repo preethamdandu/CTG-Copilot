@@ -12,7 +12,7 @@ from ctg.load import load_record
 from tests.site_files import record
 from viewer import open_file
 
-FIELDS = ("columns", "hour", "marks", "possible_prolonged", "trace")
+FIELDS = ("columns", "hour", "marks", "alerts", "not_checked", "trace", "ends", "second_stage")
 RAW = repo_root() / load_config()["data"]["raw_dir"]
 
 
@@ -43,7 +43,7 @@ def test_an_opened_pair_gives_the_same_readings_as_the_build() -> None:
     assert {key: data[key] for key in FIELDS} == {
         key: saved[key] for key in FIELDS
     }
-    assert data["ends"] == "the first stage" and set(data) == {*FIELDS, "ends"}
+    assert data["ends"] == "the first stage" and set(data) == set(FIELDS)
 
 
 def test_a_csv_gives_the_same_readings_as_the_same_signal_from_physionet() -> None:
@@ -124,7 +124,15 @@ def test_an_unusable_physionet_pair_is_refused_with_the_reason() -> None:
 def test_a_missing_end_of_the_first_stage_uses_the_end_of_the_recording() -> None:
     hea = (RAW / "1417.hea").read_text().replace("#Pos. II.st.  14400", "#Pos. II.st.  -1")
     data = json.loads(open_file.open_recording({"1417.hea": hea.encode(), "1417.dat": (RAW / "1417.dat").read_bytes()}))
-    assert data["ends"] == "the recording"
+    assert data["ends"] == "the recording" and data["second_stage"] is None
+
+
+def test_45_minutes_at_140_then_15_at_70_gives_a_clear_alert() -> None:
+    first = _csv(minutes=45, header="").split("\n")
+    rest = [f"{2700 + k / 4},{70 + k % 9},{10 + 40 * ((k // 240) % 3 == 0)}" for k in range(3600)]
+    data = json.loads(open_file.open_recording({"a.csv": "\n".join([*first, *rest]).encode()}))
+    (alert,) = [a for a in data["alerts"] if a["kind"] == "slow"]
+    assert alert["start"] == pytest.approx(2700, abs=45) and alert["end"] == 3600
 
 
 def test_a_refusal_never_repeats_the_file_name_or_header_text() -> None:

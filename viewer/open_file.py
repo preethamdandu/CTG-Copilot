@@ -18,7 +18,7 @@ import numpy as np
 
 from ctg.preprocess import MIN_VALID_FRACTION
 from ctg.window import INPUTS4_MINUTES, stage_two_end_sample
-from viewer.hour import read_hour
+from viewer.hour import read_recording, signal_share
 
 MIN_MINUTES = 20  # a limit of this site, not of a guideline
 MAX_RATE = 20  # samples per second
@@ -210,7 +210,7 @@ def _check_signal(signal: Signal, end: int) -> None:
             raise Refused("The heart rate is too low to be in beats per minute (bpm).")
         if middle > 240:
             raise Refused("The heart rate looks like milliseconds between beats. It must be in beats per minute (bpm).")
-    if rate.size / (end - start) <= MIN_VALID_FRACTION:
+    if signal_share(signal.fhr, signal.fs, end) * INPUTS4_MINUTES * 60 * signal.fs <= MIN_VALID_FRACTION * (end - start):
         raise Refused("There is too little signal. The heart rate must be present in more than half of the hour that is read.")
 
 
@@ -234,8 +234,7 @@ def open_recording(files: Mapping[str, bytes]) -> str:
     signal = _read(files)
     end = signal.stage_two or int(signal.fhr.size)
     _check_signal(signal, end)
-    ends = "the first stage" if signal.stage_two else "the recording"
-    return json.dumps({**read_hour(signal.fhr, signal.uc, signal.fs, end), "ends": ends}, allow_nan=False)
+    return json.dumps(read_recording(signal.fhr, signal.uc, signal.fs, signal.stage_two), allow_nan=False)
 
 
 def answer(files: Mapping[str, bytes]) -> str:

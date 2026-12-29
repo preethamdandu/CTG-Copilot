@@ -1,0 +1,289 @@
+"""The display measurements in viewer/measure.py, on invented traces. The rules are in docs/display_rules.md."""
+
+import numpy as np
+import pytest
+
+from viewer.hour import read_hour
+
+FS = 4
+FALLS = ("variable", "early", "late", "prolonged", "unclear")
+
+
+def rate(*parts: tuple[float, float], swing: float = 4) -> np.ndarray:
+    """Each part is (minutes, bpm), with a small swing on top."""
+    level = np.concatenate([np.full(int(minutes * 60 * FS), float(bpm)) for minutes, bpm in parts])
+    return level + swing * np.sin(2 * np.pi * np.arange(level.size) / FS / 15)
+
+
+def put(fhr: np.ndarray, start: float, end: float, change: float) -> np.ndarray:
+    """Move the seconds from start to end by a number of bpm."""
+    fhr = fhr.copy()
+    fhr[int(start * FS) : int(end * FS)] += change
+    return fhr
+
+
+def bells(starts, length: float = 80, height: float = 50, tone: float = 10, drift: float = 0) -> np.ndarray:
+    """Bell-shaped contractions on a resting tone that may drift by ``drift`` units over the hour."""
+    seconds = np.arange(3600 * FS) / FS
+    uc = tone + drift * seconds / 3600 + 0.3 * np.sin(seconds / 3)
+    for start in starts:
+        inside = (seconds >= start) & (seconds < start + length)
+        uc[inside] += height * np.sin(np.pi * (seconds[inside] - start) / length) ** 2
+    return uc
+
+
+def read(fhr: np.ndarray, uc: np.ndarray | None = None) -> dict:
+    return read_hour(fhr, uc, FS, fhr.size)
+
+
+def marks(data: dict, *kinds: str) -> list[dict]:
+    return [mark for mark in data["marks"] if mark["kind"] in kinds]
+
+
+def drawn(data: dict, minute: float) -> float:
+    """The drawn baseline, ``minute`` minutes after the start of the hour."""
+    return data["trace"]["baseline"][int(minute * 60 / 10)]
+
+
+def alerts(data: dict) -> list[str]:
+    return [alert["kind"] for alert in data["alerts"]]
+
+
+# ---- 1. baseline
+
+
+@pytest.mark.parametrize("minute", [12, 20, 30, 40, 48])
+@pytest.mark.parametrize(("before", "after"), [(120, 140), (140, 120)])
+def test_a_move_to_a_new_level_is_not_a_fall_or_a_rise(minute: int, before: int, after: int) -> None:
+    data = read(rate((minute, before), (60 - minute, after)))
+    assert marks(data, *FALLS, "acceleration") == []
+    assert drawn(data, minute - 3) == pytest.approx(before, abs=2)
+    assert drawn(data, minute + 3) == pytest.approx(after, abs=2)
+
+
+@pytest.mark.parametrize(("start", "minutes"), [(20, 9), (30, 5), (51, 9), (0.5, 8)])
+def test_a_long_fall_does_not_pull_the_baseline_down(start: float, minutes: float) -> None:
+    data = read(put(rate((60, 140)), start * 60, (start + minutes) * 60, -50))
+    assert min(data["trace"]["baseline"]) > 137
+    (fall,) = marks(data, *FALLS)
+    assert fall["kind"] == "prolonged" and fall["end"] - fall["start"] == pytest.approx(60 * minutes, abs=3)
+
+
+def test_a_slow_drift_is_followed() -> None:
+    fhr = rate((60, 0)) + np.linspace(125, 160, 60 * 60 * FS)
+    data = read(fhr)
+    assert marks(data, *FALLS, "acceleration") == []
+    assert all(abs(drawn(data, m) - (125 + 35 * m / 60)) < 6 for m in range(3, 58, 5))
+
+
+@pytest.mark.parametrize(("before", "after"), [(120, 165), (165, 120)])
+def test_the_slope_to_a_new_level_is_not_a_fall_or_a_rise(before: int, after: int) -> None:
+    fhr = rate((60, 0), swing=2) + np.interp(np.arange(3600 * FS) / FS, [1500, 1590], [before, after])
+    assert marks(read(fhr), *FALLS, "acceleration") == []
+
+
+def test_a_real_fall_at_a_new_level_is_still_found() -> None:
+    fhr = put(rate((25, 120), (35, 145)), 1500, 1560, -65)
+    (fall,) = marks(read(fhr), *FALLS)
+    assert fall["start"] == pytest.approx(1500, abs=11) and fall["end"] == pytest.approx(1560, abs=2)
+
+
+def test_repeated_falls_do_not_become_the_baseline() -> None:
+    # 100 seconds down and 80 seconds back, for the whole hour: more than half of the time is low.
+    fhr = rate((60, 140))
+    for start in range(20, 3500, 180):
+        ramp = np.interp(np.arange(100 * FS), [0, 45 * FS, 60 * FS, 100 * FS], [0, -45, -45, 0])
+        fhr[start * FS : (start + 100) * FS] += ramp
+    data = read(fhr)
+    assert all(abs(drawn(data, m) - 140) < 5 for m in range(2, 59))
+
+
+def test_the_table_and_the_drawn_line_agree() -> None:
+    data = read(rate((22, 120), (38, 145)))
+    line = data["trace"]["baseline"]
+    for k, column in enumerate(data["columns"]):
+        assert column["baseline"] == pytest.approx(float(np.median(line[60 * k : 60 * (k + 1)])), abs=0.6)
+    assert data["hour"]["baseline_low"] == pytest.approx(120, abs=1)
+    assert data["hour"]["baseline_high"] == pytest.approx(145, abs=1)
+
+
+def test_a_column_that_is_all_fall_has_no_baseline() -> None:
+    # Restless and low for 12 minutes: not a level, so the line stays up, but nobody can see it there.
+    seconds = np.arange(12 * 60 * FS) / FS
+    fhr = rate((60, 140))
+    fhr[29 * 60 * FS : 41 * 60 * FS] = 85 + 22 * np.sin(2 * np.pi * seconds / 60)
+    column = read(fhr)["columns"][3]
+    assert column["baseline"] is None and column["baseline_note"] == "not visible" and column["variability"] is None
+    assert column["baseline_range"] is None
+
+
+# ---- 2. falls
+
+
+def test_neighbouring_falls_without_a_true_return_are_one() -> None:
+    fhr = put(put(rate((60, 140)), 1000, 1100, -40), 1130, 1230, -40)
+    fhr = put(fhr, 1100, 1130, -10)  # comes up to 130 only
+    data = read(fhr)
+    (fall,) = marks(data, *FALLS)
+    assert fall["kind"] == "prolonged" and (fall["start"], fall["end"]) == (1000, 1230)
+    assert data["hour"]["prolonged"] == 1 and "possible_prolonged" not in data
+
+
+def test_a_true_return_keeps_two_falls_apart() -> None:
+    fhr = put(put(rate((60, 140)), 1000, 1100, -40), 1130, 1230, -40)
+    assert len(marks(read(fhr), *FALLS)) == 2
+
+
+def test_a_moment_at_the_baseline_is_not_a_return() -> None:
+    fhr = put(put(rate((60, 140), swing=1), 1000, 1100, -40), 1106, 1230, -40)
+    (fall,) = marks(read(fhr), *FALLS)
+    assert (fall["start"], fall["end"]) == (1000, 1230)
+
+
+def test_a_minute_near_the_baseline_keeps_two_falls_apart() -> None:
+    fhr = put(put(rate((60, 140)), 1000, 1100, -40), 1170, 1270, -40)
+    assert len(marks(read(put(fhr, 1100, 1170, -10)), *FALLS)) == 2
+
+
+def test_missing_signal_is_not_a_return() -> None:
+    fhr = put(rate((60, 140)), 1000, 1230, -40)
+    fhr[1100 * FS : 1130 * FS] = 0
+    (fall,) = marks(read(fhr), *FALLS)
+    assert (fall["start"], fall["end"]) == (1000, 1230)
+
+
+@pytest.mark.parametrize(("seconds", "kind"), [(178, "variable"), (184, "prolonged")])
+def test_prolonged_is_longer_than_three_minutes(seconds: int, kind: str) -> None:
+    (fall,) = marks(read(put(rate((60, 140)), 1000, 1000 + seconds, -40)), *FALLS)
+    assert fall["kind"] == kind
+
+
+def slow_fall(fhr: np.ndarray, lowest: float) -> np.ndarray:
+    """A fall of 40 bpm that takes 60 seconds down and 40 seconds back."""
+    seconds = np.arange(fhr.size) / FS
+    return fhr + np.interp(seconds, [lowest - 60, lowest, lowest + 40], [0, -40, 0])
+
+
+@pytest.mark.parametrize(("lowest", "kind"), [(1240, "early"), (1275, "late"), (1200, "unclear"), (1450, "unclear")])
+def test_a_slow_fall_is_named_by_its_own_contraction(lowest: float, kind: str) -> None:
+    # One contraction every 5 minutes. The second one lasts from 1200 to 1280, with its peak at 1240.
+    uc = bells(range(300, 3500, 300))
+    (fall,) = marks(read(slow_fall(rate((60, 140), swing=1), lowest), uc), *FALLS)
+    assert fall["kind"] == kind
+
+
+def test_without_a_contraction_signal_a_slow_fall_has_no_type() -> None:
+    data = read(slow_fall(rate((60, 140), swing=1), 1275))
+    assert [m["kind"] for m in marks(data, *FALLS)] == ["unclear"] and data["hour"]["unclear"] == 1
+
+
+def test_an_acceleration_is_shorter_than_ten_minutes() -> None:
+    data = read(put(rate((60, 140)), 1000, 1040, 25))
+    assert [(m["start"], m["end"]) for m in marks(data, "acceleration")] == [(1000, 1040)]
+
+
+# ---- 3. contractions
+
+
+@pytest.mark.parametrize("drift", [0, 40, -40])
+def test_contractions_are_found_on_a_tone_that_drifts(drift: float) -> None:
+    starts = list(range(60, 3500, 240))
+    data = read(rate((60, 140)), bells(starts, tone=50, height=30, drift=drift))
+    found = marks(data, "contraction")
+    assert len(found) == len(starts) == data["hour"]["contractions"]
+    assert all(start <= mark["start"] and mark["end"] <= start + 82 for start, mark in zip(starts, found, strict=True))
+
+
+def test_a_step_in_the_tone_is_not_a_contraction() -> None:
+    uc = bells(range(60, 3500, 240))
+    uc[1700 * FS :] += 30
+    data = read(rate((60, 140)), uc)
+    assert data["hour"]["contractions"] == 15 and not any(m.get("check") for m in data["marks"])
+
+
+def test_two_contractions_that_touch_are_split() -> None:
+    uc = bells([600, 670, 1200, 1800, 2400, 3000])
+    found = marks(read(rate((60, 140)), uc), "contraction")
+    assert len(found) == 6 and max(m["end"] - m["start"] for m in found) <= 120
+
+
+def test_one_over_two_minutes_is_drawn_with_check() -> None:
+    uc = np.maximum(bells(start for start in range(60, 3500, 240) if start != 1500), bells([1470], length=230))
+    found = marks(read(rate((60, 140)), uc), "contraction")
+    (long,) = [m for m in found if m["end"] - m["start"] > 120]
+    assert long["check"] is True and [m for m in found if m.get("check")] == [long]
+
+
+def test_contractions_that_cannot_be_separated_get_no_count_and_no_early_or_late() -> None:
+    uc = bells(range(1260, 3500, 240))
+    for start in (30, 230, 430, 630, 830, 1030):  # long waves that never rest
+        uc += np.where((np.arange(uc.size) / FS >= start) & (np.arange(uc.size) / FS < start + 190), 45, 0)
+    data = read(slow_fall(rate((60, 140), swing=1), 700), uc)
+    assert [c["contractions_note"] for c in data["columns"][:2]] == ["cannot separate contractions"] * 2
+    assert [c["contractions"] for c in data["columns"][:2]] == [None, None]
+    assert data["columns"][3]["contractions"] in (2, 3)
+    assert data["hour"]["contractions"] is None and data["hour"]["contractions_note"] == "cannot separate contractions"
+    assert not [m for m in marks(data, "contraction") if m["start"] < 1200]
+    assert [m["kind"] for m in marks(data, *FALLS)] == ["unclear"]
+
+
+# ---- 4. alerts
+
+
+def test_45_minutes_at_140_then_15_at_70_gives_a_clear_alert() -> None:
+    data = read(rate((45, 140), (15, 70)))
+    (alert,) = [a for a in data["alerts"] if a["kind"] == "slow"]
+    assert alert["start"] == pytest.approx(2700, abs=45) and alert["end"] == 3600
+    assert data["columns"][-1]["baseline_range"] == "outside, low"
+    assert data["hour"]["baseline_range"] == "outside, low"
+
+
+def test_an_ordinary_hour_has_no_alert() -> None:
+    data = read(rate((60, 140)), bells(range(60, 3500, 240)))
+    assert data["alerts"] == [] and data["not_checked"] == []
+
+
+@pytest.mark.parametrize(("bpm", "minutes", "found"), [(170, 12, ["fast"]), (170, 8, []), (90, 12, ["slow"])])
+def test_fast_and_slow_need_more_than_ten_minutes(bpm: int, minutes: int, found: list) -> None:
+    data = read(rate((30, 140), (minutes, bpm), (30 - minutes, 140)))
+    assert [kind for kind in alerts(data) if kind in ("fast", "slow")] == found
+
+
+@pytest.mark.parametrize(("seconds", "found"), [(170, []), (200, ["fall_3"]), (290, ["fall_3"]), (330, ["fall_5"])])
+def test_a_long_fall_is_listed_once(seconds: int, found: list) -> None:
+    data = read(put(rate((60, 140), swing=6), 1000, 1000 + seconds, -40))
+    assert [kind for kind in alerts(data) if kind.startswith("fall")] == found
+    if found:
+        alert = next(a for a in data["alerts"] if a["kind"] == found[0])
+        assert alert["end"] - alert["start"] == pytest.approx(seconds, abs=3) and alert["lowest"] == pytest.approx(94, abs=1)
+
+
+def test_variability_uses_the_durations_of_figo() -> None:
+    assert "variability_low" in alerts(read(rate((60, 140), swing=1)))
+    mixed = np.r_[rate((45, 140), swing=1), rate((15, 140), swing=6)]
+    assert "variability_low" not in alerts(read(mixed))
+    assert "variability_high" in alerts(read(np.r_[rate((25, 140), swing=6), rate((35, 140), swing=16)]))
+    assert "variability_high" not in alerts(read(np.r_[rate((35, 140), swing=6), rate((25, 140), swing=16)]))
+
+
+def test_low_variability_inside_a_fall_counts_after_three_minutes() -> None:
+    for swing, found in ((1, True), (6, False)):
+        fhr = rate((60, 140), swing=6)
+        fhr[1000 * FS : 1250 * FS] = rate((250 / 60, 95), swing=swing)
+        assert ("variability_low_in_fall" in alerts(read(fhr))) == found
+
+
+def test_too_many_contractions_by_the_rule_of_figo() -> None:
+    fhr = rate((60, 140))
+    assert "contractions" in alerts(read(fhr, bells(range(10, 3500, 95), length=70)))
+    ten_minutes = [*range(10, 600, 95), *range(800, 3500, 240)]
+    assert "contractions" not in alerts(read(fhr, bells(ten_minutes, length=70)))
+
+
+def test_missing_signal_is_listed_and_the_other_checks_say_what_they_could_not_do() -> None:
+    fhr = rate((60, 140))
+    fhr[1200 * FS : 1900 * FS] = 0
+    data = read(fhr)
+    (alert,) = [a for a in data["alerts"] if a["kind"] == "missing"]
+    assert (alert["start"], alert["end"]) == (1200, 1800)
+    assert {part["check"] for part in data["not_checked"]} == {"contractions", "variability"}

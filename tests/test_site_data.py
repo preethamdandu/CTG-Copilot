@@ -8,7 +8,7 @@ import pytest
 from ctg.config import repo_root
 from ctg.sealed import HALF_B
 from scripts import build_demo
-from tests.site_files import RECORDS, index, record, shown_ids
+from tests.site_files import RECORDS, WEB, index, record, shown_ids
 
 SPLITS = repo_root() / "evals" / "splits"
 DEV = (SPLITS / "dev_record_ids.txt").read_text().split()
@@ -16,11 +16,11 @@ TEST = set((SPLITS / "test_record_ids.txt").read_text().split())
 EXAMPLES = ["1382", "1417", "1067", "1127", "1325", "1303", "1211", "1450", "1488", "1165"]
 
 
-def test_only_the_150_ids_and_two_older_examples_are_listed() -> None:
+def test_only_development_ids_and_two_older_examples_are_listed() -> None:
     # 1382 and 1165 were examples before. They come from half A, which evals/PROTOCOL.md counts
     # as development data since 2026-12-27. No other half A record, and no half B record, is used.
     ids = [row["record_id"] for row in index()]
-    assert len(DEV) == 150 and len(ids) == len(set(ids)) == 152
+    assert len(DEV) == 150 and len(ids) == len(set(ids)) == 149
     assert set(ids) - set(DEV) == TEST & set(ids) == {"1382", "1165"} == build_demo.HALF_A_EXAMPLES
     assert HALF_B.isdisjoint(ids)
     assert {path.stem for path in RECORDS.glob("*.js")} == {"index", *shown_ids()}
@@ -32,10 +32,21 @@ def test_a_test_record_is_refused_before_its_file_is_opened() -> None:
             build_demo.build_record(record_id, None)
 
 
-def test_a_record_that_cannot_be_processed_is_listed_with_the_reason() -> None:
-    failed = {row["record_id"]: row["problem"] for row in index() if row["problem"]}
-    assert len(failed) == 13
-    assert all("end of the first stage" in reason for reason in failed.values())
+def test_a_recording_with_too_little_signal_is_left_out_and_named_with_the_reason() -> None:
+    page = re.sub(r"\s+", " ", (WEB / "how.html").read_text())
+    left_out = sorted(set(DEV) - set(shown_ids()))
+    assert left_out == ["2008", "2028", "2039"]
+    for record_id in left_out:
+        with pytest.raises(ValueError, match="of the last hour") as error:
+            build_demo.build_record(record_id, None)
+        share = re.search(r"\d+%", str(error.value))[0]
+        assert f"{record_id} ({share})" in page
+
+
+def test_ten_recordings_do_not_mark_the_end_of_the_first_stage() -> None:
+    unmarked = [row["record_id"] for row in index() if not row["end_marked"]]
+    assert len(unmarked) == 10
+    assert all((record(i)["ends"] == "the first stage") == (i not in unmarked) for i in shown_ids())
 
 
 def test_only_the_ten_examples_have_a_v7_category() -> None:
