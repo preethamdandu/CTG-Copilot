@@ -1,10 +1,12 @@
 """Every page on a phone, by keyboard, and in light and dark mode."""
 
+import json
 from collections.abc import Iterator
 
 import pytest
 
 from tests.browser import CHROME, Browser, Site
+from tests.site_files import shown_ids
 from tests.test_site_pages import PAGES
 
 pytestmark = pytest.mark.skipif(CHROME is None, reason="Chrome is not installed")
@@ -29,6 +31,31 @@ WEAK_TEXT = """(() => {
     if (ratio < 4.5) weak.push([walk.currentNode.data.trim().slice(0, 40), +ratio.toFixed(2)]);
   }
   return [seen, weak];
+})()"""
+
+
+# Open each recording in turn and list the table texts that are wider than their own cell,
+# measured on the text itself, with the usual font and with a wide one.
+EVERY_RECORDING = """(async () => {
+  const wide = [];
+  const rule = document.head.appendChild(document.createElement('style'));
+  const fonts = ['', '.readings { font-family: Verdana, "DejaVu Sans", sans-serif }'];
+  for (const id of IDS) {
+    location.hash = id;
+    while (document.getElementById('record-name').textContent !== `Record ${id}` || document.body.dataset.ready !== 'yes') {
+      await new Promise((done) => setTimeout(done, 5));
+    }
+    for (const font of fonts) {
+      rule.textContent = font;
+      for (const cell of document.querySelectorAll('#readings th, #readings td')) {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        const over = Math.max(0, ...[...range.getClientRects()].map((r) => r.right)) - cell.getBoundingClientRect().right;
+        if (cell.textContent.trim() && over > 0.5) wide.push([id, cell.textContent.trim(), Math.round(over)]);
+      }
+    }
+  }
+  return wide;
 })()"""
 
 
@@ -94,6 +121,14 @@ def test_the_keyboard_reaches_the_content_and_shows_where_it_is(site: Site, tab:
         names.append(text)
         assert outline != "none"
     assert names == ["Recordings", "Open your own", "Definitions", "Results", "How it works"]
+
+
+@pytest.mark.parametrize("width", [320, 390, 600, 1360])
+def test_no_reading_runs_into_the_next_column_on_any_recording(site: Site, width: int) -> None:
+    with Browser(width, 800, phone=width < 1000) as tab:
+        tab.open(site.url + "index.html#1488", READY)
+        wide = tab.js(EVERY_RECORDING.replace("IDS", json.dumps(shown_ids())))
+        assert wide == []
 
 
 @pytest.mark.parametrize("dark", [False, True], ids=["light", "dark"])
