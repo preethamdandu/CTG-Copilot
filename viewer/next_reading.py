@@ -1,5 +1,7 @@
 """Version 3 of the readings, SWITCHED OFF: no page and no other file in viewer/ uses it.
 
+DO NOT SWITCH IT ON AS IT IS. Its baseline goes down with long falls, so many of them are shown shorter or not at all (docs/next_reading_safety.md).
+
 A new baseline and new rules for falls and accelerations. Everything else (contractions, variability, alerts, groups) is the present code, run
 on top of them. How it was chosen: docs/expert_versions.md. What it would change: docs/next_reading_safety.md. The baseline follows the
 published idea of a weighted median (Boudet and others, Comput Biol Med 2019;114:103468), as our own program from the abstract. Needs only numpy

@@ -10,7 +10,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -42,9 +44,9 @@ def true_lag(trace: Trace, start: int, end: int) -> float:
     return min((low - (a + b) / 2 for a, b in trace.contractions), key=abs)
 
 
-def score(job: tuple[str, int, int]) -> dict[str, Any]:
+def score(job: tuple[str, int, int], read: Callable[..., dict[str, Any]] = read_hour) -> dict[str, Any]:
     trace = invent(*job)
-    data = read_hour(trace.fhr, trace.uc, trace.fs, trace.fhr.size)
+    data = read(trace.fhr, trace.uc, trace.fs, trace.fhr.size)
     seen = (trace.fhr.reshape(-1, trace.fs) > 0).any(axis=1)
     counted = [span for span, column in zip(SPANS, data["columns"], strict=True) if column["contractions"] is not None]
 
@@ -96,10 +98,10 @@ def _lengths(rows: list[dict[str, Any]], sort: str) -> dict[str, float | None]:
     return {"length_seconds": round(float(np.median(np.abs(off))), 1), "length_signed": round(float(np.median(off)), 1)}
 
 
-def measure(seeds: int = SEEDS, per_set: int = PER_SET) -> dict[str, Any]:
+def measure(seeds: int = SEEDS, per_set: int = PER_SET, read: Callable[..., dict[str, Any]] = read_hour) -> dict[str, Any]:
     jobs = [(name, number, seeds) for name in SETS for number in range(per_set)]
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
-        scores = list(pool.map(score, jobs, chunksize=5))
+        scores = list(pool.map(partial(score, read=read), jobs, chunksize=5))
     report: dict[str, Any] = {"rules": checksums(), "seeds": seeds}
     for name in SETS:
         rows = [row for (some, _number, _seeds), row in zip(jobs, scores, strict=True) if some == name]

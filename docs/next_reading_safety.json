@@ -1,0 +1,1076 @@
+{
+ "recordings": 149,
+ "alerts": {
+  "fall_5": {
+   "old": 31,
+   "new": 16,
+   "lost": 17,
+   "gained": 2
+  },
+  "fall_3": {
+   "old": 50,
+   "new": 39,
+   "lost": 18,
+   "gained": 7
+  },
+  "slow": {
+   "old": 0,
+   "new": 3,
+   "lost": 0,
+   "gained": 3
+  },
+  "fast": {
+   "old": 17,
+   "new": 25,
+   "lost": 0,
+   "gained": 8
+  },
+  "close": {
+   "old": 71,
+   "new": 61,
+   "lost": 14,
+   "gained": 4
+  },
+  "fall_near": {
+   "old": 26,
+   "new": 26,
+   "lost": 9,
+   "gained": 9
+  },
+  "fall_open": {
+   "old": 30,
+   "new": 26,
+   "lost": 10,
+   "gained": 6
+  },
+  "repeated": {
+   "old": 62,
+   "new": 52,
+   "lost": 12,
+   "gained": 2
+  },
+  "variability_low_in_fall": {
+   "old": 0,
+   "new": 0,
+   "lost": 0,
+   "gained": 0
+  },
+  "variability_low": {
+   "old": 0,
+   "new": 0,
+   "lost": 0,
+   "gained": 0
+  },
+  "variability_30": {
+   "old": 2,
+   "new": 2,
+   "lost": 0,
+   "gained": 0
+  },
+  "variability_columns": {
+   "old": 2,
+   "new": 2,
+   "lost": 0,
+   "gained": 0
+  },
+  "variability_high": {
+   "old": 0,
+   "new": 0,
+   "lost": 0,
+   "gained": 0
+  },
+  "contractions": {
+   "old": 13,
+   "new": 13,
+   "lost": 0,
+   "gained": 0
+  },
+  "missing": {
+   "old": 64,
+   "new": 64,
+   "lost": 0,
+   "gained": 0
+  }
+ },
+ "with_a_first_alert": [
+  39,
+  24
+ ],
+ "lose_a_first_alert": 21,
+ "lose_every_first_alert": 18,
+ "gain_a_first_alert": 7,
+ "lost_first": [
+  {
+   "record_id": "1127",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−6 to 0 min",
+   "size": 353,
+   "cause": "new baseline",
+   "now": "2 falls there, the longest 288 s; baseline there 146, now 144 bpm"
+  },
+  {
+   "record_id": "1211",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−20 to −10 min",
+   "size": 628,
+   "cause": "each of the two alone",
+   "now": "4 falls there, the longest 206 s; baseline there 133, now 123 bpm"
+  },
+  {
+   "record_id": "1488",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−16 to −9 min",
+   "size": 426,
+   "cause": "new baseline",
+   "now": "no fall there; baseline there 131, now 102 bpm"
+  },
+  {
+   "record_id": "1165",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−15 to 0 min",
+   "size": 923,
+   "cause": "new baseline",
+   "now": "6 falls there, the longest 292 s; baseline there 148, now 122 bpm"
+  },
+  {
+   "record_id": "1022",
+   "still_first": false,
+   "alert": "fall_3",
+   "when": "−4 to 0 min",
+   "size": 226,
+   "cause": "each of the two alone",
+   "now": "2 falls there, the longest 111 s; baseline there 136, now 117 bpm"
+  },
+  {
+   "record_id": "1028",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−13 to −5 min",
+   "size": 500,
+   "cause": "new baseline",
+   "now": "one fall of 138 s; baseline there 153, now 87 bpm"
+  },
+  {
+   "record_id": "1028",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−31 to −26 min",
+   "size": 334,
+   "cause": "new baseline",
+   "now": "2 falls there, the longest 216 s; baseline there 154, now 149 bpm"
+  },
+  {
+   "record_id": "1042",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−5 to 0 min",
+   "size": 326,
+   "cause": "new baseline",
+   "now": "2 falls there, the longest 76 s; baseline there 160, now 125 bpm"
+  },
+  {
+   "record_id": "1042",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−43 to −38 min",
+   "size": 305,
+   "cause": "new rules for falls and accelerations",
+   "now": "2 falls there, the longest 273 s; baseline there 158, now 158 bpm"
+  },
+  {
+   "record_id": "1066",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−11 to −4 min",
+   "size": 428,
+   "cause": "new baseline",
+   "now": "no fall there; baseline there 127, now 107 bpm"
+  },
+  {
+   "record_id": "1066",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−20 to −14 min",
+   "size": 349,
+   "cause": "new baseline",
+   "now": "2 falls there, the longest 93 s; baseline there 127, now 112 bpm"
+  },
+  {
+   "record_id": "1089",
+   "still_first": true,
+   "alert": "fall_5",
+   "when": "−44 to −32 min",
+   "size": 707,
+   "cause": "new baseline",
+   "now": "3 falls there, the longest 170 s; baseline there 138, now 94 bpm"
+  },
+  {
+   "record_id": "1099",
+   "still_first": false,
+   "alert": "fall_3",
+   "when": "−4 to 0 min",
+   "size": 244,
+   "cause": "new baseline",
+   "now": "one fall of 95 s; baseline there 138, now 124 bpm"
+  },
+  {
+   "record_id": "1181",
+   "still_first": true,
+   "alert": "fall_5",
+   "when": "−18 to −12 min",
+   "size": 351,
+   "cause": "each of the two alone",
+   "now": "one fall of 67 s; baseline there 141, now 94 bpm"
+  },
+  {
+   "record_id": "1191",
+   "still_first": false,
+   "alert": "fall_3",
+   "when": "−5 to 0 min",
+   "size": 272,
+   "cause": "new rules for falls and accelerations",
+   "now": "2 falls there, the longest 210 s; baseline there 130, now 127 bpm"
+  },
+  {
+   "record_id": "1198",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−6 to 0 min",
+   "size": 369,
+   "cause": "new baseline",
+   "now": "one fall of 112 s; baseline there 155, now 68 bpm"
+  },
+  {
+   "record_id": "1298",
+   "still_first": false,
+   "alert": "fall_3",
+   "when": "−5 to 0 min",
+   "size": 286,
+   "cause": "each of the two alone",
+   "now": "one fall of 171 s; baseline there 146, now 144 bpm"
+  },
+  {
+   "record_id": "1394",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−60 to −55 min",
+   "size": 308,
+   "cause": "new baseline",
+   "now": "2 falls there, the longest 197 s; baseline there 158, now 156 bpm"
+  },
+  {
+   "record_id": "1395",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−16 to −8 min",
+   "size": 494,
+   "cause": "new baseline",
+   "now": "3 falls there, the longest 223 s; baseline there 129, now 122 bpm"
+  },
+  {
+   "record_id": "1420",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−21 to −10 min",
+   "size": 654,
+   "cause": "new baseline",
+   "now": "4 falls there, the longest 227 s; baseline there 158, now 146 bpm"
+  },
+  {
+   "record_id": "1420",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−6 to 0 min",
+   "size": 350,
+   "cause": "new baseline",
+   "now": "3 falls there, the longest 88 s; baseline there 158, now 138 bpm"
+  },
+  {
+   "record_id": "1454",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−31 to −24 min",
+   "size": 381,
+   "cause": "new baseline",
+   "now": "2 falls there, the longest 121 s; baseline there 135, now 126 bpm"
+  },
+  {
+   "record_id": "1484",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−15 to −6 min",
+   "size": 516,
+   "cause": "new baseline",
+   "now": "3 falls there, the longest 141 s; baseline there 141, now 120 bpm"
+  },
+  {
+   "record_id": "2030",
+   "still_first": false,
+   "alert": "fall_5",
+   "when": "−58 to −47 min",
+   "size": 691,
+   "cause": "new baseline",
+   "now": "4 falls there, the longest 105 s; baseline there 132, now 99 bpm"
+  },
+  {
+   "record_id": "2045",
+   "still_first": true,
+   "alert": "fall_5",
+   "when": "−10 to −2 min",
+   "size": 486,
+   "cause": "new baseline",
+   "now": "one fall of 71 s; baseline there 122, now 74 bpm"
+  }
+ ],
+ "invented_seeds": 20270103,
+ "invented": {
+  "old": {
+   "rules": {
+    "measure.py": "34b76fadbb218cec9b25f7ccb52017e243ad8b6c4a1fc9ae939b4295abeabc26",
+    "hour.py": "d52fe493233844ad7db3010358ffd13a3f3f1e1336b00923f071bd9579d70ce0"
+   },
+   "seeds": 20270103,
+   "clean": {
+    "falls": {
+     "true": 369,
+     "found": 345,
+     "invented": 0,
+     "missed": 24,
+     "length_seconds": 13.0,
+     "length_signed": -13.0
+    },
+    "accelerations": {
+     "true": 109,
+     "found": 98,
+     "invented": 9,
+     "missed": 11,
+     "length_seconds": 10.0,
+     "length_signed": -10.0
+    },
+    "contractions": {
+     "true": 819,
+     "found": 810,
+     "invented": 1,
+     "missed": 9,
+     "length_seconds": 28.0,
+     "length_signed": -28.0
+    },
+    "kinds": {
+     "quick": {
+      "true": 87,
+      "found": 87
+     },
+     "short": {
+      "true": 83,
+      "found": 59
+     },
+     "slow": {
+      "true": 87,
+      "found": 87
+     },
+     "slow, after the peak": {
+      "true": 97,
+      "found": 97
+     },
+     "shallow": {
+      "true": 0,
+      "found": 0
+     },
+     "prolonged": {
+      "true": 15,
+      "found": 15
+     }
+    },
+    "baseline": {
+     "middle_bpm": 0.1,
+     "within_5_percent": 100
+    },
+    "timing": {
+     "falls": 184,
+     "not_clear": 2,
+     "middle_seconds": 2.5,
+     "within_15_percent": 100
+    },
+    "near_gap": {
+     "found": 0,
+     "invented": 0
+    },
+    "low": {
+     "traces": 50,
+     "alert": 8,
+     "right_label": 0
+    },
+    "columns_counted": 300,
+    "columns": 300
+   },
+   "noisy": {
+    "falls": {
+     "true": 399,
+     "found": 376,
+     "invented": 5,
+     "missed": 23,
+     "length_seconds": 13.0,
+     "length_signed": -13.0
+    },
+    "accelerations": {
+     "true": 101,
+     "found": 85,
+     "invented": 5,
+     "missed": 16,
+     "length_seconds": 10.0,
+     "length_signed": -10.0
+    },
+    "contractions": {
+     "true": 829,
+     "found": 824,
+     "invented": 3,
+     "missed": 5,
+     "length_seconds": 28.0,
+     "length_signed": -28.0
+    },
+    "kinds": {
+     "quick": {
+      "true": 101,
+      "found": 101
+     },
+     "short": {
+      "true": 81,
+      "found": 58
+     },
+     "slow": {
+      "true": 99,
+      "found": 99
+     },
+     "slow, after the peak": {
+      "true": 105,
+      "found": 105
+     },
+     "shallow": {
+      "true": 0,
+      "found": 0
+     },
+     "prolonged": {
+      "true": 13,
+      "found": 13
+     }
+    },
+    "baseline": {
+     "middle_bpm": 0.3,
+     "within_5_percent": 100
+    },
+    "timing": {
+     "falls": 204,
+     "not_clear": 0,
+     "middle_seconds": 3.2,
+     "within_15_percent": 99
+    },
+    "near_gap": {
+     "found": 0,
+     "invented": 0
+    },
+    "low": {
+     "traces": 50,
+     "alert": 0,
+     "right_label": 0
+    },
+    "columns_counted": 300,
+    "columns": 300
+   },
+   "gaps": {
+    "falls": {
+     "true": 359,
+     "found": 331,
+     "invented": 34,
+     "missed": 28,
+     "length_seconds": 13.0,
+     "length_signed": -13.0
+    },
+    "accelerations": {
+     "true": 76,
+     "found": 58,
+     "invented": 11,
+     "missed": 18,
+     "length_seconds": 12.0,
+     "length_signed": -12.0
+    },
+    "contractions": {
+     "true": 834,
+     "found": 824,
+     "invented": 1,
+     "missed": 10,
+     "length_seconds": 28.0,
+     "length_signed": -28.0
+    },
+    "kinds": {
+     "quick": {
+      "true": 89,
+      "found": 89
+     },
+     "short": {
+      "true": 86,
+      "found": 66
+     },
+     "slow": {
+      "true": 91,
+      "found": 88
+     },
+     "slow, after the peak": {
+      "true": 78,
+      "found": 73
+     },
+     "shallow": {
+      "true": 0,
+      "found": 0
+     },
+     "prolonged": {
+      "true": 15,
+      "found": 15
+     }
+    },
+    "baseline": {
+     "middle_bpm": 0.3,
+     "within_5_percent": 100
+    },
+    "timing": {
+     "falls": 161,
+     "not_clear": 2,
+     "middle_seconds": 3.0,
+     "within_15_percent": 99
+    },
+    "near_gap": {
+     "found": 37,
+     "invented": 27
+    },
+    "low": {
+     "traces": 50,
+     "alert": 0,
+     "right_label": 0
+    },
+    "columns_counted": 300,
+    "columns": 300
+   },
+   "hard": {
+    "falls": {
+     "true": 326,
+     "found": 284,
+     "invented": 53,
+     "missed": 42,
+     "length_seconds": 14.0,
+     "length_signed": -14.0
+    },
+    "accelerations": {
+     "true": 69,
+     "found": 53,
+     "invented": 11,
+     "missed": 16,
+     "length_seconds": 10.0,
+     "length_signed": -10.0
+    },
+    "contractions": {
+     "true": 831,
+     "found": 630,
+     "invented": 119,
+     "missed": 201,
+     "length_seconds": 29.0,
+     "length_signed": -28.5
+    },
+    "kinds": {
+     "quick": {
+      "true": 76,
+      "found": 75
+     },
+     "short": {
+      "true": 71,
+      "found": 45
+     },
+     "slow": {
+      "true": 69,
+      "found": 64
+     },
+     "slow, after the peak": {
+      "true": 102,
+      "found": 93
+     },
+     "shallow": {
+      "true": 0,
+      "found": 0
+     },
+     "prolonged": {
+      "true": 8,
+      "found": 7
+     }
+    },
+    "baseline": {
+     "middle_bpm": 0.3,
+     "within_5_percent": 99
+    },
+    "timing": {
+     "falls": 157,
+     "not_clear": 37,
+     "middle_seconds": 3.5,
+     "within_15_percent": 90
+    },
+    "near_gap": {
+     "found": 40,
+     "invented": 44
+    },
+    "low": {
+     "traces": 50,
+     "alert": 0,
+     "right_label": 0
+    },
+    "columns_counted": 276,
+    "columns": 300
+   },
+   "low": {
+    "falls": {
+     "true": 412,
+     "found": 350,
+     "invented": 33,
+     "missed": 62,
+     "length_seconds": 19.0,
+     "length_signed": -19.0
+    },
+    "accelerations": {
+     "true": 0,
+     "found": 0,
+     "invented": 0,
+     "missed": 0,
+     "length_seconds": null,
+     "length_signed": null
+    },
+    "contractions": {
+     "true": 848,
+     "found": 837,
+     "invented": 3,
+     "missed": 11,
+     "length_seconds": 28.0,
+     "length_signed": -28.0
+    },
+    "kinds": {
+     "quick": {
+      "true": 62,
+      "found": 62
+     },
+     "short": {
+      "true": 80,
+      "found": 54
+     },
+     "slow": {
+      "true": 53,
+      "found": 53
+     },
+     "slow, after the peak": {
+      "true": 49,
+      "found": 49
+     },
+     "shallow": {
+      "true": 158,
+      "found": 122
+     },
+     "prolonged": {
+      "true": 10,
+      "found": 10
+     }
+    },
+    "baseline": {
+     "middle_bpm": 0.2,
+     "within_5_percent": 100
+    },
+    "timing": {
+     "falls": 102,
+     "not_clear": 1,
+     "middle_seconds": 1.5,
+     "within_15_percent": 100
+    },
+    "near_gap": {
+     "found": 0,
+     "invented": 0
+    },
+    "low": {
+     "traces": 50,
+     "alert": 50,
+     "right_label": 38
+    },
+    "columns_counted": 300,
+    "columns": 300
+   }
+  },
+  "new": {
+   "rules": {
+    "measure.py": "34b76fadbb218cec9b25f7ccb52017e243ad8b6c4a1fc9ae939b4295abeabc26",
+    "hour.py": "d52fe493233844ad7db3010358ffd13a3f3f1e1336b00923f071bd9579d70ce0"
+   },
+   "seeds": 20270103,
+   "clean": {
+    "falls": {
+     "true": 369,
+     "found": 332,
+     "invented": 0,
+     "missed": 37,
+     "length_seconds": 12.0,
+     "length_signed": -12.0
+    },
+    "accelerations": {
+     "true": 109,
+     "found": 108,
+     "invented": 2,
+     "missed": 1,
+     "length_seconds": 5.0,
+     "length_signed": -5.0
+    },
+    "contractions": {
+     "true": 819,
+     "found": 810,
+     "invented": 1,
+     "missed": 9,
+     "length_seconds": 28.0,
+     "length_signed": -28.0
+    },
+    "kinds": {
+     "quick": {
+      "true": 87,
+      "found": 87
+     },
+     "short": {
+      "true": 83,
+      "found": 59
+     },
+     "slow": {
+      "true": 87,
+      "found": 86
+     },
+     "slow, after the peak": {
+      "true": 97,
+      "found": 97
+     },
+     "shallow": {
+      "true": 0,
+      "found": 0
+     },
+     "prolonged": {
+      "true": 15,
+      "found": 3
+     }
+    },
+    "baseline": {
+     "middle_bpm": 0.1,
+     "within_5_percent": 97
+    },
+    "timing": {
+     "falls": 183,
+     "not_clear": 2,
+     "middle_seconds": 2.5,
+     "within_15_percent": 100
+    },
+    "near_gap": {
+     "found": 0,
+     "invented": 0
+    },
+    "low": {
+     "traces": 50,
+     "alert": 8,
+     "right_label": 0
+    },
+    "columns_counted": 300,
+    "columns": 300
+   },
+   "noisy": {
+    "falls": {
+     "true": 399,
+     "found": 364,
+     "invented": 0,
+     "missed": 35,
+     "length_seconds": 12.0,
+     "length_signed": -12.0
+    },
+    "accelerations": {
+     "true": 101,
+     "found": 101,
+     "invented": 5,
+     "missed": 0,
+     "length_seconds": 4.0,
+     "length_signed": -4.0
+    },
+    "contractions": {
+     "true": 829,
+     "found": 824,
+     "invented": 3,
+     "missed": 5,
+     "length_seconds": 28.0,
+     "length_signed": -28.0
+    },
+    "kinds": {
+     "quick": {
+      "true": 101,
+      "found": 100
+     },
+     "short": {
+      "true": 81,
+      "found": 57
+     },
+     "slow": {
+      "true": 99,
+      "found": 99
+     },
+     "slow, after the peak": {
+      "true": 105,
+      "found": 104
+     },
+     "shallow": {
+      "true": 0,
+      "found": 0
+     },
+     "prolonged": {
+      "true": 13,
+      "found": 4
+     }
+    },
+    "baseline": {
+     "middle_bpm": 0.1,
+     "within_5_percent": 98
+    },
+    "timing": {
+     "falls": 203,
+     "not_clear": 0,
+     "middle_seconds": 3.5,
+     "within_15_percent": 99
+    },
+    "near_gap": {
+     "found": 0,
+     "invented": 0
+    },
+    "low": {
+     "traces": 50,
+     "alert": 0,
+     "right_label": 0
+    },
+    "columns_counted": 300,
+    "columns": 300
+   },
+   "gaps": {
+    "falls": {
+     "true": 359,
+     "found": 318,
+     "invented": 26,
+     "missed": 41,
+     "length_seconds": 12.0,
+     "length_signed": -12.0
+    },
+    "accelerations": {
+     "true": 76,
+     "found": 73,
+     "invented": 10,
+     "missed": 3,
+     "length_seconds": 6.0,
+     "length_signed": -6.0
+    },
+    "contractions": {
+     "true": 834,
+     "found": 824,
+     "invented": 1,
+     "missed": 10,
+     "length_seconds": 28.0,
+     "length_signed": -28.0
+    },
+    "kinds": {
+     "quick": {
+      "true": 89,
+      "found": 88
+     },
+     "short": {
+      "true": 86,
+      "found": 67
+     },
+     "slow": {
+      "true": 91,
+      "found": 86
+     },
+     "slow, after the peak": {
+      "true": 78,
+      "found": 72
+     },
+     "shallow": {
+      "true": 0,
+      "found": 0
+     },
+     "prolonged": {
+      "true": 15,
+      "found": 5
+     }
+    },
+    "baseline": {
+     "middle_bpm": 0.2,
+     "within_5_percent": 97
+    },
+    "timing": {
+     "falls": 158,
+     "not_clear": 2,
+     "middle_seconds": 3.0,
+     "within_15_percent": 99
+    },
+    "near_gap": {
+     "found": 36,
+     "invented": 25
+    },
+    "low": {
+     "traces": 50,
+     "alert": 0,
+     "right_label": 0
+    },
+    "columns_counted": 300,
+    "columns": 300
+   },
+   "hard": {
+    "falls": {
+     "true": 326,
+     "found": 275,
+     "invented": 37,
+     "missed": 51,
+     "length_seconds": 14.0,
+     "length_signed": -14.0
+    },
+    "accelerations": {
+     "true": 69,
+     "found": 67,
+     "invented": 20,
+     "missed": 2,
+     "length_seconds": 4.0,
+     "length_signed": -4.0
+    },
+    "contractions": {
+     "true": 831,
+     "found": 630,
+     "invented": 119,
+     "missed": 201,
+     "length_seconds": 29.0,
+     "length_signed": -28.5
+    },
+    "kinds": {
+     "quick": {
+      "true": 76,
+      "found": 74
+     },
+     "short": {
+      "true": 71,
+      "found": 44
+     },
+     "slow": {
+      "true": 69,
+      "found": 64
+     },
+     "slow, after the peak": {
+      "true": 102,
+      "found": 93
+     },
+     "shallow": {
+      "true": 0,
+      "found": 0
+     },
+     "prolonged": {
+      "true": 8,
+      "found": 0
+     }
+    },
+    "baseline": {
+     "middle_bpm": 0.2,
+     "within_5_percent": 97
+    },
+    "timing": {
+     "falls": 157,
+     "not_clear": 37,
+     "middle_seconds": 3.5,
+     "within_15_percent": 90
+    },
+    "near_gap": {
+     "found": 35,
+     "invented": 35
+    },
+    "low": {
+     "traces": 50,
+     "alert": 0,
+     "right_label": 0
+    },
+    "columns_counted": 276,
+    "columns": 300
+   },
+   "low": {
+    "falls": {
+     "true": 412,
+     "found": 377,
+     "invented": 2,
+     "missed": 35,
+     "length_seconds": 19.0,
+     "length_signed": -19.0
+    },
+    "accelerations": {
+     "true": 0,
+     "found": 0,
+     "invented": 0,
+     "missed": 0,
+     "length_seconds": null,
+     "length_signed": null
+    },
+    "contractions": {
+     "true": 848,
+     "found": 837,
+     "invented": 3,
+     "missed": 11,
+     "length_seconds": 28.0,
+     "length_signed": -28.0
+    },
+    "kinds": {
+     "quick": {
+      "true": 62,
+      "found": 62
+     },
+     "short": {
+      "true": 80,
+      "found": 55
+     },
+     "slow": {
+      "true": 53,
+      "found": 53
+     },
+     "slow, after the peak": {
+      "true": 49,
+      "found": 49
+     },
+     "shallow": {
+      "true": 158,
+      "found": 154
+     },
+     "prolonged": {
+      "true": 10,
+      "found": 4
+     }
+    },
+    "baseline": {
+     "middle_bpm": 0.1,
+     "within_5_percent": 99
+    },
+    "timing": {
+     "falls": 102,
+     "not_clear": 1,
+     "middle_seconds": 1.5,
+     "within_15_percent": 100
+    },
+    "near_gap": {
+     "found": 0,
+     "invented": 0
+    },
+    "low": {
+     "traces": 50,
+     "alert": 50,
+     "right_label": 39
+    },
+    "columns_counted": 300,
+    "columns": 300
+   }
+  }
+ }
+}

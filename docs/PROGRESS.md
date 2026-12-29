@@ -266,3 +266,11 @@ No measurement changed. Rules: expert_check_rules.md. Numbers: expert_check.json
 2. **The site, on 66 recordings:** MADI 11.70%, F1 0.708 for falls and 0.465 for accelerations. Over 3 minutes: 80 falls by the code, 44 by the experts. The earlier run had 85 for the code, which is the number before
    the rules for leaving out events (3 of the 5 are cut by a window edge).
 3. **The rule for improving** is in part 2 of the rules, written before any other version was made.
+
+## m17: new versions of the readings, none switched on (2026-12-29)
+
+1. **Rule made stricter** before any version was tried (expert_check_rules.md, part 2). The origin of the FHRMA recordings is given as "not checked".
+2. **Causes** (expert_causes.md): of 52 unmatched long falls, 41 come from a baseline that is too high there; of 342 missed accelerations, 233 from the length rule and 91 from the baseline. The site's baseline is too flat.
+3. **Four versions** (expert_versions.md), held out. Only version 3 meets the rule: MADI 9.15% (now 11.70%), F1 0.715 for falls and 0.622 for accelerations, long falls 31 matched and 33 unmatched. Version 4, a small trained model, fails by one long fall.
+4. **Safety check** (next_reading_safety.md): version 3 finds 16 of 61 invented falls over 3 minutes (now 60), and 21 of 149 recordings lose an alert in "Look at first". So it stays switched off in `viewer/next_reading.py`.
+5. The live readings, v7 and all scored files are unchanged.
