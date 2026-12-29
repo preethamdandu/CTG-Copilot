@@ -43,6 +43,19 @@
           </div>
         </section>
 
+        <section id="readings-section" aria-labelledby="readings-title">
+          <h3 id="readings-title">Readings</h3>
+          <p class="quiet">Measured by code. "Inside" and "outside" refer to the FIGO 2015 normal range: baseline 110 to 160 bpm, variability 5 to 25 bpm.</p>
+          <div id="readings" class="scroll-x"></div>
+          <p class="quiet" id="highlight-note" role="status"></p>
+          <ul class="quiet facts">
+            <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it can read lower than the eye does.</li>
+            <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
+            <li><strong>Cannot assess</strong> means that half or more of that signal is missing. Gaps shorter than 15 seconds are bridged first and do not count as missing. Contractions are judged on their own signal.</li>
+            <li>Accelerations and decelerations are measured from the baseline of the whole hour and counted in the column where they start. Early and late cannot be told apart without a contraction signal: the code then calls the deceleration variable.</li>
+          </ul>
+        </section>
+
         <section aria-labelledby="trace-title">
           <h3 id="trace-title">Trace</h3>
           <p class="quiet" id="trace-note"></p>
@@ -84,6 +97,7 @@
   <script src="vendor/plotly.min.js"></script>
   <script src="common.js"></script>
   <script src="trace.js"></script>
+  <script src="readings.js"></script>
   <script src="app.js"></script>
   <script src="records/index.js"></script>
 </body>

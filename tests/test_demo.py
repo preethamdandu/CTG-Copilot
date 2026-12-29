@@ -45,7 +45,7 @@ def test_the_page_carries_the_notice_and_loads_nothing_from_the_network() -> Non
     assert "Research only, not for clinical use." in page
     link = '<a href="https://github.com/preethamdandu/CTG-Copilot">'
     assert page.count(link) == 1
-    for name in ("index.html", "app.js", "common.js", "trace.js", "styles.css"):
+    for name in ("index.html", "app.js", "common.js", "trace.js", "readings.js", "styles.css"):
         text = (WEB / name).read_text().replace(link, "")
         assert not re.search(r"https?://|fetch\(|XMLHttpRequest|innerHTML", text)
 

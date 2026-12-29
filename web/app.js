@@ -118,6 +118,7 @@ function draw(data) {
   message("");
   drawV7(data.v7);
   drawTrace(data);
+  drawReadings(data);
   document.body.dataset.ready = "yes";
 }
 

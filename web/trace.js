@@ -2,16 +2,20 @@
 "use strict";
 
 const TOP = 210; // upper edge of the heart-rate chart
+const DECELERATIONS = ["variable", "early", "late", "prolonged"];
 
 function drawTrace(row) {
-  const { fhr, uc, baseline, decelerations, uc_unusable } = row.trace;
+  const { fhr, uc, baseline, uc_unusable } = row.trace;
+  const decelerations = row.marks.filter((mark) => DECELERATIONS.includes(mark.kind));
+  const inHour = (seconds) => seconds / 60 - 60;
   const minutes = (seconds) => seconds / 60 - fhr.length / 60;
   const x = fhr.map((_v, k) => minutes(k));
   const kinds = {};
   for (const d of decelerations) kinds[d.kind] = (kinds[d.kind] || 0) + 1;
   const list = Object.entries(kinds).map(([kind, n]) => `${n} ${kind}`).join(", ");
+  const missingStart = 3600 - fhr.length; // seconds of the hour before the recording starts
   const flat = uc_unusable.map((part) => [part.start, part.end]);
-  const contractions = uc.map((v, k) => (flat.some(([a, b]) => k >= a && k < b) ? null : v));
+  const contractions = uc.map((v, k) => (flat.some(([a, b]) => k + missingStart >= a && k + missingStart < b) ? null : v));
   const high = fhr.map((v, k) => ({ v, x: x[k] })).filter((p) => p.v > TOP);
   byId("trace-note").textContent = [
     `Blue areas: decelerations found by code (${list || "none"}). Gaps are missing signal.`,
@@ -43,15 +47,30 @@ function drawTrace(row) {
       yaxis2: { ...axis, domain: [0, 0.28], range: [0, 130], dtick: 50, title: { text: "Contractions", font: { size: 13, color: ink } } },
       shapes: [
         ...decelerations.map((d) => ({
-          type: "rect", xref: "x", yref: "y", x0: minutes(d.start), x1: minutes(d.end), y0: 40, y1: TOP,
+          type: "rect", xref: "x", yref: "y", x0: inHour(d.start), x1: inHour(d.end), y0: 40, y1: TOP,
           fillcolor: "#257de0", opacity: 0.12, line: { width: 0 }, layer: "below",
         })),
         ...flat.map(([start, end]) => ({
-          type: "rect", xref: "x", yref: "y2", x0: minutes(start), x1: minutes(end), y0: 0, y1: 130,
+          type: "rect", xref: "x", yref: "y2", x0: inHour(start), x1: inHour(end), y0: 0, y1: 130,
           fillcolor: "#5c6166", opacity: 0.14, line: { width: 0 }, layer: "below",
         })),
       ],
     },
     { displayModeBar: false, responsive: true, showTips: false },
   );
+}
+
+// Draw a frame around the chosen minutes and fill the chosen marks. null removes both.
+function highlightTrace(state) {
+  const plot = byId("trace");
+  const kept = plot.layout.shapes.filter((shape) => shape.name !== "highlight");
+  const box = (part, style) => ({
+    name: "highlight", type: "rect", xref: "x", yref: "paper", y0: 0, y1: 1, x0: part.start / 60 - 60, x1: part.end / 60 - 60, ...style,
+  });
+  const added = state ? [
+    box(state, { fillcolor: "#fbb315", opacity: 0.16, line: { width: 0 }, layer: "below" }),
+    ...state.marks.map((mark) => box(mark, { fillcolor: "#fbb315", opacity: 0.45, line: { width: 0 }, layer: "below" })),
+  ] : [];
+  Plotly.relayout(plot, { shapes: [...kept, ...added] });
+  if (state) plot.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }

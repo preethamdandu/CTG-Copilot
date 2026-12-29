@@ -27,7 +27,7 @@ TRIAL = repo_root() / "evals" / "results" / "explanations_v7_trial10.json"
 SPLITS = repo_root() / "evals" / "splits"
 OUT = repo_root() / "web" / "records"
 KEEP = ("category", "class_probabilities", "doubtful", "doubt_reasons")
-RECORD_FIELDS = {"record_id", "v7", "trace"}
+RECORD_FIELDS = {"record_id", "v7", "columns", "hour", "marks", "trace"}
 HALF_A_EXAMPLES = {"1382", "1165"}
 NO_END = "The file does not mark the end of the first stage of labour, so the hour to read cannot be placed."
 

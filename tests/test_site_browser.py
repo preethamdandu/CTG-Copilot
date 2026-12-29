@@ -60,5 +60,81 @@ def test_a_recording_that_could_not_be_processed_gives_the_reason(site: Site, ta
     assert tab.js("document.getElementById('reading').hidden")
 
 
-def test_no_page_error(tab: Browser) -> None:
-    assert tab.problems() == []
+ROWS = {
+    "Baseline": "baseline", "Variability (estimate)": "variability", "Accelerations": "accelerations",
+    "Variable decelerations": "variable", "Early decelerations": "early", "Late decelerations": "late",
+    "Prolonged decelerations": "prolonged", "Contractions": "contractions", "Missing signal": "missing",
+}
+
+
+def _expected(field: str, column: dict) -> str:
+    value = column[field]
+    if value is None:
+        return "cannot assess"
+    text = f"{value:.1f}" if f"{field}_range" in column else f"{value:g}"
+    if field == "missing":
+        return f"{text}%"
+    return f"{text} {column[f'{field}_range']}" if f"{field}_range" in column else text
+
+
+@pytest.mark.parametrize("record_id", ["1417", "1218", "1047", "1488"])
+def test_the_readings_table_shows_the_saved_readings(site: Site, tab: Browser, record_id: str) -> None:
+    _show(tab, site, record_id)
+    data = record(record_id)
+    rows = tab.js("[...document.querySelectorAll('#readings tbody tr')].map(r => [...r.children].map(c => c.innerText.replace(/\\s+/g, ' ').trim()))")
+    assert [row[0].removesuffix(" bpm") for row in rows] == list(ROWS)
+    for row in rows:
+        field = ROWS[row[0].removesuffix(" bpm")]
+        assert row[1:] == [_expected(field, column) for column in [*data["columns"], data["hour"]]]
+
+
+def test_the_table_states_its_limits_in_words(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1417")
+    text = tab.js("document.getElementById('readings-section').innerText")
+    for part in ("10th to 90th percentile", "lower than the eye", "half or more", "FIGO 2015", "more than 50 minutes"):
+        assert part in text
+
+
+def test_clicking_a_reading_highlights_that_part_of_the_trace(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1488")
+    data = record("1488")
+    column = next(k for k, c in enumerate(data["columns"]) if c["variable"])
+    tab.click(f"#readings button[data-field='variable'][data-column='{column}']")
+    state = tab.js("window.highlighted")
+    first = 600 * column
+    assert (state["start"], state["end"]) == (first, first + 600)
+    assert state["marks"] == [m for m in data["marks"] if m["kind"] == "variable" and first <= m["start"] < first + 600]
+    drawn = tab.js("document.getElementById('trace').layout.shapes.filter(s => s.name === 'highlight').map(s => [s.x0, s.x1])")
+    assert [first / 60 - 60, first / 60 - 50] in drawn and len(drawn) == 1 + len(state["marks"])
+    assert "variable decelerations" in tab.js("document.getElementById('highlight-note').innerText").lower()
+    tab.click(f"#readings button[data-field='variable'][data-column='{column}']")
+    assert tab.js("window.highlighted") is None
+
+
+def test_the_table_works_with_the_keyboard(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1417")
+    assert tab.js("document.querySelectorAll('#readings button[tabindex=\"0\"]').length") == 1
+    tab.js("document.querySelector('#readings button[tabindex=\"0\"]').focus()")
+    tab.key("ArrowRight", 39)
+    tab.key("ArrowDown", 40)
+    assert tab.js("[document.activeElement.dataset.field, document.activeElement.dataset.column]") == ["variability", "1"]
+    tab.key("Enter", 13, "\r")
+    assert tab.js("window.highlighted.start") == 600
+    tab.key("Escape", 27)
+    assert tab.js("window.highlighted") is None
+
+
+@pytest.fixture(scope="module")
+def phone():
+    with Browser(390, 844, phone=True) as running:
+        yield running
+
+
+def test_a_phone_never_scrolls_sideways(site: Site, phone: Browser) -> None:
+    for record_id in ("1488", "1004", "1356"):
+        _show(phone, site, record_id)
+        assert phone.js("document.documentElement.scrollWidth") == 390
+
+
+def test_no_page_error(tab: Browser, phone: Browser) -> None:
+    assert tab.problems() == phone.problems() == []
