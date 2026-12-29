@@ -153,14 +153,16 @@ def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> di
     }
 
     counted = np.repeat([a and b for a, b in zip(enough_uc, separable, strict=True)], SPANS[0][1])
+    still_low = measure.unrecovered(rate, line, fs, falls)
     alerts = [
         *measure.rate_alerts(slow_rate, line_seconds),
-        *measure.fall_alerts(falls),
+        *measure.fall_alerts(falls, still_low),
+        *measure.close_falls(falls, SECONDS, still_low),
+        *measure.repeated_falls(slow_rate, falls, contractions, counted),
         *measure.variability_alerts(rate, line, fs, falls),
         *measure.contraction_alerts(contractions, counted),
         *({"kind": "missing", **part} for part in _spans([s for s, enough in zip(SPANS, enough_rate, strict=True) if not enough])),
     ]
-    alerts.sort(key=lambda alert: (alert["start"], alert["kind"]))
     not_checked: list[dict[str, Any]] = []
     uncounted = _spans([s for k, s in enumerate(SPANS) if not (enough_uc[k] and separable[k])])
     if uncounted:
@@ -178,7 +180,8 @@ def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> di
         "columns": columns,
         "hour": hour,
         "marks": marks,
-        "alerts": alerts,
+        "alerts": measure.in_order(alerts),
+        "falls_in_30": measure.falls_in_30(falls, slow_rate, counted, SPANS, enough_rate),
         "not_checked": not_checked,
         "trace": {
             "fhr": _series(rate, step),

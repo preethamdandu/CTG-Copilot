@@ -185,3 +185,22 @@ Counts over the same 139 recordings, before and after:
 
 - **Recordings:** 149 are shown. 10 of them do not mark the end of the first stage and show their last hour. 2008, 2028 and 2039 have too little signal and are left out.
 - **Page:** trace first, alerts in words, and "Read it yourself" on at first. The chart library Plotly was replaced by the site's own drawing.
+
+## Alerts, second round (2026-12-29)
+
+New alerts by section 7 of [display_rules.md](display_rules.md), written before the count. Heart-rate alerts now come first and missing signal last. v7 did not change.
+
+| Alert | Recordings of 149 |
+| --- | ---: |
+| Fall over 3 minutes, up to 5 | 23 |
+| Fall over 5 minutes | 17 |
+| Fast rate | 17 |
+| Slow rate | 0 |
+| Falls close together (display choice) | 36 |
+| Fall of 2.5 to 3 minutes (display choice) | 20 |
+| Shorter last fall that has not recovered (display choice) | 28 |
+| Repeated falls (FIGO definition) | 40 |
+| Variability alerts | 0 |
+| Too many contractions | 13 |
+| Much missing signal | 64 |
+| None | 28 |

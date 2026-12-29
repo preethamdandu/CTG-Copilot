@@ -211,7 +211,7 @@ def test_every_long_fall_has_an_alert_and_the_filters_follow_the_alerts() -> Non
     for row in index():
         data = record(row["record_id"])
         long = [m["start"] for m in data["marks"] if m["kind"] == "prolonged"]
-        assert long == [a["start"] for a in data["alerts"] if a["kind"] in ("fall_3", "fall_5")]
+        assert long == sorted(a["start"] for a in data["alerts"] if a["kind"] in ("fall_3", "fall_5"))
         assert ("none" in row["filters"]) == (data["alerts"] == []) and ("prolonged" in row["filters"]) == bool(long)
 
 

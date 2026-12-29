@@ -222,6 +222,35 @@ def test_alerts_say_what_and_when_and_highlight_the_trace(site: Site, tab: Brows
     assert NO_ALERT not in _text(tab, "#alerts-section")
 
 
+def test_each_kind_of_alert_highlights_exactly_its_part(site: Site, tab: Browser) -> None:
+    first = {}
+    for record_id in shown_ids():
+        for k, alert in enumerate(record(record_id)["alerts"]):
+            first.setdefault(alert["kind"], (record_id, k, alert))
+    assert {"repeated", "close", "fall_near"} <= set(first)
+    for record_id, k, alert in first.values():
+        _show(tab, site, record_id)
+        tab.click(f"#alerts li:nth-child({k + 1}) button")
+        assert tab.js("[window.highlighted.start, window.highlighted.end]") == [alert["start"], alert["end"]]
+        box = tab.js("(() => { const o = document.getElementById('overview').getBoundingClientRect(), r = document.querySelector('#overview .chosen').getBoundingClientRect(); return [(r.left - o.left) / o.width, (r.right - o.left) / o.width] })()")
+        assert box == pytest.approx([alert["start"] / 3600, alert["end"] / 3600], abs=0.005)
+
+
+def test_the_plain_count_of_falls_is_a_fact_and_not_an_alert(site: Site, tab: Browser) -> None:
+    record_id = next(i for i in shown_ids() if len(record(i)["falls_in_30"]) == 2)
+    _show(tab, site, record_id)
+    text = _text(tab, "#falls-in-30")
+    assert all(f"{part['falls']} fall" in text for part in record(record_id)["falls_in_30"])
+    assert not tab.js("Boolean(document.querySelector('#alerts #falls-in-30'))")
+
+
+def test_the_new_alerts_name_their_source(site: Site, tab: Browser) -> None:
+    for kind, words in (("close", "not a FIGO rule"), ("fall_near", "just under 3 minutes, check trace"), ("repeated", "FIGO")):
+        record_id, k = next((i, k) for i in shown_ids() for k, a in enumerate(record(i)["alerts"]) if a["kind"] == kind and a.get("seconds") != 180)
+        _show(tab, site, record_id)
+        assert words in tab.js(f"document.querySelectorAll('#alerts button')[{k}].innerText")
+
+
 def test_no_alert_has_a_warning_and_sinusoidal_is_always_named(site: Site, tab: Browser) -> None:
     quiet = next(row["record_id"] for row in index() if "none" in row["filters"])
     for record_id, empty in ((quiet, True), ("1198", False)):

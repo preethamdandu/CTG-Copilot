@@ -15,7 +15,7 @@ RAW = repo_root() / load_config()["data"]["raw_dir"]
 READY = "document.body?.dataset.ready === 'yes'"
 STATE = "document.body.dataset.ready"
 EXAMPLES = [row["record_id"] for row in index() if row["v7"]]
-KEYS = ("columns", "hour", "marks", "alerts", "not_checked", "trace", "ends", "second_stage")
+KEYS = ("columns", "hour", "marks", "alerts", "falls_in_30", "not_checked", "trace", "ends", "second_stage")
 
 needs_browser = pytest.mark.skipif(CHROME is None, reason="needs Chrome")
 needs_recordings = pytest.mark.skipif(not (RAW / "1417.dat").is_file(), reason="needs the public recordings; run python scripts/download_data.py")
@@ -102,6 +102,18 @@ def test_an_opened_recording_joins_neighbouring_falls_and_gives_the_alert(tab: B
     assert "over 3 minutes" in tab.js("document.getElementById('alerts').innerText")
     tab.click("#alerts button")
     assert tab.js("window.highlighted.start") == 1000
+
+
+@needs_browser
+def test_an_opened_recording_gets_the_new_alerts_in_the_same_words(tab: Browser, tmp_path: Path) -> None:
+    path = tmp_path / "falls.csv"
+    low = [(1000, 1120), (1200, 1320), (1400, 1520), (2000, 2170), (3500, 3600)]
+    rows = (f"{k / 4},{140 - 40 * any(a <= k / 4 < b for a, b in low) + k % 9},{10 + 40 * (k // 240 % 3 == 0)}" for k in range(14400))
+    path.write_text("time,heart rate,contractions\n" + "\n".join(rows))
+    _choose(tab, [path])
+    text = tab.js("document.getElementById('alerts').innerText")
+    assert "just under 3 minutes, check trace" in text and "close together" in text
+    assert "not recovered when the recording ends" in text and "not a FIGO rule" in text
 
 
 @needs_browser

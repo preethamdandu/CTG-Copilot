@@ -249,7 +249,7 @@ def test_fast_and_slow_need_more_than_ten_minutes(bpm: int, minutes: int, found:
     assert [kind for kind in alerts(data) if kind in ("fast", "slow")] == found
 
 
-@pytest.mark.parametrize(("seconds", "found"), [(170, []), (200, ["fall_3"]), (290, ["fall_3"]), (330, ["fall_5"])])
+@pytest.mark.parametrize(("seconds", "found"), [(140, []), (170, ["fall_near"]), (200, ["fall_3"]), (290, ["fall_3"]), (330, ["fall_5"])])
 def test_a_long_fall_is_listed_once(seconds: int, found: list) -> None:
     data = read(put(rate((60, 140), swing=6), 1000, 1000 + seconds, -40))
     assert [kind for kind in alerts(data) if kind.startswith("fall")] == found
@@ -287,6 +287,111 @@ def test_missing_signal_is_listed_and_the_other_checks_say_what_they_could_not_d
     (alert,) = [a for a in data["alerts"] if a["kind"] == "missing"]
     assert (alert["start"], alert["end"]) == (1200, 1800)
     assert {part["check"] for part in data["not_checked"]} == {"contractions", "variability"}
+
+
+# ---- 7. alerts, second round
+
+EVERY_4 = list(range(120, 3500, 240))
+
+
+def falling(starts, length: float = 40, change: float = -40, base: np.ndarray | None = None) -> np.ndarray:
+    fhr = rate((60, 140), swing=6) if base is None else base
+    for start in starts:
+        fhr = put(fhr, start, start + length, change)
+    return fhr
+
+
+def of(data: dict, kind: str) -> list[dict]:
+    return [alert for alert in data["alerts"] if alert["kind"] == kind]
+
+
+def test_falls_with_more_than_half_of_the_contractions_are_repeated() -> None:
+    (alert,) = of(read(falling([s + 20 for s in EVERY_4]), bells(EVERY_4)), "repeated")
+    assert (alert["start"], alert["end"], alert["count"], alert["contractions"]) == (0, 3600, 15, 15)
+
+
+def test_falls_with_a_third_of_the_contractions_are_not_repeated() -> None:
+    assert not of(read(falling([s + 20 for s in EVERY_4[::3]]), bells(EVERY_4)), "repeated")
+
+
+def test_repeated_falls_in_only_half_of_the_hour_are_found() -> None:
+    (alert,) = of(read(falling([s + 20 for s in EVERY_4[7:]]), bells(EVERY_4)), "repeated")
+    assert alert["end"] == 3600 and alert["end"] - alert["start"] >= 1800
+    assert alert["count"] / alert["contractions"] > 0.5
+
+
+def test_one_long_fall_over_several_contractions_is_not_repeated() -> None:
+    assert not of(read(put(rate((60, 140), swing=6), 1500, 2050, -40), bells(range(120, 3500, 400))), "repeated")
+
+
+def test_without_contractions_the_falls_of_each_30_minutes_are_a_plain_fact() -> None:
+    data = read(falling([300, 900, 1500, 2500]))
+    assert data["falls_in_30"] == [
+        {"start": 0, "end": 1800, "falls": 3, "missing_minutes": 0},
+        {"start": 1800, "end": 3600, "falls": 1, "missing_minutes": 0},
+    ]
+    assert not of(data, "repeated") and data["alerts"] == []
+
+
+def test_the_plain_count_is_given_only_where_contractions_cannot_be_judged() -> None:
+    uc = bells(EVERY_4)
+    assert read(falling([300]), uc)["falls_in_30"] == []
+    uc[2400 * FS : 3600 * FS] = 0
+    assert [part["start"] for part in read(falling([300]), uc)["falls_in_30"]] == [1800]
+
+
+def test_the_plain_count_says_how_much_heart_rate_is_missing() -> None:
+    fhr = falling([300])
+    fhr[1800 * FS : 2400 * FS] = 0
+    assert [part["missing_minutes"] for part in read(fhr)["falls_in_30"]] == [0, 10]
+    fhr[1800 * FS :] = 0
+    assert [part["start"] for part in read(fhr)["falls_in_30"]] == [0]
+
+
+def test_falls_that_take_more_than_half_of_ten_minutes() -> None:
+    fhr = put(falling([1000, 1200, 1400], length=120), 1430, 1440, -20)
+    (alert,) = of(read(fhr), "close")
+    assert (alert["start"], alert["end"], alert["count"]) == (1000, 1520, 3)
+    assert alert["seconds"] == pytest.approx(360, abs=6) and alert["lowest"] == pytest.approx(74, abs=2)
+
+
+def test_falls_that_take_less_than_half_and_a_single_long_fall_are_not_close_together() -> None:
+    assert not of(read(falling([1000, 1200, 1400], length=80)), "close")
+    data = read(put(rate((60, 140), swing=6), 1000, 1400, -40))
+    assert of(data, "fall_5") and not of(data, "close")
+
+
+@pytest.mark.parametrize(("seconds", "found"), [(145, False), (150, True), (180, True), (181, False)])
+def test_a_fall_just_under_three_minutes_is_near_the_limit(seconds: int, found: bool) -> None:
+    flat = rate((60, 140), swing=0)
+    near = of(read(put(flat, 1000, 1000 + seconds, -40)), "fall_near")
+    assert [a["seconds"] for a in near] == ([seconds] if found else [])
+
+
+@pytest.mark.parametrize(("start", "kind"), [(3200, "fall_5"), (3430, "fall_near"), (3500, "fall_open")])
+def test_a_fall_that_has_not_recovered_at_the_end_says_so(start: int, kind: str) -> None:
+    (alert,) = of(read(put(rate((60, 140), swing=0), start, 3600, -40)), kind)
+    assert alert["unrecovered"] == "end" and alert["end"] == 3600
+
+
+def test_a_fall_that_recovers_does_not_say_so() -> None:
+    data = read(put(rate((60, 140), swing=0), 3200, 3560, -40))
+    assert "unrecovered" not in of(data, "fall_5")[0]
+    assert not of(read(put(rate((60, 140), swing=0), 3500, 3560, -40)), "fall_open")
+
+
+def test_a_fall_into_missing_signal_names_the_signal() -> None:
+    fhr = put(rate((60, 140), swing=0), 3000, 3400, -40)
+    fhr[3400 * FS :] = 0
+    assert of(read(fhr), "fall_5")[0]["unrecovered"] == "signal"
+
+
+def test_long_falls_come_first_and_missing_signal_last() -> None:
+    fhr = falling([700], length=160, base=put(put(rate((60, 140), swing=0), 1500, 1700, -40), 2400, 2800, -40))
+    fhr[: 400 * FS] = 0
+    kinds = alerts(read(fhr))
+    assert [k for k in kinds if k.startswith("fall")] == ["fall_5", "fall_3", "fall_near"]
+    assert kinds[0] == "fall_5" and kinds[-1] == "missing"
 
 
 def test_no_baseline_is_drawn_through_a_long_gap() -> None:

@@ -39,6 +39,23 @@ VALLEY = 0.5
 CONTRACTION_SECONDS = 30
 MAX_CONTRACTION_SECONDS = 120  # FIGO
 
+NEAR_LIMIT_SECONDS = 150
+BRIDGED_SECONDS = 15  # as ctg.preprocess: shorter gaps are bridged
+REPEATED_SECONDS = 1800  # FIGO: late or prolonged ones during more than 30 minutes
+REPEATED_COUNT = 3
+ALERT_ORDER = (
+    ("fall_5", "fall_3"),
+    ("slow",),
+    ("fast",),
+    ("close",),
+    ("fall_near",),
+    ("fall_open",),
+    ("repeated",),
+    ("variability_low_in_fall", "variability_low", "variability_high"),
+    ("contractions",),
+    ("missing",),
+)
+
 SLOW_BPM, FAST_BPM = 100.0, 160.0
 RATE_SECONDS = 600
 LOW_VARIABILITY, HIGH_VARIABILITY = 5.0, 25.0
@@ -221,7 +238,7 @@ def fall_kind(fall: Fall, contractions: list[Contraction], separable: bool) -> s
         return "prolonged"
     if fall.first_low - fall.start < ABRUPT_SECONDS:
         return "variable"
-    near = [c for c in contractions if c.start < fall.end and c.end + AFTER_CONTRACTION_SECONDS >= fall.start]
+    near = [c for c in contractions if _near(c, fall)]
     if not separable or not near:
         return "unclear"
     lag = fall.low - min(near, key=lambda c: abs(c.peak - fall.low)).peak
@@ -365,12 +382,105 @@ def variability_alerts(rate: np.ndarray, line: np.ndarray, fs: float, falls: lis
     return found
 
 
-def fall_alerts(falls: list[Fall]) -> list[dict[str, Any]]:
-    return [
-        _alert("fall_5" if fall.seconds > VERY_PROLONGED_SECONDS else "fall_3", fall.start, fall.end, lowest=round(fall.lowest))
-        for fall in falls
-        if fall.seconds > PROLONGED_SECONDS
-    ]
+def unrecovered(rate: np.ndarray, line: np.ndarray, fs: float, falls: list[Fall]) -> str | None:
+    """Whether the last fall has not come back at the "end" of the hour, or when the "signal" stops."""
+    if not falls:
+        return None
+    end, last = int(round(falls[-1].end * fs)), int(np.flatnonzero(np.isfinite(rate))[-1]) + 1
+    if (last - end) / fs >= MAX_JOIN_SECONDS or _returned(rate, line, fs, end, rate.size):
+        return None
+    return "end" if (rate.size - last) / fs < BRIDGED_SECONDS else "signal"
+
+
+def fall_alerts(falls: list[Fall], still_low: str | None) -> list[dict[str, Any]]:
+    """Long falls, falls just under the limit, and a shorter last fall that has not recovered."""
+    found = []
+    for fall in falls:
+        more = {"unrecovered": still_low} if still_low and fall is falls[-1] else {}
+        if fall.seconds > PROLONGED_SECONDS:
+            kind = "fall_5" if fall.seconds > VERY_PROLONGED_SECONDS else "fall_3"
+        elif fall.seconds >= NEAR_LIMIT_SECONDS:
+            kind = "fall_near"
+        elif more:
+            kind = "fall_open"
+        else:
+            continue
+        # Rounded so that the length shown is on the same side of the limit as the fall.
+        seconds = int(fall.seconds) if kind == "fall_near" else int(np.ceil(fall.seconds))
+        found.append(_alert(kind, fall.start, fall.end, seconds=seconds, lowest=round(fall.lowest), **more))
+    return found
+
+
+def close_falls(falls: list[Fall], seconds: int, still_low: str | None) -> list[dict[str, Any]]:
+    """Two or more falls that take up more than half of any 10 minutes."""
+    groups: list[list[int]] = []
+    for first in range(0, seconds - RATE_SECONDS + 1):
+        last = first + RATE_SECONDS
+        here = [k for k, fall in enumerate(falls) if fall.start < last and fall.end > first]
+        low = sum(min(falls[k].end, last) - max(falls[k].start, first) for k in here)
+        if len(here) < 2 or low <= RATE_SECONDS / 2:
+            continue
+        if groups and here[0] <= groups[-1][-1]:
+            groups[-1] = list(range(groups[-1][0], max(groups[-1][-1], here[-1]) + 1))
+        else:
+            groups.append(here)
+    found = []
+    for group in groups:
+        part = [falls[k] for k in group]
+        more = {"unrecovered": still_low} if still_low and part[-1] is falls[-1] else {}
+        total, lowest = round(sum(fall.seconds for fall in part)), round(min(fall.lowest for fall in part))
+        found.append(_alert("close", part[0].start, part[-1].end, count=len(part), seconds=total, lowest=lowest, **more))
+    return found
+
+
+def _near(contraction: Contraction, fall: Fall) -> bool:
+    """The fall overlaps the contraction or starts soon after it."""
+    return contraction.start < fall.end and contraction.end + AFTER_CONTRACTION_SECONDS >= fall.start
+
+
+def repeated_falls(rate: np.ndarray, falls: list[Fall], contractions: list[Contraction], checked: np.ndarray) -> list[dict[str, Any]]:
+    """FIGO: falls are repetitive with more than half of the contractions.
+
+    ``rate`` and ``checked`` have one value per second. Gives the longest stretch, if there is one.
+    """
+    judged = []
+    for c in contractions:
+        if np.isfinite(rate[int(c.start) : int(c.end) + AFTER_CONTRACTION_SECONDS]).mean() >= MIN_VALID_FRACTION:
+            judged.append((c.start, {k for k, fall in enumerate(falls) if _near(c, fall)}))
+    best: tuple[tuple[float, float], dict[str, Any]] | None = None
+    for first in range(0, checked.size - REPEATED_SECONDS + 1, 60):
+        for last in range(first + REPEATED_SECONDS, checked.size + 1, 60):
+            if not checked[first:last].all():
+                break
+            here = [with_falls for start, with_falls in judged if first <= start < last]
+            count = sum(bool(with_falls) for with_falls in here)
+            if len(here) < REPEATED_COUNT or 2 * count <= len(here) or len(set().union(*here)) < REPEATED_COUNT:
+                continue
+            rank = (last - first, count / len(here))
+            if best is None or rank > best[0]:
+                best = rank, _alert("repeated", first, last, count=count, contractions=len(here))
+    return [best[1]] if best else []
+
+
+def falls_in_30(falls: list[Fall], rate: np.ndarray, checked: np.ndarray, columns: list[tuple[int, int]], enough: list[bool]) -> list[dict[str, int]]:
+    """The number of falls in each half of the hour where contractions cannot be judged. No alert."""
+    parts = []
+    for first in range(0, checked.size, REPEATED_SECONDS):
+        last = first + REPEATED_SECONDS
+        assessed = any(ok for (a, _b), ok in zip(columns, enough, strict=True) if first <= a < last)
+        if assessed and not checked[first:last].all():
+            missing = round(float((~np.isfinite(rate[first:last])).sum()) / 60)
+            parts.append({"start": first, "end": last, "falls": sum(first <= f.start < last for f in falls), "missing_minutes": missing})
+    return parts
+
+
+def in_order(alerts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Heart rate first, with the longest and deepest falls at the top. Missing signal last."""
+    def key(alert: dict[str, Any]) -> tuple[float, ...]:
+        length = alert.get("seconds", alert["end"] - alert["start"])
+        return next(k for k, kinds in enumerate(ALERT_ORDER) if alert["kind"] in kinds), -length, alert.get("lowest", 0), alert["start"]
+
+    return sorted(alerts, key=key)
 
 
 def contraction_alerts(contractions: list[Contraction], checked: np.ndarray) -> list[dict[str, Any]]:

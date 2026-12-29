@@ -175,6 +175,7 @@ main {
 #alerts-section { display: grid; gap: 0.625rem; justify-items: start; }
 #alerts { display: grid; gap: 0.5rem; width: 100%; list-style: none; }
 #alerts button { display: block; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-left: 6px solid var(--warn); border-radius: 6px; background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#alerts button small { display: block; color: var(--quiet); font-size: 0.875rem; }
 #alerts button:hover { background: var(--ground); }
 #alerts button[aria-pressed="true"] { background: var(--warn-ground); border-color: var(--warn); }
 .checks ul { margin-top: 0.75rem; padding-left: 1.125rem; }

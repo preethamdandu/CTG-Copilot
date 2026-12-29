@@ -111,8 +111,9 @@ rule is a display choice of this site, not a FIGO rule.
    fall is not listed here, because it has its own alert.
 4. **Near the limit.** A fall of 2.5 minutes up to and including 3 minutes.
 5. **Not recovered.** The last fall of the hour has not recovered when no true return (rule 2.2) follows
-   it and it ends less than 60 seconds before the last heart rate of the hour. The page says so in every
-   alert that the fall belongs to. If it has no alert of its own, it gets one. No later signal is used,
+   it and it ends less than 60 seconds before the last heart rate of the hour. The page says so in the
+   alert of that fall, and in "close together" when it is the last of those falls. If it has no alert of
+   its own (rules 4.2 and 7.4), it gets one. No later signal is used,
    so where the file goes on after the first stage, the words name the end of the first stage.
 6. **Order.** Falls over 3 minutes, the longest first and the deepest first among equals; slow rate; fast
    rate; falls close together; falls near the limit; a shorter fall that has not recovered; repeated
