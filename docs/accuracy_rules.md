@@ -2,7 +2,7 @@
 
 Research only, not for clinical use.
 
-Written on 2026-12-29, before the test was run. The invented traces are made by `viewer/invented.py`,
+Written on 2026-12-29, before the test was run. The invented traces are made by `scripts/invented_traces.py`,
 which does not use the measuring code. They are scored by `scripts/measure_accuracy.py`. No rule of
 [display_rules.md](display_rules.md) was changed to fit the result. If anything here changes after the
 first run, it is listed at the end.
@@ -14,12 +14,12 @@ noise is simple. So the result is a best case. It says nothing about clinical us
 
 Four sets of 50 one-hour traces, 4 points per second. The random numbers start from fixed seeds.
 
-| Set | Noise | Contraction signal | Missing signal |
+| Set | Noise | Contraction signal | Missing heart rate |
 | --- | --- | --- | --- |
 | Clean | variability only | smooth | none |
 | Noisy | more beat noise, short spikes | noisy, drifting resting tone | none |
 | Gaps | as noisy | as noisy | 5 to 20% in gaps of 5 to 120 seconds |
-| Hard | as gaps, with baseline steps and small dips | weak contractions, some merged | 10 to 30% |
+| Hard | as gaps, with baseline steps and small dips | weak contractions, some merged | 10 to 30%, and 10% of the contraction signal |
 
 - **Baseline:** 115 to 155 bpm with a slow drift of up to 5 bpm. In the hard set, half of the traces
   step by 15 to 25 bpm once, between minutes 20 and 40.
