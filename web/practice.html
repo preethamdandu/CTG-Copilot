@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Practice · CTG Copilot</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <p class="notice" role="note"><strong>Research only, not for clinical use.</strong> Nothing on this page is medical advice.</p>
+  <header class="top">
+    <strong>CTG Copilot</strong>
+    <nav class="site" aria-label="Pages">
+      <a href="index.html">Recordings</a>
+      <a href="practice.html" aria-current="page">Practice</a>
+      <a href="open.html">Open your own</a>
+      <a href="definitions.html">Definitions</a>
+      <a href="results.html">Results</a>
+      <a href="how.html">How it works</a>
+      <a href="study.html">Clinician study</a>
+    </nav>
+  </header>
+
+  <main id="main" class="page wide" tabindex="-1">
+    <h1>Practice</h1>
+    <p>Read 10 recordings one by one. At the end, your readings stand beside the code's. That shows agreement and is not a score, because the code can be wrong. Nothing is saved or sent: leaving the page ends the round.</p>
+    <p id="message" role="status" hidden></p>
+
+    <div id="reading" class="stack">
+      <div>
+        <h2 id="step-title" tabindex="-1"></h2>
+        <p class="quiet">The last hour of the first stage of labour.</p>
+        <p id="background-line"></p>
+      </div>
+      <div data-part="trace-section"></div>
+      <form id="ask" aria-labelledby="ask-title">
+        <h2 id="ask-title">Your reading of this hour</h2>
+        <div data-part="reading-fields"></div>
+        <p class="actions"><button type="submit" class="main" id="next"></button> <button type="button" id="back">Back</button></p>
+      </form>
+    </div>
+
+    <section id="summary" aria-labelledby="summary-title" hidden>
+      <h2 id="summary-title" tabindex="-1">Where you and the code agree</h2>
+      <p class="note"><strong>This is agreement, not a score.</strong> The code can be wrong, and experts often disagree with each other too.</p>
+      <div id="agreement"></div>
+      <p class="quiet">Baseline agrees within 5 bpm of the code's range. The types of deceleration are shown but not counted, because <a href="results.html#readings-accuracy">the code is weak at them</a>. "Cannot assess" and missing answers are left out.</p>
+      <h3>Recording by recording</h3>
+      <p class="quiet">Open a recording to see the trace with the code's marks.</p>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Your readings and the code's for each recording"><div id="answers"></div></div>
+      <p class="actions"><button type="button" id="again">Start again</button></p>
+    </section>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="parts.js"></script>
+  <script src="sets.js"></script>
+  <script src="tools.js"></script>
+  <script src="trace.js"></script>
+  <script src="readings-text.js"></script>
+  <script src="records.js"></script>
+  <script src="practice.js"></script>
+</body>
+</html>

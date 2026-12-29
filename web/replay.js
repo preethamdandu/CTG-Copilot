@@ -95,6 +95,7 @@ function endReplay() {
   replay = null;
   document.body.classList.remove("replaying");
   byId("replay-bar").hidden = true;
+  delete byId("replay-bar").dataset.minute;
   byId("replay-open").hidden = false;
   byId("copy-link").hidden = !window.linkTo;
 }

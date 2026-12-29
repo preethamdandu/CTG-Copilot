@@ -11,7 +11,7 @@ from ctg.config import repo_root
 from tests.site_files import WEB, index
 from viewer import measure
 
-PAGES = ("index.html", "open.html", "definitions.html", "results.html", "how.html")
+PAGES = ("index.html", "open.html", "definitions.html", "results.html", "how.html", "practice.html", "study.html")
 RESULT = json.loads((repo_root() / "evals" / "results" / "score_v7_half_b.json").read_text())
 
 

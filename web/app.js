@@ -3,7 +3,6 @@
 
 const CLASSES = ["normal", "suspicious", "pathological"];
 const FIRST = "1417";
-const opened = new Map();
 let index = [];
 let answered = false; // whether the visitor has answered for the open recording, kept in memory only
 
@@ -118,19 +117,12 @@ function drawSelf(data) {
   byId("self-note").textContent = hide ? "On: what the code found is hidden until you answer below the trace. Untick to show everything." : on ? "On: the next recording will ask you again." : "Off: everything is shown.";
 }
 
-const MY_VARIABILITY = { below: "below 5 bpm", inside: "5 to 25 bpm", above: "above 25 bpm", "cannot assess": "cannot assess" };
-
-function readForm() {
-  const picked = (name) => [...document.querySelectorAll(`#ask input[name=${name}]:checked`)].map((input) => input.value);
-  return { baseline: byId("my-baseline").value, variability: picked("variability")[0], decelerations: picked("decelerations"), category: picked("category")[0] };
-}
 
 function drawCompare(data, mine) {
   const { hour, v7 } = data;
-  const level = (field) => (hour[field] === null ? hour[`${field}_note`] || "cannot assess" : `${levelText(hour, field)} bpm, ${hour[`${field}_range`]} the normal range`.replace(/, (low|high|low and high) the normal range/, " the normal range, $1"));
   const rows = [
-    ["Baseline", mine.baseline && `${mine.baseline} bpm`, level("baseline")],
-    ["Variability", MY_VARIABILITY[mine.variability], level("variability")],
+    ["Baseline", mine.baseline && `${mine.baseline} bpm`, codeLevel(hour, "baseline")],
+    ["Variability", MY_VARIABILITY[mine.variability], codeLevel(hour, "variability")],
     ["Decelerations", mine.decelerations.join(", "), hour.variable === null ? "cannot assess" : countWords(data.marks)],
   ];
   if (v7) rows.push(["Overall category", mine.category && title(mine.category), `Research model (v7): ${title(v7.category)}${v7.doubtful ? " (doubtful)" : ""}`]);
@@ -172,20 +164,8 @@ function pairs(box, rows) {
 }
 
 function drawHeader(background, outcome, ends) {
-  const yes = (value) => (value === null ? "not recorded" : value ? "yes" : "no");
   const unit = (value, word) => (value === null ? null : `${value} ${word}`);
-  const risks = [["diabetes", "diabetes"], ["hypertension", "hypertension"], ["preeclampsia", "pre-eclampsia"]];
-  const found = risks.filter(([field]) => background[field]).map(([, name]) => name);
-  const unknown = risks.some(([field]) => background[field] === null);
-  byId("background-line").textContent = [
-    unit(background.gestation_weeks, "weeks") || "gestation not recorded",
-    background.age === null ? "age not recorded" : `mother ${background.age} years`,
-    `parity ${background.parity ?? "not recorded"}`,
-    `fever: ${yes(background.fever)}`,
-    `meconium: ${yes(background.meconium)}`,
-    `induced: ${yes(background.induced)}`,
-    `other risks: ${found.join(", ") || (unknown ? "not recorded" : "none recorded")}`,
-  ].join(" · ");
+  byId("background-line").textContent = backgroundWords(background);
   byId("outcome-gap").textContent = ends === "the first stage" ? "The hour that is read also stops at the end of the first stage, and the baby was born later." : "This recording does not mark the end of the first stage.";
   pairs(byId("outcome-list"), [
     ["Cord artery pH", outcome.cord_ph === null ? null : outcome.cord_ph.toFixed(2)],
@@ -224,13 +204,6 @@ function draw(data) {
 const address = () => location.hash.slice(1).split("@");
 const current = () => index.find((row) => row.record_id === address()[0]) || index.find((row) => row.record_id === FIRST);
 
-window.openRecord = (data) => {
-  opened.set(data.record_id, data);
-  if (current().record_id !== data.record_id) return;
-  draw(data);
-  goToMoment();
-};
-
 function goToMoment() {
   const moment = Number.parseInt(address()[1], 10);
   if (!(moment >= 0) || address()[0] !== current().record_id) return;
@@ -263,14 +236,15 @@ function show() {
   drawList();
   byId("record-name").textContent = `Record ${row.record_id}`;
   byId("which-hour").textContent = row.end_marked ? "The last hour of the first stage of labour." : "End of the first stage not marked: this is the last hour of the recording.";
-  if (opened.has(row.record_id)) {
-    draw(opened.get(row.record_id));
-    goToMoment();
-  } else {
+  if (!opened.has(row.record_id)) {
     byId("background-line").textContent = "";
     message("Opening the recording…");
-    loadScript(`records/${row.record_id}.js`).catch(() => { if (current() === row) message("This recording could not be loaded. Check the connection and try again."); });
   }
+  recordData(row.record_id).then((data) => {
+    if (current() !== row) return;
+    draw(data);
+    goToMoment();
+  }, () => { if (current() === row) message("This recording could not be loaded. Check the connection and try again."); });
 }
 
 const FILTERS = [

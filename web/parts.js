@@ -3,6 +3,24 @@
 "use strict";
 
 const PARTS = {
+  "reading-fields": `
+<p><label for="my-baseline">Baseline</label> <input type="number" id="my-baseline" min="40" max="240" step="1" inputmode="numeric"> bpm</p>
+<fieldset>
+  <legend>Variability</legend>
+  <label><input type="radio" name="variability" value="below"> below 5 bpm</label>
+  <label><input type="radio" name="variability" value="inside"> 5 to 25 bpm</label>
+  <label><input type="radio" name="variability" value="above"> above 25 bpm</label>
+  <label><input type="radio" name="variability" value="cannot assess"> cannot assess</label>
+</fieldset>
+<fieldset>
+  <legend>Decelerations</legend>
+  <label><input type="checkbox" name="decelerations" value="none"> none</label>
+  <label><input type="checkbox" name="decelerations" value="variable"> variable</label>
+  <label><input type="checkbox" name="decelerations" value="early"> early</label>
+  <label><input type="checkbox" name="decelerations" value="late"> late</label>
+  <label><input type="checkbox" name="decelerations" value="prolonged"> prolonged</label>
+  <label><input type="checkbox" name="decelerations" value="cannot assess"> cannot assess</label>
+</fieldset>`,
   "trace-section": `
 <section id="trace-section" aria-labelledby="trace-title">
   <div class="scale-bar">
@@ -20,9 +38,9 @@ const PARTS = {
     <div id="scale-scroll" class="scroll-x" tabindex="0" role="slider" aria-label="Cursor on the trace" aria-valuemin="0" aria-valuemax="3599" aria-valuenow="0" aria-valuetext="not placed" aria-describedby="keys"></div>
   </div>
   <p id="readout"></p>
+  <p id="caliper-note" role="status"></p>
   <p class="quiet" id="overview-hint">The whole hour. Drag or click to move the trace above.</p>
   <div id="overview"></div>
-  <p id="caliper-note" role="status"></p>
   <div id="replay-bar" hidden>
     <button type="button" id="replay-play">Pause</button>
     <label>Speed <select id="replay-speed">
@@ -40,9 +58,16 @@ const PARTS = {
     <button type="button" id="copy-link">Copy link to this moment</button>
     <span class="quiet" id="link-note" role="status"></span>
   </div>
-  <p class="quiet" id="keys">Point at the trace, or use its arrow keys: 5 seconds, with Shift 1 second, Page Up and Page Down 1 minute. Enter sets a caliper point, Escape clears it.</p>
   <p class="quiet" id="trace-note"></p>
-  <p class="quiet">Each small square is half a centimetre: 10 bpm high. Real centimetres depend on your screen and zoom, so read against the grid, not with a ruler.</p>
+  <details class="help">
+    <summary>Marks, scale and keys</summary>
+    <ul class="quiet">
+      <li id="mark-note"></li>
+      <li>Each small square is half a centimetre: 10 bpm high. Real centimetres depend on your screen and zoom, so read against the grid, not with a ruler.</li>
+      <li id="keys">Arrow keys move the cursor by 5 seconds, with Shift by 1 second, Page Up and Page Down by 1 minute. Enter sets a caliper point and Escape clears it.</li>
+      <li>The caliper gives the length between two points, and the depth from the first point to the lowest rate between them.</li>
+    </ul>
+  </details>
 </section>`,
   "alerts-section": `
 <section id="alerts-section" aria-labelledby="alerts-title">

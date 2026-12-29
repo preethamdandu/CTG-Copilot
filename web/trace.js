@@ -17,6 +17,7 @@ const OVERVIEW = { rate: 76, uc: 26, height: 124 };
 
 let shownData = null;
 let endWords = "";
+let ownMarks = []; // marks that a visitor made, on the study page
 let bare = false; // true while the visitor reads the trace without the code's findings
 window.highlighted = null;
 
@@ -108,7 +109,7 @@ function hourTrace(data) {
 
 function drawScale(data) {
   const label = (k) => (k === 60 ? "0" : `−${60 - k} min`);
-  const [ruler, chart] = paper(hourTrace(data), bare ? [] : data.marks, label, {
+  const [ruler, chart] = paper(hourTrace(data), bare ? ownMarks : data.marks, label, {
     id: "scale-chart",
     "aria-label": `Heart rate and contractions for one hour at ${speed()} cm per minute and 20 bpm per cm.${bare ? "" : " The alerts and the readings table give the findings as text."}`,
   });
@@ -128,9 +129,7 @@ function drawOverview(data) {
   const ucY = (v) => OVERVIEW.rate + 4 + OVERVIEW.uc * (1 - Math.max(0, Math.min(v, 130)) / 130);
   const bottom = OVERVIEW.rate + 4 + OVERVIEW.uc;
   const chart = svg("svg", { width, height: OVERVIEW.height, class: "small" });
-  if (!bare) {
-    for (const mark of data.marks.filter(isFall)) chart.append(svg("rect", { x: x(mark.start), width: x(mark.end - mark.start), y: 0, height: OVERVIEW.rate, class: "deceleration" }));
-  }
+  for (const mark of (bare ? ownMarks : data.marks).filter(isFall)) chart.append(svg("rect", { x: x(mark.start), width: x(mark.end - mark.start), y: 0, height: OVERVIEW.rate, class: "deceleration" }));
   for (let k = 0; k <= 60; k += 10) {
     chart.append(svg("line", { x1: x(k * 60), x2: x(k * 60), y1: 0, y2: bottom, class: "minute" }));
     chart.append(svg("text", { x: x(k * 60), y: OVERVIEW.height - 4, "text-anchor": k === 0 ? "start" : k === 60 ? "end" : "middle" }, k === 60 ? "0" : `−${60 - k}`));
@@ -177,16 +176,20 @@ function traceNote(data) {
   const high = data.trace.fhr.reduce((top, v) => Math.max(top, v ?? 0), 0);
   const words = [`Minutes before the end of ${endWords}. Gaps are missing signal.`];
   if (high > TOP) words.push(`▲ marks heart rate above the chart, up to ${Math.round(high)} bpm.`);
-  if (!bare) {
-    words.push(`Dashed line: baseline. Blue areas: decelerations found by code (${countWords(data.marks)}): V variable, E early, L late, P prolonged, ? type not clear. Green bars at the top, A: accelerations.`);
-    words.push("Orange bars at the bottom: contractions, timing only, not strength. \"Check\": longer than 2 minutes, so it may be more than one.");
-    if (data.trace.uc_unusable.length) words.push("Grey areas: the contraction signal is missing or stayed flat for 5 minutes or more.");
-  }
+  if (!bare) words.push(`Dashed line: baseline. Blue areas: decelerations (${countWords(data.marks)}).`);
+  return words.join(" ");
+}
+
+function markNote(data) {
+  if (bare) return "Marks of the code are hidden until you answer.";
+  const words = ["Decelerations: V variable, E early, L late, P prolonged, ? type not clear. Green bars at the top, A: accelerations. Orange bars at the bottom: contractions, timing only, not strength. \"Check\": longer than 2 minutes, so it may be more than one."];
+  if (data.trace.uc_unusable.length) words.push("Grey areas: the contraction signal is missing or stayed flat for 5 minutes or more.");
   return words.join(" ");
 }
 
 function drawSecondStage(data) {
   const place = byId("second");
+  if (!place) return; // the practice and study pages have only the hour
   place.hidden = !data.second_stage;
   byId("second-chart").replaceChildren();
   byId("second-ruler").replaceChildren();
@@ -204,8 +207,9 @@ function drawTrace(data, end, plain = false) {
   endWords = end;
   bare = plain;
   window.highlighted = null;
-  if (!same) byId("second").querySelector("details").open = false;
+  if (!same && byId("second")) byId("second").querySelector("details").open = false;
   byId("trace-note").textContent = traceNote(data);
+  byId("mark-note").textContent = markNote(data);
   drawScale(data);
   drawOverview(data);
   drawSecondStage(data);
@@ -257,7 +261,7 @@ byId("speed").addEventListener("change", () => {
   moveWindow();
 });
 byId("scale-scroll").addEventListener("scroll", moveWindow, { passive: true });
-byId("second").querySelector("details").addEventListener("toggle", () => { if (shownData) drawSecondStage(shownData); });
+byId("second")?.querySelector("details").addEventListener("toggle", () => { if (shownData) drawSecondStage(shownData); });
 
 const overview = byId("overview");
 const pointTo = (event) => {

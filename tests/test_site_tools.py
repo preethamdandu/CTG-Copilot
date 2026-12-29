@@ -28,7 +28,7 @@ def test_the_replay_shows_only_what_has_been_seen(site: Site, tab: Browser) -> N
     _show(tab, site, "1198")
     assert not [url for url in tab.requests() if "/replay/" in url]
     tab.click("#replay-open")
-    tab.wait(f"{SEEN}('#replay-bar')")
+    tab.wait("document.getElementById('replay-bar').dataset.minute")
     _replay_to(tab, 57)
     data = record("1198")
     assert tab.js("shownData.trace.fhr.length") == 3600 and tab.js("shownData.trace.fhr.slice(57 * 60).every(v => v === null)")
@@ -47,7 +47,7 @@ def test_the_replay_shows_only_what_has_been_seen(site: Site, tab: Browser) -> N
 def test_the_replay_plays_pauses_changes_speed_and_stops_at_the_end(site: Site, tab: Browser) -> None:  # noqa: F811
     _show(tab, site, "1417")
     tab.click("#replay-open")
-    tab.wait(f"{SEEN}('#replay-bar')")
+    tab.wait("document.getElementById('replay-bar').dataset.minute")
     tab.js("document.getElementById('replay-speed').value = '4'; document.getElementById('replay-speed').dispatchEvent(new Event('change'))")
     minute = "Number(document.getElementById('replay-bar').dataset.minute)"
     start = tab.js(minute)
@@ -67,7 +67,7 @@ def test_the_replay_plays_pauses_changes_speed_and_stops_at_the_end(site: Site, 
 def test_the_replay_hides_the_findings_while_an_answer_is_awaited(site: Site, tab: Browser) -> None:  # noqa: F811
     _open(tab, site, "1198")
     tab.click("#replay-open")
-    tab.wait(f"{SEEN}('#replay-bar')")
+    tab.wait("document.getElementById('replay-bar').dataset.minute")
     _replay_to(tab, 60)
     assert not tab.js(f"{SEEN}('#alerts')") and not tab.js("Boolean(document.querySelector('#scale-chart .deceleration, #scale-chart .base'))")
     tab.click("#replay-leave")
@@ -77,7 +77,7 @@ def test_the_replay_hides_the_findings_while_an_answer_is_awaited(site: Site, ta
 def test_another_recording_ends_the_replay(site: Site, tab: Browser) -> None:  # noqa: F811
     _show(tab, site, "1198")
     tab.click("#replay-open")
-    tab.wait(f"{SEEN}('#replay-bar')")
+    tab.wait("document.getElementById('replay-bar').dataset.minute")
     tab.js("location.hash = '#1417'")
     tab.wait("document.getElementById('record-name').textContent === 'Record 1417' && document.body.dataset.ready === 'yes'")
     assert not tab.js(f"{SEEN}('#replay-bar')")

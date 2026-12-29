@@ -119,12 +119,12 @@ def test_the_keyboard_reaches_the_content_and_shows_where_it_is(site: Site, tab:
     assert first[0] == "skip" and first[2] != "none"
     assert tab.js("document.activeElement.getBoundingClientRect().left") == 0
     names = []
-    for _ in range(5):
+    for _ in range(7):
         tab.key("Tab", 9)
         _class, text, outline = tab.js(where)
         names.append(text)
         assert outline != "none"
-    assert names == ["Recordings", "Open your own", "Definitions", "Results", "How it works"]
+    assert names == ["Recordings", "Practice", "Open your own", "Definitions", "Results", "How it works", "Clinician study"]
 
 
 @pytest.mark.parametrize("width", [320, 390, 600, 1360])

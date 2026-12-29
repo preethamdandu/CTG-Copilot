@@ -166,6 +166,7 @@ def test_the_trace_marks_events_and_says_check_and_cannot_separate(site: Site, t
     words = tab.js("[...document.querySelectorAll('#scale-chart text')].map(e => e.textContent)")
     assert words.count("check") == sum(bool(m.get("check")) for m in record(long)["marks"])
     assert words.count("cannot separate contractions") == len(record(long)["trace"]["uc_not_separable"])
+    tab.click("#trace-section .help summary")
     text = _text(tab, "#trace-section")
     assert "timing only, not strength" in text and "depend on your screen" in text
 

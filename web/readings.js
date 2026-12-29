@@ -13,22 +13,8 @@ const ROWS = [
   ["contractions", "Contractions", "", "contraction"],
   ["missing", "Missing signal", "%"],
 ];
-const LIMITS = { baseline: [110, 160], variability: [5, 25] }; // as in viewer/hour.py
 const span = (column) => `${column.from === 0 ? "0" : `−${-column.from}`} to ${column.to === 0 ? "0" : `−${-column.to}`}`;
 const spanWords = (column) => `${-column.from} to ${-column.to} minutes before the end`;
-
-// A whole number. If rounding would move it across a limit, it says so: 160.3 is ">160", not "160".
-function whole(value, field) {
-  const [low, high] = LIMITS[field];
-  const number = Math.floor(value + 0.5);
-  return value < low && number >= low ? `<${low}` : value > high && number <= high ? `>${high}` : String(number);
-}
-
-function levelText(column, field) {
-  if (field !== "baseline" || column.baseline_low === undefined) return whole(column[field], field);
-  const [low, high] = [column.baseline_low, column.baseline_high].map((value) => whole(value, field));
-  return low === high ? low : `${low} to ${high}`;
-}
 
 function readingCell(data, row, column, position) {
   const [field, name, unit, kind] = row;

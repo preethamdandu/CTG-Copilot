@@ -66,11 +66,11 @@ function drawTools() {
   for (const point of points) chart.append(svg("line", { x1: x(point), x2: x(point), y1: 0, y2: bottom, class: "point" }));
   if (cursor !== null) chart.append(svg("line", { x1: x(cursor), x2: x(cursor), y1: 0, y2: bottom, class: "cursor" }));
   const words = cursor === null ? "" : `${clock(cursor)} · ${rateWords(cursor)}`;
-  byId("readout").textContent = words || "Point at the trace to read the time and the heart rate.";
+  byId("readout").textContent = words || "Point at the trace, or tap it, to read a value.";
   box.setAttribute("aria-valuenow", cursor ?? 0);
   box.setAttribute("aria-valuetext", words || "not placed");
   const active = points.length || byId("caliper").getAttribute("aria-pressed") === "true";
-  byId("caliper-note").textContent = !active ? "" : points.length === 2 ? caliperWords(points) : points.length === 1 ? "Now choose the second point." : "Choose the first point on the trace.";
+  byId("caliper-note").textContent = !active ? "" : points.length === 2 ? caliperWords(points) : points.length === 1 ? (onPair ? "Now choose the end." : "Now choose the second point.") : "Choose the first point on the trace.";
 }
 
 function measuring(on) {
@@ -85,7 +85,7 @@ scroller.addEventListener("pointermove", (event) => { if (event.pointerType === 
 scroller.addEventListener("click", (event) => {
   if (!shownData) return;
   setCursor(secondAt(event));
-  if (byId("caliper").getAttribute("aria-pressed") === "true") setPoint();
+  if (onPair || byId("caliper").getAttribute("aria-pressed") === "true") setPoint();
 });
 scroller.addEventListener("keydown", (event) => {
   if (!shownData || event.altKey || event.ctrlKey || event.metaKey) return;

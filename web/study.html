@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Clinician study · CTG Copilot</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <p class="notice" role="note"><strong>Research only, not for clinical use.</strong> Nothing on this page is medical advice.</p>
+  <header class="top">
+    <strong>CTG Copilot</strong>
+    <nav class="site" aria-label="Pages">
+      <a href="index.html">Recordings</a>
+      <a href="practice.html">Practice</a>
+      <a href="open.html">Open your own</a>
+      <a href="definitions.html">Definitions</a>
+      <a href="results.html">Results</a>
+      <a href="how.html">How it works</a>
+      <a href="study.html" aria-current="page">Clinician study</a>
+    </nav>
+  </header>
+
+  <main id="main" class="page wide" tabindex="-1">
+    <h1>Clinician study</h1>
+    <p>For obstetricians and midwives: mark the falls and contractions that you see on 20 recordings. Your file can then be compared with other clinicians and with the code. There are no clinician results yet.</p>
+    <ul>
+      <li>The code's marks, readings and alerts are hidden. Please do not look the recordings up on this site first.</li>
+      <li>Your answers stay on this page until you download them. The file has no name or personal details, and nothing is sent.</li>
+      <li>You can stop at any time, download the file, and go on later from it.</li>
+    </ul>
+    <p id="message" role="status" hidden></p>
+
+    <div id="reading" class="stack">
+      <section aria-labelledby="step-title">
+        <h2 id="step-title" tabindex="-1"></h2>
+        <p id="progress" role="status"></p>
+        <label class="study-pick">Go to <select id="pick"></select></label>
+      </section>
+      <div data-part="trace-section"></div>
+      <section aria-labelledby="marking-title">
+        <h2 id="marking-title">Your marks</h2>
+        <fieldset id="sort">
+          <legend>I am marking</legend>
+          <label><input type="radio" name="sort" value="fall" checked> falls (decelerations)</label>
+          <label><input type="radio" name="sort" value="contraction"> contractions</label>
+        </fieldset>
+        <p class="quiet">Click the start and then the end on the trace. With the keyboard: focus the trace, move with the arrow keys, and press Enter at the start and at the end.</p>
+        <p id="mark-message" role="status"></p>
+        <ul id="my-marks"></ul>
+        <p><label class="finished"><input type="checkbox" id="finished"> I have finished this recording</label></p>
+        <p class="actions"><button type="button" id="back">Previous</button> <button type="button" class="main" id="next">Next recording</button></p>
+      </section>
+      <section aria-labelledby="file-title">
+        <h2 id="file-title">Your file</h2>
+        <p id="unsaved" role="status"></p>
+        <p class="actions"><button type="button" id="download">Download my answers</button></p>
+        <p><label for="continue">Go on from a file that you downloaded here</label></p>
+        <input type="file" id="continue" accept=".json">
+        <p class="quiet">It is read on your device and replaces the answers on this page. Only recordings marked as finished are compared. How they are chosen and compared is in the <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/study_rules.md">study rules</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="parts.js"></script>
+  <script src="sets.js"></script>
+  <script src="tools.js"></script>
+  <script src="trace.js"></script>
+  <script src="records.js"></script>
+  <script src="study.js"></script>
+</body>
+</html>
