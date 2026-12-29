@@ -487,10 +487,10 @@ def repeated_falls(rate: np.ndarray, falls: list[Fall], contractions: list[Contr
     return [best[1]] if best else []
 
 
-def falls_in_30(falls: list[Fall], rate: np.ndarray, checked: np.ndarray, columns: list[tuple[int, int]], enough: list[bool]) -> list[dict[str, int]]:
+def falls_in_30(falls: list[Fall], rate: np.ndarray, checked: np.ndarray, columns: list[tuple[int, int]], enough: list[bool], now: int) -> list[dict[str, int]]:
     """The number of falls in each half of the hour where contractions cannot be judged. No alert."""
     parts = []
-    for first in range(0, checked.size, REPEATED_SECONDS):
+    for first in range(0, now - REPEATED_SECONDS + 1, REPEATED_SECONDS):
         last = first + REPEATED_SECONDS
         assessed = any(ok for (a, _b), ok in zip(columns, enough, strict=True) if first <= a < last)
         if assessed and not checked[first:last].all():

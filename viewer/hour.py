@@ -75,22 +75,32 @@ def _spans(parts: list[tuple[int, int]]) -> list[dict[str, int]]:
 
 def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> dict[str, Any]:
     """Read the 60 minutes that end at sample ``end``. No later signal is used."""
-    filled = fill_short_gaps(np.asarray(fhr, dtype=float)[:end], fs=fs)
-    rate = _last_hour(filled, fs, end)
-    uc_hour = np.full(rate.size, np.nan) if uc is None else _last_hour(uc, fs, end)
+    return read_so_far(fhr, uc, fs, end, HOUR)
+
+
+def read_so_far(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int, minutes: int) -> dict[str, Any]:
+    """The same hour after its first ``minutes``. Later signal is cut off before anything is measured."""
+    step = int(round(fs))
+    now = 60 * minutes  # seconds of the hour that have been seen
+    cut = max(0, end - (SECONDS - now) * step)
+    rate = _last_hour(np.r_[fill_short_gaps(np.asarray(fhr, dtype=float)[:cut], fs=fs), np.full(end - cut, np.nan)], fs, end)
+    uc_hour = np.full(rate.size, np.nan)
+    if uc is not None:
+        uc_hour = _last_hour(np.r_[np.asarray(uc, dtype=float)[:cut], np.full(end - cut, np.nan)], fs, end)
     usable = usable_uc_mask(uc_hour, fs)
     slow_rate = measure.per_second(rate, fs)
+    over = [last <= now for _first, last in SPANS]  # columns whose 10 minutes are over
 
-    grid = measure.baseline_line(slow_rate)
-    points = np.arange(grid.size) * measure.GRID_SECONDS
+    points = np.arange(0, now, measure.GRID_SECONDS)
+    empty = minutes < HOUR and not np.isfinite(slow_rate).any()
+    grid = np.full(points.size, np.nan) if empty else measure.baseline_line(slow_rate[:now])
     line = np.interp(np.arange(rate.size) / fs, points, grid)
     line_seconds = np.interp(np.arange(SECONDS), points, grid)
 
-    step = int(round(fs))
-    enough_rate = [float(np.isfinite(rate[a * step : b * step]).mean()) > MIN_VALID_FRACTION for a, b in SPANS]
-    enough_uc = [float(usable[a * step : b * step].mean()) > MIN_VALID_FRACTION for a, b in SPANS]
+    enough_rate = [ok and float(np.isfinite(rate[a * step : b * step]).mean()) > MIN_VALID_FRACTION for ok, (a, b) in zip(over, SPANS, strict=True)]
+    enough_uc = [ok and float(usable[a * step : b * step].mean()) > MIN_VALID_FRACTION for ok, (a, b) in zip(over, SPANS, strict=True)]
     uc_seconds = measure.per_second(np.where(usable, uc_hour, np.nan), fs)
-    contractions, separable = measure.find_contractions(uc_seconds, SPANS)
+    contractions, separable = measure.find_contractions(uc_seconds[:now], SPANS)
 
     def column_of(seconds: float) -> int:
         return min(int(seconds // SPANS[0][1]), len(SPANS) - 1)
@@ -122,7 +132,8 @@ def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> di
             {
                 "from": first // 60 - HOUR,
                 "to": last // 60 - HOUR,
-                "missing": round(100 * (1 - float(np.isfinite(rate[part]).mean())), 1),
+                "missing": round(100 * (1 - float(np.isfinite(rate[part]).mean())), 1) if over[k] else None,
+                **({} if over[k] else {"waiting": True}),
                 **counts(first, last, enough_rate[k]),
                 "contractions": contraction_count(first, last) if enough_uc[k] and separable[k] else None,
                 "contractions_note": CANNOT_SEPARATE if enough_uc[k] and not separable[k] else None,
@@ -131,13 +142,14 @@ def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> di
             }
         )
 
-    whole = float(np.isfinite(rate).mean())
+    seen_rate, seen_line = rate[: now * step], line[: now * step]
+    whole = float(np.isfinite(seen_rate).mean())
     levels = _levels(away, line, fs) if whole > MIN_VALID_FRACTION else {"baseline": None, "variability": None, "baseline_note": None}
     seen = [column["baseline"] for column in columns if column["baseline"] is not None]
     low, high = (min(seen), max(seen)) if seen and levels["baseline"] is not None else (None, None)
     ranges = {normal_range("baseline", low), normal_range("baseline", high)} - {"inside"}
     not_separable = any(uc_here and not apart for uc_here, apart in zip(enough_uc, separable, strict=True))
-    enough_contractions = float(usable.mean()) > MIN_VALID_FRACTION
+    enough_contractions = float(usable[: now * step].mean()) > MIN_VALID_FRACTION
     hour = {
         "from": -HOUR,
         "to": 0,
@@ -153,43 +165,43 @@ def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> di
     }
 
     counted = np.repeat([a and b for a, b in zip(enough_uc, separable, strict=True)], SPANS[0][1])
-    still_low = measure.unrecovered(rate, line, fs, falls)
+    still_low = measure.unrecovered(seen_rate, seen_line, fs, falls)
     alerts = [
-        *measure.rate_alerts(slow_rate, line_seconds),
+        *measure.rate_alerts(slow_rate[:now], line_seconds[:now]),
         *measure.fall_alerts(falls, still_low),
-        *measure.close_falls(falls, SECONDS, still_low),
+        *measure.close_falls(falls, now, still_low),
         *measure.repeated_falls(slow_rate, falls, contractions, counted),
         *measure.variability_alerts(rate, line, fs, falls),
         *measure.contraction_alerts(contractions, counted),
-        *({"kind": "missing", **part} for part in _spans([s for s, enough in zip(SPANS, enough_rate, strict=True) if not enough])),
+        *({"kind": "missing", **part} for part in _spans([s for s, enough in zip(SPANS[: sum(over)], enough_rate, strict=False) if not enough])),
     ]
     alerts = measure.in_order(alerts)
     not_checked: list[dict[str, Any]] = []
-    uncounted = _spans([s for k, s in enumerate(SPANS) if not (enough_uc[k] and separable[k])])
+    uncounted = _spans([s for k, s in enumerate(SPANS) if over[k] and not (enough_uc[k] and separable[k])])
     if uncounted:
         not_checked.append({"check": "contractions", "parts": uncounted})
     measured = sum(spread is not None for spread in measure.minute_spreads(rate, line, fs))
-    if measured <= measure.LOW_MINUTES:
+    if minutes == HOUR and measured <= measure.LOW_MINUTES:
         not_checked.append({"check": "variability", "minutes": measured})
 
     # The line is not drawn where there is no signal within 30 seconds.
-    seconds = np.flatnonzero(np.isfinite(slow_rate))
+    seconds = np.r_[-np.inf, np.flatnonzero(np.isfinite(slow_rate)), np.inf]
     after = np.searchsorted(seconds, points)
-    gap = np.minimum(np.abs(seconds[np.minimum(after, seconds.size - 1)] - points), np.abs(seconds[np.maximum(after - 1, 0)] - points))
-    drawn = np.where(gap <= DRAWN_SECONDS, grid, np.nan)
+    gap = np.minimum(seconds[after] - points, points - seconds[after - 1])
+    drawn = np.r_[np.where(gap <= DRAWN_SECONDS, grid, np.nan), np.full(SECONDS // measure.GRID_SECONDS - points.size, np.nan)]
     return {
         "columns": columns,
         "hour": hour,
         "marks": marks,
         "alerts": alerts,
         "alert_groups": measure.group_alerts(alerts),
-        "falls_in_30": measure.falls_in_30(falls, slow_rate, counted, SPANS, enough_rate),
+        "falls_in_30": measure.falls_in_30(falls, slow_rate, counted, SPANS, enough_rate, now),
         "not_checked": not_checked,
         "trace": {
             "fhr": _series(rate, step),
             "uc": _series(uc_hour, step),
             "baseline": _series(drawn),
-            "uc_unusable": [_part(a, b, fs) for a, b in _runs(~usable)],
+            "uc_unusable": [_part(a, b, fs) for a, b in _runs(~usable[: now * step])],
             "uc_not_separable": _spans([s for k, s in enumerate(SPANS) if enough_uc[k] and not separable[k]]),
         },
     }

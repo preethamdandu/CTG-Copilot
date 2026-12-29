@@ -23,11 +23,13 @@ from ctg.sealed import refuse_half_b
 from ctg.preprocess import MIN_VALID_FRACTION
 from ctg.window import stage_two_end_sample
 from viewer.header import background, outcome
-from viewer.hour import filters, read_recording, signal_share
+from viewer.hour import HOUR, filters, read_recording, read_so_far, signal_share
 
 TRIAL = repo_root() / "evals" / "results" / "explanations_v7_trial10.json"
 SPLITS = repo_root() / "evals" / "splits"
 OUT = repo_root() / "web" / "records"
+REPLAY = repo_root() / "web" / "replay"
+CHANGING = ("hour", "marks", "alerts", "alert_groups", "falls_in_30", "not_checked")
 KEEP = ("category", "class_probabilities", "doubtful", "doubt_reasons")
 READING_FIELDS = {"columns", "hour", "marks", "alerts", "alert_groups", "falls_in_30", "not_checked", "trace", "ends", "second_stage"}
 RECORD_FIELDS = {"record_id", "v7", "background", "outcome", *READING_FIELDS}
@@ -76,11 +78,65 @@ def build_record(record_id: str, saved: dict[str, Any] | None) -> dict[str, Any]
     }
 
 
+def changes(minutes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """What is new at each minute of a replay. The signal itself is in the file of the record."""
+    steps: list[dict[str, Any]] = []
+    before: dict[str, Any] = {"columns": [None] * 6, "trace": {"baseline": [None] * 360}}
+    for number, data in enumerate(minutes, 1):
+        seen = data["trace"]["fhr"][: 60 * number]
+        step: dict[str, Any] = {"gap": next((k for k, v in enumerate(reversed(seen)) if v is not None), len(seen))}
+        step |= {key: data[key] for key in CHANGING if data[key] != before.get(key)}
+        if columns := {str(k): c for k, c in enumerate(data["columns"]) if c != before["columns"][k]}:
+            step["columns"] = columns
+        for key in ("uc_unusable", "uc_not_separable"):
+            if data["trace"][key] != before["trace"].get(key):
+                step[key] = data["trace"][key]
+        old, new = before["trace"]["baseline"], data["trace"]["baseline"]
+        if moved := [k for k in range(len(new)) if new[k] != old[k]]:
+            step["baseline"] = [moved[0], new[moved[0] : moved[-1] + 1]]
+        steps.append(step)
+        before = data
+    return steps
+
+
+def join(steps: list[dict[str, Any]], trace: dict[str, Any]) -> list[dict[str, Any]]:
+    """The reverse of ``changes``, as web/replay.js does it. Used by the tests."""
+    now: dict[str, Any] = {"columns": [None] * 6}
+    baseline: list[float | None] = [None] * 360
+    minutes = []
+    for number, step in enumerate(steps, 1):
+        now |= {key: step[key] for key in (*CHANGING, "uc_unusable", "uc_not_separable") if key in step}
+        now["columns"] = [step.get("columns", {}).get(str(k), c) for k, c in enumerate(now["columns"])]
+        if "baseline" in step:
+            first, values = step["baseline"]
+            baseline = [*baseline[:first], *values, *baseline[first + len(values) :]]
+        signal = {}
+        for key, seen in (("fhr", 60 * number - step["gap"]), ("uc", 60 * number)):
+            signal[key] = [*trace[key][:seen], *[None] * (3600 - seen)]
+        minutes.append(
+            {key: now[key] for key in ("columns", *CHANGING)}
+            | {"trace": {**signal, "baseline": baseline, "uc_unusable": now["uc_unusable"], "uc_not_separable": now["uc_not_separable"]}}
+        )
+    return minutes
+
+
+def build_replay(record_id: str) -> list[dict[str, Any]]:
+    refuse_test_records([record_id])
+    record = load_record(repo_root() / load_config()["data"]["raw_dir"] / record_id)
+    try:
+        end = stage_two_end_sample(record.metadata, int(record.fhr.size))
+    except ValueError:
+        end = int(record.fhr.size)
+    return changes([read_so_far(record.fhr, record.uc, record.fs, end, minute) for minute in range(1, HOUR + 1)])
+
+
 def _build(job: tuple[str, dict[str, Any] | None]) -> dict[str, Any] | str:
     try:
-        return build_record(*job)
+        result = build_record(*job)
     except ValueError as error:
         return str(error)
+    _write(REPLAY / f"{job[0]}.js", "window.openReplay", {"record_id": job[0], "steps": build_replay(job[0])})
+    return result
 
 
 def _write(path: Path, call: str, body: Any) -> None:
@@ -93,8 +149,9 @@ def main() -> None:
     ids = [*rows, *sorted(set(_ids("dev_record_ids.txt")) - set(rows), key=int)]
     refuse_test_records(ids)
     OUT.mkdir(exist_ok=True)
+    REPLAY.mkdir(exist_ok=True)
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
-        results = list(pool.map(_build, [(i, rows.get(i)) for i in ids], chunksize=8))
+        results = list(pool.map(_build, [(i, rows.get(i)) for i in ids], chunksize=4))
     index: list[dict[str, Any]] = []
     left_out: list[str] = []
     for record_id, result in zip(ids, results, strict=True):
