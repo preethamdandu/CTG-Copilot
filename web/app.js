@@ -193,9 +193,11 @@ function drawFindings(data) {
 function draw(data) {
   message("");
   endReplay();
+  closeReport(false);
   drawSelf(data);
   drawV7(data);
   drawFindings(data);
+  byId("report-open").hidden = waiting();
   drawHeader(data.background, data.outcome, data.ends);
   document.body.dataset.ready = "yes";
 }

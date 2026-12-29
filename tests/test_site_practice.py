@@ -45,7 +45,7 @@ def test_a_practice_round_ends_with_agreement_and_not_a_score(site: Site, tab: B
     assert ["Any deceleration", "nothing to compare"] in rows
     links = tab.js("[...document.querySelectorAll('#answers a')].map(a => a.getAttribute('href'))")
     assert links == [f"index.html#{i}" for i in SETS["practice"]]
-    outside = [url for url in tab.requests()[before:] if "/records/" not in url]
+    outside = [url for url in tab.requests()[before:] if not url.startswith(site.url) or not url.endswith((".js", "icon.svg"))]
     assert outside == [] and tab.js("[localStorage.length, sessionStorage.length, document.cookie]") == [0, 0, ""]
     assert tab.js("document.activeElement.id") == "summary-title"
 

@@ -41,12 +41,14 @@ function countIn30(part) {
   return `${part.falls} ${part.falls === 1 ? "fall" : "falls"} ${when(part)}${missing}`;
 }
 
+const alertWords = (alert) => `${ALERTS[alert.kind](alert)}, ${place(alert)}`;
+
 function alertButton(alert, position) {
   const button = el("button");
   button.type = "button";
   button.dataset.alert = position;
   button.setAttribute("aria-pressed", "false");
-  const words = `${ALERTS[alert.kind](alert)}, ${place(alert)}`;
+  const words = alertWords(alert);
   button.append(el("span", words, "what"));
   if (SITE_RULES.includes(alert.kind)) button.append(" ", el("span", "site rule", "tag"));
   button.addEventListener("click", () => choose(button, { start: alert.start, end: alert.end, marks: [] }, words));

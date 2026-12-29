@@ -22,7 +22,8 @@ let bare = false; // true while the visitor reads the trace without the code's f
 window.highlighted = null;
 
 const isFall = (mark) => mark.kind !== "acceleration" && mark.kind !== "contraction";
-const speed = () => Number(document.querySelector("#speed input:checked").value);
+let printed = 0; // the report is always at 1 cm per minute
+const speed = () => printed || Number(document.querySelector("#speed input:checked").value);
 
 function svg(tag, attributes, text) {
   const node = document.createElementNS(SVG, tag);
@@ -119,27 +120,31 @@ function drawScale(data) {
   drawTools();
 }
 
-function drawOverview(data) {
-  const box = byId("overview");
-  const width = box.clientWidth;
-  if (!width) return;
+function overviewChart(data, width, size = OVERVIEW) {
   const trace = hourTrace(data);
   const x = (seconds) => (seconds / HOUR_SECONDS) * width;
-  const y = (bpm) => ((TOP - Math.max(BOTTOM, Math.min(bpm, TOP))) / (TOP - BOTTOM)) * OVERVIEW.rate;
-  const ucY = (v) => OVERVIEW.rate + 4 + OVERVIEW.uc * (1 - Math.max(0, Math.min(v, 130)) / 130);
-  const bottom = OVERVIEW.rate + 4 + OVERVIEW.uc;
-  const chart = svg("svg", { width, height: OVERVIEW.height, class: "small" });
-  for (const mark of (bare ? ownMarks : data.marks).filter(isFall)) chart.append(svg("rect", { x: x(mark.start), width: x(mark.end - mark.start), y: 0, height: OVERVIEW.rate, class: "deceleration" }));
+  const y = (bpm) => ((TOP - Math.max(BOTTOM, Math.min(bpm, TOP))) / (TOP - BOTTOM)) * size.rate;
+  const ucY = (v) => size.rate + 4 + size.uc * (1 - Math.max(0, Math.min(v, 130)) / 130);
+  const bottom = size.rate + 4 + size.uc;
+  const chart = svg("svg", { width, height: size.height, class: "small" });
+  for (const mark of (bare ? ownMarks : data.marks).filter(isFall)) chart.append(svg("rect", { x: x(mark.start), width: x(mark.end - mark.start), y: 0, height: size.rate, class: "deceleration" }));
   for (let k = 0; k <= 60; k += 10) {
     chart.append(svg("line", { x1: x(k * 60), x2: x(k * 60), y1: 0, y2: bottom, class: "minute" }));
-    chart.append(svg("text", { x: x(k * 60), y: OVERVIEW.height - 4, "text-anchor": k === 0 ? "start" : k === 60 ? "end" : "middle" }, k === 60 ? "0" : `−${60 - k}`));
+    chart.append(svg("text", { x: x(k * 60), y: size.height - 4, "text-anchor": k === 0 ? "start" : k === 60 ? "end" : "middle" }, k === 60 ? "0" : `−${60 - k}`));
   }
   for (const bpm of [110, 160]) chart.append(svg("line", { x1: 0, x2: width, y1: y(bpm), y2: y(bpm), class: "minute" }));
   if (trace.baseline) chart.append(svg("path", { d: line(trace.baseline, (k) => x(k * BASELINE_SECONDS), y), class: "base" }));
   chart.append(svg("path", { d: line(trace.fhr, x, y), class: "rate" }));
   chart.append(svg("path", { d: line(without(trace.uc, trace.unusable), x, ucY), class: "uc" }));
+  return chart;
+}
+
+function drawOverview(data) {
+  const box = byId("overview");
+  if (!box.clientWidth) return;
+  const chart = overviewChart(data, box.clientWidth);
   chart.append(svg("rect", {
-    x: 0, y: 1, width: 0, height: bottom - 1, class: "window", tabindex: 0, role: "slider", "aria-label": "Part of the hour in the trace above",
+    x: 0, y: 1, width: 0, height: OVERVIEW.rate + 3 + OVERVIEW.uc, class: "window", tabindex: 0, role: "slider", "aria-label": "Part of the hour in the trace above",
     "aria-valuemin": -60, "aria-valuemax": 0,
   }));
   box.replaceChildren(chart);

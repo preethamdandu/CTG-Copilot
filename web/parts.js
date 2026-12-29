@@ -3,6 +3,21 @@
 "use strict";
 
 const PARTS = {
+  "report": `
+<section id="report" aria-labelledby="report-title" hidden>
+  <div class="report-bar">
+    <button type="button" class="main" id="report-print">Print or save as PDF</button>
+    <button type="button" id="report-close">Back to the recording</button>
+    <label>Minutes at the standard scale <select id="report-part">
+      <option value="0">−60 to −42</option>
+      <option value="14">−46 to −28</option>
+      <option value="28">−32 to −14</option>
+      <option value="42">−18 to 0</option>
+    </select></label>
+    <p class="quiet">One A4 page. Print at 100%, not "fit to page", so that 1 cm is 1 minute. It is made on your device, and nothing is sent.</p>
+  </div>
+  <div class="scroll-x" tabindex="0" role="region" aria-label="The report"><div id="sheet"></div></div>
+</section>`,
   "reading-fields": `
 <p><label for="my-baseline">Baseline</label> <input type="number" id="my-baseline" min="40" max="240" step="1" inputmode="numeric"> bpm</p>
 <fieldset>
@@ -55,6 +70,7 @@ const PARTS = {
   <div class="tools" role="group" aria-label="Trace tools">
     <button type="button" id="replay-open">Replay the hour</button>
     <button type="button" id="caliper" aria-pressed="false">Caliper</button>
+    <button type="button" id="report-open">One-page report</button>
     <button type="button" id="copy-link">Copy link to this moment</button>
     <span class="quiet" id="link-note" role="status"></span>
   </div>

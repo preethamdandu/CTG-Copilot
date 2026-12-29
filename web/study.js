@@ -117,7 +117,7 @@ function readFile(text) {
   return read;
 }
 
-for (const id of ["replay-open", "copy-link", "caliper"]) byId(id).hidden = true;
+for (const id of ["replay-open", "report-open", "copy-link", "caliper"]) byId(id).hidden = true;
 byId("back").addEventListener("click", () => go(step - 1));
 byId("next").addEventListener("click", () => go(step + 1));
 byId("pick").addEventListener("change", (event) => go(Number(event.target.value)));

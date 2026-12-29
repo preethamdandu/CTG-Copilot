@@ -80,6 +80,7 @@ async function startReplay() {
   byId("replay-bar").hidden = false;
   byId("replay-open").hidden = true;
   byId("copy-link").hidden = true;
+  byId("report-open").hidden = true;
   byId("replay-note").textContent = bare
     ? "Only the trace unfolds. What the code found stays hidden until you give your own reading."
     : "The readings and alerts use only the signal seen so far, so they can still change. A 10-minute column fills when its time is over.";
@@ -98,6 +99,7 @@ function endReplay() {
   delete byId("replay-bar").dataset.minute;
   byId("replay-open").hidden = false;
   byId("copy-link").hidden = !window.linkTo;
+  byId("report-open").hidden = bare;
 }
 
 byId("replay-open").addEventListener("click", startReplay);

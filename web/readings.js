@@ -16,12 +16,16 @@ const ROWS = [
 const span = (column) => `${column.from === 0 ? "0" : `−${-column.from}`} to ${column.to === 0 ? "0" : `−${-column.to}`}`;
 const spanWords = (column) => `${-column.from} to ${-column.to} minutes before the end`;
 
-function readingCell(data, row, column, position) {
-  const [field, name, unit, kind] = row;
+function readingWords(column, field, unit) {
   const value = column[field];
   const range = column[`${field}_range`];
-  const outside = Boolean(range) && range !== "inside";
   const text = value === null ? column[`${field}_note`] || (column.waiting ? "not yet" : "cannot assess") : unit === "bpm" ? levelText(column, field) : `${value}${unit}`;
+  return { value, range, text, outside: Boolean(range) && range !== "inside" };
+}
+
+function readingCell(data, row, column, position) {
+  const [field, name, unit, kind] = row;
+  const { value, range, text, outside } = readingWords(column, field, unit);
   const button = el("button", undefined, outside ? "out" : undefined);
   button.type = "button";
   button.dataset.field = field;

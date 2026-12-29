@@ -33,6 +33,7 @@ function draw(data) {
   byId("reading").hidden = false;
   byId("which-hour").textContent = `The last hour before the end of ${data.ends}.`;
   endReplay();
+  closeReport(false);
   drawFindings(data);
 }
 

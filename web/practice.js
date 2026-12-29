@@ -97,7 +97,7 @@ function summarise() {
   window.scrollTo(0, 0);
 }
 
-for (const id of ["replay-open", "copy-link"]) byId(id).hidden = true;
+for (const id of ["replay-open", "report-open", "copy-link"]) byId(id).hidden = true;
 byId("ask").addEventListener("submit", (event) => {
   event.preventDefault();
   if (document.body.dataset.ready !== "yes") return;
