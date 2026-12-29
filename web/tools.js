@@ -65,7 +65,8 @@ function drawTools() {
   if (points.length === 2) chart.append(svg("rect", { x: x(points[0]), width: x(points[1] - points[0]), y: 0, height: bottom, class: "caliper" }));
   for (const point of points) chart.append(svg("line", { x1: x(point), x2: x(point), y1: 0, y2: bottom, class: "point" }));
   if (cursor !== null) chart.append(svg("line", { x1: x(cursor), x2: x(cursor), y1: 0, y2: bottom, class: "cursor" }));
-  const words = cursor === null ? "" : `${clock(cursor)} · ${rateWords(cursor)}`;
+  const inside = bare || cursor === null ? -1 : shownData.marks.filter(isFall).findIndex((mark) => cursor >= mark.start && cursor < mark.end);
+  const words = cursor === null ? "" : `${clock(cursor)} · ${rateWords(cursor)}${inside < 0 ? "" : ` · fall ${inside + 1}`}`;
   byId("readout").textContent = words || "Point at the trace, or tap it, to read a value.";
   box.setAttribute("aria-valuenow", cursor ?? 0);
   box.setAttribute("aria-valuetext", words || "not placed");

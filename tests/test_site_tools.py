@@ -92,7 +92,7 @@ def test_the_cursor_gives_time_rate_and_distance_from_the_baseline(site: Site, t
     _show(tab, site, "1198")
     tab.js("setCursor(3500)")
     rate, base = record("1198")["trace"]["fhr"][3500], record("1198")["trace"]["baseline"][350]
-    assert _text(tab, "#readout") == f"−1:40 · {rate + 0.5:.0f} bpm · {base - rate:.0f} below baseline".replace(f"{rate + 0.5:.0f}", str(int(rate + 0.5)))
+    assert _text(tab, "#readout") == f"−1:40 · {rate + 0.5:.0f} bpm · {base - rate:.0f} below baseline · fall 1".replace(f"{rate + 0.5:.0f}", str(int(rate + 0.5)))
     assert tab.js("document.querySelectorAll('#scale-chart .cursor').length") == 1
     x, y = tab.js("(() => { const r = document.getElementById('scale-scroll').getBoundingClientRect(); return [r.x + 100, r.y + 80] })()")
     tab.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y)

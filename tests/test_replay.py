@@ -81,3 +81,10 @@ def test_the_saved_replay_ends_with_the_saved_reading(record_id: str) -> None:
     assert steps["record_id"] == record_id and len(steps["steps"]) == 60
     last = join(steps["steps"], data["trace"])[-1]
     assert last == {key: data[key] for key in last}
+
+
+def test_the_end_of_the_signal_seen_so_far_is_not_a_gap() -> None:
+    fhr = 140 + 4 * np.sin(np.arange(3600 * FS) / FS / 2.4)
+    fhr[1150 * FS : 1300 * FS] -= 40
+    (fall,) = [m for m in read_so_far(fhr, None, FS, fhr.size, 20)["marks"] if m["kind"] == "fall"]
+    assert fall["end"] == 1200 and "near_gap" not in fall

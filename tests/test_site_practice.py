@@ -54,15 +54,15 @@ def test_going_back_keeps_the_answers_and_blank_ones_are_left_out(site: Site, ta
     tab.open(site.url + "practice.html", READY)
     _step(tab, "Recording 1 of 10")
     tab.js("document.getElementById('my-baseline').value = 133")
-    tab.js("document.querySelector('#ask input[value=late]').click()")
+    tab.js("document.querySelector('#ask input[value=shorter]').click()")
     tab.click("#next")
     _step(tab, "Recording 2 of 10")
     assert tab.js("document.getElementById('my-baseline').value") == ""
     tab.click("#back")
     _step(tab, "Recording 1 of 10")
-    assert tab.js("[document.getElementById('my-baseline').value, document.querySelector('#ask input[value=late]').checked]") == ["133", True]
+    assert tab.js("[document.getElementById('my-baseline').value, document.querySelector('#ask input[value=shorter]').checked]") == ["133", True]
     tab.js("document.querySelector('#ask input[value=none]').click()")
-    assert not tab.js("document.querySelector('#ask input[value=late]').checked")
+    assert not tab.js("document.querySelector('#ask input[value=shorter]').checked")
 
 
 # ---- study

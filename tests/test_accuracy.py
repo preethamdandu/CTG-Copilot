@@ -47,3 +47,15 @@ def test_the_page_shows_every_set_with_the_saved_numbers() -> None:
     assert "How accurate are the readings?" in page and "easier than real" in page
     for row in table_rows(json.loads(OUT.read_text())):
         assert row in page, row
+
+
+def test_the_type_result_stays_as_the_reason_and_the_timing_is_reported() -> None:
+    report = json.loads(OUT.read_text())
+    types = [report[name]["types"][kind] for name in SETS for kind in ("early", "late")]
+    assert (sum(t["right"] for t in types), sum(t["found"] for t in types)) == (94, 749)
+    page = " ".join((WEB / "results.html").read_text().split())
+    assert "94 of 749" in page and "does not name the type of fall" in page
+    for name in SETS:
+        near = report[name]["near_gap"]
+        assert near["invented"] == report[name]["falls"]["invented"] and near["found"] < report[name]["falls"]["found"] / 2
+        assert set(report[name]["timing"]) == {"falls", "not_clear", "middle_seconds", "within_15_percent"}

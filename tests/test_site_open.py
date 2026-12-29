@@ -153,7 +153,7 @@ def test_an_opened_recording_has_no_category_and_says_why(tab: Browser) -> None:
         assert word not in text
     assert "outcome" not in text.lower() and "Apgar" not in text
     assert "1417" not in text
-    assert tab.js("document.querySelectorAll('#readings button').length") == 70
+    assert tab.js("document.querySelectorAll('#readings button').length") == 56
     assert tab.js("document.querySelectorAll('#scale-scroll svg').length") == 1
 
 

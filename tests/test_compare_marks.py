@@ -68,3 +68,17 @@ def test_the_script_prints_every_pair_and_no_file_name(tmp_path: Path) -> None:
     for pair in ("Reader 1 and Reader 2", "Reader 1 and Reader 3", "Reader 2 and Reader 3", "Reader 1 and Code", "Reader 3 and Code"):
         assert out.count(pair) == 2
     assert "Jane" not in out and "does not say who is right" in out
+
+
+def test_types_are_compared_between_readers_only(tmp_path: Path) -> None:
+    one = study_ids()[0]
+    a = read_answers(_file(tmp_path / "a.json", {one: _row([(100, 200, "late"), (500, 600, "early"), (900, 950)])}))
+    b = read_answers(_file(tmp_path / "b.json", {one: _row([(110, 190, "late"), (500, 600, "variable"), (900, 950, "late")])}))
+    row = compare(a, b)["types"]
+    assert (row["pairs"], row["same"]) == (2, 1)
+    assert "types" not in compare(a, None)
+
+
+def test_an_unknown_type_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError):
+        read_answers(_file(tmp_path / "a.json", {study_ids()[0]: _row([(100, 200, "Jane")])}))

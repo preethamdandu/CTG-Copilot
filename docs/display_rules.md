@@ -38,12 +38,17 @@ It may differ from one 10-minute part to the next.
    above it. Missing signal is not a return. The 5 bpm and the 60 seconds are choices of this site.
 3. The length of a joined fall is from its first to its last moment below the line.
 4. Longer than 3 minutes: prolonged.
-5. Otherwise, lowest point of the first part under 30 seconds after the start: variable.
-6. Otherwise the fall is slow. It is compared with the contraction whose peak is nearest to its lowest
-   point, among those that overlap the fall or ended at most 30 seconds before it. Lowest point within
-   15 seconds of the peak: early. Later than that: late. No such contraction, an earlier lowest point,
-   or contractions that cannot be separated there: type not clear.
-7. An acceleration is 15 bpm or more above the baseline for 15 seconds or longer, and under 10 minutes.
+5. The type of a fall (early, late or variable) is not named. On the invented traces of
+   [accuracy_rules.md](accuracy_rules.md) the old rule was right for only 94 of 749 early and late falls.
+6. For each fall the site gives its length, its lowest rate, its depth (baseline minus lowest rate, at the
+   lowest point) and its timing: the seconds from the peak of a contraction to the lowest point of the
+   fall. The contraction is the one whose peak is nearest to that point, among those that overlap the
+   fall or ended at most 30 seconds before it. If there is none, if contractions cannot be separated
+   there, or if that contraction is longer than 2 minutes and may be several: "timing not clear".
+7. A fall that touches missing signal, inside it or directly beside it, is marked "near missing signal,
+   check trace". It is still shown and counted. Gaps under 15 seconds are bridged first and do not count.
+   In a replay, the end of the signal seen so far is not a gap.
+8. An acceleration is 15 bpm or more above the baseline for 15 seconds or longer, and under 10 minutes.
 
 ## 3. Contractions
 
@@ -62,7 +67,7 @@ FIGO: bell-shaped, 45 to 120 seconds in total.
 6. Longer than 2 minutes: it is drawn with the word "check".
 7. Contractions can be separated in a 10-minute column when at least half of the time above the line
    belongs to stretches of 30 seconds to 2 minutes, or when nothing is above the line. Otherwise the
-   column says "cannot separate contractions": no count, no marks, and no early or late label.
+   column says "cannot separate contractions": no count and no marks, and the timing of falls there is "not clear".
 8. The full hour has a count only if every column with enough signal has one.
 
 ## 4. Alerts

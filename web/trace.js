@@ -8,11 +8,11 @@ const BASELINE_SECONDS = 10; // one point of the baseline
 const SVG = "http://www.w3.org/2000/svg";
 const CM = 96 / 2.54; // CSS pixels in one CSS centimetre
 const BPM_PER_CM = 20;
+const PROLONGED_SECONDS = 180; // FIGO, as in viewer/measure.py
 const RATE_HEIGHT = ((TOP - BOTTOM) / BPM_PER_CM) * CM;
 const UC_TOP = RATE_HEIGHT + 0.9 * CM;
 const UC_HEIGHT = 2.5 * CM;
 const MINUTES_PER_LABEL = { 1: 5, 2: 2, 3: 1 };
-const LETTERS = { variable: "V", early: "E", late: "L", prolonged: "P", unclear: "?", acceleration: "A" };
 const OVERVIEW = { rate: 76, uc: 26, height: 124 };
 
 let shownData = null;
@@ -21,7 +21,7 @@ let ownMarks = []; // marks that a visitor made, on the study page
 let bare = false; // true while the visitor reads the trace without the code's findings
 window.highlighted = null;
 
-const isFall = (mark) => mark.kind !== "acceleration" && mark.kind !== "contraction";
+const isFall = (mark) => mark.kind === "fall";
 let printed = 0; // the report is always at 1 cm per minute
 const speed = () => printed || Number(document.querySelector("#speed input:checked").value);
 
@@ -63,7 +63,7 @@ function paper(trace, marks, label, attributes) {
     const at = { x: x(mark.start), width: x(mark.end - mark.start), "data-kind": mark.kind };
     if (mark.kind === "contraction") chart.append(svg("rect", { ...at, y: UC_TOP + UC_HEIGHT + 3, height: 6, class: mark.check ? "contraction check" : "contraction" }));
     else if (mark.kind === "acceleration") chart.append(svg("rect", { ...at, y: 0, height: 6, class: "acceleration" }));
-    else chart.append(svg("rect", { ...at, y: 0, height: RATE_HEIGHT, class: "deceleration" }));
+    else chart.append(svg("rect", { ...at, y: 0, height: RATE_HEIGHT, class: mark.near_gap ? "deceleration near" : "deceleration" }));
   }
   for (const part of trace.unusable) chart.append(svg("rect", { x: x(part.start), y: UC_TOP, width: x(part.end - part.start), height: UC_HEIGHT, class: "unusable" }));
 
@@ -87,7 +87,12 @@ function paper(trace, marks, label, attributes) {
   for (const mark of marks) {
     const middle = x((mark.start + mark.end) / 2);
     if (mark.check) chart.append(svg("text", { x: middle, y: UC_TOP + UC_HEIGHT - 4, "text-anchor": "middle", class: "letter" }, "check"));
-    if (LETTERS[mark.kind]) chart.append(svg("text", { x: middle, y: mark.kind === "acceleration" ? 20 : RATE_HEIGHT - 6, "text-anchor": "middle", class: "letter" }, LETTERS[mark.kind]));
+    if (mark.kind === "acceleration") chart.append(svg("text", { x: middle, y: 20, "text-anchor": "middle", class: "letter" }, "A"));
+  }
+  if (!bare) {
+    marks.filter(isFall).forEach((mark, k) => {
+      chart.append(svg("text", { x: x((mark.start + mark.end) / 2), y: RATE_HEIGHT - 6, "text-anchor": "middle", class: "letter", "data-fall": k + 1 }, `${k + 1}${mark.near_gap ? "*" : ""}`));
+    });
   }
   for (const part of trace.notSeparable) {
     chart.append(svg("text", { x: x((part.start + part.end) / 2), y: UC_TOP + 12, "text-anchor": "middle", class: "letter" }, "cannot separate contractions"));
@@ -172,22 +177,23 @@ function centreOn(share) {
 }
 
 function countWords(marks) {
-  const names = { variable: "variable", early: "early", late: "late", prolonged: "prolonged", unclear: "of unclear type" };
-  return Object.entries(names).map(([kind, name]) => [marks.filter((mark) => mark.kind === kind).length, name])
-    .filter(([n]) => n).map(([n, name]) => `${n} ${name}`).join(", ") || "none";
+  const falls = marks.filter(isFall);
+  const long = falls.filter((mark) => mark.seconds > PROLONGED_SECONDS).length;
+  return falls.length ? `${falls.length}${long ? `, ${long} over 3 min` : ""}` : "none";
 }
 
 function traceNote(data) {
   const high = data.trace.fhr.reduce((top, v) => Math.max(top, v ?? 0), 0);
   const words = [`Minutes before the end of ${endWords}. Gaps are missing signal.`];
   if (high > TOP) words.push(`▲ marks heart rate above the chart, up to ${Math.round(high)} bpm.`);
-  if (!bare) words.push(`Dashed line: baseline. Blue areas: decelerations (${countWords(data.marks)}).`);
+  if (!bare) words.push(`Dashed line: baseline. Blue areas: decelerations (${countWords(data.marks)}), numbered as in the list of falls.`);
+  if (!bare && data.marks.some((mark) => mark.near_gap)) words.push("* near missing signal, check trace.");
   return words.join(" ");
 }
 
 function markNote(data) {
   if (bare) return "Marks of the code are hidden until you answer.";
-  const words = ["Decelerations: V variable, E early, L late, P prolonged, ? type not clear. Green bars at the top, A: accelerations. Orange bars at the bottom: contractions, timing only, not strength. \"Check\": longer than 2 minutes, so it may be more than one."];
+  const words = ["The numbers of the decelerations are those of the list of falls. Dashed edge and *: near missing signal. Green bars at the top, A: accelerations. Orange bars at the bottom: contractions, timing only, not strength. \"Check\": longer than 2 minutes, so it may be more than one."];
   if (data.trace.uc_unusable.length) words.push("Grey areas: the contraction signal is missing or stayed flat for 5 minutes or more.");
   return words.join(" ");
 }
@@ -250,7 +256,7 @@ function highlightTrace(state) {
 // One highlight at a time, for the alerts and the readings together.
 function choose(button, state, words) {
   const off = !button || button.getAttribute("aria-pressed") === "true";
-  for (const other of document.querySelectorAll("#readings button, #alerts button")) other.setAttribute("aria-pressed", String(!off && other === button));
+  for (const other of document.querySelectorAll("#readings button, #falls button, #alerts button")) other.setAttribute("aria-pressed", String(!off && other === button));
   byId("highlight-note").textContent = off ? "Click a reading to highlight that part of the trace." : `Highlighted on the trace: ${words}.`;
   highlightTrace(off ? null : state);
 }

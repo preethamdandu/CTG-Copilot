@@ -314,8 +314,7 @@ def test_a_check_that_could_not_be_done_is_named(site: Site, tab: Browser) -> No
 
 ROWS = {
     "Baseline": "baseline", "Variability (estimate)": "variability", "Accelerations": "accelerations",
-    "Variable decelerations": "variable", "Early decelerations": "early", "Late decelerations": "late",
-    "Prolonged decelerations": "prolonged", "Decelerations, type not clear": "unclear",
+    "Decelerations": "decelerations", "Of these over 3 minutes": "prolonged", "Of these near missing signal": "near_gap",
     "Contractions": "contractions", "Missing signal": "missing",
 }
 LIMITS = {"baseline": (110, 160), "variability": (5, 25)}
@@ -375,16 +374,16 @@ def test_the_table_states_its_limits_in_words(site: Site, tab: Browser) -> None:
 def test_clicking_a_reading_highlights_that_part_of_the_trace(site: Site, tab: Browser) -> None:
     _show(tab, site, "1488")
     data = record("1488")
-    column = next(k for k, c in enumerate(data["columns"]) if c["variable"])
-    button = f"#readings button[data-field='variable'][data-column='{column}']"
+    column = next(k for k, c in enumerate(data["columns"]) if c["decelerations"])
+    button = f"#readings button[data-field='decelerations'][data-column='{column}']"
     tab.click(button)
     state = tab.js("window.highlighted")
     first = 600 * column
     assert (state["start"], state["end"]) == (first, first + 600)
-    marks = [m for m in data["marks"] if m["kind"] == "variable" and first <= m["start"] < first + 600]
+    marks = [m for m in data["marks"] if m["kind"] == "fall" and first <= m["start"] < first + 600]
     assert state["marks"] == marks
     assert tab.js("document.querySelectorAll('#scale-chart .chosen').length") == 1 + len(marks)
-    assert "variable decelerations" in _text(tab, "#highlight-note").lower()
+    assert "decelerations" in _text(tab, "#highlight-note").lower()
     tab.click(button)
     assert tab.js("window.highlighted") is None
 
@@ -421,7 +420,7 @@ def test_1382_is_explained_as_a_doubtful_answer(site: Site, tab: Browser) -> Non
     _show(tab, site, "1382")
     note = _text(tab, "#example-note")
     data = record("1382")
-    falls = sum(m["kind"] in ("variable", "early", "late", "prolonged", "unclear") for m in data["marks"])
+    falls = sum(m["kind"] == "fall" for m in data["marks"])
     assert "doubtful" in note and "the trace does not support" in note and f"{falls} decelerations" in note
     _go(tab, "1417")
     assert not tab.js(f"{SEEN}('#example-note')")
@@ -457,7 +456,7 @@ DRAWN = "document.querySelectorAll('#trace-section [data-kind], #trace-section p
 def _answer(tab: Browser, category: str = "suspicious") -> None:
     tab.js("document.getElementById('my-baseline').value = '135'")
     tab.click("#ask input[name=variability][value=inside]")
-    tab.click("#ask input[name=decelerations][value=variable]")
+    tab.click("#ask input[name=decelerations][value=shorter]")
     tab.click(f"#ask input[name=category][value='{category}']")
     tab.click("#ask button[type=submit]")
 
@@ -482,7 +481,7 @@ def test_the_answers_stand_beside_the_readings_of_the_code(site: Site, tab: Brow
     assert [row[0] for row in rows] == ["Baseline", "Variability", "Decelerations", "Overall category"]
     hour = record("1488")["hour"]
     assert rows[0][1] == "135 bpm" and _whole(hour["baseline_low"], "baseline") in rows[0][2]
-    assert rows[1][1] == "5 to 25 bpm" and rows[2][1] == "variable" and f"{hour['variable']} variable" in rows[2][2]
+    assert rows[1][1] == "5 to 25 bpm" and rows[2][1] == "up to 3 min" and rows[2][2].startswith(f"{hour['decelerations']}, {hour['prolonged']} over 3 min")
     assert rows[3][1] == "Suspicious" and rows[3][2].startswith("Research model (v7): Pathological")
     assert tab.js("document.getElementById('outcome').open") is False
     tab.click("#show-outcome")

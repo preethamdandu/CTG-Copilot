@@ -123,7 +123,7 @@ function drawCompare(data, mine) {
   const rows = [
     ["Baseline", mine.baseline && `${mine.baseline} bpm`, codeLevel(hour, "baseline")],
     ["Variability", MY_VARIABILITY[mine.variability], codeLevel(hour, "variability")],
-    ["Decelerations", mine.decelerations.join(", "), hour.variable === null ? "cannot assess" : countWords(data.marks)],
+    ["Decelerations", myFalls(mine), hour.decelerations === null ? "cannot assess" : countWords(data.marks)],
   ];
   if (v7) rows.push(["Overall category", mine.category && title(mine.category), `Research model (v7): ${title(v7.category)}${v7.doubtful ? " (doubtful)" : ""}`]);
   const table = el("table", undefined, "answers");
@@ -157,6 +157,7 @@ function drawV7(data) {
   drawScores(v7);
   drawReasons(v7);
   drawWords(v7);
+  byId("model-types").hidden = !/\b(early|late|variable)\b/i.test(JSON.stringify([v7.reasons_from_code, v7.explanation, v7.guidelines]));
 }
 
 function pairs(box, rows) {

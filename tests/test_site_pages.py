@@ -64,8 +64,7 @@ def test_the_limits_of_this_site_are_those_in_the_code() -> None:
     text = _text("definitions.html")
     assert features.ACCEL_DECEL_BPM == 15 and "15 bpm or more below the baseline" in text
     assert features.MIN_EVENT_SECONDS == 15 and "15 seconds or longer" in text
-    assert features.ABRUPT_SECONDS == 30 and "under 30 seconds after the start" in text
-    assert features.NADIR_ALIGN_SECONDS == 15 and "within 15 seconds of the peak" in text
+    assert text.count("Not named. The site gives the length") == 3
     assert measure.PROLONGED_SECONDS == 180 and "Longer than 3 minutes" in text
     assert measure.LEVEL_SECONDS == 600 and "holds for about 10 minutes" in text
     assert measure.MAX_JOIN_SECONDS == 60 and "under a minute apart" in text

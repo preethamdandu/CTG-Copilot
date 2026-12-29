@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 
-from ctg.features import ABRUPT_SECONDS, ACCEL_DECEL_BPM, MIN_EVENT_SECONDS, NADIR_ALIGN_SECONDS, _runs
+from ctg.features import ACCEL_DECEL_BPM, MIN_EVENT_SECONDS, _runs
 from ctg.preprocess import MIN_VALID_FRACTION
 
 GRID_SECONDS = 10  # one point of the drawn baseline
@@ -29,7 +29,6 @@ MAX_JOIN_SECONDS = 60
 PROLONGED_SECONDS = 180  # FIGO
 VERY_PROLONGED_SECONDS = 300  # FIGO
 AFTER_CONTRACTION_SECONDS = 30
-DECELERATIONS = ("variable", "early", "late", "prolonged", "unclear")
 
 SMOOTH_SECONDS = 15
 TONE_SECONDS = 240
@@ -233,18 +232,24 @@ def find_accelerations(rate: np.ndarray, line: np.ndarray, fs: float) -> list[tu
     return [(a / fs, b / fs) for a, b in runs if MIN_EVENT_SECONDS <= (b - a) / fs < LEVEL_SECONDS]
 
 
-def fall_kind(fall: Fall, contractions: list[Contraction], separable: bool) -> str:
-    if fall.seconds > PROLONGED_SECONDS:
-        return "prolonged"
-    if fall.first_low - fall.start < ABRUPT_SECONDS:
-        return "variable"
+def shown_seconds(seconds: float) -> int:
+    """Rounded so that the length shown is on the same side of the 3-minute limit as the fall."""
+    return int(seconds) if NEAR_LIMIT_SECONDS <= seconds <= PROLONGED_SECONDS else int(np.ceil(seconds))
+
+
+def fall_lag(fall: Fall, contractions: list[Contraction], separable: bool) -> int | None:
+    """Seconds from the peak of the fall's contraction to its lowest point. None: timing not clear."""
     near = [c for c in contractions if _near(c, fall)]
     if not separable or not near:
-        return "unclear"
-    lag = fall.low - min(near, key=lambda c: abs(c.peak - fall.low)).peak
-    if abs(lag) <= NADIR_ALIGN_SECONDS:
-        return "early"
-    return "late" if lag > 0 else "unclear"
+        return None
+    own = min(near, key=lambda c: abs(c.peak - fall.low))
+    return None if own.too_long else round(fall.low - own.peak)
+
+
+def touches_gap(rate: np.ndarray, fs: float, fall: Fall) -> bool:
+    """Whether signal is missing inside the fall or directly beside it. ``rate`` ends where the signal seen ends."""
+    first, last = int(round(fall.start * fs)), int(round(fall.end * fs))
+    return not np.isfinite(rate[max(0, first - 1) : last + 1]).all()
 
 
 # ---- 3. contractions
@@ -417,11 +422,11 @@ def unrecovered(rate: np.ndarray, line: np.ndarray, fs: float, falls: list[Fall]
     return "end" if (rate.size - last) / fs < BRIDGED_SECONDS else "signal"
 
 
-def fall_alerts(falls: list[Fall], still_low: str | None) -> list[dict[str, Any]]:
+def fall_alerts(falls: list[Fall], still_low: str | None, near_gap: list[Fall]) -> list[dict[str, Any]]:
     """Long falls, falls just under the limit, and a shorter last fall that has not recovered."""
     found = []
     for fall in falls:
-        more = {"unrecovered": still_low} if still_low and fall is falls[-1] else {}
+        more: dict[str, Any] = {"unrecovered": still_low} if still_low and fall is falls[-1] else {}
         if fall.seconds > PROLONGED_SECONDS:
             kind = "fall_5" if fall.seconds > VERY_PROLONGED_SECONDS else "fall_3"
         elif fall.seconds >= NEAR_LIMIT_SECONDS:
@@ -430,13 +435,13 @@ def fall_alerts(falls: list[Fall], still_low: str | None) -> list[dict[str, Any]
             kind = "fall_open"
         else:
             continue
-        # Rounded so that the length shown is on the same side of the limit as the fall.
-        seconds = int(fall.seconds) if kind == "fall_near" else int(np.ceil(fall.seconds))
-        found.append(_alert(kind, fall.start, fall.end, seconds=seconds, lowest=round(fall.lowest), **more))
+        if fall in near_gap:
+            more["near_gap"] = True
+        found.append(_alert(kind, fall.start, fall.end, seconds=shown_seconds(fall.seconds), lowest=round(fall.lowest), **more))
     return found
 
 
-def close_falls(falls: list[Fall], seconds: int, still_low: str | None) -> list[dict[str, Any]]:
+def close_falls(falls: list[Fall], seconds: int, still_low: str | None, near_gap: list[Fall]) -> list[dict[str, Any]]:
     """Two or more falls that take up more than half of any 10 minutes."""
     groups: list[list[int]] = []
     for first in range(0, seconds - RATE_SECONDS + 1):
@@ -452,7 +457,9 @@ def close_falls(falls: list[Fall], seconds: int, still_low: str | None) -> list[
     found = []
     for group in groups:
         part = [falls[k] for k in group]
-        more = {"unrecovered": still_low} if still_low and part[-1] is falls[-1] else {}
+        more: dict[str, Any] = {"unrecovered": still_low} if still_low and part[-1] is falls[-1] else {}
+        if any(fall in near_gap for fall in part):
+            more["near_gap"] = True
         total, lowest = round(sum(fall.seconds for fall in part)), round(min(fall.lowest for fall in part))
         found.append(_alert("close", part[0].start, part[-1].end, count=len(part), seconds=total, lowest=lowest, **more))
     return found

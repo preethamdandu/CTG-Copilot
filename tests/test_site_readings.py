@@ -12,7 +12,7 @@ from tests.site_files import index, record, shown_ids
 from viewer import hour
 
 FS = 4
-KINDS = ("variable", "early", "late", "prolonged", "unclear")
+COUNTS = ("decelerations", "prolonged", "near_gap")
 # Two ordinary ones, a baseline that sat on decelerations, a level change, an empty last column.
 RECORDS = ["1004", "1417", "1127", "1047", "1218"]
 
@@ -57,7 +57,7 @@ def test_the_table_agrees_with_the_drawn_baseline(record_id: str) -> None:
 
 
 def test_every_count_in_every_file_equals_its_marks() -> None:
-    names = {"accelerations": "acceleration", "contractions": "contraction"} | {kind: kind for kind in KINDS}
+    names = {"accelerations": "acceleration", "contractions": "contraction", "decelerations": "fall"}
     for record_id in shown_ids():
         data = record(record_id)
         for column in [*data["columns"], data["hour"]]:
@@ -65,6 +65,9 @@ def test_every_count_in_every_file_equals_its_marks() -> None:
             for field, kind in names.items():
                 marks = [m for m in data["marks"] if m["kind"] == kind and first <= m["start"] < last]
                 assert column[field] in (None, len(marks)), (record_id, field)
+            falls = [m for m in data["marks"] if m["kind"] == "fall" and first <= m["start"] < last]
+            assert column["prolonged"] in (None, sum(m["seconds"] > 180 for m in falls))
+            assert column["near_gap"] in (None, sum("near_gap" in m for m in falls))
 
 
 def test_half_or_more_missing_means_cannot_assess() -> None:
@@ -74,7 +77,7 @@ def test_half_or_more_missing_means_cannot_assess() -> None:
         data = _read(fhr)
         first = data["columns"][0]
         assert first["missing"] == pytest.approx(100 * lost, abs=0.1)
-        for field in ("baseline", "variability", "accelerations", *KINDS):
+        for field in ("baseline", "variability", "accelerations", *COUNTS):
             assert (first[field] is not None) == assessed
         assert data["columns"][1]["baseline"] is not None
 
@@ -84,7 +87,7 @@ def test_an_empty_column_and_an_empty_hour() -> None:
     fhr[-2400:] = 0
     assert _read(fhr)["columns"][-1] | {"contractions": None} == {
         "from": -10, "to": 0, "missing": 100.0, "baseline": None, "variability": None, "accelerations": None,
-        "variable": None, "early": None, "late": None, "prolonged": None, "unclear": None, "contractions": None,
+        "decelerations": None, "prolonged": None, "near_gap": None, "contractions": None,
         "contractions_note": None, "baseline_note": None,
         "baseline_range": None, "variability_range": None,
     }
@@ -115,7 +118,7 @@ def test_a_mark_belongs_to_the_column_in_which_it_starts() -> None:
     start = 2400 - 20 * FS
     fhr[start : start + 40 * FS] = 105
     data = _read(fhr)
-    assert [c["variable"] for c in data["columns"]] == [1, 0, 0, 0, 0, 0] and data["hour"]["variable"] == 1
+    assert [c["decelerations"] for c in data["columns"]] == [1, 0, 0, 0, 0, 0] and data["hour"]["decelerations"] == 1
 
 
 @pytest.mark.parametrize(
@@ -194,7 +197,7 @@ def test_no_contraction_over_two_minutes_is_drawn_without_check() -> None:
     assert long and all(m.get("check") for m in long)
 
 
-def test_no_early_or_late_and_no_count_where_contractions_cannot_be_separated() -> None:
+def test_no_timing_and_no_count_where_contractions_cannot_be_separated() -> None:
     seen = 0
     for record_id in shown_ids():
         data = record(record_id)
@@ -202,15 +205,15 @@ def test_no_early_or_late_and_no_count_where_contractions_cannot_be_separated() 
             if column["contractions_note"]:
                 seen += 1
                 first, last = (60 * (column[side] + 60) for side in ("from", "to"))
-                kinds = {m["kind"] for m in data["marks"] if first <= m["start"] < last}
-                assert column["contractions"] is None and not kinds & {"early", "late", "contraction"}
+                here = [m for m in data["marks"] if first <= m["start"] < last]
+                assert column["contractions"] is None and all(m.get("lag") is None and m["kind"] != "contraction" for m in here)
     assert seen
 
 
 def test_every_long_fall_has_an_alert_and_the_filters_follow_the_alerts() -> None:
     for row in index():
         data = record(row["record_id"])
-        long = [m["start"] for m in data["marks"] if m["kind"] == "prolonged"]
+        long = [m["start"] for m in data["marks"] if m["kind"] == "fall" and m["seconds"] > 180]
         assert long == sorted(a["start"] for a in data["alerts"] if a["kind"] in ("fall_3", "fall_5"))
         assert ("none" in row["filters"]) == (not data["alert_groups"]["heart"] and not data["alert_groups"]["limit"]) and ("prolonged" in row["filters"]) == bool(long)
 

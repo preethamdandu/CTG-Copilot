@@ -51,9 +51,9 @@ const CHECKS = [
   ["Baseline", (you, { hour }) => (!you.baseline || hour.baseline_low === null ? null : you.baseline >= hour.baseline_low - 5 && you.baseline <= hour.baseline_high + 5)],
   ["Variability", (you, { hour }) => (!RANGES[you.variability] || !hour.variability_range ? null : RANGES[you.variability] === hour.variability_range)],
   ["Any deceleration", (you, data) => (skipped(you, data) ? null : !you.decelerations.includes("none") === data.marks.some(isFall))],
-  ["A prolonged deceleration", (you, data) => (skipped(you, data) ? null : you.decelerations.includes("prolonged") === data.marks.some((mark) => mark.kind === "prolonged"))],
+  ["One over 3 minutes", (you, data) => (skipped(you, data) ? null : you.decelerations.includes("prolonged") === data.marks.some((mark) => isFall(mark) && mark.seconds > PROLONGED_SECONDS))],
 ];
-const skipped = (you, { hour }) => !you.decelerations.length || you.decelerations.includes("cannot assess") || hour.variable === null;
+const skipped = (you, { hour }) => !you.decelerations.length || you.decelerations.includes("cannot assess") || hour.decelerations === null;
 
 function table(heads, rows, className) {
   const box = el("table", undefined, className);
@@ -89,7 +89,7 @@ function summarise() {
     return [
       link, you.baseline ? `${you.baseline} bpm` : "no answer", codeNumber(data.hour, "baseline"),
       MY_VARIABILITY[you.variability] || "no answer", codeNumber(data.hour, "variability"),
-      you.decelerations.join(", ") || "no answer", data.hour.variable === null ? "cannot assess" : countWords(data.marks),
+      myFalls(you) || "no answer", data.hour.decelerations === null ? "cannot assess" : countWords(data.marks),
     ];
   });
   byId("answers").replaceChildren(table(["Record", "Baseline: you", "Code", "Variability: you", "Code", "Decelerations: you", "Code"], rows, "rounds"));

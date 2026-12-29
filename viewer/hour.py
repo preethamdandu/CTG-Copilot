@@ -23,7 +23,12 @@ DRAWN_SECONDS = 30
 SECOND_STAGE_SECONDS = 60  # less heart rate than this is not offered as a trace
 # The FIGO 2015 normal ranges, as in ctg/figo.py. A test compares the two.
 NORMAL = {"baseline": (110.0, 160.0), "variability": (5.0, 25.0)}
-COUNTS = {"accelerations": "acceleration", **{kind: kind for kind in measure.DECELERATIONS}}
+COUNTS = {
+    "accelerations": lambda m: m["kind"] == "acceleration",
+    "decelerations": lambda m: m["kind"] == "fall",
+    "prolonged": lambda m: m["kind"] == "fall" and m["seconds"] > measure.PROLONGED_SECONDS,
+    "near_gap": lambda m: "near_gap" in m,
+}
 NOT_VISIBLE = "not visible"
 CANNOT_SEPARATE = "cannot separate contractions"
 
@@ -107,15 +112,26 @@ def read_so_far(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int, min
 
     contractions = [c for c in contractions if separable[column_of(c.start)]]
     falls = measure.find_falls(rate, line, fs)
+    near_gap = [f for f in falls if measure.touches_gap(rate[: now * step], fs, f)]
+
+    def fall_mark(fall: measure.Fall) -> dict[str, Any]:
+        facts = {
+            "seconds": measure.shown_seconds(fall.seconds),
+            "lowest": round(fall.lowest),
+            "depth": round(float(line[int(round(fall.low * fs))]) - fall.lowest),
+            "lag": measure.fall_lag(fall, contractions, separable[column_of(fall.start)]),
+        }
+        return _mark("fall", fall.start, fall.end, **facts, **({"near_gap": True} if fall in near_gap else {}))
+
     marks = [
-        *(_mark(measure.fall_kind(f, contractions, separable[column_of(f.start)]), f.start, f.end) for f in falls),
+        *(fall_mark(f) for f in falls),
         *(_mark("acceleration", a, b) for a, b in measure.find_accelerations(rate, line, fs)),
         *(_mark("contraction", c.start, c.end, **({"check": True} if c.too_long else {})) for c in contractions),
     ]
     marks.sort(key=lambda mark: (mark["start"], mark["end"], mark["kind"]))
 
     def counts(first: int, last: int, assessed: bool) -> dict[str, int | None]:
-        starts = {field: sum(m["kind"] == kind and first <= m["start"] < last for m in marks) for field, kind in COUNTS.items()}
+        starts = {field: sum(first <= m["start"] < last and counted(m) for m in marks) for field, counted in COUNTS.items()}
         return {field: number if assessed else None for field, number in starts.items()}
 
     def contraction_count(first: int, last: int) -> int:
@@ -168,8 +184,8 @@ def read_so_far(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int, min
     still_low = measure.unrecovered(seen_rate, seen_line, fs, falls)
     alerts = [
         *measure.rate_alerts(slow_rate[:now], line_seconds[:now]),
-        *measure.fall_alerts(falls, still_low),
-        *measure.close_falls(falls, now, still_low),
+        *measure.fall_alerts(falls, still_low, near_gap),
+        *measure.close_falls(falls, now, still_low, near_gap),
         *measure.repeated_falls(slow_rate, falls, contractions, counted),
         *measure.variability_alerts(rate, line, fs, falls),
         *measure.contraction_alerts(contractions, counted),

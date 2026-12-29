@@ -1,8 +1,10 @@
 // A clinician marks falls and contractions on 20 fixed recordings and downloads the marks. Nothing is sent.
 "use strict";
 
+const NOT_DOWNLOADED = "You have answers that are not downloaded yet.";
 const FORMAT = "ctg-marks-1"; // read by scripts/compare_marks.py
 const ids = SETS.study;
+const TYPES = ["early", "late", "variable", "prolonged", "other"]; // the choice of the clinician, never compared with the code
 const SORTS = { fall: "falls", contraction: "contractions" };
 let answers = {}; // record number: { finished, falls, contractions }
 let unsaved = false;
@@ -23,7 +25,7 @@ function changed() {
 
 function drawAnswer() {
   const row = answer();
-  ownMarks = Object.entries(SORTS).flatMap(([kind, sort]) => row[sort].map(([start, end]) => ({ kind, start, end }))).sort((a, b) => a.start - b.start);
+  ownMarks = Object.entries(SORTS).flatMap(([kind, sort]) => row[sort].map(([start, end, type]) => ({ kind, start, end, type }))).sort((a, b) => a.start - b.start);
   if (shownData) {
     const place = byId("scale-scroll").scrollLeft;
     drawScale(shownData);
@@ -31,7 +33,7 @@ function drawAnswer() {
     byId("scale-scroll").scrollLeft = place;
     moveWindow();
   }
-  byId("my-marks").replaceChildren(...ownMarks.map(({ kind, start, end }) => {
+  byId("my-marks").replaceChildren(...ownMarks.map(({ kind, start, end, type }) => {
     const item = el("li");
     const words = `${title(kind)}, ${clock(start)} to ${clock(end)}, ${lasting(end - start)}`;
     const remove = el("button", "Remove");
@@ -43,7 +45,24 @@ function drawAnswer() {
       byId("mark-message").textContent = `Removed: ${words}`;
       byId("scale-scroll").focus({ preventScroll: true });
     });
-    item.append(el("span", words), " ", remove);
+    item.append(el("span", words), " ");
+    if (kind === "fall") {
+      const pick = el("select");
+      pick.setAttribute("aria-label", `Type, if you want to give one: ${words}`);
+      for (const name of ["", ...TYPES]) {
+        const option = el("option", name || "no type");
+        option.value = name;
+        pick.append(option);
+      }
+      pick.value = type || "";
+      pick.addEventListener("change", () => {
+        row.falls = row.falls.map((mark) => (mark[0] === start && mark[1] === end ? [start, end, ...(pick.value ? [pick.value] : [])] : mark));
+        unsaved = true;
+        byId("unsaved").textContent = NOT_DOWNLOADED;
+      });
+      item.append(pick, " ");
+    }
+    item.append(remove);
     return item;
   }));
   if (!ownMarks.length) byId("my-marks").append(el("li", "No marks yet.", "quiet"));
@@ -56,7 +75,7 @@ function drawAnswer() {
     return option;
   }));
   byId("pick").value = step;
-  byId("unsaved").textContent = unsaved ? "You have answers that are not downloaded yet." : "";
+  byId("unsaved").textContent = unsaved ? NOT_DOWNLOADED : "";
 }
 
 async function show(focus = true) {
@@ -108,9 +127,10 @@ function readFile(text) {
   const read = {};
   for (const [id, row] of Object.entries(data.recordings)) {
     if (!ids.includes(id)) throw new Error("recording");
-    const marks = Object.values(SORTS).map((sort) => row[sort].map(([start, end]) => {
+    const marks = Object.values(SORTS).map((sort) => row[sort].map(([start, end, type]) => {
       if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start || end > HOUR_SECONDS) throw new Error("mark");
-      return [start, end];
+      if (type !== undefined && (sort !== "falls" || !TYPES.includes(type))) throw new Error("type");
+      return type === undefined ? [start, end] : [start, end, type];
     }));
     read[id] = { finished: row.finished === true, falls: marks[0], contractions: marks[1] };
   }

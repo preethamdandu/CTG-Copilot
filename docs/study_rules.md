@@ -23,8 +23,8 @@ The code can be wrong, so the page never says who is right.
 - **Variability:** both choose the same of below 5, 5 to 25, and above 25 bpm.
 - **Decelerations:** both see at least one, or both see none.
 - **Prolonged deceleration:** both see one, or both see none.
-- The types variable, early and late are shown side by side but not counted, because the code is weak at
-  them ([accuracy](accuracy_rules.md)).
+- The type of a fall is not asked or compared, because the site does not name it
+  ([why](accuracy_rules.md)).
 - "Cannot assess" and missing answers, on either side, are left out of the count.
 
 ## Clinician study
@@ -32,7 +32,9 @@ The code can be wrong, so the page never says who is right.
 - The page shows only the signal: no marks, baseline, alerts, readings, background or outcome.
 - The clinician marks the start and the end of each fall and contraction, and says when a recording is
   finished. Only finished recordings are compared.
-- The file holds the format, record numbers and marks in seconds of the hour. It has no name, date, place
+- The clinician may also choose a type for a fall. The page says nothing about it, and the choice is never
+  compared with the code. The script compares it between readers only.
+- The file holds the format, record numbers, marks in seconds of the hour, and any chosen types. It has no name, date, place
   or other personal detail. Nothing is sent.
 - `scripts/compare_marks.py` compares two or more files with each other and with the code. Two marks belong
   together by the rule of [accuracy_rules.md](accuracy_rules.md), "Scoring", 1. Agreement is twice the number

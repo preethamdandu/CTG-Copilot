@@ -82,9 +82,10 @@
       <p>This is about the readings and marks on the trace, not about the model. They were tested on 200 invented one-hour traces in which every event is known: 50 clean, 50 noisy, 50 with gaps, and 50 hard ones with gaps, weak or merged contractions and baseline steps.</p>
       <p><strong>Invented traces are easier than real ones.</strong> Take these numbers as a best case. They say nothing about clinical use.</p>
       <ul>
-        <li><strong>Weak: the type of a fall.</strong> Only 94 of 749 early or late decelerations got the right type. Most were called variable, because the code times the drop from 15 bpm below the baseline and not from its true start. Judge the shape yourself.</li>
+        <li><strong>The type of a fall was not good enough, so it was removed.</strong> Only 94 of 749 early or late decelerations got the right type. Most were called variable, because the code times the drop from 15 bpm below the baseline and not from its true start. This site does not name the type of fall. Judge it from the trace.</li>
+        <li><strong>Timing is shown instead:</strong> from the peak of the contraction to the lowest point of the fall. It is weaker in the hard set, where it was not clear for 33 of 168 falls.</li>
         <li><strong>Weaker with a poor belt signal: contractions.</strong> In the hard set, the code missed 118 of 874. In 21 of 300 ten-minute columns it gave no count.</li>
-        <li><strong>With gaps, some falls are invented:</strong> 16 in the gaps set and 22 in the hard set.</li>
+        <li><strong>With gaps, some falls are invented:</strong> 16 in the gaps set and 22 in the hard set. All of them touch missing signal, and so do some true falls. The site now marks these "near missing signal, check trace". The mark was chosen after seeing these traces, so this is not an independent test of it.</li>
         <li><strong>Good on these traces:</strong> finding falls, and the baseline.</li>
       </ul>
       <div class="scroll-x" tabindex="0" role="region" aria-label="Events found, missed and invented">
@@ -107,15 +108,28 @@
         </tbody>
       </table>
       </div>
-      <div class="scroll-x" tabindex="0" role="region" aria-label="Falls that got the right type, of those found">
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Why the type is not shown: falls that got the right type, of those found">
       <table class="counts numbers">
-        <caption>Falls that got the right type, of those found</caption>
+        <caption>Why the type is not shown: falls that got the right type, of those found</caption>
         <thead><tr><th scope="col">True type</th><th scope="col">Clean</th><th scope="col">Noisy</th><th scope="col">Gaps</th><th scope="col">Hard</th></tr></thead>
         <tbody>
           <tr><th scope="row">Variable</th><td>69 of 106</td><td>72 of 100</td><td>62 of 91</td><td>70 of 84</td></tr>
           <tr><th scope="row">Early</th><td>14 of 90</td><td>15 of 104</td><td>14 of 91</td><td>4 of 87</td></tr>
           <tr><th scope="row">Late</th><td>15 of 99</td><td>12 of 103</td><td>12 of 94</td><td>8 of 81</td></tr>
           <tr><th scope="row">Prolonged</th><td>12 of 12</td><td>11 of 11</td><td>9 of 13</td><td>12 of 16</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Timing of falls, and falls near missing signal">
+      <table class="counts numbers">
+        <caption>Timing of early and late falls, and falls near missing signal</caption>
+        <thead><tr><td></td><th scope="col">Clean</th><th scope="col">Noisy</th><th scope="col">Gaps</th><th scope="col">Hard</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Timing not clear</th><td>1 of 189</td><td>1 of 207</td><td>0 of 185</td><td>33 of 168</td></tr>
+          <tr><th scope="row">Middle difference in timing</th><td>3.0 s</td><td>3.0 s</td><td>2.5 s</td><td>3.5 s</td></tr>
+          <tr><th scope="row">Timing within 15 seconds</th><td>100%</td><td>99%</td><td>99%</td><td>91%</td></tr>
+          <tr><th scope="row">True falls marked near missing signal</th><td>0 of 307</td><td>0 of 318</td><td>22 of 289</td><td>57 of 268</td></tr>
+          <tr><th scope="row">Invented falls marked near missing signal</th><td>0 of 0</td><td>0 of 0</td><td>16 of 16</td><td>22 of 22</td></tr>
         </tbody>
       </table>
       </div>

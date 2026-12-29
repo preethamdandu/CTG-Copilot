@@ -39,7 +39,7 @@ function reportTable(data) {
     head.append(cell);
   });
   const body = table.createTBody();
-  for (const [field, name, unit] of ROWS) {
+  for (const [field, name, unit] of ROWS.filter(([some]) => some !== "near_gap")) { // the * in the list of falls says it
     const line = body.insertRow();
     const cell = el("th", unit === "bpm" ? `${name} bpm` : name);
     cell.scope = "row";
@@ -54,7 +54,7 @@ function reportTable(data) {
 // What was found on the left, what the signal did not allow on the right.
 function reportAlerts(data) {
   const { heart, limit, signal } = data.alert_groups;
-  const lines = (some) => some.flatMap((line) => [line.main, ...line.details]).map((k) => alertWords(data.alerts[k]) + (SITE_RULES.includes(data.alerts[k].kind) ? " (site rule)" : ""));
+  const lines = (some) => some.flatMap((line) => [line.main, ...line.details]).map((k) => alertWords(data.alerts[k]) + (SITE_RULES.includes(data.alerts[k].kind) ? " (site rule)" : "") + (data.alerts[k].near_gap ? " *" : ""));
   const facts = [...signal.map((k) => alertWords(data.alerts[k])), ...data.not_checked.map((row) => NOT_CHECKED[row.check](row))];
   const part = (heading, words) => {
     if (!words.length) return [];
@@ -72,6 +72,15 @@ function reportAlerts(data) {
   return two;
 }
 
+// Every fall in three columns of short text, so that the page stays one page.
+function reportFalls(data) {
+  const falls = data.marks.filter(isFall);
+  if (!falls.length) return [];
+  const list = el("ul", undefined, "report-falls");
+  list.append(...falls.map((mark, k) => el("li", `${k + 1}${mark.near_gap ? "*" : ""} ${clock(mark.start)}: ${lasting(mark.seconds)}, ${mark.lowest} (−${mark.depth}), ${mark.lag === null ? "timing not clear" : `${mark.lag < 0 ? "−" : "+"}${Math.abs(mark.lag)} s`}`)));
+  return [list];
+}
+
 function drawReport() {
   const data = shownData;
   const from = Number(byId("report-part").value);
@@ -81,7 +90,7 @@ function drawReport() {
   name.id = "report-title";
   head.append(name, el("p", "Research only, not for clinical use.", "warning"));
   const limits = el("p");
-  limits.append(el("strong", "Limits. "), "Read by code, which can be wrong. Sinusoidal patterns are not looked for. The type of a deceleration is the weakest reading. Contractions: timing only, not strength. The mother's pulse is not in the data. Site rule: chosen for this site, not a FIGO rule.");
+  limits.append(el("strong", "Limits. "), "Read by code, which can be wrong. Sinusoidal patterns are not looked for. Contractions: timing only, not strength. The mother's pulse is not in the data. Site rule: chosen for this site, not a FIGO rule. ", el("strong", NO_TYPE));
   byId("sheet").replaceChildren(
     head,
     el("p", saved ? backgroundWords(data.background) : "Background: not in the opened file."),
@@ -90,8 +99,9 @@ function drawReport() {
     reportOverview(data, from),
     reportAlerts(data),
     reportTable(data),
+    ...reportFalls(data),
     limits,
-    el("p", `V variable, E early, L late, P prolonged, ? type not clear, A acceleration. Dashed line: baseline. Orange bars: contractions.${saved ? " Recording: CTU-UHB database, PhysioNet, ODC-BY 1.0." : ""} Made with CTG Copilot.`, "quiet"),
+    el("p", `Falls: start, length, lowest rate (depth) in bpm, seconds from the contraction's peak to the lowest point. * near missing signal, check trace. A: acceleration. Dashed line: baseline. Orange bars: contractions.${saved ? " Recording: CTU-UHB database, PhysioNet, ODC-BY 1.0." : ""} CTG Copilot.`, "quiet"),
   );
 }
 

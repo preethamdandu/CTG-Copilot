@@ -19,9 +19,11 @@ from scripts.matching import pair
 
 FORMAT = "ctg-marks-1"
 SORTS = ("falls", "contractions")
+TYPES = ("early", "late", "variable", "prolonged", "other")
+CHOSEN = "types"  # the types that a reader chose, by the start and end of the fall
 CODE = "Code"
 RECORDS = repo_root() / "web" / "records"
-Marks = dict[str, list[tuple[float, float]]]
+Marks = dict[str, Any]
 
 
 def study_ids() -> list[str]:
@@ -39,11 +41,14 @@ def read_answers(path: Path) -> dict[str, Marks]:
     for record_id, row in data["recordings"].items():
         if record_id not in known:
             raise ValueError("the file names a recording that is not in the study")
-        marks: Marks = {sort: sorted((float(a), float(b)) for a, b in row[sort]) for sort in SORTS}
-        if any(not 0 <= a < b <= 3600 for some in marks.values() for a, b in some):
+        marks: Marks = {sort: sorted((float(m[0]), float(m[1])) for m in row[sort]) for sort in SORTS}
+        chosen = {(float(m[0]), float(m[1])): m[2] for m in row["falls"] if len(m) > 2}
+        if set(chosen.values()) - set(TYPES):
+            raise ValueError("a type is not one of the choices")
+        if any(not 0 <= a < b <= 3600 for sort in SORTS for a, b in marks[sort]):
             raise ValueError("a mark lies outside the hour")
         if row["finished"] is True:
-            answers[record_id] = marks
+            answers[record_id] = marks | ({CHOSEN: chosen} if chosen else {})
     return answers
 
 
@@ -53,7 +58,7 @@ def code_marks(record_id: str) -> tuple[Marks, list[tuple[int, int]]]:
     data = json.loads(text[text.index("(") + 1 : text.rindex(")")])
     marks: Marks = {"falls": [], "contractions": []}
     for mark in data["marks"]:
-        if mark["kind"] != "acceleration":
+        if mark["kind"] in ("fall", "contraction"):
             marks["contractions" if mark["kind"] == "contraction" else "falls"].append((mark["start"], mark["end"]))
     counted = [(60 * (c["from"] + 60), 60 * (c["to"] + 60)) for c in data["columns"] if c["contractions"] is not None]
     return marks, counted
@@ -61,7 +66,8 @@ def code_marks(record_id: str) -> tuple[Marks, list[tuple[int, int]]]:
 
 def compare(first: dict[str, Marks], second: dict[str, Marks] | None) -> dict[str, dict[str, Any]]:
     """Counts over the recordings that both finished. ``None`` compares with the code."""
-    total = {sort: {"first": 0, "second": 0, "pairs": 0} for sort in SORTS}
+    total: dict[str, dict[str, Any]] = {sort: {"first": 0, "second": 0, "pairs": 0} for sort in SORTS}
+    types = {"pairs": 0, "same": 0}
     shared = [i for i in first if second is None or i in second]
     for record_id in shared:
         other, counted = code_marks(record_id) if second is None else (second[record_id], [(0, 3600)])
@@ -70,12 +76,17 @@ def compare(first: dict[str, Marks], second: dict[str, Marks] | None) -> dict[st
             a, b = ([m for m in marks[sort] if any(x <= m[0] < y for x, y in parts)] for marks in (first[record_id], other))
             total[sort]["first"] += len(a)
             total[sort]["second"] += len(b)
-            total[sort]["pairs"] += len(pair(a, b))
+            pairs = pair(a, b)
+            total[sort]["pairs"] += len(pairs)
+            if sort == "falls" and second is not None:  # the site names no type, so there is nothing of the code to compare
+                both = [(first[record_id].get(CHOSEN, {}).get(a[i]), other.get(CHOSEN, {}).get(b[j])) for i, j in pairs]
+                types["pairs"] += sum(None not in one for one in both)
+                types["same"] += sum(None not in one and one[0] == one[1] for one in both)
     for row in total.values():
         both = row["first"] + row["second"]
         row["agreement"] = round(200 * row["pairs"] / both) if both else None
         row["recordings"] = len(shared)
-    return total
+    return total | ({} if second is None else {CHOSEN: types})
 
 
 def report(readers: list[dict[str, Marks]]) -> list[tuple[str, str, str, dict[str, Any]]]:
@@ -99,6 +110,10 @@ def main(paths: list[str]) -> None:
             raise SystemExit(f"File {k} cannot be used: {error}") from None
     print(f"{'Compared':<24}{'Marks':<14}{'Recordings':>11}{'First':>8}{'Second':>8}{'Pairs':>7}{'Agreement':>11}")
     for a, b, sort, row in report(readers):
+        if sort == CHOSEN:
+            if row["pairs"]:
+                print(f"{f'{a} and {b}':<24}same type of fall: {row['same']} of {row['pairs']} pairs where both chose one")
+            continue
         agreement = "none marked" if row["agreement"] is None else f"{row['agreement']}%"
         print(f"{f'{a} and {b}':<24}{sort:<14}{row['recordings']:>11}{row['first']:>8}{row['second']:>8}{row['pairs']:>7}{agreement:>11}")
     print("Agreement is not accuracy: it does not say who is right.")

@@ -3,10 +3,11 @@
 import numpy as np
 import pytest
 
+from ctg.config import repo_root
 from viewer.hour import read_hour
 
 FS = 4
-FALLS = ("variable", "early", "late", "prolonged", "unclear")
+FALLS = ("fall",)
 
 
 def rate(*parts: tuple[float, float], swing: float = 4) -> np.ndarray:
@@ -66,7 +67,7 @@ def test_a_long_fall_does_not_pull_the_baseline_down(start: float, minutes: floa
     data = read(put(rate((60, 140)), start * 60, (start + minutes) * 60, -50))
     assert min(data["trace"]["baseline"]) > 137
     (fall,) = marks(data, *FALLS)
-    assert fall["kind"] == "prolonged" and fall["end"] - fall["start"] == pytest.approx(60 * minutes, abs=3)
+    assert fall["seconds"] > 180 and fall["end"] - fall["start"] == pytest.approx(60 * minutes, abs=3)
 
 
 def test_a_slow_drift_is_followed() -> None:
@@ -125,7 +126,7 @@ def test_neighbouring_falls_without_a_true_return_are_one() -> None:
     fhr = put(fhr, 1100, 1130, -10)  # comes up to 130 only
     data = read(fhr)
     (fall,) = marks(data, *FALLS)
-    assert fall["kind"] == "prolonged" and (fall["start"], fall["end"]) == (1000, 1230)
+    assert fall["seconds"] > 180 and (fall["start"], fall["end"]) == (1000, 1230)
     assert data["hour"]["prolonged"] == 1 and "possible_prolonged" not in data
 
 
@@ -152,10 +153,10 @@ def test_missing_signal_is_not_a_return() -> None:
     assert (fall["start"], fall["end"]) == (1000, 1230)
 
 
-@pytest.mark.parametrize(("seconds", "kind"), [(178, "variable"), (184, "prolonged")])
-def test_prolonged_is_longer_than_three_minutes(seconds: int, kind: str) -> None:
-    (fall,) = marks(read(put(rate((60, 140)), 1000, 1000 + seconds, -40)), *FALLS)
-    assert fall["kind"] == kind
+@pytest.mark.parametrize(("seconds", "count"), [(178, 0), (184, 1)])
+def test_prolonged_is_longer_than_three_minutes(seconds: int, count: int) -> None:
+    data = read(put(rate((60, 140)), 1000, 1000 + seconds, -40))
+    assert data["hour"]["prolonged"] == count and data["hour"]["decelerations"] == 1
 
 
 def slow_fall(fhr: np.ndarray, lowest: float) -> np.ndarray:
@@ -164,17 +165,51 @@ def slow_fall(fhr: np.ndarray, lowest: float) -> np.ndarray:
     return fhr + np.interp(seconds, [lowest - 60, lowest, lowest + 40], [0, -40, 0])
 
 
-@pytest.mark.parametrize(("lowest", "kind"), [(1240, "early"), (1275, "late"), (1200, "unclear"), (1450, "unclear")])
-def test_a_slow_fall_is_named_by_its_own_contraction(lowest: float, kind: str) -> None:
-    # One contraction every 5 minutes. The second one lasts from 1200 to 1280, with its peak at 1240.
-    uc = bells(range(300, 3500, 300))
-    (fall,) = marks(read(slow_fall(rate((60, 140), swing=1), lowest), uc), *FALLS)
-    assert fall["kind"] == kind
+# One contraction every 5 minutes. The second one lasts from 1200 to 1280, with its peak at 1240.
+@pytest.mark.parametrize(("lowest", "lag"), [(1240, 0), (1275, 35), (1215, -25), (1450, None)])
+def test_a_fall_is_timed_against_its_own_contraction(lowest: float, lag: int | None) -> None:
+    (fall,) = marks(read(slow_fall(rate((60, 140), swing=1), lowest), bells(range(300, 3500, 300))), *FALLS)
+    assert fall["lag"] == (None if lag is None else pytest.approx(lag, abs=3))
 
 
-def test_without_a_contraction_signal_a_slow_fall_has_no_type() -> None:
+def test_a_fall_has_its_length_lowest_rate_and_depth() -> None:
+    (fall,) = marks(read(put(rate((60, 140), swing=0), 1000, 1060, -40)), *FALLS)
+    assert (fall["seconds"], fall["lowest"], fall["depth"]) == (60, 100, 40)
+    assert set(fall) == {"start", "end", "kind", "seconds", "lowest", "depth", "lag"}
+
+
+def test_without_a_contraction_signal_the_timing_is_not_clear() -> None:
     data = read(slow_fall(rate((60, 140), swing=1), 1275))
-    assert [m["kind"] for m in marks(data, *FALLS)] == ["unclear"] and data["hour"]["unclear"] == 1
+    assert [m["lag"] for m in marks(data, *FALLS)] == [None] and data["hour"]["decelerations"] == 1
+
+
+def test_a_contraction_that_may_be_several_gives_no_timing() -> None:
+    uc = np.maximum(bells(start for start in range(60, 3500, 240) if start != 1500), bells([1470], length=230))
+    (fall,) = marks(read(slow_fall(rate((60, 140), swing=1), 1590), uc), *FALLS)
+    assert fall["lag"] is None
+
+
+@pytest.mark.parametrize(("first", "last", "near"), [(1060, 1100, True), (980, 1000, True), (1020, 1040, True), (1020, 1030, False), (1090, 1130, False)])
+def test_a_fall_that_touches_a_gap_is_marked_and_still_counted(first: int, last: int, near: bool) -> None:
+    fhr = put(rate((60, 140)), 1000, 1060, -40)
+    fhr[first * FS : last * FS] = 0
+    data = read(fhr)
+    assert [m.get("near_gap", False) for m in marks(data, *FALLS)] == [near]
+    assert data["hour"]["decelerations"] == 1 and data["hour"]["near_gap"] == int(near)
+
+
+def test_an_alert_about_a_fall_beside_a_gap_says_so() -> None:
+    fhr = put(rate((60, 140)), 1000, 1250, -40)
+    assert "near_gap" not in read(fhr)["alerts"][0]
+    fhr[1250 * FS : 1290 * FS] = 0
+    (alert,) = [a for a in read(fhr)["alerts"] if a["kind"] == "fall_3"]
+    assert alert["near_gap"] is True
+
+
+def test_the_measuring_code_names_no_type() -> None:
+    for name in ("measure.py", "hour.py", "open_file.py"):
+        text = (repo_root() / "viewer" / name).read_text()
+        assert not [word for word in ('"early"', '"late"', '"variable"', '"unclear"') if word in text], name
 
 
 def test_an_acceleration_is_shorter_than_ten_minutes() -> None:
@@ -214,7 +249,7 @@ def test_one_over_two_minutes_is_drawn_with_check() -> None:
     assert long["check"] is True and [m for m in found if m.get("check")] == [long]
 
 
-def test_contractions_that_cannot_be_separated_get_no_count_and_no_early_or_late() -> None:
+def test_contractions_that_cannot_be_separated_get_no_count_and_no_timing() -> None:
     uc = bells(range(1260, 3500, 240))
     for start in (30, 230, 430, 630, 830, 1030):  # long waves that never rest
         uc += np.where((np.arange(uc.size) / FS >= start) & (np.arange(uc.size) / FS < start + 190), 45, 0)
@@ -224,7 +259,7 @@ def test_contractions_that_cannot_be_separated_get_no_count_and_no_early_or_late
     assert data["columns"][3]["contractions"] in (2, 3)
     assert data["hour"]["contractions"] is None and data["hour"]["contractions_note"] == "cannot separate contractions"
     assert not [m for m in marks(data, "contraction") if m["start"] < 1200]
-    assert [m["kind"] for m in marks(data, *FALLS)] == ["unclear"]
+    assert [m["lag"] for m in marks(data, *FALLS)] == [None]
 
 
 # ---- 4. alerts

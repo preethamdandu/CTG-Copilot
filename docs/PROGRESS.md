@@ -212,3 +212,11 @@ New alerts by section 7 of [display_rules.md](display_rules.md), written before 
 - **New:** replay without later signal, cursor, caliper, links to a moment, practice round, clinician study with a comparison script, one-page report and a short tour.
 - **No clinician has taken part yet**, so there are no clinician results.
 - v7 and its saved results did not change.
+
+## No type of fall (2026-12-29)
+
+- The site no longer names a fall early, late or variable: only 94 of 749 early and late falls on invented traces got the right name. It shows length, lowest rate, depth and the time from the contraction's peak to the lowest point, or "timing not clear".
+- On the same traces the new timing was within 15 seconds for 91% to 100% of those falls, and not clear for 33 of 168 in the hard set.
+- A fall that touches a gap is marked "near missing signal, check trace". All 38 invented falls carry it, and 79 of the 557 true ones in the sets with gaps. The rule was chosen after seeing these traces.
+- In the 149 saved recordings there are 925 falls: 446 say "timing not clear" and 100 are near missing signal.
+- v7, its inputs and its saved texts did not change. They still use type names from the older measurements, and the page says so.

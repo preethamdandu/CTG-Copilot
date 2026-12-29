@@ -49,9 +49,22 @@ lies in missing signal: nobody could see it.
 3. Contractions are scored only in 10-minute columns in which the code gives a count. The number of columns
    where it says "cannot separate contractions" is given beside the result.
 4. **Length:** for the pairs, the middle value of the size of the difference in length, in seconds.
-5. **Type of fall:** for the pairs, how often variable, early, late and prolonged agree. "Type not clear" is
+5. **Type of fall:** the site no longer names it. The old rule is kept in `scripts/measure_accuracy.py`
+   only to show why. For the pairs, how often variable, early, late and prolonged agree. "Type not clear" is
    not counted as right.
 6. **Baseline:** every 10 seconds where the line is drawn, the difference from the true baseline: the middle
    value of its size, and the share within 5 bpm.
 7. Variability is not scored. The site gives an estimate of its own kind, so there is no single true value.
 8. All sets are reported, the weakest too.
+
+## Added when the type of a fall was removed (2026-12-29)
+
+Written before these were run.
+
+- **Timing:** for pairs whose true fall is early or late, the difference between the site's time from the
+  contraction's peak to the lowest point and the true one: the middle value of its size, the share within 15
+  seconds, and how many say "timing not clear". The true lowest point is the lowest of the invented curve
+  and the true peak is the nearest middle of a contraction. Variable and prolonged falls have a flat bottom
+  in these traces, so they have no single lowest point and are left out.
+- **Near missing signal:** how many found and how many invented falls carry the mark. This rule was chosen
+  after seeing that all invented falls in these sets touch a gap, so it is not an independent test.

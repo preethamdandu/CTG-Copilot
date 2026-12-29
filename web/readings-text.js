@@ -21,3 +21,14 @@ const MY_VARIABILITY = { below: "below 5 bpm", inside: "5 to 25 bpm", above: "ab
 function codeLevel(hour, field) {
   return (hour[field] === null ? hour[`${field}_note`] || "cannot assess" : `${levelText(hour, field)} bpm, ${hour[`${field}_range`]} the normal range`.replace(/, (low|high|low and high) the normal range/, " the normal range, $1"));
 }
+
+// The measured facts of a fall, in place of its type.
+const NEAR_GAP = "near missing signal, check trace";
+const NO_TYPE = "This site does not name the type of fall. Judge it from the trace.";
+
+function timingWords({ lag }) {
+  if (lag === null) return "timing not clear";
+  return lag === 0 ? "at the peak" : `${lasting(Math.abs(lag))} ${lag > 0 ? "after" : "before"} the peak`;
+}
+
+const fallWords = (mark) => `${lasting(mark.seconds)}, to ${mark.lowest} bpm, ${mark.depth} below baseline`;

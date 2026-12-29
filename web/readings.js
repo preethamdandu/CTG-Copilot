@@ -5,11 +5,9 @@ const ROWS = [
   ["baseline", "Baseline", "bpm"],
   ["variability", "Variability (estimate)", "bpm"],
   ["accelerations", "Accelerations", "", "acceleration"],
-  ["variable", "Variable decelerations", "", "variable"],
-  ["early", "Early decelerations", "", "early"],
-  ["late", "Late decelerations", "", "late"],
-  ["prolonged", "Prolonged decelerations", "", "prolonged"],
-  ["unclear", "Decelerations, type not clear", "", "unclear"],
+  ["decelerations", "Decelerations", "", "fall"],
+  ["prolonged", "Of these over 3 minutes", "", "fall", (mark) => mark.seconds > PROLONGED_SECONDS],
+  ["near_gap", "Of these near missing signal", "", "fall", (mark) => mark.near_gap],
   ["contractions", "Contractions", "", "contraction"],
   ["missing", "Missing signal", "%"],
 ];
@@ -24,7 +22,7 @@ function readingWords(column, field, unit) {
 }
 
 function readingCell(data, row, column, position) {
-  const [field, name, unit, kind] = row;
+  const [field, name, unit, kind, counted = () => true] = row;
   const { value, range, text, outside } = readingWords(column, field, unit);
   const button = el("button", undefined, outside ? "out" : undefined);
   button.type = "button";
@@ -34,7 +32,7 @@ function readingCell(data, row, column, position) {
   button.append(el("span", text, value === null ? "unknown" : "value"));
   if (range) button.append(" ", el("span", range, "range"));
   const starts = (mark) => mark.start >= (column.from + 60) * 60 && mark.start < (column.to + 60) * 60;
-  const marks = value === null || !kind ? [] : data.marks.filter((mark) => mark.kind === kind && starts(mark));
+  const marks = value === null || !kind ? [] : data.marks.filter((mark) => mark.kind === kind && counted(mark) && starts(mark));
   const words = `${name.toLowerCase()}, ${spanWords(column)}`;
   const said = range ? `${text} bpm, ${range.replace(/^(\w+)/, "$1 the FIGO normal range")}` : text;
   button.setAttribute("aria-label", `${title(words)}: ${said}`);
@@ -72,6 +70,35 @@ function showMore() {
   box.parentElement.classList.toggle("more", hidden - box.scrollLeft > 2);
 }
 
+// Every fall with what was measured. Its type is not named.
+function drawFalls(data) {
+  const falls = data.marks.filter(isFall);
+  const table = el("table", undefined, "falls");
+  table.append(el("caption", falls.length ? "Each fall" : "No falls marked"));
+  if (falls.length) {
+    const head = table.createTHead().insertRow();
+    for (const name of ["Fall", "Length", "Lowest, bpm", "Depth, bpm", "Lowest point and contraction's peak"]) {
+      const cell = el("th", name);
+      cell.scope = "col";
+      head.append(cell);
+    }
+    const body = table.createTBody();
+    falls.forEach((mark, k) => {
+      const button = el("button", `${k + 1} at ${clock(mark.start)}`);
+      button.type = "button";
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => choose(button, { start: mark.start, end: mark.end, marks: [] }, `fall ${k + 1}, ${fallWords(mark)}`));
+      const name = el("th");
+      name.scope = "row";
+      name.append(button);
+      const timing = el("td", timingWords(mark), mark.lag === null ? "quiet" : undefined);
+      if (mark.near_gap) timing.append(" ", el("span", NEAR_GAP, "near-gap"));
+      body.insertRow().append(name, el("td", lasting(mark.seconds)), el("td", mark.lowest), el("td", mark.depth), timing);
+    });
+  }
+  byId("falls").replaceChildren(table);
+}
+
 function drawReadings(data) {
   const columns = [...data.columns, data.hour];
   const table = el("table", undefined, "readings");
@@ -95,6 +122,7 @@ function drawReadings(data) {
   }
   tableKeys(table);
   byId("readings").replaceChildren(table);
+  drawFalls(data);
   showMore();
   choose(null);
 }

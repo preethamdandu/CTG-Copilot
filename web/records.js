@@ -25,7 +25,7 @@ function backgroundWords(background) {
   ].join(" · ");
 }
 
-// "None" and "cannot assess" cannot stand beside a type of deceleration.
+// "None" and "cannot assess" cannot stand beside another answer.
 const ALONE = ["none", "cannot assess"];
 byId("ask")?.addEventListener("change", ({ target }) => {
   if (target.name !== "decelerations" || !target.checked) return;
@@ -33,6 +33,9 @@ byId("ask")?.addEventListener("change", ({ target }) => {
     if (other !== target && (ALONE.includes(target.value) || ALONE.includes(other.value))) other.checked = false;
   }
 });
+
+const MY_FALLS = { shorter: "up to 3 min", prolonged: "over 3 min" };
+const myFalls = (mine) => mine.decelerations.map((value) => MY_FALLS[value] || value).join(", ");
 
 function readForm() {
   const picked = (name) => [...document.querySelectorAll(`#ask input[name=${name}]:checked`)].map((input) => input.value);

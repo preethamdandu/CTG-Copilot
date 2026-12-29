@@ -51,6 +51,7 @@ function alertButton(alert, position) {
   const words = alertWords(alert);
   button.append(el("span", words, "what"));
   if (SITE_RULES.includes(alert.kind)) button.append(" ", el("span", "site rule", "tag"));
+  if (alert.near_gap) button.append(" ", el("span", NEAR_GAP, "near-gap"));
   button.addEventListener("click", () => choose(button, { start: alert.start, end: alert.end, marks: [] }, words));
   return button;
 }

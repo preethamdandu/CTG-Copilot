@@ -30,10 +30,8 @@ const PARTS = {
 <fieldset>
   <legend>Decelerations</legend>
   <label><input type="checkbox" name="decelerations" value="none"> none</label>
-  <label><input type="checkbox" name="decelerations" value="variable"> variable</label>
-  <label><input type="checkbox" name="decelerations" value="early"> early</label>
-  <label><input type="checkbox" name="decelerations" value="late"> late</label>
-  <label><input type="checkbox" name="decelerations" value="prolonged"> prolonged</label>
+  <label><input type="checkbox" name="decelerations" value="shorter"> up to 3 min</label>
+  <label><input type="checkbox" name="decelerations" value="prolonged"> over 3 min</label>
   <label><input type="checkbox" name="decelerations" value="cannot assess"> cannot assess</label>
 </fieldset>`,
   "trace-section": `
@@ -113,9 +111,11 @@ const PARTS = {
   <p class="quiet" id="scroll-hint" hidden>Scroll the table sideways for more columns →</p>
   <div class="readings-frame"><div id="readings" class="scroll-x"></div></div>
   <p class="quiet" id="highlight-note" role="status"></p>
+  <div id="falls" class="scroll-x" tabindex="0" role="region" aria-label="Each fall, measured"></div>
+  <p id="no-type">This site does not name the type of fall. Judge it from the trace.</p>
   <ul class="quiet facts">
     <li><strong>Cannot assess</strong> means that half or more of that signal is missing. Contractions are judged on their own signal.</li>
-    <li><strong>Cannot separate contractions</strong> means that the signal has no clear single contractions there. Decelerations are then not called early or late.</li>
+    <li><strong>Cannot separate contractions</strong> means that the signal has no clear single contractions there. The timing of falls is then not clear.</li>
     <li><strong>Not visible</strong> means that the heart rate is near its baseline for less than 2 of the 10 minutes.</li>
   </ul>
   <details id="measured">
@@ -125,8 +125,9 @@ const PARTS = {
       <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it can read lower than the eye does.</li>
       <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
       <li><strong>Decelerations:</strong> 15 bpm or more below the baseline for 15 seconds or longer, counted in the column where they start. Neighbouring falls under a minute apart are one, unless there is a true return: 15 seconds within 5 bpm of the baseline.</li>
-      <li><strong>The type of a fall is the weakest reading.</strong> In a <a href="results.html#readings-accuracy">test on invented traces</a>, most early and late decelerations were called variable. Judge the shape yourself.</li>
-      <li><strong>Type not clear:</strong> a slow fall that matches no contraction, or where contractions cannot be judged.</li>
+      <li><strong>Depth</strong> is the baseline minus the lowest rate. <strong>Timing</strong> is from the peak of the nearest contraction to the lowest point of the fall. It is not clear when no contraction matches, when contractions cannot be separated, or when that contraction may be several.</li>
+      <li><strong>Why no type:</strong> in a <a href="results.html#readings-accuracy">test on invented traces</a>, only 94 of 749 slow falls got the right name.</li>
+      <li><strong>Near missing signal:</strong> the fall touches a gap, so part of it may be missing or it may not be real. It is still counted.</li>
       <li>Gaps shorter than 15 seconds are bridged first and do not count as missing.</li>
     </ul>
   </details>

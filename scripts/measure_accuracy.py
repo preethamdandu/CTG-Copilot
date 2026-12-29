@@ -16,8 +16,11 @@ from typing import Any
 import numpy as np
 
 from ctg.config import repo_root
-from scripts.invented_traces import SETS, invent
+from ctg.features import ABRUPT_SECONDS, NADIR_ALIGN_SECONDS, usable_uc_mask
+from ctg.preprocess import fill_short_gaps
+from scripts.invented_traces import SETS, Trace, invent
 from scripts.matching import pair
+from viewer import measure as rules
 from viewer.hour import SPANS, read_hour
 
 OUT = repo_root() / "docs" / "accuracy.json"
@@ -25,6 +28,44 @@ PER_SET = 50
 SORTS = {"falls": "Decelerations", "accelerations": "Accelerations", "contractions": "Contractions"}
 NAMES = {"clean": "Clean", "noisy": "Noisy", "gaps": "Gaps", "hard": "Hard"}
 TYPES = ("variable", "early", "late", "prolonged")
+
+TIMING_SECONDS = 15
+
+
+# The site named the type of a fall until 2026-12-29. The rule is kept only to show why that stopped.
+def fall_kind(fall: rules.Fall, contractions: list[rules.Contraction], separable: bool) -> str:
+    if fall.seconds > rules.PROLONGED_SECONDS:
+        return "prolonged"
+    if fall.first_low - fall.start < ABRUPT_SECONDS:
+        return "variable"
+    near = [c for c in contractions if rules._near(c, fall)]
+    if not separable or not near:
+        return "unclear"
+    lag = fall.low - min(near, key=lambda c: abs(c.peak - fall.low)).peak
+    if abs(lag) <= NADIR_ALIGN_SECONDS:
+        return "early"
+    return "late" if lag > 0 else "unclear"
+
+
+def retired_types(trace: Trace) -> list[str]:
+    """The type that the site gave to each fall, in order of time."""
+    rate = fill_short_gaps(trace.fhr, fs=trace.fs)
+    line = rules.baseline_line(rules.per_second(rate, trace.fs))
+    line = np.interp(np.arange(rate.size) / trace.fs, np.arange(line.size) * rules.GRID_SECONDS, line)
+    uc = np.where(usable_uc_mask(trace.uc, trace.fs), trace.uc, np.nan)
+    contractions, separable = rules.find_contractions(rules.per_second(uc, trace.fs), SPANS)
+
+    def clear(start: float) -> bool:
+        return separable[min(int(start // SPANS[0][1]), len(SPANS) - 1)]
+
+    contractions = [c for c in contractions if clear(c.start)]
+    return [fall_kind(fall, contractions, clear(fall.start)) for fall in rules.find_falls(rate, line, trace.fs)]
+
+
+def true_lag(trace: Trace, start: int, end: int) -> float:
+    """Seconds from the nearest true peak of a contraction to the lowest point of the invented curve."""
+    low = start + int(np.argmin(trace.curve[start:end]))
+    return min((low - (a + b) / 2 for a, b in trace.contractions), key=abs)
 
 
 def score(job: tuple[str, int]) -> dict[str, Any]:
@@ -43,7 +84,7 @@ def score(job: tuple[str, int]) -> dict[str, Any]:
     }
     types = [kind for a, b, kind in trace.falls if seen[a:b].mean() > 0.5]
     marks = {sort: [m for m in data["marks"] if m["kind"] == sort.rstrip("s")] for sort in ("accelerations", "contractions")}
-    marks["falls"] = [m for m in data["marks"] if m["kind"] not in ("acceleration", "contraction")]
+    marks["falls"] = [m for m in data["marks"] if m["kind"] == "fall"]
     result: dict[str, Any] = {"columns": len(SPANS), "columns_counted": len(counted)}
     for sort, events in true.items():
         found = [(m["start"], m["end"]) for m in marks[sort]]
@@ -55,7 +96,15 @@ def score(job: tuple[str, int]) -> dict[str, Any]:
             "lengths": [abs((found[j][1] - found[j][0]) - (events[i][1] - events[i][0])) for i, j in pairs],
         }
         if sort == "falls":
-            result["types"] = [(types[i], marks["falls"][j]["kind"]) for i, j in pairs]
+            said = retired_types(trace)
+            result["types"] = [(types[i], said[j]) for i, j in pairs]
+            result["timing"] = [
+                None if marks["falls"][j]["lag"] is None else abs(marks["falls"][j]["lag"] - true_lag(trace, *events[i]))
+                for i, j in pairs
+                if types[i] in ("early", "late")
+            ]
+            near = ["near_gap" in mark for mark in marks["falls"]]
+            result["near_gap"] = (sum(near[j] for _i, j in pairs), sum(near) - sum(near[j] for _i, j in pairs))
     line = data["trace"]["baseline"]
     result["baseline"] = [abs(v - float(trace.baseline[10 * k])) for k, v in enumerate(line) if v is not None]
     return result
@@ -80,6 +129,15 @@ def measure() -> dict[str, Any]:
             kind: {"found": sum(n for (true, _said), n in types.items() if true == kind), "right": types[kind, kind], "unclear": types[kind, "unclear"]}
             for kind in TYPES
         }
+        lags = [value for row in rows for value in row["timing"]]
+        clear = np.array([value for value in lags if value is not None])
+        here["timing"] = {
+            "falls": len(lags),
+            "not_clear": len(lags) - clear.size,
+            "middle_seconds": round(float(np.median(clear)), 1),
+            "within_15_percent": round(100 * float((clear <= TIMING_SECONDS).mean())),
+        }
+        here["near_gap"] = {key: sum(row["near_gap"][k] for row in rows) for k, key in enumerate(("found", "invented"))}
         here["columns_counted"], here["columns"] = (sum(row[key] for row in rows) for key in ("columns_counted", "columns"))
         report[name] = here
     return report
@@ -98,6 +156,14 @@ def table_rows(report: dict[str, Any]) -> list[str]:
     for label, key, unit in (("Middle difference", "middle_bpm", " bpm"), ("Within 5 bpm", "within_5_percent", "%")):
         cells = "".join(f"<td>{report[name]['baseline'][key]}{unit}</td>" for name in SETS)
         rows.append(f'<tr><th scope="row">{label}</th>{cells}</tr>')
+    for label, words in (
+        ("Timing not clear", lambda r: f"{r['timing']['not_clear']} of {r['timing']['falls']}"),
+        ("Middle difference in timing", lambda r: f"{r['timing']['middle_seconds']} s"),
+        ("Timing within 15 seconds", lambda r: f"{r['timing']['within_15_percent']}%"),
+        ("True falls marked near missing signal", lambda r: f"{r['near_gap']['found']} of {r['falls']['found']}"),
+        ("Invented falls marked near missing signal", lambda r: f"{r['near_gap']['invented']} of {r['falls']['invented']}"),
+    ):
+        rows.append(f'<tr><th scope="row">{label}</th>' + "".join(f"<td>{words(report[name])}</td>" for name in SETS) + "</tr>")
     return rows
 
 
