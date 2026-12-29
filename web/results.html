@@ -79,18 +79,70 @@
     </section>
     <section id="readings-accuracy">
       <h2>How accurate are the readings?</h2>
-      <p>This is about the readings and marks on the trace, not about the model. They were tested on 200 invented one-hour traces in which every event is known: 50 clean, 50 noisy, 50 with gaps, and 50 hard ones with gaps, weak or merged contractions and baseline steps.</p>
+      <p>This is about the readings and marks on the trace, not about the model. They were tested on 250 invented one-hour traces in which every event is known: 50 each that are clean, noisy, with gaps, hard (gaps, weak or merged contractions, baseline steps), and with low variability.</p>
       <p><strong>Invented traces are easier than real ones.</strong> Take these numbers as a best case. They say nothing about clinical use.</p>
       <ul>
-        <li><strong>The type of a fall was not good enough, so it was removed.</strong> Only 94 of 749 early or late decelerations got the right type. Most were called variable, because the code times the drop from 15 bpm below the baseline and not from its true start. This site does not name the type of fall. Judge it from the trace.</li>
-        <li><strong>Timing is shown instead:</strong> from the peak of the contraction to the lowest point of the fall. It is weaker in the hard set, where it was not clear for 33 of 168 falls.</li>
-        <li><strong>Weaker with a poor belt signal: contractions.</strong> In the hard set, the code missed 118 of 874. In 21 of 300 ten-minute columns it gave no count.</li>
-        <li><strong>With gaps, some falls are invented:</strong> 16 in the gaps set and 22 in the hard set. All of them touch missing signal, and so do some true falls. The site now marks these "near missing signal, check trace". The mark was chosen after seeing these traces, so this is not an independent test of it.</li>
-        <li><strong>Good on these traces:</strong> finding falls, and the baseline.</li>
+        <li><strong>Short, deep falls are missed most:</strong> 263 of 369 were found with at least half of their length.</li>
+        <li><strong>Falls are shown too short.</strong> The middle error is 12 to 20 seconds, because the code starts and stops 5 bpm from the baseline. So a fall just over 3 or 5 minutes can be shown as shorter.</li>
+        <li><strong>Hard traces are weak:</strong> 46 of 327 falls missed and 61 invented, and 222 of 874 contractions missed.</li>
+        <li><strong>Shallow falls:</strong> 123 of 161 found. In the low-variability set, 35 marks fitted no true fall.</li>
+        <li><strong>Low variability:</strong> all 50 low traces got an alert, and in 39 the FIGO or NICE label fitted the true length. But 13 of 50 clean traces also got one, although their variability was 6 bpm or more. The estimate reads low, so check the trace.</li>
+        <li><strong>"Near missing signal, check trace":</strong> on new traces, the mark was on 24 of 30 invented falls with gaps and 52 of 61 in the hard set. In the first test it was on all of them. So a fall without the mark can also be wrong.</li>
+        <li><strong>The type of a fall was not good enough, so it was removed.</strong> In the first test, only 94 of 749 early or late decelerations got the right type. This site does not name the type of fall. Judge it from the trace.</li>
       </ul>
-      <div class="scroll-x" tabindex="0" role="region" aria-label="Events found, missed and invented">
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Second test: events found, missed and invented">
       <table class="counts numbers">
-        <caption>Events found, missed and invented</caption>
+        <caption>Second test: events found, missed and invented</caption>
+        <thead><tr><td></td><th scope="col">True events</th><th scope="col">Found</th><th scope="col">Missed</th><th scope="col">Invented</th><th scope="col">Middle error in length (with sign)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Decelerations, clean</th><td>376</td><td>352</td><td>24</td><td>1</td><td>12.5 s (−12.5 s)</td></tr>
+          <tr><th scope="row">Decelerations, noisy</th><td>403</td><td>378</td><td>25</td><td>8</td><td>12.0 s (−12.0 s)</td></tr>
+          <tr><th scope="row">Decelerations, gaps</th><td>356</td><td>324</td><td>32</td><td>30</td><td>13.0 s (−13.0 s)</td></tr>
+          <tr><th scope="row">Decelerations, hard</th><td>327</td><td>281</td><td>46</td><td>61</td><td>13.0 s (−13.0 s)</td></tr>
+          <tr><th scope="row">Decelerations, low variability</th><td>391</td><td>339</td><td>52</td><td>35</td><td>20.0 s (−20.0 s)</td></tr>
+          <tr><th scope="row">Accelerations, clean</th><td>122</td><td>114</td><td>8</td><td>4</td><td>10.5 s (−10.5 s)</td></tr>
+          <tr><th scope="row">Accelerations, noisy</th><td>126</td><td>98</td><td>28</td><td>14</td><td>9.0 s (−9.0 s)</td></tr>
+          <tr><th scope="row">Accelerations, gaps</th><td>92</td><td>69</td><td>23</td><td>15</td><td>9.0 s (−9.0 s)</td></tr>
+          <tr><th scope="row">Accelerations, hard</th><td>79</td><td>57</td><td>22</td><td>42</td><td>13.0 s (−12.0 s)</td></tr>
+          <tr><th scope="row">Contractions, clean</th><td>819</td><td>810</td><td>9</td><td>5</td><td>28.0 s (−28.0 s)</td></tr>
+          <tr><th scope="row">Contractions, noisy</th><td>821</td><td>813</td><td>8</td><td>3</td><td>28.0 s (−28.0 s)</td></tr>
+          <tr><th scope="row">Contractions, gaps</th><td>827</td><td>815</td><td>12</td><td>2</td><td>28.0 s (−28.0 s)</td></tr>
+          <tr><th scope="row">Contractions, hard</th><td>874</td><td>652</td><td>222</td><td>144</td><td>28.0 s (−28.0 s)</td></tr>
+          <tr><th scope="row">Contractions, low variability</th><td>823</td><td>814</td><td>9</td><td>2</td><td>28.0 s (−28.0 s)</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Second test: found falls of each kind, timing, marks, baseline and low variability">
+      <table class="counts numbers">
+        <caption>Second test: found falls of each kind, timing, marks, baseline and low variability</caption>
+        <thead><tr><td></td><th scope="col">Clean</th><th scope="col">Noisy</th><th scope="col">Gaps</th><th scope="col">Hard</th><th scope="col">Low variability</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Quick</th><td>89 of 89</td><td>106 of 106</td><td>82 of 83</td><td>82 of 85</td><td>52 of 52</td></tr>
+          <tr><th scope="row">Short and deep</th><td>66 of 90</td><td>66 of 91</td><td>53 of 73</td><td>50 of 73</td><td>28 of 42</td></tr>
+          <tr><th scope="row">Slow, lowest at the peak</th><td>97 of 97</td><td>88 of 88</td><td>80 of 86</td><td>69 of 77</td><td>65 of 65</td></tr>
+          <tr><th scope="row">Slow, lowest after the peak</th><td>89 of 89</td><td>107 of 107</td><td>98 of 101</td><td>72 of 76</td><td>56 of 56</td></tr>
+          <tr><th scope="row">Shallow, 11 to 14 bpm</th><td>none built</td><td>none built</td><td>none built</td><td>none built</td><td>123 of 161</td></tr>
+          <tr><th scope="row">Longer than 3 minutes</th><td>11 of 11</td><td>11 of 11</td><td>11 of 13</td><td>8 of 16</td><td>15 of 15</td></tr>
+          <tr><th scope="row">Timing not clear</th><td>1 of 186</td><td>0 of 195</td><td>3 of 178</td><td>26 of 141</td><td>1 of 121</td></tr>
+          <tr><th scope="row">Middle difference in timing</th><td>2.5 s</td><td>3.0 s</td><td>3.0 s</td><td>4.0 s</td><td>2.0 s</td></tr>
+          <tr><th scope="row">Timing within 15 seconds</th><td>100%</td><td>99%</td><td>99%</td><td>94%</td><td>100%</td></tr>
+          <tr><th scope="row">Found falls marked near missing signal</th><td>0 of 352</td><td>0 of 378</td><td>31 of 324</td><td>32 of 281</td><td>0 of 339</td></tr>
+          <tr><th scope="row">Invented falls marked near missing signal</th><td>0 of 1</td><td>0 of 8</td><td>24 of 30</td><td>52 of 61</td><td>0 of 35</td></tr>
+          <tr><th scope="row">Middle difference of the baseline</th><td>0.1 bpm</td><td>0.3 bpm</td><td>0.3 bpm</td><td>0.4 bpm</td><td>0.3 bpm</td></tr>
+          <tr><th scope="row">Baseline within 5 bpm</th><td>100%</td><td>100%</td><td>100%</td><td>97%</td><td>100%</td></tr>
+          <tr><th scope="row">Traces with an alert for low variability</th><td>13 of 50</td><td>0 of 50</td><td>0 of 50</td><td>0 of 50</td><td>50 of 50</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="quiet">The rules for the display were frozen first. Then the test was run once, on traces with new random numbers. No display rule was changed after it. The <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/accuracy_rules.md">scoring rules</a> were written before the run.</p>
+      <h3>Why the test changed</h3>
+      <p>A clinical review found that the first test was too easy. A fall counted as true only by the code's own rule, 15 bpm below the baseline, so quick deep falls that the code missed were not counted as missed. A mark also counted as found when it covered half of the <em>shorter</em> of the two, even if it was far too short. Now a true event goes from where it was built to start to where it ends, and the shared time must be half of the <em>longer</em> one. Short deep falls, shallow falls and low variability were added. The numbers of the two tests cannot be compared directly.</p>
+      <details>
+        <summary>Results of the first test, with the older rules</summary>
+        <p>200 traces, without the low-variability set. The code then measured a fall only while it was 15 bpm or more below the baseline.</p>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="First test: events found, missed and invented">
+      <table class="counts numbers">
+        <caption>First test: events found, missed and invented</caption>
         <thead><tr><td></td><th scope="col">True events</th><th scope="col">Found</th><th scope="col">Missed</th><th scope="col">Invented</th></tr></thead>
         <tbody>
           <tr><th scope="row">Decelerations, clean</th><td>308</td><td>307</td><td>1</td><td>0</td></tr>
@@ -108,9 +160,9 @@
         </tbody>
       </table>
       </div>
-      <div class="scroll-x" tabindex="0" role="region" aria-label="Why the type is not shown: falls that got the right type, of those found">
+      <div class="scroll-x" tabindex="0" role="region" aria-label="First test: falls that got the right type, of those found">
       <table class="counts numbers">
-        <caption>Why the type is not shown: falls that got the right type, of those found</caption>
+        <caption>First test: falls that got the right type, of those found</caption>
         <thead><tr><th scope="col">True type</th><th scope="col">Clean</th><th scope="col">Noisy</th><th scope="col">Gaps</th><th scope="col">Hard</th></tr></thead>
         <tbody>
           <tr><th scope="row">Variable</th><td>69 of 106</td><td>72 of 100</td><td>62 of 91</td><td>70 of 84</td></tr>
@@ -120,9 +172,9 @@
         </tbody>
       </table>
       </div>
-      <div class="scroll-x" tabindex="0" role="region" aria-label="Timing of falls, and falls near missing signal">
+      <div class="scroll-x" tabindex="0" role="region" aria-label="First test: timing of falls, and falls near missing signal">
       <table class="counts numbers">
-        <caption>Timing of early and late falls, and falls near missing signal</caption>
+        <caption>First test: timing of slow falls, and falls near missing signal</caption>
         <thead><tr><td></td><th scope="col">Clean</th><th scope="col">Noisy</th><th scope="col">Gaps</th><th scope="col">Hard</th></tr></thead>
         <tbody>
           <tr><th scope="row">Timing not clear</th><td>1 of 189</td><td>1 of 207</td><td>0 of 185</td><td>33 of 168</td></tr>
@@ -133,9 +185,9 @@
         </tbody>
       </table>
       </div>
-      <div class="scroll-x" tabindex="0" role="region" aria-label="Drawn baseline against the true one">
+      <div class="scroll-x" tabindex="0" role="region" aria-label="First test: drawn baseline against the true one">
       <table class="counts numbers">
-        <caption>Drawn baseline against the true one</caption>
+        <caption>First test: drawn baseline against the true one</caption>
         <thead><tr><td></td><th scope="col">Clean</th><th scope="col">Noisy</th><th scope="col">Gaps</th><th scope="col">Hard</th></tr></thead>
         <tbody>
           <tr><th scope="row">Middle difference</th><td>0.1 bpm</td><td>0.3 bpm</td><td>0.3 bpm</td><td>0.3 bpm</td></tr>
@@ -143,7 +195,7 @@
         </tbody>
       </table>
       </div>
-      <p class="quiet">Variability was not tested, because the site gives its own kind of estimate. The <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/accuracy_rules.md">scoring rules</a> were written before the test, and no measuring rule was changed after it.</p>
+      </details>
     </section>
     <p class="quiet"><a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>
   </main>

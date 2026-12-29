@@ -242,3 +242,6 @@ The first accuracy results belong to the older rule. They are kept in accuracy_f
    - 1183, 1192 and 1364 get no alert: each has columns above 5 bpm and no low stretch of 30 minutes.
 3. **Nothing found.** The box names every part that could not be checked (display_rules.md, section 12).
 5. **Replay.** A fall that is going on comes first, as "Happening now", and is never "just under a limit" (display_rules.md, section 13). Done before step 4, so that all display rules were frozen before the scoring.
+4. **Second accuracy test** (accuracy_rules.md). True events come from how each trace was built, and the match is half of the longer event. The display rules
+   were frozen at `1f4ef37`, the traces and scoring at `6e30ef8`, and the test was run once. Counts are in [accuracy.json](accuracy.json) and on the Results page.
+   No display rule changed after it.
