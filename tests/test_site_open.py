@@ -117,6 +117,21 @@ def test_an_opened_recording_gets_the_new_alerts_in_the_same_words(tab: Browser,
 
 
 @needs_browser
+def test_an_opened_recording_can_be_replayed_without_a_request(tab: Browser, csv_file: Path) -> None:
+    _choose(tab, [csv_file])
+    before = len(tab.requests())
+    assert not tab.js("document.getElementById('copy-link').checkVisibility()")
+    tab.click("#replay-open")
+    tab.wait("document.getElementById('replay-bar').dataset.minute === '1'")
+    tab.js("(() => { const s = document.getElementById('replay-minute'); s.value = 30; s.dispatchEvent(new Event('input')) })()")
+    tab.wait("document.getElementById('replay-bar').dataset.minute === '30'")
+    assert tab.js("shownData.trace.fhr.slice(1800).every(v => v === null) && shownData.trace.fhr[1700] !== null")
+    assert "Fall of 3 min 30 s" in tab.js("document.getElementById('alerts').innerText")
+    tab.click("#replay-leave")
+    assert tab.js("shownData.trace.fhr[3000] !== null") and tab.requests()[before:] == []
+
+
+@needs_browser
 def test_45_minutes_at_140_then_15_at_70_gives_a_clear_alert(tab: Browser, tmp_path: Path) -> None:
     path = tmp_path / "slow.csv"
     rows = (f"{k / 4},{(140 if k < 10800 else 70) + k % 9},{10 + 40 * (k // 240 % 3 == 0)}" for k in range(14400))

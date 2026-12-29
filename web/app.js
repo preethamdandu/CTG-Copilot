@@ -204,22 +204,54 @@ function message(text) {
   byId("reading").hidden = Boolean(text);
 }
 
-function draw(data) {
-  message("");
-  drawSelf(data);
-  drawV7(data);
+function drawFindings(data) {
   drawTrace(data, data.ends, waiting());
   drawAlerts(data);
   drawReadings(data);
+}
+
+function draw(data) {
+  message("");
+  endReplay();
+  drawSelf(data);
+  drawV7(data);
+  drawFindings(data);
   drawHeader(data.background, data.outcome, data.ends);
   document.body.dataset.ready = "yes";
 }
 
-const current = () => index.find((row) => row.record_id === location.hash.slice(1)) || index.find((row) => row.record_id === FIRST);
+// "#1198" is a recording, "#1198@2075" also names a second of its hour.
+const address = () => location.hash.slice(1).split("@");
+const current = () => index.find((row) => row.record_id === address()[0]) || index.find((row) => row.record_id === FIRST);
 
 window.openRecord = (data) => {
   opened.set(data.record_id, data);
-  if (current().record_id === data.record_id) draw(data);
+  if (current().record_id !== data.record_id) return;
+  draw(data);
+  goToMoment();
+};
+
+function goToMoment() {
+  const moment = Number.parseInt(address()[1], 10);
+  if (!(moment >= 0) || address()[0] !== current().record_id) return;
+  setCursor(moment);
+  centreOn(cursorAt() / HOUR_SECONDS);
+  moveWindow();
+}
+
+window.linkTo = (moment) => {
+  const link = new URL("index.html", location.href);
+  link.hash = `${current().record_id}@${moment}`;
+  return link.href;
+};
+
+// The steps of a replay are one more small file.
+const replays = new Map();
+window.openReplay = ({ record_id: id, steps }) => replays.set(id, minutesOf(opened.get(id), steps));
+window.replayMinute = async (minute) => {
+  const id = current().record_id;
+  if (!replays.has(id)) await loadScript(`replay/${id}.js`);
+  return replays.get(id)[minute - 1];
 };
 
 function show() {
@@ -233,14 +265,11 @@ function show() {
   byId("which-hour").textContent = row.end_marked ? "The last hour of the first stage of labour." : "End of the first stage not marked: this is the last hour of the recording.";
   if (opened.has(row.record_id)) {
     draw(opened.get(row.record_id));
+    goToMoment();
   } else {
     byId("background-line").textContent = "";
     message("Opening the recording…");
-    const file = el("script");
-    file.src = `records/${row.record_id}.js`;
-    file.addEventListener("error", () => { if (current() === row) message("This recording could not be loaded. Check the connection and try again."); });
-    file.addEventListener("load", () => file.remove());
-    document.head.append(file);
+    loadScript(`records/${row.record_id}.js`).catch(() => { if (current() === row) message("This recording could not be loaded. Check the connection and try again."); });
   }
 }
 
@@ -295,6 +324,8 @@ function drawList() {
   const link = byId("records").querySelector("[aria-current]");
   if (link) link.scrollIntoView({ block: "nearest" });
 }
+
+byId("copy-link").hidden = false;
 
 window.setIndex = (rows) => {
   index = rows;

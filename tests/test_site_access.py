@@ -104,7 +104,7 @@ def test_a_small_phone_never_scrolls_the_page_sideways(site: Site, phone: Browse
     phone.js("const s = document.createElement('style'); s.textContent = 'body { font-family: Verdana, \"DejaVu Sans\", sans-serif }'; document.head.append(s); true")
     assert phone.js("[innerWidth, document.documentElement.scrollWidth]") == [320, 320]
     small = phone.js(
-        "[...document.querySelectorAll('.site a, summary, form button, #alerts button, input[type=file]')].filter(e => e.checkVisibility())"
+        "[...document.querySelectorAll('.site a, summary, form button, #alerts button, .tools button, input[type=file]')].filter(e => e.checkVisibility())"
         ".map(e => [e.textContent.trim(), e.getBoundingClientRect().height]).filter(([, h]) => h < 24)"
     )
     assert small == []
@@ -180,10 +180,10 @@ def test_the_whole_page_can_be_used_with_the_keyboard(site: Site, tab: Browser) 
     tab.open(site.url + "index.html#1198", READY)
     tab.js("document.getElementById('self').focus()")
     seen = []
-    for _ in range(9):
+    for _ in range(10):
         tab.key("Tab", 9)
         seen.append(tab.js("[document.activeElement.id || document.activeElement.name || document.activeElement.className.baseVal, getComputedStyle(document.activeElement).outlineStyle !== 'none']"))
-    assert [name for name, _ in seen][:5] == ["speed", "scale-scroll", "window", "my-baseline", "variability"]
+    assert [name for name, _ in seen][:5] == ["speed", "scale-scroll", "window", "replay-open", "caliper"]
     assert all(outline for _name, outline in seen)
     tab.js("document.querySelector('#ask input[name=category]').click(); document.querySelector('#ask button[type=submit]').focus()")
     tab.key("Enter", 13, "\r")

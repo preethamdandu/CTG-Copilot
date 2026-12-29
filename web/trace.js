@@ -115,6 +115,7 @@ function drawScale(data) {
   byId("scale-ruler").replaceChildren(ruler);
   byId("scale-scroll").replaceChildren(chart);
   byId("scale-text").textContent = `${speed()} cm/min · 20 bpm/cm`;
+  drawTools();
 }
 
 function drawOverview(data) {
@@ -173,7 +174,7 @@ function countWords(marks) {
 }
 
 function traceNote(data) {
-  const high = Math.max(...data.trace.fhr.filter((v) => v !== null));
+  const high = data.trace.fhr.reduce((top, v) => Math.max(top, v ?? 0), 0);
   const words = [`Minutes before the end of ${endWords}. Gaps are missing signal.`];
   if (high > TOP) words.push(`▲ marks heart rate above the chart, up to ${Math.round(high)} bpm.`);
   if (!bare) {
@@ -198,7 +199,7 @@ function drawSecondStage(data) {
 }
 
 function drawTrace(data, end, plain = false) {
-  const same = shownData === data;
+  const same = shownData && (shownData.whole || shownData) === (data.whole || data); // a replay shows views of one hour
   shownData = data;
   endWords = end;
   bare = plain;
@@ -208,7 +209,10 @@ function drawTrace(data, end, plain = false) {
   drawScale(data);
   drawOverview(data);
   drawSecondStage(data);
-  if (!same) byId("scale-scroll").scrollLeft = 0;
+  if (!same) {
+    clearTools();
+    byId("scale-scroll").scrollLeft = 0;
+  }
   moveWindow();
 }
 

@@ -44,15 +44,16 @@ async function start() {
   python.runPython(`
 import sys
 sys.path.insert(0, "${HOME}")
-from viewer.open_file import answer
+from viewer.open_file import answer, so_far
 
 def read(names, parts):
     return answer({name: part.to_bytes() for name, part in zip(names, parts)})
 `);
   const read = python.globals.get("read");
+  const soFar = python.globals.get("so_far");
   removeSenders();
   self.onmessage = ({ data }) => {
-    self.postMessage({ answer: read(data.names, data.parts) });
+    self.postMessage({ answer: data.minute === null ? read(data.names, data.parts) : soFar(data.minute) });
   };
   self.postMessage({ ready: true });
 }

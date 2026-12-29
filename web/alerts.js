@@ -3,11 +3,6 @@
 
 const minutesBefore = (seconds) => Math.round((HOUR_SECONDS - seconds) / 60);
 
-function lasting(seconds) {
-  const [minutes, rest] = [Math.floor(seconds / 60), Math.round(seconds % 60)];
-  return minutes === 0 ? `${rest} s` : seconds >= 600 || rest === 0 ? `${Math.round(seconds / 60)} min` : `${minutes} min ${rest} s`;
-}
-
 const fall = (a) => `Fall of ${lasting(a.seconds)} to ${a.lowest} bpm`;
 const SITE_RULES = ["close", "fall_near", "fall_open"];
 const ALERTS = {
@@ -34,7 +29,7 @@ function when(part) {
 
 // The same minutes as on the axis of the trace.
 // "Not recovered at the end" already says when.
-const place = (alert) => alert.unrecovered === "end" ? "not recovered at the end" : `${alert.unrecovered ? "not recovered when the signal stops, " : ""}${when(alert)}`;
+const place = (alert) => alert.unrecovered === "end" ? (shownData.whole ? "not recovered yet" : "not recovered at the end") : `${alert.unrecovered ? "not recovered when the signal stops, " : ""}${when(alert)}`;
 
 const NOT_CHECKED = {
   contractions: (row) => `Contractions could not be judged ${row.parts.map(when).join(" and ")}: signal missing, or they cannot be separated.`,
@@ -96,6 +91,7 @@ function drawAlerts(data) {
     ...alertGroup("Signal quality", [...signal.map((k) => alertLine(data, { main: k, details: [] })), ...facts], "group signal"),
   );
   byId("alert-times").hidden = !data.alerts.length;
+  byId("no-alerts").textContent = `None of these checks was met${data.whole ? " so far" : ""}. This does not mean the trace is normal.`;
   byId("no-alerts").hidden = heart.length + limit.length > 0;
   byId("site-rule").hidden = !data.alerts.some((alert) => SITE_RULES.includes(alert.kind));
 }

@@ -145,3 +145,16 @@ def test_the_reader_needs_only_what_pyodide_has() -> None:
         "import sys, viewer.open_file; bad = {'pandas', 'wfdb', 'sklearn', 'scipy', 'agent', 'evals'} & set(sys.modules); assert not bad, bad"
     )
     subprocess.run([sys.executable, "-c", code], cwd=repo_root(), check=True)
+
+
+def test_an_opened_recording_can_be_read_minute_by_minute() -> None:
+    whole = json.loads(open_file.open_recording({"a.csv": _csv().encode()}))
+    last = json.loads(open_file.so_far(60))
+    assert last == {key: whole[key] for key in last}
+    assert all(v is None for v in json.loads(open_file.so_far(45))["trace"]["fhr"][2700:])
+
+
+def test_a_refused_file_leaves_nothing_to_replay() -> None:
+    _refused({"a.csv": b""})
+    with pytest.raises(ValueError):
+        open_file.so_far(10)

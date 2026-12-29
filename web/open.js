@@ -20,11 +20,11 @@ function startEngine() {
   });
 }
 
-function ask(worker, names, parts) {
+function ask(worker, names, parts, minute = null) {
   return new Promise((resolve, reject) => {
     worker.onerror = () => reject(new Error("the reader stopped"));
     worker.onmessage = ({ data }) => resolve(JSON.parse(data.answer));
-    worker.postMessage({ names, parts }, parts.map((part) => part.buffer));
+    worker.postMessage({ names, parts, minute }, parts.map((part) => part.buffer));
   });
 }
 
@@ -32,10 +32,21 @@ function draw(data) {
   message("");
   byId("reading").hidden = false;
   byId("which-hour").textContent = `The last hour before the end of ${data.ends}.`;
+  endReplay();
+  drawFindings(data);
+}
+
+function drawFindings(data) {
   drawTrace(data, data.ends);
   drawAlerts(data);
   drawReadings(data);
 }
+
+// The reader still has the signal in memory and reads it again up to the minute.
+window.replayMinute = async (minute) => {
+  const whole = shownData.whole || shownData;
+  return { ...(await ask(await engine, [], [], minute)), ends: whole.ends, second_stage: null, whole };
+};
 
 async function open(files) {
   document.body.dataset.ready = "no";

@@ -17,10 +17,30 @@ const PARTS = {
   </div>
   <div class="scale-frame" id="scale-frame">
     <div id="scale-ruler"></div>
-    <div id="scale-scroll" class="scroll-x" tabindex="0" role="region" aria-label="Trace at the standard scale, scrolls sideways"></div>
+    <div id="scale-scroll" class="scroll-x" tabindex="0" role="slider" aria-label="Cursor on the trace" aria-valuemin="0" aria-valuemax="3599" aria-valuenow="0" aria-valuetext="not placed" aria-describedby="keys"></div>
   </div>
+  <p id="readout"></p>
   <p class="quiet" id="overview-hint">The whole hour. Drag or click to move the trace above.</p>
   <div id="overview"></div>
+  <p id="caliper-note" role="status"></p>
+  <div id="replay-bar" hidden>
+    <button type="button" id="replay-play">Pause</button>
+    <label>Speed <select id="replay-speed">
+      <option value="1">1 minute each second</option>
+      <option value="2">2 minutes each second</option>
+      <option value="4">4 minutes each second</option>
+    </select></label>
+    <label class="grow"><span id="replay-label"></span> <input type="range" id="replay-minute" min="1" max="60" step="1" value="1" aria-label="Minutes of the hour seen so far"></label>
+    <button type="button" id="replay-leave">Leave the replay</button>
+    <p class="quiet" id="replay-note"></p>
+  </div>
+  <div class="tools" role="group" aria-label="Trace tools">
+    <button type="button" id="replay-open">Replay the hour</button>
+    <button type="button" id="caliper" aria-pressed="false">Caliper</button>
+    <button type="button" id="copy-link">Copy link to this moment</button>
+    <span class="quiet" id="link-note" role="status"></span>
+  </div>
+  <p class="quiet" id="keys">Point at the trace, or use its arrow keys: 5 seconds, with Shift 1 second, Page Up and Page Down 1 minute. Enter sets a caliper point, Escape clears it.</p>
   <p class="quiet" id="trace-note"></p>
   <p class="quiet">Each small square is half a centimetre: 10 bpm high. Real centimetres depend on your screen and zoom, so read against the grid, not with a ruler.</p>
 </section>`,

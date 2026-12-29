@@ -18,7 +18,7 @@ import numpy as np
 
 from ctg.preprocess import MIN_VALID_FRACTION
 from ctg.window import INPUTS4_MINUTES, stage_two_end_sample
-from viewer.hour import read_recording, signal_share
+from viewer.hour import read_recording, read_so_far, signal_share
 
 MIN_MINUTES = 20  # a limit of this site, not of a guideline
 MAX_RATE = 20  # samples per second
@@ -229,11 +229,23 @@ def _read(files: Mapping[str, bytes]) -> Signal:
     return read_physionet(_text(bytes(by_kind["hea"][1])), bytes(data), data_name)
 
 
+_opened: list[Signal] = []  # the recording on the page, for its replay. It is only in memory.
+
+
+def so_far(minute: int) -> str:
+    """The opened recording as it was after the first ``minute`` minutes of its hour."""
+    (signal,) = _opened
+    end = signal.stage_two or int(signal.fhr.size)
+    return json.dumps(read_so_far(signal.fhr, signal.uc, signal.fs, end, int(minute)), allow_nan=False)
+
+
 def open_recording(files: Mapping[str, bytes]) -> str:
     """The readings of one recording as JSON, with the fields of the saved recordings."""
+    _opened.clear()
     signal = _read(files)
     end = signal.stage_two or int(signal.fhr.size)
     _check_signal(signal, end)
+    _opened.append(signal)
     return json.dumps(read_recording(signal.fhr, signal.uc, signal.fs, signal.stage_two), allow_nan=False)
 
 

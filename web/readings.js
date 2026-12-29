@@ -35,7 +35,7 @@ function readingCell(data, row, column, position) {
   const value = column[field];
   const range = column[`${field}_range`];
   const outside = Boolean(range) && range !== "inside";
-  const text = value === null ? column[`${field}_note`] || "cannot assess" : unit === "bpm" ? levelText(column, field) : `${value}${unit}`;
+  const text = value === null ? column[`${field}_note`] || (column.waiting ? "not yet" : "cannot assess") : unit === "bpm" ? levelText(column, field) : `${value}${unit}`;
   const button = el("button", undefined, outside ? "out" : undefined);
   button.type = "button";
   button.dataset.field = field;
@@ -90,7 +90,7 @@ function drawReadings(data) {
   const head = el("tr");
   head.append(el("td"));
   columns.forEach((column, k) => {
-    const cell = el("th", k === 6 ? "Full hour" : span(column));
+    const cell = el("th", k === 6 ? (data.whole ? "So far" : "Full hour") : span(column));
     cell.scope = "col";
     head.append(cell);
   });
