@@ -25,3 +25,6 @@ evals/results/secondary_model_set_a.json
 evals/results/expert_annotation_summary.json
 evals/results/pathological_reasons_coding.json
 evals/results/baseline_conflict_plots/
+
+# FHRMA (GPL-3.0): recordings, expert marks and code of other people. Never commit. See docs/expert_check_rules.md.
+data/external/
