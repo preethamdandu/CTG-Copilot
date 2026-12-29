@@ -15,7 +15,7 @@ RAW = repo_root() / load_config()["data"]["raw_dir"]
 READY = "document.body?.dataset.ready === 'yes'"
 STATE = "document.body.dataset.ready"
 EXAMPLES = [row["record_id"] for row in index() if row["v7"]]
-KEYS = ("columns", "hour", "marks", "alerts", "falls_in_30", "not_checked", "trace", "ends", "second_stage")
+KEYS = ("columns", "hour", "marks", "alerts", "alert_groups", "falls_in_30", "not_checked", "trace", "ends", "second_stage")
 
 needs_browser = pytest.mark.skipif(CHROME is None, reason="needs Chrome")
 needs_recordings = pytest.mark.skipif(not (RAW / "1417.dat").is_file(), reason="needs the public recordings; run python scripts/download_data.py")
@@ -99,7 +99,7 @@ def test_the_ten_examples_give_exactly_the_readings_of_the_build(tab: Browser, r
 def test_an_opened_recording_joins_neighbouring_falls_and_gives_the_alert(tab: Browser, csv_file: Path) -> None:
     _choose(tab, [csv_file])
     assert tab.js("shownData.alerts.map(a => [a.kind, a.start, a.end])") == [["fall_3", 1000, 1210], ["variability_low_in_fall", 1000, 1210]]
-    assert "over 3 minutes" in tab.js("document.getElementById('alerts').innerText")
+    assert "Fall of 3 min 30 s to" in tab.js("document.getElementById('alerts').innerText")
     tab.click("#alerts button")
     assert tab.js("window.highlighted.start") == 1000
 
@@ -111,9 +111,9 @@ def test_an_opened_recording_gets_the_new_alerts_in_the_same_words(tab: Browser,
     rows = (f"{k / 4},{140 - 40 * any(a <= k / 4 < b for a, b in low) + k % 9},{10 + 40 * (k // 240 % 3 == 0)}" for k in range(14400))
     path.write_text("time,heart rate,contractions\n" + "\n".join(rows))
     _choose(tab, [path])
-    text = tab.js("document.getElementById('alerts').innerText")
-    assert "just under 3 minutes, check trace" in text and "close together" in text
-    assert "not recovered when the recording ends" in text and "not a FIGO rule" in text
+    text = tab.js("document.getElementById('alerts-section').textContent")
+    assert "just under 3 min" in text and "Check the trace" in text and "close falls" in text
+    assert "not recovered at the end" in text and "not a FIGO rule" in text
 
 
 @needs_browser
@@ -123,7 +123,7 @@ def test_45_minutes_at_140_then_15_at_70_gives_a_clear_alert(tab: Browser, tmp_p
     path.write_text("time,heart rate,contractions\n" + "\n".join(rows))
     _choose(tab, [path])
     text = tab.js("document.getElementById('alerts-section').innerText")
-    assert "Heart rate below 100 bpm for 15 min" in text and "15 to 0 minutes before the end" in text
+    assert "Rate below 100 bpm for 15 min, −15 to 0 min" in text
     assert "None of these checks was met" not in text
     assert "outside, low" in tab.js("document.querySelector(\"#readings button[data-field='baseline'][data-column='5']\").innerText")
 
@@ -172,14 +172,12 @@ def test_the_page_says_what_happens_to_the_file() -> None:
         assert part in page
 
 
-@pytest.mark.parametrize("part", ["trace-section", "alerts-section", "readings-section", "second"])
-def test_both_pages_explain_the_readings_in_the_same_words(part: str) -> None:
-    def section(name: str) -> str:
-        page = (WEB / name).read_text()
-        start = page.index(f'<section id="{part}"')
-        return re.sub(r"\s+", " ", page[start : page.index("</section>", start)])
-
-    assert section("open.html") == section("index.html")
+def test_both_pages_take_the_shared_parts_from_one_file() -> None:
+    parts = (WEB / "parts.js").read_text()
+    for part in ("trace-section", "alerts-section", "readings-section", "second"):
+        assert parts.count(f'<section id="{part}"') == 1
+        for name in ("index.html", "open.html"):
+            assert f'<div data-part="{part}"></div>' in (WEB / name).read_text()
 
 
 def test_the_engine_files_are_the_published_ones() -> None:

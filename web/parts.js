@@ -1,0 +1,91 @@
+// Parts that several pages share, in one place so that they cannot differ.
+// A page asks for one with <div data-part="trace-section"></div>.
+"use strict";
+
+const PARTS = {
+  "trace-section": `
+<section id="trace-section" aria-labelledby="trace-title">
+  <div class="scale-bar">
+    <h2 id="trace-title">Trace</h2>
+    <fieldset id="speed">
+      <legend>Paper speed</legend>
+      <label><input type="radio" name="speed" value="1" checked> 1 cm/min</label>
+      <label><input type="radio" name="speed" value="2"> 2</label>
+      <label><input type="radio" name="speed" value="3"> 3</label>
+    </fieldset>
+    <strong id="scale-text"></strong>
+  </div>
+  <div class="scale-frame" id="scale-frame">
+    <div id="scale-ruler"></div>
+    <div id="scale-scroll" class="scroll-x" tabindex="0" role="region" aria-label="Trace at the standard scale, scrolls sideways"></div>
+  </div>
+  <p class="quiet" id="overview-hint">The whole hour. Drag or click to move the trace above.</p>
+  <div id="overview"></div>
+  <p class="quiet" id="trace-note"></p>
+  <p class="quiet">Each small square is half a centimetre: 10 bpm high. Real centimetres depend on your screen and zoom, so read against the grid, not with a ruler.</p>
+</section>`,
+  "alerts-section": `
+<section id="alerts-section" aria-labelledby="alerts-title">
+  <h2 id="alerts-title">What stands out</h2>
+  <p id="no-alerts" class="note">None of these checks was met. This does not mean the trace is normal.</p>
+  <p class="quiet" id="alert-times">Minutes are counted back from the end, as under the trace. Click a line to see it there.</p>
+  <div id="alerts"></div>
+  <p class="quiet" id="site-rule"><span class="tag">site rule</span> chosen for this site, not a FIGO rule.</p>
+  <p><strong>Sinusoidal patterns are not looked for.</strong></p>
+  <details class="checks">
+    <summary>What is checked</summary>
+    <ul class="quiet">
+      <li>Heart rate below 100 or above 160 bpm for more than 10 minutes.</li>
+      <li>A fall of 15 bpm or more that lasts over 3 minutes, or over 5 minutes.</li>
+      <li>Repeated falls: with more than half of the contractions in 30 minutes or longer, as FIGO defines it, and at least 3 falls.</li>
+      <li>Variability below 5 bpm for more than 50 minutes, or for more than 3 minutes inside a fall. Variability above 25 bpm for more than 30 minutes.</li>
+      <li>More than 5 contractions in 10 minutes, twice in a row or on average over 30 minutes.</li>
+      <li>Site rules, not FIGO rules: falls that take up more than half of any 10 minutes, a fall of 2.5 to 3 minutes, and a last fall that has not recovered.</li>
+      <li>Signal quality: heart rate missing in half or more of a 10-minute column. Where contractions cannot be judged, falls are only counted.</li>
+    </ul>
+  </details>
+</section>`,
+  "readings-section": `
+<section id="readings-section" aria-labelledby="readings-title">
+  <h2 id="readings-title">Readings</h2>
+  <p class="quiet">Measured by code. "Inside" and "outside" refer to the FIGO 2015 normal range: baseline 110 to 160 bpm, variability 5 to 25 bpm.</p>
+  <p class="quiet" id="scroll-hint" hidden>Scroll the table sideways for more columns →</p>
+  <div class="readings-frame"><div id="readings" class="scroll-x"></div></div>
+  <p class="quiet" id="highlight-note" role="status"></p>
+  <ul class="quiet facts">
+    <li><strong>Cannot assess</strong> means that half or more of that signal is missing. Contractions are judged on their own signal.</li>
+    <li><strong>Cannot separate contractions</strong> means that the signal has no clear single contractions there. Decelerations are then not called early or late.</li>
+    <li><strong>Not visible</strong> means that the heart rate is near its baseline for less than 2 of the 10 minutes.</li>
+  </ul>
+  <details id="measured">
+    <summary>How these are measured</summary>
+    <ul class="quiet">
+      <li><strong>Baseline:</strong> it follows the trace, and is the dashed line. A new level counts when it holds for about 10 minutes. A shorter fall does not move it. In the first or last minutes of the hour, a new level shorter than that can be marked as a fall or a rise.</li>
+      <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it can read lower than the eye does.</li>
+      <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
+      <li><strong>Decelerations:</strong> 15 bpm or more below the baseline for 15 seconds or longer, counted in the column where they start. Neighbouring falls under a minute apart are one, unless there is a true return: 15 seconds within 5 bpm of the baseline.</li>
+      <li><strong>Type not clear:</strong> a slow fall that matches no contraction, or where contractions cannot be judged.</li>
+      <li>Gaps shorter than 15 seconds are bridged first and do not count as missing.</li>
+    </ul>
+  </details>
+</section>`,
+  "second": `
+<section id="second" aria-labelledby="second-title" hidden>
+  <h2 id="second-title">After the start of the second stage</h2>
+  <p class="quiet">Trace only. Nothing is measured here, and the alerts and readings do not include it.</p>
+  <details>
+    <summary>Show the second-stage trace</summary>
+    <p class="quiet">Minutes from the start of the second stage, at the paper speed chosen above.</p>
+    <div class="scale-frame">
+      <div id="second-ruler"></div>
+      <div id="second-chart" class="scroll-x" tabindex="0" role="region" aria-label="Second-stage trace, scrolls sideways"></div>
+    </div>
+  </details>
+</section>`,
+};
+
+for (const place of document.querySelectorAll("[data-part]")) {
+  const box = document.createElement("template");
+  box.innerHTML = PARTS[place.dataset.part];
+  place.replaceWith(box.content);
+}

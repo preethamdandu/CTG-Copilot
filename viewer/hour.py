@@ -163,6 +163,7 @@ def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> di
         *measure.contraction_alerts(contractions, counted),
         *({"kind": "missing", **part} for part in _spans([s for s, enough in zip(SPANS, enough_rate, strict=True) if not enough])),
     ]
+    alerts = measure.in_order(alerts)
     not_checked: list[dict[str, Any]] = []
     uncounted = _spans([s for k, s in enumerate(SPANS) if not (enough_uc[k] and separable[k])])
     if uncounted:
@@ -180,7 +181,8 @@ def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> di
         "columns": columns,
         "hour": hour,
         "marks": marks,
-        "alerts": measure.in_order(alerts),
+        "alerts": alerts,
+        "alert_groups": measure.group_alerts(alerts),
         "falls_in_30": measure.falls_in_30(falls, slow_rate, counted, SPANS, enough_rate),
         "not_checked": not_checked,
         "trace": {
@@ -233,6 +235,6 @@ def filters(data: dict[str, Any]) -> list[str]:
         "low_variability": any(column["variability_range"] == "outside, low" for column in data["columns"]),
         "prolonged": bool(kinds & {"fall_3", "fall_5"}),
         "missing": "missing" in kinds,
-        "none": not kinds,
+        "none": not data["alert_groups"]["heart"] and not data["alert_groups"]["limit"],
     }
     return [name for name, yes in found.items() if yes]

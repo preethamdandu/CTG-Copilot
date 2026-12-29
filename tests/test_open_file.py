@@ -12,7 +12,7 @@ from ctg.load import load_record
 from tests.site_files import record
 from viewer import open_file
 
-FIELDS = ("columns", "hour", "marks", "alerts", "falls_in_30", "not_checked", "trace", "ends", "second_stage")
+FIELDS = ("columns", "hour", "marks", "alerts", "alert_groups", "falls_in_30", "not_checked", "trace", "ends", "second_stage")
 RAW = repo_root() / load_config()["data"]["raw_dir"]
 
 

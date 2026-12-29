@@ -203,14 +203,20 @@ def test_the_second_stage_is_a_closed_trace_without_readings(site: Site, tab: Br
 # ---- alerts
 
 
+def _press(tab: Browser, k: int) -> None:
+    """Click alert ``k`` of the record, and open the details first if it is there."""
+    tab.js(f"(() => {{ const d = document.querySelector('#alerts [data-alert=\"{k}\"]').closest('details'); if (d) d.open = true }})()")
+    tab.click(f'#alerts [data-alert="{k}"]')
+
+
 def test_alerts_say_what_and_when_and_highlight_the_trace(site: Site, tab: Browser) -> None:
     _show(tab, site, "1198")
     alerts = record("1198")["alerts"]
     assert tab.js("document.querySelectorAll('#alerts button').length") == len(alerts) > 1
     long = next(k for k, a in enumerate(alerts) if a["kind"] == "fall_5")
-    words = tab.js(f"document.querySelectorAll('#alerts button')[{long}].innerText")
-    assert "over 5 minutes" in words and "min" in words and f"{alerts[long]['lowest']} bpm" in words
-    tab.click(f"#alerts li:nth-child({long + 1}) button")
+    words = tab.js(f"document.querySelector('#alerts [data-alert=\"{long}\"]').innerText")
+    assert words == "Fall of 5 min 44 s to 61 bpm, not recovered at the end"
+    _press(tab, long)
     assert tab.js("window.highlighted.start") == alerts[long]["start"]
     assert tab.js("document.querySelectorAll('#scale-chart .chosen').length") >= 1
     assert tab.js("document.querySelectorAll('#overview .chosen').length") >= 1
@@ -218,7 +224,7 @@ def test_alerts_say_what_and_when_and_highlight_the_trace(site: Site, tab: Brows
         "(() => { const f = document.getElementById('scale-scroll').getBoundingClientRect();"
         "return [...document.querySelectorAll('#scale-chart .chosen')].map(e => e.getBoundingClientRect()).some(r => r.left < f.right && r.right > f.left) })()"
     )
-    assert tab.js(f"document.querySelectorAll('#alerts button')[{long}].getAttribute('aria-pressed')") == "true"
+    assert tab.js(f"document.querySelector('#alerts [data-alert=\"{long}\"]').getAttribute('aria-pressed')") == "true"
     assert NO_ALERT not in _text(tab, "#alerts-section")
 
 
@@ -230,25 +236,61 @@ def test_each_kind_of_alert_highlights_exactly_its_part(site: Site, tab: Browser
     assert {"repeated", "close", "fall_near"} <= set(first)
     for record_id, k, alert in first.values():
         _show(tab, site, record_id)
-        tab.click(f"#alerts li:nth-child({k + 1}) button")
+        _press(tab, k)
         assert tab.js("[window.highlighted.start, window.highlighted.end]") == [alert["start"], alert["end"]]
         box = tab.js("(() => { const o = document.getElementById('overview').getBoundingClientRect(), r = document.querySelector('#overview .chosen').getBoundingClientRect(); return [(r.left - o.left) / o.width, (r.right - o.left) / o.width] })()")
         assert box == pytest.approx([alert["start"] / 3600, alert["end"] / 3600], abs=0.005)
 
 
-def test_the_plain_count_of_falls_is_a_fact_and_not_an_alert(site: Site, tab: Browser) -> None:
+def test_alerts_are_in_three_groups_and_missing_signal_is_no_alert(site: Site, tab: Browser) -> None:
+    wanted = {
+        "Heart rate and contractions": lambda g: bool(g["heart"]),
+        "Just under a limit": lambda g: bool(g["limit"]),
+        "Signal quality": lambda g: bool(g["signal"]),
+    }
+    only_signal = next(i for i in shown_ids() if (g := record(i)["alert_groups"])["signal"] and not g["heart"] and not g["limit"])
+    all_three = next(i for i in shown_ids() if all(record(i)["alert_groups"].values()))
+    for record_id in (only_signal, all_three):
+        _show(tab, site, record_id)
+        heads = tab.js("[...document.querySelectorAll('#alerts h3')].map(e => e.textContent)")
+        data = record(record_id)
+        expected = [name for name, shown in wanted.items() if shown(data["alert_groups"]) or (name == "Signal quality" and (data["not_checked"] or data["falls_in_30"]))]
+        assert heads == expected
+        assert (NO_ALERT in _text(tab, "#alerts-section")) == (record_id == only_signal)
+
+
+def test_details_have_a_visible_count(site: Site, tab: Browser) -> None:
+    record_id, line = next((i, line) for i in shown_ids() for line in record(i)["alert_groups"]["heart"] if len(line["details"]) > 1)
+    _show(tab, site, record_id)
+    words = tab.js(f"document.querySelector('#alerts [data-alert=\"{line['main']}\"]').closest('li').querySelector('summary').innerText")
+    assert words == f"{len(line['details'])} more details"
+
+
+def test_alert_lines_are_short(site: Site, tab: Browser) -> None:
+    lengths = []
+    for record_id in shown_ids()[:40]:
+        _show(tab, site, record_id)
+        lengths += tab.js("[...document.querySelectorAll('#alerts button .what')].map(e => e.textContent.split(' ').length)")
+    assert sum(n <= 13 for n in lengths) > len(lengths) / 2 and max(lengths) <= 18
+
+
+def test_the_plain_count_of_falls_is_under_signal_quality(site: Site, tab: Browser) -> None:
     record_id = next(i for i in shown_ids() if len(record(i)["falls_in_30"]) == 2)
     _show(tab, site, record_id)
     text = _text(tab, "#falls-in-30")
     assert all(f"{part['falls']} fall" in text for part in record(record_id)["falls_in_30"])
-    assert not tab.js("Boolean(document.querySelector('#alerts #falls-in-30'))")
+    assert tab.js("document.getElementById('falls-in-30').closest('.group').querySelector('h3').textContent") == "Signal quality"
 
 
-def test_the_new_alerts_name_their_source(site: Site, tab: Browser) -> None:
-    for kind, words in (("close", "not a FIGO rule"), ("fall_near", "just under 3 minutes, check trace"), ("repeated", "FIGO")):
-        record_id, k = next((i, k) for i in shown_ids() for k, a in enumerate(record(i)["alerts"]) if a["kind"] == kind and a.get("seconds") != 180)
+def test_site_rules_have_one_small_label_explained_once(site: Site, tab: Browser) -> None:
+    for kind in ("close", "fall_near"):
+        record_id, k = next((i, k) for i in shown_ids() for k, a in enumerate(record(i)["alerts"]) if a["kind"] == kind)
         _show(tab, site, record_id)
-        assert words in tab.js(f"document.querySelectorAll('#alerts button')[{k}].innerText")
+        assert tab.js(f"document.querySelector('#alerts [data-alert=\"{k}\"] .tag').textContent") == "site rule"
+        assert _text(tab, "#alerts-section").count("not a FIGO rule") == 1
+    record_id, k = next((i, k) for i in shown_ids() for k, a in enumerate(record(i)["alerts"]) if a["kind"] == "repeated")
+    _show(tab, site, record_id)
+    assert not tab.js(f"Boolean(document.querySelector('#alerts [data-alert=\"{k}\"] .tag'))")
 
 
 def test_no_alert_has_a_warning_and_sinusoidal_is_always_named(site: Site, tab: Browser) -> None:
@@ -262,8 +304,8 @@ def test_no_alert_has_a_warning_and_sinusoidal_is_always_named(site: Site, tab: 
 def test_a_check_that_could_not_be_done_is_named(site: Site, tab: Browser) -> None:
     record_id = next(i for i in shown_ids() if {p["check"] for p in record(i)["not_checked"]} == {"contractions", "variability"})
     _show(tab, site, record_id)
-    text = _text(tab, "#not-checked")
-    assert "contractions" in text and "variability" in text
+    text = _text(tab, "#alerts .signal")
+    assert "Contractions could not be judged" in text and "Low variability over 50 minutes could not be checked" in text
 
 
 # ---- readings

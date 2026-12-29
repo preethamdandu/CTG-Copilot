@@ -394,6 +394,43 @@ def test_long_falls_come_first_and_missing_signal_last() -> None:
     assert kinds[0] == "fall_5" and kinds[-1] == "missing"
 
 
+# ---- 8. grouping
+
+
+def grouped(data: dict) -> dict:
+    """The groups with the kinds in place of the positions."""
+    kinds = alerts(data)
+    lines = {name: [(kinds[line["main"]], [kinds[k] for k in line["details"]]) for line in data["alert_groups"][name]] for name in ("heart", "limit")}
+    return lines | {"signal": [kinds[k] for k in data["alert_groups"]["signal"]]}
+
+
+def test_alerts_about_the_same_minutes_become_one_line() -> None:
+    fhr = falling([1000, 1200, 1400], length=160)
+    groups = grouped(read(fhr))
+    assert groups == {"heart": [("close", ["fall_near", "fall_near", "fall_near"])], "limit": [], "signal": []}
+
+
+def test_a_fall_near_the_limit_elsewhere_keeps_its_own_group() -> None:
+    fhr = put(put(rate((60, 140), swing=0), 600, 1000, -40), 2400, 2560, -40)
+    fhr[1500 * FS : 1900 * FS] = 0
+    assert grouped(read(fhr)) == {"heart": [("fall_5", ["variability_low_in_fall"])], "limit": [("fall_near", [])], "signal": ["missing"]}
+
+
+def test_a_pattern_of_the_hour_is_never_hidden_behind_a_fall() -> None:
+    starts = [s + 20 for s in EVERY_4]
+    data = read(put(falling(starts), 1000, 1400, -40), bells(EVERY_4))
+    assert "repeated" in [main for main, _details in grouped(data)["heart"]]
+
+
+def test_every_alert_is_in_exactly_one_place() -> None:
+    fhr = falling([700], length=160, base=put(put(rate((60, 140), swing=0), 1500, 1700, -40), 1800, 2300, -40))
+    fhr[: 400 * FS] = 0
+    data = read(fhr)
+    groups = data["alert_groups"]
+    places = [k for name in ("heart", "limit") for line in groups[name] for k in (line["main"], *line["details"])] + groups["signal"]
+    assert sorted(places) == list(range(len(data["alerts"])))
+
+
 def test_no_baseline_is_drawn_through_a_long_gap() -> None:
     fhr = rate((60, 140))
     fhr[1200 * FS : 2400 * FS] = 0

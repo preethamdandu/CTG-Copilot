@@ -335,6 +335,31 @@ def rate_alerts(rate: np.ndarray, line: np.ndarray) -> list[dict[str, Any]]:
     return found
 
 
+PATTERNS = ("repeated", "contractions", "variability_low", "variability_high")
+
+
+def group_alerts(alerts: list[dict[str, Any]]) -> dict[str, list[Any]]:
+    """Positions in ``alerts``: one main line for the same minutes, with the others as its details."""
+    groups: dict[str, list[Any]] = {"heart": [], "limit": [], "signal": []}
+    lines: list[dict[str, Any]] = []
+    for k, alert in enumerate(alerts):
+        if alert["kind"] == "missing":
+            groups["signal"].append(k)
+            continue
+        for line in [] if alert["kind"] in PATTERNS else lines:
+            main = alerts[line["main"]]
+            shared = min(alert["end"], main["end"]) - max(alert["start"], main["start"])
+            shorter = min(alert["end"] - alert["start"], main["end"] - main["start"])
+            if main["kind"] not in PATTERNS and 2 * shared >= shorter:
+                line["details"].append(k)
+                break
+        else:
+            line = {"main": k, "details": []}
+            lines.append(line)
+            groups["limit" if alert["kind"] == "fall_near" else "heart"].append(line)
+    return groups
+
+
 def _spread(values: np.ndarray) -> float:
     return float(np.percentile(values, 90) - np.percentile(values, 10))
 
