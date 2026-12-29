@@ -1,0 +1,59 @@
+"""The choice of settings and the held-out score, on invented results."""
+
+import json
+
+import numpy as np
+
+from scripts import expert_versions as ev
+from scripts.expert_versions import PRESENT, Version, choose, held_out, key, report, totals
+
+NAMES = [f"train{k:02d}.fhr" for k in range(1, 67)]
+A, B = {"window": 1.0}, {"window": 2.0}
+LONG = (1, 1, 1)
+
+
+def _row(present: float, a: float, b: float, a_falls: tuple[int, int, int] = (9, 10, 10)) -> dict:
+    def one(madi: float, falls: tuple[int, int, int], long: tuple[int, int, int]) -> dict:
+        return {"madi": madi, "falls": {"present": (*falls, *long)}, "rises": {"present": (5, 10, 10)}}
+
+    return {"present": one(present, (8, 10, 10), (1, 2, 1)), key(A): one(a, a_falls, LONG), key(B): one(b, (9, 10, 10), LONG)}
+
+
+def test_the_lowest_madi_wins_only_among_settings_that_keep_the_falls() -> None:
+    version = Version([A, B])
+    good = [_row(10, 5, 6) for _ in NAMES]
+    assert choose(good, version, good)[0] == key(A)
+    bad = [_row(10, 5, 6, a_falls=(7, 10, 10)) for _ in NAMES]
+    assert choose(bad, version, bad)[0] == key(B)
+
+
+def test_a_recording_is_scored_with_settings_chosen_without_it() -> None:
+    fold = ev.expert_check.folds(NAMES)[0]
+    rows = [_row(10, 5, 6) if name not in fold else _row(10, 90, 1) for name in NAMES]
+    result = held_out(rows, Version([A, B]), rows, NAMES)
+    assert all(result["madi"][NAMES.index(name)] == 90 for name in fold)  # B is better there, and that is not known
+
+
+def test_the_report_applies_the_rule() -> None:
+    rows = [_row(10 + k / 10, 5 + k / 10, 6 + k / 10) for k in range(66)]
+    old = held_out(rows, Version(), rows, NAMES)
+    good = report(held_out(rows, Version([A, B]), rows, NAMES), old, [])
+    assert good["better"] and good["madi_difference"] == [-5.0, -5.0, -5.0] and good["long_unmatched"] == 0
+    assert not report(old, old, [])["better"] and totals(old["counts"])["long_unmatched"] == 66
+    assert good["intervals"]["falls_f1"] == [0.9, 0.9]
+
+
+def test_the_present_version_has_the_published_numbers() -> None:
+    present = json.loads(ev.OUT.read_text())["present"]
+    site = json.loads(ev.expert_check.OUT.read_text())
+    events = site["events"]["This site"]
+    assert present["madi"] == site["baseline"]["This site"]["madi"]
+    assert (present["falls_f1"], present["accelerations_f1"]) == (events["falls"]["f1"], events["accelerations"]["f1"])
+    assert (present["long_matched"], present["long_unmatched"]) == (28, 52)
+
+
+def test_at_most_eight_versions_and_all_are_written_down() -> None:
+    text = (ev.repo_root() / "docs" / "expert_versions.md").read_text()
+    names = [name for name in ev.VERSIONS if name != "present"]
+    assert len(names) <= 8 and all(f"**Version {name}:" in text for name in names)
+    assert key(PRESENT) == "present" and np.unique([key(s) for s in ev.MEDIANS]).size == 24
