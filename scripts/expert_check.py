@@ -139,7 +139,7 @@ def keep_events(events: list[Event], rate: np.ndarray, not_to_analyse: np.ndarra
     edges = window_edges(rate.size)
     kept = []
     for start, end in events:
-        here = rate[int(round(start * FS)) : int(round(end * FS))]
+        here = rate[round(start * FS) : round(end * FS)]
         if here.size == 0 or np.isnan(here).mean() > MAX_MISSING or any(start <= edge <= end for edge in edges):
             continue
         away = sum(max(0.0, min(end, 60 * b) - max(start, 60 * a)) for a, b in not_to_analyse)

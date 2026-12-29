@@ -125,8 +125,8 @@ def test_the_last_minute_and_the_parts_not_to_analyse_are_left_out() -> None:
 
 
 def test_nothing_of_the_dataset_is_in_the_repository() -> None:
-    ignored = subprocess.run(["git", "check-ignore", "data/external/fhrma"], cwd=repo_root(), capture_output=True).returncode
-    files = subprocess.run(["git", "ls-files"], cwd=repo_root(), capture_output=True, text=True).stdout.splitlines()
+    ignored = subprocess.run(["git", "check-ignore", "data/external/fhrma"], cwd=repo_root(), capture_output=True, check=False).returncode
+    files = subprocess.run(["git", "ls-files"], cwd=repo_root(), capture_output=True, text=True, check=False).stdout.splitlines()
     if not files:
         pytest.skip("not a git copy")
     assert ignored == 0 and not [f for f in files if f.startswith("data/external") or f.endswith((".fhr", ".fhrm", ".mat", ".m"))]
