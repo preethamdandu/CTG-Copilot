@@ -26,41 +26,101 @@
 
   <main id="main" class="page wide" tabindex="-1">
     <h1>Clinician study</h1>
-    <p>For obstetricians and midwives: mark the falls and contractions that you see on 20 recordings. Your file can then be compared with other clinicians and with the code. There are no clinician results yet.</p>
+    <p>For obstetricians and midwives. On 20 recordings, you mark the falls and contractions in one 10-minute window and answer a few questions about it.</p>
+    <p id="narrow" class="note" hidden><strong>A computer is better for this.</strong> On a small screen the trace is at 3 cm/min and you will scroll a lot. You can adjust each mark after you place it.</p>
     <ul>
-      <li>The code's marks, readings and alerts are hidden. Please do not look the recordings up on this site first.</li>
-      <li>Your answers stay on this page until you download them. The file has no name or personal details, and nothing is sent.</li>
-      <li>You can stop at any time, download the file, and go on later from it.</li>
+      <li><strong>Time:</strong> about 32 minutes, for about 112 marks. This is planned, not measured. You can stop and go on later.</li>
+      <li><strong>It is voluntary.</strong> You can stop at any time and delete your answers.</li>
+      <li><strong>What it is for:</strong> to see how far clinicians agree with each other and with this site's code. There are no clinician results yet.</li>
+      <li><strong>At the end,</strong> download your file and return it to the person who sent you the invitation. The page sends nothing.</li>
+      <li><strong>Please do not look the recordings up</strong> on this site first. The code's marks and readings are hidden here.</li>
     </ul>
+    <details id="instructions" open>
+      <summary>Instructions and a worked example</summary>
+      <section id="example" aria-labelledby="example-title">
+        <h2 id="example-title">What to mark</h2>
+        <ul>
+          <li><strong>Fall (deceleration):</strong> from the moment the rate leaves its baseline to the moment it returns to it. Mark it when you would call it a deceleration.</li>
+          <li><strong>Contraction:</strong> from the moment the belt signal starts to rise from its resting level to the moment it is back.</li>
+          <li>Mark every one that <strong>starts</strong> in the unshaded window. It may end after it. The shaded part is only for context.</li>
+          <li>If there are none, choose "There are none". If the signal is too poor, choose "Cannot assess". They are not the same.</li>
+        </ul>
+        <h3>Example</h3>
+        <p class="quiet">This trace is invented and is not in the study. Blue areas are falls and orange bars are contractions, marked as described above.</p>
+        <div class="scroll-x" tabindex="0" role="region" aria-label="Worked example"><div class="scale-frame"><div id="example-ruler"></div><div id="example-place"></div></div></div>
+        <p id="example-words"></p>
+      </section>
+    </details>
     <p id="message" role="status" hidden></p>
 
     <div id="reading" class="stack">
+      <section aria-labelledby="about-title">
+        <h2 id="about-title">About you (optional)</h2>
+        <p class="actions">
+          <label>Role <select id="role"><option value="">not given</option><option value="obstetrician">obstetrician</option><option value="obstetrician in training">obstetrician in training</option><option value="midwife">midwife</option><option value="other">other</option></select></label>
+          <label>Years with CTG <select id="years"><option value="">not given</option><option value="under 5">under 5</option><option value="5 to 15">5 to 15</option><option value="over 15">over 15</option></select></label>
+        </p>
+        <p class="quiet">Your random reader code is <strong id="reader-code"></strong>. It is in your file and in its name, so that files can be told apart. No name is asked for.</p>
+      </section>
       <section aria-labelledby="step-title">
         <h2 id="step-title" tabindex="-1"></h2>
         <p id="progress" role="status"></p>
         <label class="study-pick">Go to <select id="pick"></select></label>
+        <p id="window-words"></p>
         <fieldset id="sort">
           <legend>I am marking</legend>
           <label><input type="radio" name="sort" value="fall" checked> falls (decelerations)</label>
           <label><input type="radio" name="sort" value="contraction"> contractions</label>
         </fieldset>
-        <p class="quiet">Click the start and then the end on the trace. With the keyboard: focus the trace, move with the arrow keys, and press Enter at the start and at the end. In the list below the trace you may give a fall a type.</p>
+        <p class="quiet">Click the start and then the end on the trace. With the keyboard: focus the trace, move with the arrow keys, and press Enter at the start and at the end.</p>
         <p id="mark-message" role="status"></p>
       </section>
       <div data-part="trace-section"></div>
       <section aria-labelledby="marking-title">
         <h2 id="marking-title">Your marks</h2>
         <ul id="my-marks"></ul>
-        <p><label class="finished"><input type="checkbox" id="finished"> I have finished this recording</label></p>
-        <p class="actions"><button type="button" id="back">Previous</button> <button type="button" class="main" id="next">Next recording</button></p>
+        <form id="questions">
+          <h2>About the unshaded window</h2>
+          <fieldset>
+            <legend>Falls</legend>
+            <label><input type="radio" name="falls_seen" value="marked"> I marked all that I see</label>
+            <label><input type="radio" name="falls_seen" value="none"> There are none</label>
+            <label><input type="radio" name="falls_seen" value="cannot assess"> Cannot assess the heart rate</label>
+          </fieldset>
+          <fieldset>
+            <legend>Contractions</legend>
+            <label><input type="radio" name="contractions_seen" value="marked"> I marked all that I see</label>
+            <label><input type="radio" name="contractions_seen" value="none"> There are none</label>
+            <label><input type="radio" name="contractions_seen" value="cannot assess"> Cannot assess the contractions</label>
+          </fieldset>
+          <p><label for="window-baseline">Baseline</label> <input type="number" id="window-baseline" min="40" max="240" step="1" inputmode="numeric"> bpm
+            <label><input type="checkbox" id="baseline-unclear"> cannot assess</label></p>
+          <fieldset>
+            <legend>Variability</legend>
+            <label><input type="radio" name="variability" value="below"> below 5 bpm</label>
+            <label><input type="radio" name="variability" value="inside"> 5 to 25 bpm</label>
+            <label><input type="radio" name="variability" value="above"> above 25 bpm</label>
+            <label><input type="radio" name="variability" value="cannot assess"> cannot assess</label>
+          </fieldset>
+          <fieldset>
+            <legend>Overall impression of this window</legend>
+            <label><input type="radio" name="impression" value="normal"> normal</label>
+            <label><input type="radio" name="impression" value="suspicious"> suspicious</label>
+            <label><input type="radio" name="impression" value="pathological"> pathological</label>
+            <label><input type="radio" name="impression" value="cannot assess"> cannot assess</label>
+          </fieldset>
+        </form>
+        <p id="missing" role="alert"></p>
+        <p class="actions"><button type="button" class="main" id="finish">Finish and go on</button> <button type="button" id="back">Previous</button> <button type="button" id="next">Skip for now</button></p>
       </section>
       <section aria-labelledby="file-title">
-        <h2 id="file-title">Your file</h2>
-        <p id="unsaved" role="status"></p>
-        <p class="actions"><button type="button" id="download">Download my answers</button></p>
+        <h2 id="file-title">Your answers</h2>
+        <p id="save-note" role="status"></p>
+        <p class="actions"><button type="button" class="main" id="download">Download my answers</button> <button type="button" id="delete">Delete my answers</button></p>
+        <p id="file-note" role="status"></p>
         <p><label for="continue">Go on from a file that you downloaded here</label></p>
         <input type="file" id="continue" accept=".json">
-        <p class="quiet">It is read on your device and replaces the answers on this page. Only recordings marked as finished are compared. How they are chosen and compared is in the <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/study_rules.md">study rules</a>.</p>
+        <p class="quiet">Your answers are saved in this browser only, until you delete them. On a shared computer, delete them when you are done. A file is read on your device and replaces the answers here. How everything is compared is in the <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/study_rules.md">study rules</a>.</p>
       </section>
     </div>
   </main>
@@ -71,6 +131,7 @@
   <script src="tools.js"></script>
   <script src="trace.js"></script>
   <script src="records.js"></script>
+  <script src="study-example.js"></script>
   <script src="study.js"></script>
 </body>
 </html>

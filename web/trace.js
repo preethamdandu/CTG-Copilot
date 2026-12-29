@@ -18,6 +18,7 @@ const OVERVIEW = { rate: 76, uc: 26, height: 124 };
 let shownData = null;
 let endWords = "";
 let ownMarks = []; // marks that a visitor made, on the study page
+let asked = null; // the seconds that a page asks about, or null. The rest is shaded.
 let bare = false; // true while the visitor reads the trace without the code's findings
 window.highlighted = null;
 
@@ -114,12 +115,20 @@ function hourTrace(data) {
   return bare ? { fhr, uc, unusable: [], notSeparable: [] } : { fhr, uc, baseline, unusable, notSeparable };
 }
 
+function shadeOutside(chart, minute, height) {
+  if (!asked) return;
+  for (const [start, end] of [[0, asked.start], [asked.end, HOUR_SECONDS]]) {
+    if (end > start) chart.append(svg("rect", { x: (start / 60) * minute, width: ((end - start) / 60) * minute, y: 0, height, class: "outside" }));
+  }
+}
+
 function drawScale(data) {
   const label = (k) => (k === 60 ? "0" : `−${60 - k} min`);
   const [ruler, chart] = paper(hourTrace(data), bare ? ownMarks : data.marks, label, {
     id: "scale-chart",
     "aria-label": `Heart rate and contractions for one hour at ${speed()} cm per minute and 20 bpm per cm.${bare ? "" : " The alerts and the readings table give the findings as text."}`,
   });
+  shadeOutside(chart, speed() * CM, UC_TOP + UC_HEIGHT);
   byId("scale-ruler").replaceChildren(ruler);
   byId("scale-scroll").replaceChildren(chart);
   byId("scale-text").textContent = `${speed()} cm/min · 20 bpm/cm`;
@@ -149,6 +158,7 @@ function drawOverview(data) {
   const box = byId("overview");
   if (!box.clientWidth) return;
   const chart = overviewChart(data, box.clientWidth);
+  shadeOutside(chart, box.clientWidth / 60, OVERVIEW.rate + 4 + OVERVIEW.uc);
   chart.append(svg("rect", {
     x: 0, y: 1, width: 0, height: OVERVIEW.rate + 3 + OVERVIEW.uc, class: "window", tabindex: 0, role: "slider", "aria-label": "Part of the hour in the trace above",
     "aria-valuemin": -60, "aria-valuemax": 0,

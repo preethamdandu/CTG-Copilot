@@ -6,7 +6,6 @@ import re
 import pytest
 
 from ctg.config import repo_root
-from scripts.choose_sets import choose
 from tests.browser import CHROME, Browser, Site
 from tests.site_files import WEB, record, shown_ids
 from tests.test_site_browser import READY, SEEN, _show, _text, site, tab  # noqa: F401 - fixtures
@@ -112,23 +111,6 @@ def test_no_page_part_names_a_type(site: Site, tab: Browser) -> None:  # noqa: F
 def test_the_types_named_by_the_model_carry_a_warning(site: Site, tab: Browser) -> None:  # noqa: F811
     _show(tab, site, "1488")
     assert tab.js(f"{SEEN}('#model-types')") and "does not name" in _text(tab, "#model-types")
-
-
-@browser
-def test_a_clinician_may_choose_a_type_and_sees_no_answer(site: Site, tab: Browser) -> None:  # noqa: F811
-    tab.open(site.url + "study.html", READY)
-    first = choose()["study"][0]
-    tab.js("setCursor(300); setPoint(); setCursor(380); setPoint()")
-    tab.js("document.querySelector('#sort input[value=contraction]').click(); setCursor(290); setPoint(); setCursor(350); setPoint()")
-    assert tab.js("document.querySelectorAll('#my-marks select').length") == 1  # falls only
-    options = tab.js("[...document.querySelector('#my-marks select').options].map(o => o.textContent)")
-    assert options == ["no type", "early", "late", "variable", "prolonged", "other"]
-    assert tab.js("document.querySelector('#my-marks select').value") == ""
-    tab.js("(() => { const s = document.querySelector('#my-marks select'); s.value = 'late'; s.dispatchEvent(new Event('change', { bubbles: true })) })()")
-    assert tab.js(f"answers['{first}'].falls") == [[300, 380, "late"]]
-    again = tab.js("readFile(JSON.stringify({ format: FORMAT, recordings: answers }))")
-    assert again[first]["falls"] == [[300, 380, "late"]] and tab.js("document.querySelector('#my-marks select').value") == "late"
-    assert not re.search(r"\b(right|wrong|correct|code says)\b", _text(tab, "#my-marks"))
 
 
 def test_no_code_has_a_rule_for_a_type() -> None:

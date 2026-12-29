@@ -245,3 +245,5 @@ The first accuracy results belong to the older rule. They are kept in accuracy_f
 4. **Second accuracy test** (accuracy_rules.md). True events come from how each trace was built, and the match is half of the longer event. The display rules
    were frozen at `1f4ef37`, the traces and scoring at `6e30ef8`, and the test was run once. Counts are in [accuracy.json](accuracy.json) and on the Results page.
    No display rule changed after it.
+6. **Clinician study, second version** (study_rules.md). One 10-minute window per recording, chosen by the presence of signal only. In these windows the code
+   marks 47 falls and 65 contractions, so the planned time is about 32 minutes. It is not measured. There are no clinician results.

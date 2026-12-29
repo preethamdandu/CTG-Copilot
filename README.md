@@ -20,7 +20,7 @@ A website where obstetricians and midwives can read recordings of a baby's heart
 - **Read it yourself:** on at first. It hides everything the code found until you give your own reading.
 - **Replay and trace tools:** the hour unfolds minute by minute from the signal so far, with a cursor, a caliper and links to a moment.
 - **Practice:** 10 recordings read one by one, then agreement with the code. It is not a score.
-- **Clinician study:** clinicians mark 20 fixed recordings and download their marks. `scripts/compare_marks.py` compares the files. There are no clinician results yet.
+- **Clinician study:** clinicians mark one fixed 10-minute window in each of 20 recordings, in about 32 minutes (planned, not measured), and download their file. `scripts/compare_marks.py` compares the files. There are no clinician results yet.
 - **One-page report:** an A4 page at the standard scale, made in the browser.
 - **Accuracy of the readings:** measured on [invented traces](docs/accuracy_rules.md), which are easier than real ones. The site does not name the type of fall, because only 94 of 749 early and late ones got the right name. It shows length, lowest rate, depth and timing.
 - **Rules in writing:** how the baseline, decelerations, contractions and alerts are found is in [docs/display_rules.md](docs/display_rules.md). v7 does not use these measurements.

@@ -191,9 +191,9 @@ main {
 .checks ul, .help ul { margin-top: 0.75rem; padding-left: 1.125rem; }
 
 #my-marks { display: grid; gap: 0.25rem; padding: 0; list-style: none; }
-#my-marks li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: 0; font-variant-numeric: tabular-nums; }
+#my-marks li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin: 0; font-variant-numeric: tabular-nums; }
 #my-marks button { min-height: 2.25rem; padding: 0 0.75rem; border: 1px solid var(--line); border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 0.875rem; cursor: pointer; }
-.finished, .study-pick { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; font-weight: 600; }
+.study-pick { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; font-weight: 600; }
 .study-pick { font-weight: 400; }
 .study-pick select { height: 2.5rem; font: inherit; }
 #mark-message:empty, #unsaved:empty { display: none; }
@@ -429,3 +429,15 @@ button.link { padding: 0; border: 0; background: none; color: var(--link); font:
 #sheet .report-falls li { font-size: 7pt; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .deceleration.shallow { fill: #b7791f; opacity: 0.22; }
 .group.now { padding: 0.5rem 0.75rem; border: 2px solid var(--ink); border-radius: 6px; }
+.outside { fill: var(--quiet); opacity: 0.22; pointer-events: none; }
+#my-marks .words { min-width: 17rem; }
+.nudges { display: inline-flex; align-items: center; gap: 0.25rem; }
+#my-marks .nudges button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.25rem; }
+#questions { margin-top: 1.5rem; }
+#window-baseline { width: 6rem; height: 2.5rem; font: inherit; }
+#missing:not(:empty) { font-weight: 600; }
+#instructions h2 { margin-top: 1rem; }
+#questions legend { display: block; float: none; width: 100%; margin-bottom: 0.25rem; }
+#questions fieldset, #questions p { margin-top: 0.75rem; }
+#step-title { scroll-margin-top: 5rem; }
+#about-title ~ .actions select { height: 2.5rem; font: inherit; }
