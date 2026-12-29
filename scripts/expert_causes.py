@@ -169,7 +169,7 @@ def measure_causes() -> dict[str, Any]:
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
         rows = list(pool.map(causes_of, experts()))
     result: dict[str, Any] = {name: dict(sum((row[name] for row in rows), Counter()).most_common()) for name in ("long_falls", "accelerations", "short_accelerations", "long_falls_also")}
-    away = sum((row["away"] for row in rows), Counter())
+    away: Counter[str] = sum((row["away"] for row in rows), Counter())
     result["baseline_percent_of_time"] = {name: round(100 * number / away["all"], 1) for name, number in away.items() if name != "all"}
     ours, theirs = np.median([row["moves"] for row in rows], axis=0)
     result["baseline_standard_deviation_bpm"] = {"site": round(float(ours), 1), "experts": round(float(theirs), 1)}

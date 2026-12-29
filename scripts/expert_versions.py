@@ -28,7 +28,7 @@ from viewer import measure
 from viewer.hour import SECONDS
 
 OUT = repo_root() / "docs" / "expert_versions.json"
-Settings = dict[str, float]
+Settings = dict[str, Any]
 
 
 def grid(**values: tuple[float, ...]) -> list[Settings]:
@@ -224,6 +224,25 @@ def intervals(result: dict[str, np.ndarray]) -> dict[str, list[float]]:
     return {name: [round(float(v), 3) for v in np.percentile(some, [2.5, 97.5])] for name, some in values.items()}
 
 
+def table_rows(saved: dict[str, Any]) -> list[str]:
+    """The table of docs/expert_versions.md. A test compares the two."""
+    rows = []
+    for name in ("present", *(some for some in VERSIONS if some != "present")):
+        r = saved[name]
+
+        def cell(value: str, sort: str, r: dict[str, Any] = r) -> str:
+            low, high = r["intervals"][sort]
+            return f"{value} ({low:g} to {high:g})" if sort.startswith("long") else f"{value} ({low:.2f} to {high:.2f})"
+
+        change = "" if name == "present" else "{:.2f} ({:.2f} to {:.2f})".format(*r["madi_difference"]).replace("-", "−")
+        cells = [
+            name, cell(f"{r['madi']:.2f}%", "madi"), change, cell(f"{r['falls_f1']:.3f}", "falls_f1"), cell(f"{r['accelerations_f1']:.3f}", "accelerations_f1"),
+            cell(str(r["long_matched"]), "long_matched"), cell(str(r["long_unmatched"]), "long_unmatched"), "" if name == "present" else "yes" if r["better"] else "no",
+        ]
+        rows.append("| " + " | ".join(cells) + " |")
+    return rows
+
+
 def report(result: dict[str, np.ndarray], old: dict[str, np.ndarray], picks: list[Any]) -> dict[str, Any]:
     new_totals, old_totals = totals(result["counts"]), totals(old["counts"])
     return {
@@ -258,10 +277,12 @@ def main(which: list[str]) -> None:
     for name, version in zip(which, versions, strict=True):
         picks: list[Any] = []
         by_fold = trained_rows(marks, version) if trained[name] else None
-        saved[name] = report(held_out(rows, version, rows, names, picks, by_fold), old, picks)
+        if not by_fold:
+            final = choose(rows, version, rows)  # for a frozen version: the same choice on all 66
+        saved[name] = report(held_out(rows, version, rows, names, picks, by_fold), old, picks) | ({} if by_fold else {"chosen_on_all": list(final)})
     OUT.write_text(json.dumps(saved, indent=1) + "\n")
-    for name in ("present", *which):
-        print(name, json.dumps(saved[name]))
+    print("\n".join(table_rows(saved)))
+    print({name: saved[name].get("chosen_on_all") for name in which})
 
 
 if __name__ == "__main__":

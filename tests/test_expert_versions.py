@@ -70,3 +70,9 @@ def test_no_model_reads_a_recording_that_it_was_trained_on(monkeypatch) -> None:
     for out, rows in enumerate(ev.trained_rows(marks, Version())):
         for name, used in rows:
             assert not {number[NAMES[k]] for k in used} & {out, number[name]} and used
+
+
+def test_the_table_lists_every_version_with_its_numbers() -> None:
+    text = (ev.repo_root() / "docs" / "expert_versions.md").read_text()
+    rows = ev.table_rows(json.loads(ev.OUT.read_text()))
+    assert len(rows) == len(ev.VERSIONS) and all(row in text for row in rows)

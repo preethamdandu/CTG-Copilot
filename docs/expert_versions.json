@@ -95,6 +95,11 @@
     "present",
     "present"
    ]
+  ],
+  "chosen_on_all": [
+   "window=600 steady=15 trim=18",
+   "present",
+   "present"
   ]
  },
  "2": {
@@ -157,6 +162,11 @@
     "present",
     "back=5 high=5 join=0"
    ]
+  ],
+  "chosen_on_all": [
+   "window=600 steady=15 trim=18",
+   "present",
+   "back=5 high=5 join=0"
   ]
  },
  "3": {
@@ -219,6 +229,11 @@
     "join=30 back_seconds=15 low=10",
     "back=5 high=5 join=0"
    ]
+  ],
+  "chosen_on_all": [
+   "window=900 steady=15 trim=18",
+   "join=30 back_seconds=15 low=10",
+   "back=5 high=5 join=0"
   ]
  },
  "4": {

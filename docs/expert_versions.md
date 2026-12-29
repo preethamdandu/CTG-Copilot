@@ -25,4 +25,27 @@ Exact form, written before it was scored: for each second, the 15-second mean mi
 how far the 15-second mean moves in 1 and in 5 minutes; and its change over 30 seconds. Penalty 1 for each weight on standardised values. While settings are chosen, a training recording gets its chance from a model that was not trained on its own fold either.
 Settings: W 300, 600 or 900 seconds; power 1 or 2; last T 8, 12 or 18 bpm; falls and accelerations as in version 3.
 
-Versions 5 to 8 are written here if they are needed, before they are scored.
+Versions 5 to 8 were not used.
+
+## Results
+
+Held out, on 66 recordings, from `scripts/expert_versions.py` ([expert_versions.json](expert_versions.json)). 95% intervals in brackets, from a bootstrap by recording.
+
+| Version | MADI | Difference of MADI | F1, falls | F1, accelerations | Long falls matched (experts: 44) | Long falls unmatched | Better by the rule |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| present | 11.70% (10.06 to 13.29) |  | 0.708 (0.65 to 0.75) | 0.465 (0.38 to 0.54) | 28 (16 to 42) | 52 (35 to 71) |  |
+| 1 | 9.59% (8.02 to 10.93) | −2.11 (−3.51 to −0.33) | 0.710 (0.65 to 0.75) | 0.441 (0.36 to 0.52) | 25 (15 to 37) | 42 (26 to 60) | no |
+| 2 | 9.48% (8.12 to 11.16) | −2.22 (−3.70 to −0.36) | 0.703 (0.65 to 0.75) | 0.618 (0.56 to 0.67) | 28 (16 to 42) | 47 (30 to 67) | no |
+| 3 | 9.15% (8.09 to 10.30) | −2.55 (−4.13 to −1.04) | 0.715 (0.66 to 0.76) | 0.622 (0.56 to 0.68) | 31 (17 to 47) | 33 (20 to 48) | yes |
+| 4 | 8.21% (7.01 to 9.91) | −3.50 (−5.16 to −1.88) | 0.731 (0.68 to 0.78) | 0.624 (0.56 to 0.68) | 27 (15 to 41) | 35 (23 to 49) | no |
+
+- **Version 1 fails:** F1 for accelerations is lower, and it matches 25 long falls, not 28.
+- **Version 2 fails:** F1 for falls is 0.703, under 0.708.
+- **Version 4 fails, by one long fall:** 27 matched, not 28. It has the lowest MADI and the highest F1 for falls. The rule was written before, so it stays.
+- **Version 3 is the winner.** Its F1 for falls is hardly higher than now (0.715 and 0.708), and the intervals overlap. The clear gains are the baseline, the accelerations and fewer unmatched long falls. 33 of its 64 long falls still match none of the experts.
+
+No fifth version was tried. Version 3 meets the rule, and a version made to win back one long fall for version 4 would fit these 66 recordings, not heart rates in general. The settings W 900, R 15 and last T 18 of version 3
+include the highest R and the highest T of the lists, so other values might do better. That was not tried.
+
+**Version 3, frozen:** the same choice on all 66 recordings gives W 900 seconds, R 15 bpm, last T 18 bpm; falls join under 30 seconds, a return lasts 15 seconds, at least 10 seconds at 15 bpm or more; accelerations return at 5 bpm, at least 5 seconds
+at 15 bpm or more, none joined.
