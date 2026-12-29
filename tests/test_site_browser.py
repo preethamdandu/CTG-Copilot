@@ -3,7 +3,7 @@
 import pytest
 
 from tests.browser import CHROME, Browser, Site
-from tests.site_files import index, record
+from tests.site_files import index, record, shown_ids
 
 pytestmark = pytest.mark.skipif(CHROME is None, reason="needs Google Chrome or Chromium")
 READY = "document.body.dataset.ready === 'yes'"
@@ -31,7 +31,7 @@ def test_only_the_opened_recording_is_loaded(site: Site, tab: Browser) -> None:
     loaded = [url for url in tab.requests()[before:] if "/records/" in url]
     assert loaded == [f"{site.url}records/index.js", f"{site.url}records/1417.js"]
     tab.click("a[href='#1004']")
-    tab.wait("document.getElementById('record-name').textContent.includes('1004')")
+    tab.wait(f"document.getElementById('record-name').textContent.includes('1004') && {READY}")
     assert tab.requests()[-1] == f"{site.url}records/1004.js"
 
 
@@ -177,6 +177,24 @@ def test_no_strength_is_shown_for_contractions(site: Site, tab: Browser) -> None
     assert tab.js("document.getElementById('trace').data.find(d => d.name === 'Contractions').hoverinfo") == "skip"
 
 
+def test_background_is_shown_and_the_outcome_is_closed(site: Site, tab: Browser) -> None:
+    missing = next(i for i in shown_ids() if record(i)["outcome"]["base_deficit"] is None)
+    for record_id in ("1488", missing):
+        _show(tab, site, record_id)
+        background = tab.js("document.getElementById('background').innerText")
+        assert f"{record(record_id)['background']['gestation_weeks']} weeks" in background
+        assert "mother's pulse is not in the data" in background and "oxytocin" in background and "epidural" in background
+        assert tab.js("document.getElementById('outcome').open") is False
+        assert "pH" not in background
+        tab.click("#outcome summary")
+        outcome = tab.js("document.getElementById('outcome').innerText")
+        assert f"{record(record_id)['outcome']['cord_ph']:.2f}" in outcome and "often do not match" in outcome
+        assert ("not recorded" in outcome) == (None in record(record_id)["outcome"].values())
+    tab.js("location.hash = '#1417'")
+    tab.wait("document.getElementById('record-name').textContent.includes('1417') && document.body.dataset.ready === 'yes'")
+    assert tab.js("document.getElementById('outcome').open") is False
+
+
 @pytest.fixture(scope="module")
 def phone():
     with Browser(390, 844, phone=True) as running:
@@ -187,6 +205,12 @@ def test_a_phone_never_scrolls_sideways(site: Site, phone: Browser) -> None:
     for record_id in ("1488", "1004", "1356"):
         _show(phone, site, record_id)
         assert phone.js("document.documentElement.scrollWidth") == 390
+
+
+def test_no_request_leaves_the_site(site: Site, tab: Browser, phone: Browser) -> None:
+    for browser in (tab, phone):
+        urls = [url for url in browser.requests() if not url.startswith(("data:", "about:"))]
+        assert urls and all(url.startswith(site.url) or url == f"{site.origin}/favicon.ico" for url in urls)
 
 
 def test_no_page_error(tab: Browser, phone: Browser) -> None:

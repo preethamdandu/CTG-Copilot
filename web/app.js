@@ -108,6 +108,35 @@ function drawV7(v7) {
   drawWords(v7);
 }
 
+function pairs(box, rows) {
+  box.replaceChildren(...rows.flatMap(([name, value]) => [el("dt", name), el("dd", value === null ? "not recorded" : value, value === null ? "quiet" : undefined)]));
+}
+
+function drawHeader(background, outcome) {
+  const yes = (value) => (value === null ? null : value ? "yes" : "no");
+  const unit = (value, word) => (value === null ? null : `${value} ${word}`);
+  pairs(byId("background-list"), [
+    ["Gestation", unit(background.gestation_weeks, "weeks")],
+    ["Mother's age", unit(background.age, "years")],
+    ["Parity", background.parity],
+    ["Diabetes", yes(background.diabetes)],
+    ["Hypertension", yes(background.hypertension)],
+    ["Pre-eclampsia", yes(background.preeclampsia)],
+    ["Fever", yes(background.fever)],
+    ["Meconium", yes(background.meconium)],
+    ["Labour induced", yes(background.induced)],
+  ]);
+  pairs(byId("outcome-list"), [
+    ["Cord artery pH", outcome.cord_ph === null ? null : outcome.cord_ph.toFixed(2)],
+    ["Base deficit", unit(outcome.base_deficit, "mmol/L")],
+    ["Apgar at 1 minute", outcome.apgar1],
+    ["Apgar at 5 minutes", outcome.apgar5],
+    ["Birth weight", unit(outcome.birth_weight_g, "g")],
+    ["Delivery", outcome.delivery === "cesarean" ? "caesarean" : outcome.delivery],
+  ]);
+  byId("outcome").open = false;
+}
+
 function message(text) {
   byId("message").textContent = text;
   byId("message").hidden = !text;
@@ -119,6 +148,7 @@ function draw(data) {
   drawV7(data.v7);
   drawTrace(data, "Minutes before the end of the first stage");
   drawReadings(data);
+  drawHeader(data.background, data.outcome);
   document.body.dataset.ready = "yes";
 }
 
@@ -191,5 +221,6 @@ window.setIndex = (rows) => {
   show();
 };
 
+byId("outcome").addEventListener("toggle", () => { byId("outcome").querySelector("summary").textContent = byId("outcome").open ? "Hide outcome" : "Show outcome"; });
 byId("pick").addEventListener("change", (event) => { location.hash = event.target.value; });
 window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });

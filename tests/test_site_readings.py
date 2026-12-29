@@ -153,3 +153,58 @@ def test_the_baseline_range_is_the_one_in_ctg(bpm: float, word: str) -> None:
 def test_the_variability_range_is_the_one_in_ctg(bpm: float, word: str) -> None:
     assert hour.normal_range("variability", bpm) == word
     assert (figo_category(140.0, bpm) == "normal") == (word == "inside")
+
+
+def _header(record_id: str) -> dict[str, str]:
+    """The header lines as text, read without the project's parser."""
+    path = repo_root() / load_config()["data"]["raw_dir"] / f"{record_id}.hea"
+    lines = [line[1:].rsplit(maxsplit=1) for line in path.read_text().splitlines() if line.startswith("#") and not line.startswith("#-")]
+    return {parts[0]: parts[1] for parts in lines if len(parts) == 2}
+
+
+HEADER_NAMES = {
+    "background": {
+        "gestation_weeks": "Gest. weeks", "age": "Age", "parity": "Parity", "diabetes": "Diabetes", "hypertension": "Hypertension",
+        "preeclampsia": "Preeclampsia", "fever": "Pyrexia", "meconium": "Meconium", "induced": "Induced",
+    },
+    "outcome": {
+        "cord_ph": "pH", "base_deficit": "BDecf", "apgar1": "Apgar1", "apgar5": "Apgar5", "birth_weight_g": "Weight(g)", "delivery": "Deliv. type",
+    },
+}
+
+
+def test_background_and_outcome_equal_the_public_headers() -> None:
+    missing = 0
+    for record_id in set(shown_ids()) - {"1382", "1165"}:
+        header, data = _header(record_id), record(record_id)
+        for part, names in HEADER_NAMES.items():
+            assert set(data[part]) == set(names)
+            for name, key in names.items():
+                shown, written = data[part][name], header[key]
+                if written == "NaN":
+                    assert shown is None
+                    missing += 1
+                elif name in ("diabetes", "hypertension", "preeclampsia", "fever", "meconium", "induced"):
+                    assert shown is {"0": False, "1": True}[written]
+                elif name == "delivery":
+                    assert shown == {"1": "vaginal", "2": "cesarean"}[written]
+                else:
+                    assert shown == float(written)
+    assert missing > 0
+
+
+def test_missing_header_values_become_none() -> None:
+    from viewer.header import background, outcome
+
+    assert set(background({}).values()) == set(outcome({}).values()) == {None}
+    assert background({"age": -1, "parity": float("nan"), "diabetes": "x"}) == background({})
+    assert outcome({"bdecf": -1.48})["base_deficit"] == -1.48
+
+
+def test_no_development_header_has_the_mothers_pulse_oxytocin_or_an_epidural() -> None:
+    for record_id in (repo_root() / "evals" / "splits" / "dev_record_ids.txt").read_text().split():
+        path = repo_root() / load_config()["data"]["raw_dir"] / f"{record_id}.hea"
+        lines = path.read_text().splitlines()
+        assert [line.split()[-1] for line in lines[1:3]] == ["FHR", "UC"] and lines[0].split()[1] == "2"
+        text = path.read_text().lower()
+        assert not any(word in text for word in ("oxytocin", "syntocinon", "epidural", "analg", "anaesth", "pulse", "mhr"))
