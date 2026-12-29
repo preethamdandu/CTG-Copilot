@@ -41,6 +41,9 @@ RISES = grid(back=(5, 10), high=(0, 5, 10), join=(0, 15))
 FALLS = grid(join=(15, 30, 60), back_seconds=(5, 15), low=(0, 5, 10))
 
 
+TRAINED = grid(window=(300, 600, 900), power=(1, 2), trim=(8, 12, 18))
+
+
 @dataclass(frozen=True)
 class Version:
     lines: list[Settings] = field(default_factory=lambda: [PRESENT])
@@ -53,6 +56,7 @@ VERSIONS = {
     "1": Version(MEDIANS),
     "2": Version(MEDIANS, rises=RISES),
     "3": Version(MEDIANS, FALLS, RISES),
+    "4": Version(TRAINED, FALLS, RISES),
 }
 
 
@@ -60,11 +64,17 @@ def key(settings: Settings) -> str:
     return " ".join(f"{name}={value:g}" for name, value in settings.items()) or "present"
 
 
-def draw(hour: np.ndarray, start: int, settings: Settings) -> np.ndarray:
+def draw(hour: np.ndarray, start: int, settings: Settings, model: new_reading.Model | None = None) -> np.ndarray:
     """The baseline of one hour at 4 values per second."""
     if not settings:
         return site_line(hour, start)
-    points = new_reading.median_line(measure.per_second(hour, FS), **settings)
+    rate = measure.per_second(hour, FS)
+    if "power" in settings:
+        assert model is not None
+        weight = np.maximum(model.chance(new_reading.features(rate)), new_reading.LEAST_WEIGHT) ** settings["power"]
+        points = new_reading.median_line(rate, settings["window"], trim=settings["trim"], weight=weight)
+    else:
+        points = new_reading.median_line(rate, **settings)
     return np.interp(np.arange(hour.size) / FS, np.arange(0, SECONDS, measure.GRID_SECONDS), points)
 
 
@@ -72,9 +82,9 @@ def _counts(mine: list[Event], theirs: list[Event]) -> tuple[int, int, int]:
     return len(match(mine, theirs)), len(mine), len(theirs)
 
 
-def read_all(job: tuple[Expert, list[Settings], list[Settings], list[Settings]]) -> dict[str, dict[str, Any]]:
+def read_all(job: tuple[Expert, list[Settings], list[Settings], list[Settings], new_reading.Model | None]) -> dict[str, dict[str, Any]]:
     """One recording with every setting: MADI, and (found, marked, true) for falls, long falls and accelerations."""
-    expert, lines, fall_rules, rise_rules = job
+    expert, lines, fall_rules, rise_rules, model = job
     raw, _uc = read_fhr(FOLDER / "traindata" / expert.name)
     rate, scored = clean_rate(raw, expert.unreliable), scored_rate(raw, expert)
     windows = [(start, hour, new_reading.curves(hour, FS)) for start, hour in hours(rate)]
@@ -87,7 +97,7 @@ def read_all(job: tuple[Expert, list[Settings], list[Settings], list[Settings]])
     for settings in lines:
         whole, drawn = np.full(rate.size, np.nan), []
         for start, hour, _made in windows:
-            line = draw(hour, start, settings)
+            line = draw(hour, start, settings, model)
             drawn.append(line)
             whole[max(0, start) : start + hour.size] = line[max(0, -start) :]
         row: dict[str, Any] = {"madi": 100 * madi(scored, expert.baseline, whole), "falls": {}, "rises": {}}
@@ -144,10 +154,46 @@ def choose(rows: Rows, version: Version, present: Rows) -> tuple[str, str, str]:
     return min(options, key=lambda some: some[:2])[2:]
 
 
-def held_out(rows: Rows, version: Version, present: Rows, names: list[str], picks: list[Any] | None = None) -> dict[str, np.ndarray]:
-    """For each recording: MADI and counts with the settings chosen without its fold."""
+def lessons(expert: Expert) -> tuple[np.ndarray, np.ndarray]:
+    """For the trained weight: features of each second with a heart rate, and 1 where the experts marked no event."""
+    raw, _uc = read_fhr(FOLDER / "traindata" / expert.name)
+    rate = clean_rate(raw, expert.unreliable)
+    tables, answers = [], []
+    for start, hour in hours(rate):
+        slow = measure.per_second(hour, FS)
+        minute = (start / FS + np.arange(slow.size) + 0.5) / 60
+        event, left_out = np.zeros(slow.size, dtype=bool), ~np.isfinite(slow) | (minute < 0)
+        for a, b in (*expert.falls, *expert.accelerations):
+            event |= (minute >= a) & (minute < b)
+        for a, b in expert.not_to_analyse:
+            left_out |= (minute >= a) & (minute < b)
+        tables.append(new_reading.features(slow)[~left_out])
+        answers.append(1.0 - event[~left_out])
+    return np.concatenate(tables), np.concatenate(answers)
+
+
+def trained_rows(marks: list[Expert], version: Version) -> list[Rows]:
+    """The rows for each fold that is held out. No recording is read with a model that was trained on its own fold."""
+    names = [expert.name for expert in marks]
+    folds = expert_check.folds(names)
+    number = {name: k for k, fold in enumerate(folds) for name in fold}
+    taught = run(lessons, marks)
+    jobs = []
+    for out in range(len(folds)):
+        models = {}
+        for inner in range(len(folds)):
+            use = [some for some, name in zip(taught, names, strict=True) if number[name] not in (out, inner)]
+            models[inner] = new_reading.train(np.concatenate([t for t, _a in use]), np.concatenate([a for _t, a in use]))
+        jobs += [(expert, version.lines, version.falls, version.rises, models[number[expert.name]]) for expert in marks]
+    rows = run(read_all, jobs)
+    return [rows[k * len(marks) : (k + 1) * len(marks)] for k in range(len(folds))]
+
+
+def held_out(rows: Rows, version: Version, present: Rows, names: list[str], picks: list[Any] | None = None, by_fold: list[Rows] | None = None) -> dict[str, np.ndarray]:
+    """For each recording: MADI and counts with the settings chosen without its fold. ``by_fold``: other rows for each fold."""
     values, counts = np.full(len(names), np.nan), np.zeros((len(names), 9))
-    for fold in expert_check.folds(names):
+    for number, fold in enumerate(expert_check.folds(names)):
+        rows = by_fold[number] if by_fold else rows
         inside = np.isin(names, fold)
         others = np.flatnonzero(~inside)
         line, fall, rise = choose([rows[k] for k in others], version, [present[k] for k in others])
@@ -200,17 +246,19 @@ def main(which: list[str]) -> None:
     marks = experts()
     names = [expert.name for expert in marks]
     versions = [VERSIONS[name] for name in which]
+    trained = {name: any("power" in s for s in VERSIONS[name].lines) for name in which}
 
     def every(sort: str) -> list[Settings]:
-        return [PRESENT, *{key(s): s for v in versions for s in getattr(v, sort) if s}.values()]
+        return [PRESENT, *{key(s): s for v in versions for s in getattr(v, sort) if s and "power" not in s}.values()]
 
-    rows = run(read_all, [(expert, every("lines"), every("falls"), every("rises")) for expert in marks])
+    rows = run(read_all, [(expert, every("lines"), every("falls"), every("rises"), None) for expert in marks])
     old = held_out(rows, VERSIONS["present"], rows, names)
     saved = json.loads(OUT.read_text()) if OUT.is_file() else {}
     saved["present"] = report(old, old, [])
     for name, version in zip(which, versions, strict=True):
         picks: list[Any] = []
-        saved[name] = report(held_out(rows, version, rows, names, picks), old, picks)
+        by_fold = trained_rows(marks, version) if trained[name] else None
+        saved[name] = report(held_out(rows, version, rows, names, picks, by_fold), old, picks)
     OUT.write_text(json.dumps(saved, indent=1) + "\n")
     for name in ("present", *which):
         print(name, json.dumps(saved[name]))

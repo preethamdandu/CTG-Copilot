@@ -21,6 +21,8 @@ Settings: return at 5 or 10 bpm above the baseline; at least 0, 5 or 10 seconds 
 
 **Version 4: version 3, with a small trained model for the weights.** Logistic regression on the 15-second and slower means, spreads and slopes around each second gives the chance that a second is baseline,
 learned from the experts' marks of the training recordings only. This chance, to a power, replaces the steadiness weight. It is a few dozen numbers, so it can run in the browser.
+Exact form, written before it was scored: for each second, the 15-second mean minus the line of version 1 (W 900, R 15, last T 18) and minus its own means over 1, 3, 10 and 20 minutes, each in tens of bpm, as a value, its size and its square;
+how far the 15-second mean moves in 1 and in 5 minutes; and its change over 30 seconds. Penalty 1 for each weight on standardised values. While settings are chosen, a training recording gets its chance from a model that was not trained on its own fold either.
 Settings: W 300, 600 or 900 seconds; power 1 or 2; last T 8, 12 or 18 bpm; falls and accelerations as in version 3.
 
 Versions 5 to 8 are written here if they are needed, before they are scored.

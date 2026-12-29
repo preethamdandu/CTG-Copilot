@@ -72,3 +72,14 @@ def test_settings_for_falls_separate_and_drop() -> None:
     small = _rate(noise=0.0, bumps=((600, 640, -15.5),))
     assert len(new.find_falls(small, line, FS, join=60, back_seconds=15, low=0)) == 1
     assert new.find_falls(small, line, FS, join=60, back_seconds=15, low=10) == []
+
+
+def test_the_trained_weight_learns_where_the_baseline_is() -> None:
+    falls = ((600, 720, -40), (1200, 1320, -35), (2400, 2580, -30))
+    rate = new.measure.per_second(_rate(bumps=falls), FS)
+    seconds = np.arange(rate.size)
+    baseline = 1.0 - np.any([(seconds >= a) & (seconds < b) for a, b, _bpm in falls], axis=0)
+    chance = new.train(new.features(rate), baseline).chance(new.features(rate))
+    assert chance[baseline == 1].mean() > 0.9 and chance[baseline == 0].mean() < 0.3
+    line = new.median_line(rate, 600, trim=12, weight=np.maximum(chance, 0.02))
+    assert np.abs(line - 140).max() < 4

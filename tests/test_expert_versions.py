@@ -57,3 +57,16 @@ def test_at_most_eight_versions_and_all_are_written_down() -> None:
     names = [name for name in ev.VERSIONS if name != "present"]
     assert len(names) <= 8 and all(f"**Version {name}:" in text for name in names)
     assert key(PRESENT) == "present" and np.unique([key(s) for s in ev.MEDIANS]).size == 24
+
+
+def test_no_model_reads_a_recording_that_it_was_trained_on(monkeypatch) -> None:
+    marks = [ev.Expert(name, *[np.empty(0)] * 5) for name in NAMES]
+    folds = ev.expert_check.folds(NAMES)
+    number = {name: k for k, fold in enumerate(folds) for name in fold}
+    monkeypatch.setattr(ev.new_reading, "train", lambda table, _answers: set(table[:, 0].astype(int)))
+    monkeypatch.setattr(ev, "run", lambda work, jobs: [work(job) for job in jobs])
+    monkeypatch.setattr(ev, "lessons", lambda e: (np.array([[NAMES.index(e.name)]]), np.ones(1)))
+    monkeypatch.setattr(ev, "read_all", lambda job: (job[0].name, job[4]))
+    for out, rows in enumerate(ev.trained_rows(marks, Version())):
+        for name, used in rows:
+            assert not {number[NAMES[k]] for k in used} & {out, number[name]} and used
