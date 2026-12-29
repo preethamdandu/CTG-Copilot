@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Definitions · CTG Copilot</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <p class="notice" role="note"><strong>Research only, not for clinical use.</strong> Nothing on this page is medical advice.</p>
+  <header class="top">
+    <strong>CTG Copilot</strong>
+    <nav class="site" aria-label="Pages">
+      <a href="index.html">Recordings</a>
+      <a href="definitions.html" aria-current="page">Definitions</a>
+      <a href="results.html">Results</a>
+      <a href="how.html">How it works</a>
+    </nav>
+  </header>
+
+  <main id="main" class="page wide">
+    <h1>Definitions</h1>
+    <p class="lead">Three guidelines side by side, in our own words. <strong>This site uses FIGO 2015</strong> for "inside", "outside" and the three category names. The last column says what the code really measures, which is not always the same.</p>
+    <p>The same trace can get another name in another guideline. Read the guideline itself before you use a limit.</p>
+      <table class="compare">
+        <thead><tr><th scope="col">Feature</th><th scope="col">FIGO 2015</th><th scope="col">NICE NG229</th><th scope="col">ACOG 2025</th><th scope="col">This site's code</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">Baseline: how it is read</th>
+            <td data-label="FIGO 2015">The average level of the flattest parts of the trace, judged over 10 minutes.</td>
+            <td data-label="NICE NG229">The mean rate over 10 stable minutes, without accelerations and decelerations.</td>
+            <td data-label="ACOG 2025">The mean rate over 10 minutes, to the nearest 5 bpm, without accelerations, decelerations and very variable parts. It needs at least 2 minutes of baseline.</td>
+            <td data-label="This site's code">The mean over 10 minutes after leaving out, step by step, everything more than 15 bpm away. For the marks on the trace, the same over the whole hour.</td>
+          </tr>
+          <tr>
+            <th scope="row">Normal baseline</th>
+            <td data-label="FIGO 2015">110 to 160 bpm.</td>
+            <td data-label="NICE NG229">110 to 160 bpm, stable.</td>
+            <td data-label="ACOG 2025">110 to 160 bpm.</td>
+            <td data-label="This site's code">"Inside" means 110 to 160 bpm, as in FIGO.</td>
+          </tr>
+          <tr>
+            <th scope="row">Fast or slow baseline</th>
+            <td data-label="FIGO 2015">Fast: above 160 bpm for more than 10 minutes. Slow: below 110 bpm for more than 10 minutes. Below 100 bpm is pathological.</td>
+            <td data-label="NICE NG229">Amber: 100 to 109 bpm, a rise of 20 bpm or more since labour began or since the last hourly review, or a baseline that cannot be read. Red: below 100 or above 160 bpm. In the active second stage the 20 bpm rise is red.</td>
+            <td data-label="ACOG 2025">Fast: above 160 bpm. Slow: below 110 bpm.</td>
+            <td data-label="This site's code">Says "outside, high" or "outside, low". It does not check for a rise over time.</td>
+          </tr>
+          <tr>
+            <th scope="row">Variability: how it is read</th>
+            <td data-label="FIGO 2015">The average height of the band of oscillation in one-minute pieces.</td>
+            <td data-label="NICE NG229">Highest minus lowest rate in one minute, between contractions and without accelerations and decelerations.</td>
+            <td data-label="ACOG 2025">The height from peak to trough, judged by eye.</td>
+            <td data-label="This site's code">An estimate: in each minute, the spread from the 10th to the 90th percentile of the points within 20 bpm of the baseline, then the median of those minutes. It can read lower than the eye.</td>
+          </tr>
+          <tr>
+            <th scope="row">Normal variability</th>
+            <td data-label="FIGO 2015">5 to 25 bpm.</td>
+            <td data-label="NICE NG229">5 to 25 bpm.</td>
+            <td data-label="ACOG 2025">"Moderate": 6 to 25 bpm.</td>
+            <td data-label="This site's code">"Inside" means 5 to 25 bpm, as in FIGO.</td>
+          </tr>
+          <tr>
+            <th scope="row">Low variability</th>
+            <td data-label="FIGO 2015">Below 5 bpm for more than 50 minutes, or for more than 3 minutes within a deceleration.</td>
+            <td data-label="NICE NG229">Amber: below 5 bpm for 30 to 50 minutes. Red: for more than 50 minutes.</td>
+            <td data-label="ACOG 2025">"Minimal": visible, but 5 bpm or less. "Absent": no visible oscillation.</td>
+            <td data-label="This site's code">Says "outside, low" for each 10 minutes. It does not name reduced variability.</td>
+          </tr>
+          <tr>
+            <th scope="row">High variability</th>
+            <td data-label="FIGO 2015">Above 25 bpm for more than 30 minutes.</td>
+            <td data-label="NICE NG229">Amber: above 25 bpm for up to 10 minutes. Red: for more than 10 minutes.</td>
+            <td data-label="ACOG 2025">"Marked": above 25 bpm. No time limit is given.</td>
+            <td data-label="This site's code">Says "outside, high" for each 10 minutes.</td>
+          </tr>
+          <tr>
+            <th scope="row">Sinusoidal pattern</th>
+            <td data-label="FIGO 2015">A smooth, regular wave of 5 to 15 bpm, 3 to 5 times a minute, for more than 30 minutes, without accelerations.</td>
+            <td data-label="NICE NG229">Red. No limits are given for it.</td>
+            <td data-label="ACOG 2025">A smooth wave, 3 to 5 times a minute, for 20 minutes or more.</td>
+            <td data-label="This site's code">Not looked for.</td>
+          </tr>
+          <tr>
+            <th scope="row">Accelerations</th>
+            <td data-label="FIGO 2015">A rise of more than 15 bpm for more than 15 seconds and less than 10 minutes, reaching its peak in under 30 seconds. Smaller rises can count before 32 weeks.</td>
+            <td data-label="NICE NG229">A rise of 15 bpm or more for 15 seconds or more.</td>
+            <td data-label="ACOG 2025">From 32 weeks: a rise of 15 bpm or more for 15 seconds to 2 minutes, reaching its peak in under 30 seconds. Before 32 weeks: 10 bpm for 10 seconds.</td>
+            <td data-label="This site's code">The rate stays at least 15 bpm above the baseline for 15 seconds or longer. How fast it rises is not checked.</td>
+          </tr>
+          <tr>
+            <th scope="row">Decelerations</th>
+            <td data-label="FIGO 2015">A fall of more than 15 bpm for more than 15 seconds.</td>
+            <td data-label="NICE NG229">A fall of more than 15 bpm for 15 seconds or more. Shallower ones can count when variability is reduced.</td>
+            <td data-label="ACOG 2025">Variable and prolonged ones: a fall of 15 bpm or more. For early and late ones no depth is given.</td>
+            <td data-label="This site's code">The rate stays at least 15 bpm below the baseline for 15 seconds or longer. Only the time below that line is measured, so the real deceleration is longer. A fall lasting 10 minutes or longer is treated as a change of baseline and not marked.</td>
+          </tr>
+          <tr>
+            <th scope="row">Variable decelerations</th>
+            <td data-label="FIGO 2015">A fast fall, under 30 seconds to the lowest point, and a fast recovery. Size, shape and timing vary.</td>
+            <td data-label="NICE NG229">Their timing varies against the contractions. Of concern: longer than 60 seconds, reduced variability inside, slow or no return to the baseline, or lost shoulders.</td>
+            <td data-label="ACOG 2025">A fast fall, under 30 seconds to the start of the lowest part, lasting 15 seconds to 2 minutes.</td>
+            <td data-label="This site's code">The lowest point comes under 30 seconds after the rate crosses the line. Slow ones that match no contraction are also put here.</td>
+          </tr>
+          <tr>
+            <th scope="row">Early decelerations</th>
+            <td data-label="FIGO 2015">Shallow and short, with normal variability inside, at the same time as the contraction.</td>
+            <td data-label="NICE NG229">They begin early in the contraction and end with it. They are uncommon.</td>
+            <td data-label="ACOG 2025">A slow fall, 30 seconds or more, with the lowest point at the peak of the contraction.</td>
+            <td data-label="This site's code">A slow fall, with the lowest point within 15 seconds of the peak of a contraction.</td>
+          </tr>
+          <tr>
+            <th scope="row">Late decelerations</th>
+            <td data-label="FIGO 2015">A slow fall or a slow return, over 30 seconds, or reduced variability inside. They start more than 20 seconds after the contraction starts and end after it.</td>
+            <td data-label="NICE NG229">They start in the middle or at the end of the contraction, are lowest more than 20 seconds after its peak, and end after it.</td>
+            <td data-label="ACOG 2025">A slow fall, 30 seconds or more, with the lowest point after the peak of the contraction.</td>
+            <td data-label="This site's code">A slow fall, with the lowest point more than 15 seconds after the peak. Variability inside is not checked.</td>
+          </tr>
+          <tr>
+            <th scope="row">Prolonged decelerations</th>
+            <td data-label="FIGO 2015">Longer than 3 minutes. Longer than 5 minutes, below 80 bpm and with reduced variability is an emergency.</td>
+            <td data-label="NICE NG229">A single one of 3 minutes or more is red.</td>
+            <td data-label="ACOG 2025">2 minutes or more, but less than 10.</td>
+            <td data-label="This site's code">3 minutes or longer below the line. A short return above the line splits it, so a long one can be missed.</td>
+          </tr>
+          <tr>
+            <th scope="row">Repeated decelerations</th>
+            <td data-label="FIGO 2015">"Repetitive": with more than half of the contractions.</td>
+            <td data-label="NICE NG229">"Repetitive": with more than half of the contractions.</td>
+            <td data-label="ACOG 2025">"Recurrent" is used, but this guideline does not define it.</td>
+            <td data-label="This site's code">Not worked out in the table.</td>
+          </tr>
+          <tr>
+            <th scope="row">Too many contractions</th>
+            <td data-label="FIGO 2015">More than 5 in 10 minutes, in two 10-minute periods in a row or averaged over 30 minutes.</td>
+            <td data-label="NICE NG229">Amber: 5 or more in 10 minutes with less rest between them, or a contraction of 2 minutes or longer.</td>
+            <td data-label="ACOG 2025">More than 5 in 10 minutes, averaged over 30 minutes.</td>
+            <td data-label="This site's code">Contractions are counted. No limit is applied.</td>
+          </tr>
+          <tr>
+            <th scope="row">Paper speed</th>
+            <td data-label="FIGO 2015">1, 2 or 3 cm/min are all in use, with 20 or 30 bpm/cm. Use the one you know: the same trace looks different at another speed.</td>
+            <td data-label="NICE NG229">1 cm/min.</td>
+            <td data-label="ACOG 2025">Not given in this guideline.</td>
+            <td data-label="This site's code">1 cm/min first, with 2 and 3 to choose. Always 20 bpm/cm.</td>
+          </tr>
+          <tr>
+            <th scope="row">Overall category</th>
+            <td data-label="FIGO 2015">Normal: normal baseline and variability, and no repetitive decelerations. Pathological: baseline below 100 bpm, low variability over 50 minutes, high variability or a sinusoidal pattern over 30 minutes, repetitive late or prolonged decelerations over 30 minutes (20 if variability is reduced), or one deceleration over 5 minutes. Suspicious: anything else.</td>
+            <td data-label="NICE NG229">Four features are marked white, amber or red. Normal: all white. Suspicious: one amber. Pathological: one red, or two or more amber.</td>
+            <td data-label="ACOG 2025">Category I: normal baseline, moderate variability, no late or variable decelerations. Category III: absent variability with recurrent late or recurrent variable decelerations or a slow baseline, or a sinusoidal pattern. Category II: anything else.</td>
+            <td data-label="This site's code">Not worked out from these rules. The v7 category of the ten examples comes from a model that learned from expert ratings.</td>
+          </tr>
+        </tbody>
+      </table>
+    <section>
+      <h2>Sources and what was checked</h2>
+      <p>Every limit above was read in the source on 28 December 2026.</p>
+      <ul>
+        <li><strong>FIGO 2015.</strong> Ayres-de-Campos D, Spong CY, Chandraharan E. FIGO consensus guidelines on intrapartum fetal monitoring: Cardiotocography. Int J Gynaecol Obstet 2015;131:13-24. <a href="https://doi.org/10.1016/j.ijgo.2015.06.020">Journal page</a>. Checked against the <a href="https://www.jsog.or.jp/news/pdf/CTG.pdf">author manuscript of April 2015</a>. The printed journal version could not be opened, so any difference from it is <strong>not verified</strong>.</li>
+        <li><strong>NICE NG229.</strong> <a href="https://www.nice.org.uk/guidance/ng229/chapter/Recommendations">Fetal monitoring in labour</a>, recommendations 1.4.11 to 1.4.37 and 1.8.1. Checked against the NICE website.</li>
+        <li><strong>ACOG 2025.</strong> <a href="https://doi.org/10.1097/AOG.0000000000006049">Clinical Practice Guideline No. 10, Intrapartum Fetal Heart Rate Monitoring: Interpretation and Management</a>. Obstet Gynecol 2025;146:583-599. Box 1 and Table 1. Checked against a copy of the full text.</li>
+      </ul>
+    </section>
+    <p class="quiet"><a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>
+  </main>
+</body>
+</html>

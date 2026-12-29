@@ -180,9 +180,9 @@ class Browser:
         return [e["params"]["request"]["url"] for e in self.events if e["method"] == "Network.requestWillBeSent"]
 
     def problems(self) -> list[str]:
-        """Page errors and console errors, without the missing tab icon."""
+        """Page errors and console errors."""
         self.js("1")
         found = [str(e["params"]) for e in self.events if e["method"] == "Runtime.exceptionThrown"]
         found += [str(e["params"]) for e in self.events if e["method"] == "Runtime.consoleAPICalled" and e["params"]["type"] == "error"]
         found += [str(e["params"]["entry"]) for e in self.events if e["method"] == "Log.entryAdded" and e["params"]["entry"]["level"] == "error"]
-        return [text for text in found if "favicon.ico" not in text]
+        return found

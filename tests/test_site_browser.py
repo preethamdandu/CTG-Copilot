@@ -32,7 +32,7 @@ def test_only_the_opened_recording_is_loaded(site: Site, tab: Browser) -> None:
     assert loaded == [f"{site.url}records/index.js", f"{site.url}records/1417.js"]
     tab.click("a[href='#1004']")
     tab.wait(f"document.getElementById('record-name').textContent.includes('1004') && {READY}")
-    assert tab.requests()[-1] == f"{site.url}records/1004.js"
+    assert [url for url in tab.requests() if "/records/" in url][-1] == f"{site.url}records/1004.js"
 
 
 def test_the_list_has_all_recordings_in_three_groups(site: Site, tab: Browser) -> None:
@@ -207,14 +207,14 @@ def test_read_it_yourself_hides_every_answer_until_a_choice(site: Site, tab: Bro
     tab.click("#self")
     assert not any(tab.js(f"{SEEN}('{part}')") for part in HIDDEN_UNTIL_READ)
     assert tab.js(f"{SEEN}('#readings')") and tab.js(f"{SEEN}('#background')")
-    listed = tab.js("document.querySelector('nav').innerText + document.getElementById('pick').innerText")
+    listed = tab.js("document.querySelector('.side').innerText + document.getElementById('pick').innerText")
     assert not any(word in listed for word in (*CATEGORIES, "⚠"))
     tab.click("#choices button[value='suspicious']")
     assert all(tab.js(f"{SEEN}('{part}')") for part in HIDDEN_UNTIL_READ)
     assert tab.js("document.getElementById('outcome').open") is False
     both = tab.js("[...document.querySelectorAll('#compare dd')].map(e => e.innerText)")
     assert both[0] == "Suspicious" and both[1].startswith("Pathological")
-    listed = tab.js("document.querySelector('nav').innerText + document.getElementById('pick').innerText")
+    listed = tab.js("document.querySelector('.side').innerText + document.getElementById('pick').innerText")
     assert not any(word in listed for word in (*CATEGORIES, "⚠"))
 
 
@@ -238,7 +238,7 @@ def test_the_next_recording_is_hidden_again_and_the_mode_can_be_left(site: Site,
     both = tab.js("[...document.querySelectorAll('#compare dd')].map(e => e.innerText)")
     assert both[0] == "Normal" and "readings only" in both[1]
     tab.click("#self")
-    assert tab.js(f"{SEEN}('#outcome')") and "Pathological" in tab.js("document.querySelector('nav').innerText")
+    assert tab.js(f"{SEEN}('#outcome')") and "Pathological" in tab.js("document.querySelector('.side').innerText")
 
 
 def test_a_choice_is_not_saved_or_sent(site: Site, tab: Browser) -> None:
@@ -267,7 +267,7 @@ def test_a_phone_never_scrolls_sideways(site: Site, phone: Browser) -> None:
 def test_no_request_leaves_the_site(site: Site, tab: Browser, phone: Browser) -> None:
     for browser in (tab, phone):
         urls = [url for url in browser.requests() if not url.startswith(("data:", "about:"))]
-        assert urls and all(url.startswith(site.url) or url == f"{site.origin}/favicon.ico" for url in urls)
+        assert urls and all(url.startswith(site.url) for url in urls)
 
 
 def test_no_page_error(tab: Browser, phone: Browser) -> None:

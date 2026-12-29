@@ -5,24 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Recordings · CTG Copilot</title>
+  <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to the content</a>
   <p class="notice" role="note"><strong>Research only, not for clinical use.</strong> Nothing on this page is medical advice.</p>
+  <header class="top">
+    <strong>CTG Copilot</strong>
+    <nav class="site" aria-label="Pages">
+      <a href="index.html" aria-current="page">Recordings</a>
+      <a href="definitions.html">Definitions</a>
+      <a href="results.html">Results</a>
+      <a href="how.html">How it works</a>
+    </nav>
+  </header>
 
   <div class="layout">
-    <nav aria-label="Recordings">
-      <h1>CTG Copilot</h1>
+    <nav class="side" aria-label="Recordings">
       <p class="intro">CTG records a baby's heart rate and the mother's contractions during labour. For ten recordings, a simple model picks the category, and a language model explains it but cannot change it.</p>
-      <p class="intro"><a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>
       <div id="records"></div>
       <label class="pick">Record <select id="pick"></select></label>
       <p class="quiet key" id="key">⚠ means code marked the answer as doubtful.</p>
     </nav>
 
-    <main>
+    <main id="main">
       <header>
-        <h2 id="record-name"></h2>
+        <h1 id="record-name"></h1>
         <p class="quiet">The last hour of the first stage of labour.</p>
       </header>
       <p id="message" role="status"></p>
@@ -52,7 +61,7 @@
         <p id="readings-only" class="note"><strong>Readings only.</strong> v7 was run and saved for ten example recordings. This one has no category.</p>
 
         <section class="v7 stack" aria-labelledby="v7-title">
-          <h3 id="v7-title">Category from the simple model, v7</h3>
+          <h2 id="v7-title">Category from the simple model, v7</h2>
           <p id="final-result"><strong>Final test:</strong> balanced accuracy 0.511 (0.418 to 0.611), 5 of 16 pathological records found, 26 false alarms in 155. Below the typical expert (0.659).</p>
           <div class="verdict">
             <div>
@@ -65,7 +74,7 @@
         </section>
 
         <section id="readings-section" aria-labelledby="readings-title">
-          <h3 id="readings-title">Readings</h3>
+          <h2 id="readings-title">Readings</h2>
           <p class="quiet">Measured by code. "Inside" and "outside" refer to the FIGO 2015 normal range: baseline 110 to 160 bpm, variability 5 to 25 bpm.</p>
           <div id="readings" class="scroll-x"></div>
           <p class="quiet" id="highlight-note" role="status"></p>
@@ -79,14 +88,14 @@
         </section>
 
         <section aria-labelledby="trace-title">
-          <h3 id="trace-title">Trace, one hour</h3>
+          <h2 id="trace-title">Trace, one hour</h2>
           <p class="quiet" id="trace-note"></p>
           <p class="quiet">Drag across the chart to zoom in and double-click to zoom back out. Click a name in the legend to hide or show its line.</p>
           <div id="trace"></div>
         </section>
 
         <section id="scale-section" aria-labelledby="scale-title">
-          <h3 id="scale-title">Trace at the standard scale</h3>
+          <h2 id="scale-title">Trace at the standard scale</h2>
           <div class="scale-bar">
             <fieldset id="speed">
               <legend>Paper speed</legend>
@@ -106,14 +115,14 @@
 
         <div class="columns">
           <section id="background" aria-labelledby="background-title">
-            <h3 id="background-title">Background</h3>
+            <h2 id="background-title">Background</h2>
             <p class="quiet">From the public header of this record.</p>
             <dl class="pairs" id="background-list"></dl>
             <p class="quiet">The mother's pulse is not in the data, so nobody can check here whether part of the trace is her heart rate. The headers also have no entry for oxytocin or an epidural.</p>
           </section>
 
           <section class="answer" aria-labelledby="outcome-title">
-            <h3 id="outcome-title">Outcome</h3>
+            <h2 id="outcome-title">Outcome</h2>
             <p class="quiet">What was recorded at birth. Read the trace first.</p>
             <details id="outcome">
               <summary>Show outcome</summary>
@@ -126,20 +135,20 @@
 
         <div class="columns v7">
           <section aria-labelledby="why-title">
-            <h3 id="why-title">What moved the model</h3>
+            <h2 id="why-title">What moved the model</h2>
             <p class="quiet">The strongest inputs only, measured and written by code. The model used 33. "Typical" is the middle value in the training records, not a medical limit. Values are rounded.</p>
             <div id="reasons"></div>
           </section>
 
           <section aria-labelledby="words-title">
-            <h3 id="words-title">In plain words</h3>
+            <h2 id="words-title">In plain words</h2>
             <p class="quiet">Written by a language model from that list. It cannot change the category, the directions or the doubt mark.</p>
             <div id="words"></div>
           </section>
         </div>
 
         <section class="v7" aria-labelledby="guide-title">
-          <h3 id="guide-title">Guideline sources</h3>
+          <h2 id="guide-title">Guideline sources</h2>
           <p class="quiet">The model learned from expert ratings. It does not apply these rules, so a limit may not be met.</p>
           <div id="guidelines"></div>
         </section>
@@ -149,6 +158,7 @@
             <p>The model was trained on these ten records, so this page does not show how accurate it is.</p>
             <p><strong>More on the final test:</strong> it used 171 other records, and 0.418 to 0.611 is the 95% interval. Always giving the same answer scores 0.333. The model called 3 of the 16 pathological records normal. The typical expert is the median of the experts, each scored against the others. On those same labels the model scored 0.555.</p>
           </div>
+          <p><a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>
           <p>Recordings: CTU-UHB Intrapartum Cardiotocography Database, PhysioNet. Guideline text: this project's own summaries of the FIGO 2015 consensus.</p>
         </footer>
       </div>
