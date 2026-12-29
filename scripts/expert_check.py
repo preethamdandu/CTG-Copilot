@@ -212,6 +212,24 @@ def save(part_name: str, result: dict[str, Any]) -> None:
     OUT.write_text(json.dumps(saved, indent=1, sort_keys=True) + "\n")
 
 
+NAMES = {
+    "WMFB": "WMFB (Boudet)", "A": "Ayres-de-Campos", "C": "Cazares", "H": "Houzé", "J": "Jimenez", "L": "Lu", "MD": "Maeda",
+    "MG": "Mongelli", "MT": "Mantel", "P": "Pardey", "T": "Taylor", "W": "Wróbel",
+}
+
+
+def table_rows(saved: dict[str, Any]) -> list[str]:
+    """The table of web/results.html, the lowest MADI first. A test compares the two."""
+    rows = []
+    for who, base in sorted(saved["baseline"].items(), key=lambda row: (row[1]["madi"], row[0])):
+        short, _, kind = who.partition("_")
+        name = f"<strong>{SITE}</strong>" if who == SITE else NAMES[short] + {"orig": ", own events", "std": ""}[kind]
+        r = saved["events"][who]
+        cells = [f"{base['madi']:.2f}%", *(f"{r[sort]['f1']:.3f}" for sort in ("falls", "falls_strict", "accelerations", "accelerations_strict")), str(r["long"]["marked"])]
+        rows.append(f'<tr><th scope="row">{name}</th>' + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>")
+    return rows
+
+
 def main() -> None:
     result = measure()
     save("events", result)

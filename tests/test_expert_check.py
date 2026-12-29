@@ -149,3 +149,33 @@ def test_only_the_66_training_files_are_used() -> None:
 def test_the_saved_numbers_are_totals_only() -> None:
     saved = json.loads((repo_root() / "docs" / "expert_check.json").read_text())
     assert "train" not in json.dumps(saved).replace("traindata", "") and saved["recordings"] == 66
+
+
+def _page(path: str) -> str:
+    return " ".join((repo_root() / path).read_text().split())
+
+
+def test_the_results_page_shows_the_saved_numbers_weak_spots_first() -> None:
+    saved, page = json.loads(expert_check.OUT.read_text()), _page("web/results.html")
+    part = page[page.index('<section id="expert-check">') : page.index('<section id="readings-accuracy">')]
+    for row in expert_check.table_rows(saved):
+        assert row in part, row
+    site = saved["events"][expert_check.SITE]
+    rises, falls, long = site["accelerations"], site["falls"], site["long"]
+    for words in (
+        f"{rises['found']} of {rises['experts']} found", f"{rises['marked'] - rises['found']} of its {rises['marked']} marks",
+        f"marks {long['marked']}, the experts {long['experts']}", f"Only {long['found']} of the {long['marked']}",
+        f"{falls['found']} of {falls['experts']} found", f"{falls['marked'] - falls['found']} of its {falls['marked']} marks",
+        f"{saved['baseline'][expert_check.SITE]['madi']:.2f}%", "released for building methods", "one hospital group", "expert consensus",
+    ):
+        assert words in part, words
+    assert part.index("Accelerations are the weakest") < part.index("<table")
+    assert "10.1016/j.bspc.2018.10.002" in part and "10.1016/j.compbiomed.2019.103468" in part
+
+
+def test_the_readme_gives_the_same_numbers() -> None:
+    saved, text = json.loads(expert_check.OUT.read_text()), _page("README.md")
+    site = saved["events"][expert_check.SITE]
+    assert f"MADI {saved['baseline'][expert_check.SITE]['madi']:.2f}%" in text
+    assert f"F1 {site['falls']['f1']} for falls and {site['accelerations']['f1']} for accelerations" in text
+    assert f"{site['long']['marked']} falls over 3 minutes, the experts {site['long']['experts']}" in text and "one hospital group" in text

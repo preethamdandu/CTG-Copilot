@@ -45,3 +45,14 @@ The history was rewritten twice on 2026-12-28, so every commit ID changed. Commi
 
 Saved results and notes may quote the original IDs. [COMMIT_ID_MAP.tsv](COMMIT_ID_MAP.tsv) lists each original ID with the current one. Commits made after the first rewrite have no original ID and are not listed.
 
+## FHRMA, for the check against human experts
+
+The site's readings were compared with the FHRMA dataset (https://github.com/utsb-fmm/FHRMA, commit `407a279`, GPL-3.0). Its recordings, expert marks and code are **not** in this
+repository, only the totals in [expert_check.json](expert_check.json). The papers to cite are in [expert_check_rules.md](expert_check_rules.md). To repeat the check, without the blind test files:
+
+```bash
+git clone --filter=blob:none --no-checkout https://github.com/utsb-fmm/FHRMA data/external/fhrma
+git -C data/external/fhrma sparse-checkout set --no-cone '/*.m' '/README*' '/LICENSE*' '/FHRMAdataset/analyses/' '/FHRMAdataset/traindata/'
+git -C data/external/fhrma checkout 407a279
+PYTHONPATH=. python scripts/expert_check.py && PYTHONPATH=. python scripts/expert_madi.py
+```

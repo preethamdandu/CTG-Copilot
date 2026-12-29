@@ -74,7 +74,7 @@ def test_the_saved_numbers_come_from_the_frozen_rules() -> None:
 
 def test_the_page_shows_every_set_with_the_saved_numbers() -> None:
     page = " ".join((WEB / "results.html").read_text().split())
-    assert "How accurate are the readings?" in page and "easier than real" in page
+    assert "How accurate are the readings on invented traces?" in page and "easier than real" in page
     for row in table_rows(json.loads(OUT.read_text())):
         assert row in page, row
 
