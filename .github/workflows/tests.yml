@@ -1,0 +1,33 @@
+# Runs the tests that need no private file. Tests that need the downloaded recordings or a file
+# with expert labels are skipped, and the log gives the reason for each.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # The tests open only pages of this repository, from a local server.
+      CHROME_FLAGS: --no-sandbox --disable-dev-shm-usage
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: pip install -e ".[dev]" numpy==2.5.5 pandas==3.1.2 scikit-learn==1.10.0 wfdb==6.3.0
+      - name: Test
+        run: python -m pytest -rs

@@ -1,5 +1,7 @@
 # CTG Copilot
 
+[![Tests](https://github.com/preethamdandu/CTG-Copilot/actions/workflows/tests.yml/badge.svg)](https://github.com/preethamdandu/CTG-Copilot/actions/workflows/tests.yml)
+
 **Research only, not for clinical use.** Nothing here is medical advice.
 
 A website where obstetricians and midwives can read recordings of a baby's heart rate during labour (CTG), next to what code measures. For ten recordings it also shows the category from v7, a small model whose reasons a language model puts into plain words.
