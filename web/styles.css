@@ -442,3 +442,5 @@ button.link { padding: 0; border: 0; background: none; color: var(--link); font:
 #questions fieldset, #questions p { margin-top: 0.75rem; }
 #step-title { scroll-margin-top: 5rem; }
 #about-title ~ .actions select { height: 2.5rem; font: inherit; }
+.refusal { color: var(--ink); font-weight: 600; }
+.refusal:empty { display: none; }

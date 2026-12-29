@@ -37,6 +37,22 @@ def _pick(tab: Browser, name: str, value: str) -> None:
     tab.js(f"document.querySelector('#questions input[name={name}][value=\"{value}\"]').click()")
 
 
+OPTIONS = {
+    "variability": ["below", "inside", "above", "cannot assess"],
+    "impression": ["normal", "suspicious", "pathological", "cannot assess"],
+}
+
+
+def _option(name: str, value: str) -> str:
+    return f'#questions input[name={name}][value="{value}"]'
+
+
+def _chosen(tab: Browser, name: str, place: str = "1") -> tuple[str, str]:
+    """The selected button and the saved answer."""
+    button = tab.js(f"document.querySelector('#questions input[name={name}]:checked')?.value")
+    return button, tab.js(f"{SAVED}.recordings['{place}'].{name}")
+
+
 def _baseline(tab: Browser, value: int) -> None:
     tab.js(f"(() => {{ const b = document.getElementById('window-baseline'); b.value = {value}; b.dispatchEvent(new Event('change', {{ bubbles: true }})) }})()")
 
@@ -158,7 +174,7 @@ def test_a_recording_is_finished_only_when_every_question_is_answered(site: Site
     assert tab.js("document.querySelector('#questions input[name=falls_seen]:checked').value") == "marked"
     _pick(tab, "falls_seen", "none")  # there is a mark, so this cannot be
     assert tab.js("document.querySelector('#questions input[name=falls_seen]:checked').value") == "marked"
-    assert "Remove" in _text(tab, "#mark-message")
+    assert "Remove" in _text(tab, "#falls-message")
     _pick(tab, "contractions_seen", "cannot assess")
     tab.js("document.getElementById('baseline-unclear').click()")
     _pick(tab, "variability", "cannot assess")
@@ -176,6 +192,74 @@ def test_a_recording_is_finished_only_when_every_question_is_answered(site: Site
     assert saved["1"]["baseline"] == "cannot assess" and saved["2"] == {
         "finished": True, "falls": [], "contractions": [], "falls_seen": "cannot assess", "contractions_seen": "none",
         "baseline": "", "variability": "", "impression": "cannot assess"}
+
+
+@needs_chrome
+@pytest.mark.parametrize("name", list(OPTIONS))
+def test_every_answer_can_be_changed_to_every_other(site: Site, tab: Browser, tmp_path: Path, name: str) -> None:  # noqa: F811
+    _open(tab, site)
+    options = OPTIONS[name]
+    for first in options:  # by mouse
+        for second in options:
+            if first == second:
+                continue
+            for value in (first, second):
+                tab.click(_option(name, value))
+                assert _chosen(tab, name) == (value, value), (first, second)
+    for step, (key, code) in ((1, ("ArrowRight", 39)), (-1, ("ArrowLeft", 37)), (1, ("ArrowDown", 40)), (-1, ("ArrowUp", 38))):
+        for start in range(len(options)):  # by arrow keys, once around, so every other option is reached
+            tab.click(_option(name, options[start]))
+            for k in range(1, len(options)):
+                tab.key(key, code)
+                value = options[(start + step * k) % len(options)]
+                assert _chosen(tab, name) == (value, value), (key, options[start], k)
+    for value in options:
+        tab.click(_option(name, value))
+        tab.open(site.url + "study.html", READY)
+        assert _chosen(tab, name) == (value, value), "after a reload"
+        folder = tmp_path / value.replace(" ", "-")
+        folder.mkdir()
+        assert json.loads(_download(tab, folder).read_text())["recordings"]["1"][name] == value
+    assert not any(tab.js("[...document.querySelectorAll('.refusal')].map(e => e.textContent)")) and tab.problems() == []
+
+
+@needs_chrome
+def test_an_answer_of_a_finished_recording_can_be_changed_and_is_saved(site: Site, tab: Browser, tmp_path: Path) -> None:  # noqa: F811
+    _open(tab, site)
+    answer_all(tab, 0)
+    tab.click("#finish")
+    _step(tab, "Recording 2 of 20")
+    tab.click("#back")
+    _step(tab, "Recording 1 of 20")
+    tab.click(_option("variability", "above"))
+    tab.click(_option("impression", "pathological"))
+    tab.open(site.url + "study.html", READY)
+    row = tab.js(f"{SAVED}.recordings['1']")
+    assert (row["variability"], row["impression"], row["finished"]) == ("above", "pathological", True)
+    assert "1 of 20 finished" in _text(tab, "#progress")
+    saved = read_answers(_download(tab, tmp_path))["recordings"]["1"]
+    assert (saved["variability"], saved["impression"]) == ("above", "pathological")
+
+
+@needs_chrome
+@pytest.mark.parametrize("size", [(1366, 700, False), (390, 844, True)])
+@pytest.mark.parametrize(("sort", "kind"), [("falls", "fall"), ("contractions", "contraction")])
+def test_a_refused_answer_is_explained_beside_its_question(site: Site, size: tuple, sort: str, kind: str) -> None:  # noqa: F811
+    in_view = f"(() => {{ const e = document.getElementById('{sort}-message'), r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + 5, r.top + r.height / 2); return e.textContent !== '' && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && e.contains(top) }})()"
+    with Browser(*size) as tab:  # noqa: F811
+        _open(tab, site)
+        _mark(tab, FIRST + 100, FIRST + 160, kind)
+        for value in ("none", "cannot assess"):
+            tab.click(_option(f"{sort}_seen", value))
+            assert _chosen(tab, f"{sort}_seen") == ("marked", "marked")
+            assert f"Remove your marks of {sort} first" in _text(tab, f"#{sort}-message") and tab.js(in_view)
+        assert tab.js(f"document.getElementById('{sort}-message').closest('fieldset').contains(document.querySelector('input[name={sort}_seen]'))")
+        tab.js("document.querySelector('#my-marks .remove').click()")
+        assert _text(tab, f"#{sort}-message") == ""
+        tab.click(_option(f"{sort}_seen", "marked"))
+        assert "not marked any" in _text(tab, f"#{sort}-message") and tab.js(in_view)
+        tab.click(_option(f"{sort}_seen", "none"))
+        assert _chosen(tab, f"{sort}_seen") == ("none", "none") and _text(tab, f"#{sort}-message") == ""
 
 
 @needs_chrome

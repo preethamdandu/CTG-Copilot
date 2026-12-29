@@ -183,6 +183,7 @@ function windowWords() {
 
 function drawAnswer() {
   const row = answer();
+  for (const sort of Object.values(SORTS)) byId(`${sort}-message`).textContent = "";
   drawMarks(row);
   for (const name of Object.keys(CHOICES)) for (const input of document.querySelectorAll(`#questions input[name=${name}]`)) input.checked = input.value === row[name];
   const unclear = row.baseline === "cannot assess";
@@ -297,18 +298,20 @@ byId("pick").addEventListener("change", (event) => go(Number(event.target.value)
 byId("questions").addEventListener("submit", (event) => event.preventDefault());
 byId("questions").addEventListener("change", ({ target }) => {
   const row = answer();
+  let refusal = null;
   if (target.id === "baseline-unclear") row.baseline = target.checked ? "cannot assess" : "";
   else if (target.id === "window-baseline") {
     const value = Math.round(Number(target.value));
     row.baseline = target.value !== "" && value >= 40 && value <= 240 ? value : "";
   } else {
-    const sort = target.name.replace("_seen", "");
-    if (row[sort]?.length && target.value !== "marked") byId("mark-message").textContent = `Remove your marks of ${sort} first.`;
-    else if (row[sort] && !row[sort].length && target.value === "marked") byId("mark-message").textContent = `You have not marked any ${sort} yet.`;
-    else row[target.name] = target.value;
+    const sort = Object.values(SORTS).find((some) => target.name === `${some}_seen`); // only these two depend on the marks
+    if (sort && (target.value === "marked") !== row[sort].length > 0) {
+      refusal = [sort, row[sort].length ? `Not changed. Remove your marks of ${sort} first.` : `You have not marked any ${sort} yet.`];
+    } else row[target.name] = target.value;
   }
   byId("missing").textContent = "";
   changed();
+  if (refusal) byId(`${refusal[0]}-message`).textContent = refusal[1];
 });
 byId("finish").addEventListener("click", () => {
   const open = missing(answer());

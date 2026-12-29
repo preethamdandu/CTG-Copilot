@@ -86,12 +86,14 @@
             <label><input type="radio" name="falls_seen" value="marked"> I marked all that I see</label>
             <label><input type="radio" name="falls_seen" value="none"> There are none</label>
             <label><input type="radio" name="falls_seen" value="cannot assess"> Cannot assess the heart rate</label>
+            <p id="falls-message" class="refusal" role="alert"></p>
           </fieldset>
           <fieldset>
             <legend>Contractions</legend>
             <label><input type="radio" name="contractions_seen" value="marked"> I marked all that I see</label>
             <label><input type="radio" name="contractions_seen" value="none"> There are none</label>
             <label><input type="radio" name="contractions_seen" value="cannot assess"> Cannot assess the contractions</label>
+            <p id="contractions-message" class="refusal" role="alert"></p>
           </fieldset>
           <p><label for="window-baseline">Baseline</label> <input type="number" id="window-baseline" min="40" max="240" step="1" inputmode="numeric"> bpm
             <label><input type="checkbox" id="baseline-unclear"> cannot assess</label></p>
