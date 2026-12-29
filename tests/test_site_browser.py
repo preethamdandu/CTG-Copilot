@@ -218,6 +218,15 @@ def test_read_it_yourself_hides_every_answer_until_a_choice(site: Site, tab: Bro
     assert not any(word in listed for word in (*CATEGORIES, "⚠"))
 
 
+def test_the_order_of_the_list_does_not_give_the_category_away(site: Site, tab: Browser) -> None:
+    # The ten examples are normally listed by category.
+    _show(tab, site, "1488")
+    tab.click("#self")
+    for part in ("#records ul:first-of-type a", "#pick optgroup:first-of-type option"):
+        ids = tab.js(f"[...document.querySelectorAll('{part}')].map(e => +(e.value || e.hash.slice(1)))")
+        assert len(ids) == 10 and ids == sorted(ids)
+
+
 def test_the_next_recording_is_hidden_again_and_the_mode_can_be_left(site: Site, tab: Browser) -> None:
     _show(tab, site, "1488")
     tab.click("#self")

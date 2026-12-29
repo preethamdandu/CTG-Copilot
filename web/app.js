@@ -203,8 +203,11 @@ function show() {
 }
 
 function drawList() {
+  // The examples are ordered by category, so the order would give it away.
+  const examples = index.filter((row) => row.v7);
+  if (byId("self").checked) examples.sort((a, b) => a.record_id - b.record_id);
   const groups = [
-    ["With a v7 category", index.filter((row) => row.v7)],
+    ["With a v7 category", examples],
     ["Readings only", index.filter((row) => !row.v7 && !row.problem)],
     ["Could not be processed", index.filter((row) => row.problem)],
   ];
