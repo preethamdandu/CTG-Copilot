@@ -88,6 +88,37 @@ fall: a fall over 3 minutes. Signal loss: alert "much missing signal". No alerts
 
 Offered as a trace only, when the file has at least 60 seconds of heart rate after the mark.
 
+## 7. Alerts, second round
+
+Written on 2026-12-29, before any of these rules was run on a recording. Where no source is named, the
+rule is a display choice of this site, not a FIGO rule.
+
+1. **Repeated falls.** FIGO, Table 1: decelerations are repetitive "when they are associated with more
+   than 50% of uterine contractions". A contraction has a fall when a fall overlaps it or starts at most
+   30 seconds after it, as in rule 2.6. Contractions with heart rate in less than half of that time are
+   left out. The alert is the longest stretch of at least 30 minutes, moved in steps of a minute, in
+   which more than half of the contractions have a fall. All of the stretch must have contractions that
+   can be separated. The 30 minutes are the time that FIGO gives for late or prolonged ones. So that one
+   long fall is not called repeated, the stretch needs 3 contractions and 3 separate falls with them
+   (display choice).
+2. **Falls in 30 minutes.** For each half of the hour in which contractions cannot be separated or have
+   too little signal in any 10-minute column, the page gives the number of falls that start in it. This
+   is a plain fact and not an alert. It also says how many of the 30 minutes have no heart rate. No
+   number is given when no column of that half has enough heart rate.
+3. **Falls close together.** Two or more falls take up more than half of any 10 minutes. A joined fall
+   counts with its full length. The part shown goes from the start of the first of these falls to the
+   end of the last. The page gives their number, their total length and the lowest rate. A single long
+   fall is not listed here, because it has its own alert.
+4. **Near the limit.** A fall of 2.5 minutes up to and including 3 minutes.
+5. **Not recovered.** The last fall of the hour has not recovered when no true return (rule 2.2) follows
+   it and it ends less than 60 seconds before the last heart rate of the hour. The page says so in every
+   alert that the fall belongs to. If it has no alert of its own, it gets one. No later signal is used,
+   so where the file goes on after the first stage, the words name the end of the first stage.
+6. **Order.** Falls over 3 minutes, the longest first and the deepest first among equals; slow rate; fast
+   rate; falls close together; falls near the limit; a shorter fall that has not recovered; repeated
+   falls; variability; contractions; missing signal last. Within a kind: longest first.
+7. The filter "no alerts" follows the new list. "Prolonged fall" stays a fall over 3 minutes.
+
 ## Changes after the first count
 
 - **Rule 3.7, 2026-12-29.** The first version weighed the stretches by time. On an invented trace with a
