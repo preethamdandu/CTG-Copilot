@@ -17,7 +17,7 @@
       <p class="intro"><a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>
       <div id="records"></div>
       <label class="pick">Record <select id="pick"></select></label>
-      <p class="quiet key">⚠ means code marked the answer as doubtful.</p>
+      <p class="quiet key" id="key">⚠ means code marked the answer as doubtful.</p>
     </nav>
 
     <main>
@@ -26,6 +26,27 @@
         <p class="quiet">The last hour of the first stage of labour.</p>
       </header>
       <p id="message" role="status"></p>
+
+      <section class="self" aria-labelledby="self-label">
+        <label><input type="checkbox" id="self"> <strong id="self-label">Read it yourself first</strong></label>
+        <p class="quiet">Hides the category, scores, reasons, explanation and outcome until you choose. Your choice is not saved or sent.</p>
+        <div id="ask" hidden>
+          <p id="ask-title">What do you call this hour?</p>
+          <div id="choices" role="group" aria-labelledby="ask-title">
+            <button type="button" value="normal">Normal</button>
+            <button type="button" value="suspicious">Suspicious</button>
+            <button type="button" value="pathological">Pathological</button>
+            <button type="button" value="cannot assess">Cannot assess</button>
+          </div>
+        </div>
+        <div id="compare" role="status" hidden>
+          <dl>
+            <div><dt>You</dt><dd id="your-choice"></dd></div>
+            <div><dt>v7</dt><dd id="model-choice"></dd></div>
+          </dl>
+          <p class="quiet">Neither side is the right answer. v7 was wrong on many test recordings, and experts often disagree with each other.</p>
+        </div>
+      </section>
 
       <div id="reading" class="stack">
         <p id="readings-only" class="note"><strong>Readings only.</strong> v7 was run and saved for ten example recordings. This one has no category.</p>
@@ -91,7 +112,7 @@
             <p class="quiet">The mother's pulse is not in the data, so nobody can check here whether part of the trace is her heart rate. The headers also have no entry for oxytocin or an epidural.</p>
           </section>
 
-          <section aria-labelledby="outcome-title">
+          <section class="answer" aria-labelledby="outcome-title">
             <h3 id="outcome-title">Outcome</h3>
             <p class="quiet">What was recorded at birth. Read the trace first.</p>
             <details id="outcome">

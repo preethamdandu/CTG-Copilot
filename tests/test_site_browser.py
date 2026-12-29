@@ -195,6 +195,54 @@ def test_background_is_shown_and_the_outcome_is_closed(site: Site, tab: Browser)
     assert tab.js("document.getElementById('outcome').open") is False
 
 
+HIDDEN_UNTIL_READ = ("#category", "#scores", "#doubt", "#reasons", "#words", "#guidelines", "#outcome")
+SEEN = "(s => { const e = document.querySelector(s); return Boolean(e && e.checkVisibility()); })"
+CATEGORIES = ("Normal", "Suspicious", "Pathological")
+
+
+def test_read_it_yourself_hides_every_answer_until_a_choice(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1488")
+    assert tab.js("document.getElementById('self').checked") is False
+    assert all(tab.js(f"{SEEN}('{part}')") for part in HIDDEN_UNTIL_READ)
+    tab.click("#self")
+    assert not any(tab.js(f"{SEEN}('{part}')") for part in HIDDEN_UNTIL_READ)
+    assert tab.js(f"{SEEN}('#readings')") and tab.js(f"{SEEN}('#background')")
+    listed = tab.js("document.querySelector('nav').innerText + document.getElementById('pick').innerText")
+    assert not any(word in listed for word in (*CATEGORIES, "⚠"))
+    tab.click("#choices button[value='suspicious']")
+    assert all(tab.js(f"{SEEN}('{part}')") for part in HIDDEN_UNTIL_READ)
+    assert tab.js("document.getElementById('outcome').open") is False
+    both = tab.js("[...document.querySelectorAll('#compare dd')].map(e => e.innerText)")
+    assert both[0] == "Suspicious" and both[1].startswith("Pathological")
+    listed = tab.js("document.querySelector('nav').innerText + document.getElementById('pick').innerText")
+    assert not any(word in listed for word in (*CATEGORIES, "⚠"))
+
+
+def test_the_next_recording_is_hidden_again_and_the_mode_can_be_left(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1488")
+    tab.click("#self")
+    tab.click("#choices button[value='cannot assess']")
+    tab.js("location.hash = '#1004'")
+    tab.wait(f"document.getElementById('record-name').textContent.includes('1004') && {READY}")
+    assert not tab.js(f"{SEEN}('#outcome')") and not tab.js(f"{SEEN}('#compare')")
+    tab.click("#choices button[value='normal']")
+    both = tab.js("[...document.querySelectorAll('#compare dd')].map(e => e.innerText)")
+    assert both[0] == "Normal" and "readings only" in both[1]
+    tab.click("#self")
+    assert tab.js(f"{SEEN}('#outcome')") and "Pathological" in tab.js("document.querySelector('nav').innerText")
+
+
+def test_a_choice_is_not_saved_or_sent(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1488")
+    tab.click("#self")
+    before = len(tab.requests())
+    tab.click("#choices button[value='normal']")
+    assert tab.requests()[before:] == []
+    assert tab.js("[localStorage.length, sessionStorage.length, document.cookie, location.search]") == [0, 0, "", ""]
+    _show(tab, site, "1488")
+    assert tab.js("document.getElementById('self').checked") is False
+
+
 @pytest.fixture(scope="module")
 def phone():
     with Browser(390, 844, phone=True) as running:

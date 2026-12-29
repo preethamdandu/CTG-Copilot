@@ -4,6 +4,7 @@
 const CLASSES = ["normal", "suspicious", "pathological"];
 const opened = new Map();
 let index = [];
+let choice = null; // the visitor's own reading of the open recording, kept in memory only
 
 const SHARES = ["invalid_fraction", "deceleration_share"];
 
@@ -95,9 +96,22 @@ function drawWords(row) {
   }
 }
 
+// "Read it yourself": nothing that answers the question is visible before a choice.
+function drawSelf(v7) {
+  const on = byId("self").checked;
+  const waiting = on && choice === null;
+  for (const part of document.querySelectorAll(".v7")) part.hidden = !v7 || waiting;
+  for (const part of document.querySelectorAll(".answer")) part.hidden = waiting;
+  byId("readings-only").hidden = Boolean(v7) || waiting;
+  byId("ask").hidden = !waiting;
+  byId("key").hidden = on;
+  byId("compare").hidden = !on || waiting;
+  if (choice === null) return;
+  byId("your-choice").textContent = title(choice);
+  byId("model-choice").textContent = v7 ? title(v7.category) + (v7.doubtful ? " (doubtful)" : "") : "No category: readings only";
+}
+
 function drawV7(v7) {
-  for (const part of document.querySelectorAll(".v7")) part.hidden = !v7;
-  byId("readings-only").hidden = Boolean(v7);
   if (!v7) return;
   byId("category").textContent = title(v7.category);
   const doubt = byId("doubt");
@@ -141,11 +155,13 @@ function message(text) {
   byId("message").textContent = text;
   byId("message").hidden = !text;
   byId("reading").hidden = Boolean(text);
+  document.querySelector(".self").hidden = Boolean(text);
 }
 
 function draw(data) {
   message("");
   drawV7(data.v7);
+  drawSelf(data.v7);
   drawTrace(data, "Minutes before the end of the first stage");
   drawReadings(data);
   drawHeader(data.background, data.outcome);
@@ -161,6 +177,7 @@ window.openRecord = (data) => {
 
 function show() {
   const row = current();
+  choice = null;
   document.body.dataset.ready = "no";
   for (const link of byId("records").querySelectorAll("a")) {
     if (link.hash.slice(1) === row.record_id) {
@@ -191,6 +208,7 @@ function drawList() {
     ["Readings only", index.filter((row) => !row.v7 && !row.problem)],
     ["Could not be processed", index.filter((row) => row.problem)],
   ];
+  const place = byId("records").scrollTop;
   byId("records").replaceChildren();
   byId("pick").replaceChildren();
   for (const [name, rows] of groups) {
@@ -199,7 +217,7 @@ function drawList() {
     const options = el("optgroup");
     options.label = heading;
     for (const row of rows) {
-      const word = row.v7 ? title(row.v7.category) + (row.v7.doubtful ? " ⚠" : "") : "";
+      const word = row.v7 && !byId("self").checked ? title(row.v7.category) + (row.v7.doubtful ? " ⚠" : "") : "";
       const link = el("a");
       link.href = `#${row.record_id}`;
       link.append(el("span", row.record_id), el("span", word));
@@ -213,6 +231,7 @@ function drawList() {
     byId("records").append(el("h2", heading), list);
     byId("pick").append(options);
   }
+  byId("records").scrollTop = place;
 }
 
 window.setIndex = (rows) => {
@@ -221,6 +240,15 @@ window.setIndex = (rows) => {
   show();
 };
 
+byId("self").addEventListener("change", () => {
+  drawList();
+  show();
+});
+byId("choices").addEventListener("click", (event) => {
+  if (!event.target.value) return;
+  choice = event.target.value;
+  drawSelf(opened.get(current().record_id).v7);
+});
 byId("outcome").addEventListener("toggle", () => { byId("outcome").querySelector("summary").textContent = byId("outcome").open ? "Hide outcome" : "Show outcome"; });
 byId("pick").addEventListener("change", (event) => { location.hash = event.target.value; });
 window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });

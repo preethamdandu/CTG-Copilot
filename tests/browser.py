@@ -141,7 +141,9 @@ class Browser:
         raise TimeoutError(expression)
 
     def open(self, url: str, ready: str = "document.readyState === 'complete'") -> None:
+        # Without the wait, a change of the part after "#" only would stay on the old page.
         self.call("Page.navigate", url="about:blank")
+        self.wait("location.href === 'about:blank' && document.readyState === 'complete'")
         self.call("Page.navigate", url=url)
         self.wait(f"location.href !== 'about:blank' && ({ready})")
 
