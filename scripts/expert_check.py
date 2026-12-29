@@ -35,6 +35,7 @@ MAX_NOT_TO_ANALYSE = 1 / 2
 SHARED_SECONDS = 5
 FILES = 66
 SITE = "This site"
+FOLDS, FOLD_SEED = 5, 20261230
 
 Event = tuple[float, float]  # seconds from the start of the recording
 
@@ -192,6 +193,17 @@ def score(recordings: list[dict[str, dict[str, list[Event]]]], who: str, sort: s
     counts = [(len(matching(r[who][sort], r["experts"][sort])), len(r[who][sort]), len(r["experts"][sort])) for r in recordings]
     pairs, marked, true = (sum(column) for column in zip(*counts, strict=True))
     return {"found": pairs, "marked": marked, "experts": true, "f1": round(f1(pairs, marked, true), 3)}
+
+
+def folds(names: list[str]) -> list[list[str]]:
+    """The fixed parts for cross-validation, by recording."""
+    mixed = np.random.default_rng(FOLD_SEED).permutation(sorted(names))
+    return [sorted(str(name) for name in mixed[k::FOLDS]) for k in range(FOLDS)]
+
+
+def is_better(new: dict[str, float], old: dict[str, float]) -> bool:
+    """Both from held-out recordings and not rounded: a lower MADI, and an F1 for falls that is not lower."""
+    return new["madi"] < old["madi"] and new["falls_f1"] >= old["falls_f1"]
 
 
 def measure() -> dict[str, Any]:

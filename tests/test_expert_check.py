@@ -179,3 +179,20 @@ def test_the_readme_gives_the_same_numbers() -> None:
     assert f"MADI {saved['baseline'][expert_check.SITE]['madi']:.2f}%" in text
     assert f"F1 {site['falls']['f1']} for falls and {site['accelerations']['f1']} for accelerations" in text
     assert f"{site['long']['marked']} falls over 3 minutes, the experts {site['long']['experts']}" in text and "one hospital group" in text
+
+
+def test_the_folds_are_fixed_and_hold_every_recording_once() -> None:
+    names = [f"train{k:02d}.fhr" for k in range(1, 67)]
+    folds = expert_check.folds(names)
+    assert folds == expert_check.folds(names[::-1])  # the order of the files does not matter
+    assert sorted(name for fold in folds for name in fold) == names and sorted(map(len, folds)) == [13, 13, 13, 13, 14]
+    text = _page("docs/expert_check_rules.md")
+    assert f"seed {expert_check.FOLD_SEED}" in text and f"{expert_check.FOLDS} fixed folds" in text
+
+
+@pytest.mark.parametrize(
+    ("madi", "falls", "better"),
+    [(11.0, 0.708, True), (11.0, 0.75, True), (11.0, 0.7079, False), (11.7, 0.75, False), (12.0, 0.75, False)],
+)
+def test_what_counts_as_better(madi: float, falls: float, better: bool) -> None:
+    assert expert_check.is_better({"madi": madi, "falls_f1": falls}, {"madi": 11.7, "falls_f1": 0.708}) is better

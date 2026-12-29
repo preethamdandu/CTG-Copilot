@@ -257,3 +257,12 @@ No measurement, threshold, fall length or alert rule changed. `viewer/measure.py
 2. **Returns inside long falls** (display_rules.md, section 15). Of the 104 falls over 3 minutes, 49 have at least one return of 5 seconds or more. Their alert no longer calls them one fall.
 3. **Look at first** (section 16). 39 of 149 recordings have something in this group: a fall over 5 minutes in 31, a fall over 3 minutes not recovered at the end in 7, the NICE limit for variability in 2.
 4. **Low variability.** The pages say that the estimate reads lower than the full height. accuracy_rules.md has a note on the 13 of 50 false alerts. The results did not change.
+
+## m16: the readings against human experts (2026-12-29)
+
+No measurement changed. Rules: expert_check_rules.md. Numbers: expert_check.json.
+
+1. **Check of the scoring.** MADI of four published methods, WMFB 6.42, Lu 10.36, Houzé 13.34 and Wróbel 11.93%, against 6.42, 10.36, 13.33 and 11.93% in an earlier, separate run.
+2. **The site, on 66 recordings:** MADI 11.70%, F1 0.708 for falls and 0.465 for accelerations. Over 3 minutes: 80 falls by the code, 44 by the experts. The earlier run had 85 for the code, which is the number before
+   the rules for leaving out events (3 of the 5 are cut by a window edge).
+3. **The rule for improving** is in part 2 of the rules, written before any other version was made.
