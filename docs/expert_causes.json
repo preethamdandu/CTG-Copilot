@@ -1,0 +1,55 @@
+{
+ "long_falls": {
+  "baseline too high": 41,
+  "falls joined": 6,
+  "matched or left out elsewhere": 3,
+  "one shorter fall of the experts": 2
+ },
+ "accelerations": {
+  "15 bpm for under 15 seconds": 233,
+  "baseline too high": 91,
+  "under 15 bpm": 14,
+  "other": 3,
+  "baseline too low": 1
+ },
+ "short_accelerations": {
+  "reaches 15 bpm, and is over 5 bpm for 15 seconds": 137,
+  "less than that": 52,
+  "over 15 bpm for 15 seconds in all, but with interruptions": 44
+ },
+ "long_falls_also": {
+  "two or more expert falls inside": 27,
+  "one expert fall inside": 13,
+  "no expert fall inside": 12,
+  "missing signal inside": 6
+ },
+ "baseline_percent_of_time": {
+  "over 5 bpm above": 14.0,
+  "over 5 bpm below": 13.2,
+  "above": 49.3
+ },
+ "baseline_standard_deviation_bpm": {
+  "site": 3.1,
+  "experts": 7.4
+ },
+ "with_expert_baseline": {
+  "falls": {
+   "found": 800,
+   "marked": 1083,
+   "experts": 878,
+   "f1": 0.816
+  },
+  "accelerations": {
+   "found": 298,
+   "marked": 418,
+   "experts": 571,
+   "f1": 0.603
+  },
+  "long": {
+   "found": 33,
+   "marked": 46,
+   "experts": 44,
+   "f1": 0.733
+  }
+ }
+}

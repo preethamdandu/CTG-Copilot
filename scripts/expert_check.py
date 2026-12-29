@@ -176,6 +176,11 @@ def _long(events: list[Event]) -> list[Event]:
     return [(a, b) for a, b in events if b - a > PROLONGED_SECONDS]
 
 
+def events_of_lists(events: dict[str, list[Event]], rate: np.ndarray, not_to_analyse: np.ndarray) -> dict[str, list[Event]]:
+    """The events that count. The falls over 3 minutes are taken from the falls when they are not given."""
+    return {sort: keep_events(some, rate, not_to_analyse) for sort, some in ({"long": _long(events["falls"])} | events).items()}
+
+
 def events_of(expert: Expert) -> dict[str, dict[str, list[Event]]]:
     """The events that count, on one recording: of the experts, the site and each published method."""
     raw, uc = read_fhr(FOLDER / "traindata" / expert.name)
@@ -184,9 +189,7 @@ def events_of(expert: Expert) -> dict[str, dict[str, list[Event]]]:
     for name in methods():
         _line, accelerations, falls = method(name)[expert.name]
         found[name] = {"falls": seconds(falls), "accelerations": seconds(accelerations)}
-    for events in found.values():
-        events.setdefault("long", _long(events["falls"]))
-    return {who: {sort: keep_events(some, rate, expert.not_to_analyse) for sort, some in events.items()} for who, events in found.items()}
+    return {who: events_of_lists(events, rate, expert.not_to_analyse) for who, events in found.items()}
 
 
 def score(recordings: list[dict[str, dict[str, list[Event]]]], who: str, sort: str, matching: Callable[..., list[tuple[int, int]]]) -> dict[str, Any]:
