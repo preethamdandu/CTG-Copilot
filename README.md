@@ -22,7 +22,7 @@ A website where obstetricians and midwives can read recordings of a baby's heart
 - **Practice:** 10 recordings read one by one, then agreement with the code. It is not a score.
 - **Clinician study:** clinicians mark one fixed 10-minute window in each of 20 recordings, in about 32 minutes (planned, not measured), and download their file. `scripts/compare_marks.py` compares the files. There are no clinician results yet.
 - **One-page report:** an A4 page at the standard scale, made in the browser.
-- **Accuracy of the readings:** measured on [invented traces](docs/accuracy_rules.md), which are easier than real ones. The site does not name the type of fall, because only 94 of 749 early and late ones got the right name. It shows length, lowest rate, depth and timing.
+- **Accuracy of the readings:** measured on [invented traces](docs/accuracy_rules.md), which are easier than real ones. A second, stricter test was run once with the rules frozen; both results are on the Results page. The site does not name the type of fall, because only 94 of 749 early and late ones got the right name. It shows length, lowest rate, depth and timing.
 - **Rules in writing:** how the baseline, decelerations, contractions and alerts are found is in [docs/display_rules.md](docs/display_rules.md). v7 does not use these measurements.
 - **Open your own:** reads a CSV file or a PhysioNet `.hea` and `.dat` pair inside your browser. The file is never sent.
 - **Definitions, Results, How it works:** FIGO 2015, NICE NG229 and ACOG 2025 side by side, the final test with its misses first, and the limits.

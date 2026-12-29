@@ -247,3 +247,4 @@ The first accuracy results belong to the older rule. They are kept in accuracy_f
    No display rule changed after it.
 6. **Clinician study, second version** (study_rules.md). One 10-minute window per recording, chosen by the presence of signal only. In these windows the code
    marks 47 falls and 65 contractions, so the planned time is about 32 minutes. It is not measured. There are no clinician results.
+7. **Small fixes.** The offer of the tour is in the page and covers nothing. The report opens on the part with the first alert (display_rules.md, section 14). Definitions, How it works and the study rules match the new rules.

@@ -242,3 +242,8 @@ Written on 2026-12-29, before it was run on a recording.
    because it can still pass that limit. It is in the group "Heart rate and contractions". This also holds at the end of
    the hour, where rule 7.5 says that it has not recovered.
 4. At minute 60 the replay shows the same as the page without replay (rule 9.5), so "Happening now" ends there.
+
+## 14. Which part the report shows
+
+Written on 2026-12-29. The report has 18 minutes at the standard scale. It opens on the part that shows most of the first alert in the list
+(rule 7.6 and section 8), the earlier part if two show as much. Without an alert it opens on the part in view. The visitor can choose another part.

@@ -14,7 +14,7 @@ const PARTS = {
       <option value="28">−32 to −14</option>
       <option value="42">−18 to 0</option>
     </select></label>
-    <p class="quiet">One A4 page. Print at 100%, not "fit to page", so that 1 cm is 1 minute. It is made on your device, and nothing is sent.</p>
+    <p class="quiet">It opens on the part with the first alert, if there is one. Choose another part above. One A4 page. Print at 100%, not "fit to page", so that 1 cm is 1 minute. It is made on your device, and nothing is sent.</p>
   </div>
   <div class="scroll-x" tabindex="0" role="region" aria-label="The report"><div id="sheet"></div></div>
 </section>`,

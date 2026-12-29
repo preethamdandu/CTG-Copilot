@@ -98,3 +98,28 @@ def test_the_report_repeats_the_saved_readings(site: Site, tab: Browser) -> None
     data = record("1488")
     values = [column["contractions"] for column in (*data["columns"], data["hour"])]
     assert [int(v) if v.isdigit() else None for v in row] == values
+
+
+def test_the_report_opens_on_the_part_with_the_first_alert_and_can_be_changed(site: Site, tab: Browser) -> None:  # noqa: F811
+    _show(tab, site, "1417")
+    parts = {0: 18, 14: 32, 28: 46, 42: 60}
+    opened = tab.js(
+        "(async () => { const out = {}; for (const row of index) { const data = await recordData(row.record_id); draw(data); byId('scale-scroll').scrollLeft = 0; openReport();"
+        " out[row.record_id] = Number(byId('report-part').value); closeReport(); } return out })()"
+    )
+    used = set()
+    for record_id, start in opened.items():
+        data = record(record_id)
+        lines = data["alert_groups"]["heart"] + data["alert_groups"]["limit"]
+        if not lines:
+            continue
+        alert = data["alerts"][lines[0]["main"]]
+        shared = {a: min(alert["end"], 60 * b) - max(alert["start"], 60 * a) for a, b in parts.items()}
+        assert shared[start] == max(shared.values()) > 0, record_id
+        used.add(start)
+    assert used == set(parts)
+    _show(tab, site, "1198")
+    tab.click("#report-open")
+    assert "first alert" in _text(tab, ".report-bar")
+    tab.js("(() => { const s = document.getElementById('report-part'); s.value = '0'; s.dispatchEvent(new Event('change')) })()")
+    assert "Below: −60 to −42 min" in _text(tab, "#sheet")

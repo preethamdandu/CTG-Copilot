@@ -57,3 +57,14 @@ def test_the_page_works_when_the_browser_blocks_storage() -> None:
         assert _offered(tab, site)
         tab.click("#tour-skip")
         assert not tab.js(OFFER) and tab.problems() == []
+
+
+@pytest.mark.parametrize("phone", [False, True])
+def test_the_offer_is_in_the_page_and_never_over_the_trace(phone: bool) -> None:
+    with Site() as site, Browser(390 if phone else 1360, 844, phone=phone) as tab:
+        assert _offered(tab, site)
+        assert tab.js("getComputedStyle(document.getElementById('tour')).position") == "static"
+        apart = "(() => { const a = document.getElementById('tour').getBoundingClientRect(), b = document.getElementById('trace-section').getBoundingClientRect(); return a.bottom <= b.top })()"
+        assert tab.js(apart)
+        tab.js("document.getElementById('trace-section').scrollIntoView()")
+        assert tab.js(apart)

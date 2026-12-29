@@ -105,12 +105,23 @@ function drawReport() {
   );
 }
 
-function openReport() {
-  if (!shownData) return;
+// The part that shows most of the first alert in the list. Without an alert, the part in view.
+function firstPart(data) {
+  const starts = [...byId("report-part").options].map((option) => Number(option.value));
+  const [line] = [...data.alert_groups.heart, ...data.alert_groups.limit];
+  if (line) {
+    const alert = data.alerts[line.main];
+    const shown = (start) => Math.min(alert.end, 60 * (start + REPORT_MINUTES)) - Math.max(alert.start, 60 * start);
+    return starts.reduce((best, start) => (shown(start) > shown(best) ? start : best));
+  }
   const scroll = byId("scale-scroll");
   const middle = ((scroll.scrollLeft + scroll.clientWidth / 2) / scroll.scrollWidth) * 60;
-  const starts = [...byId("report-part").options].map((option) => Number(option.value));
-  byId("report-part").value = starts.reduce((best, start) => (Math.abs(start + 9 - middle) < Math.abs(best + 9 - middle) ? start : best));
+  return starts.reduce((best, start) => (Math.abs(start + 9 - middle) < Math.abs(best + 9 - middle) ? start : best));
+}
+
+function openReport() {
+  if (!shownData) return;
+  byId("report-part").value = firstPart(shownData);
   drawReport();
   byId("report").hidden = false;
   document.body.classList.add("reporting");

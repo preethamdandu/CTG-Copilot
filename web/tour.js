@@ -35,6 +35,7 @@ function showStop(k) {
   const [place, words] = STOPS[k];
   const target = document.querySelector(place);
   byId("tour").hidden = false;
+  byId("tour").classList.add("running");
   byId("tour-count").textContent = `${k + 1} of ${STOPS.length}`;
   byId("tour-text").textContent = words;
   byId("tour-back").hidden = k === 0;
