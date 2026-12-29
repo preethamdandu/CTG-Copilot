@@ -204,6 +204,7 @@ thead th:not(:first-child) { text-align: right; }
 .readings { min-width: 52rem; table-layout: fixed; }
 .readings caption { padding-left: 11rem; color: var(--quiet); font-size: 0.8125rem; font-weight: 400; }
 .readings th:first-child, .readings thead td { position: sticky; left: 0; z-index: 1; width: 11rem; background: var(--surface); }
+.readings caption span { position: sticky; left: 11rem; }
 .readings thead th { text-align: left; padding-left: 0.5rem; white-space: nowrap; }
 .readings th, .readings td { vertical-align: middle; }
 .readings tbody td { padding: 0; height: 1px; text-align: left; }
@@ -259,7 +260,10 @@ footer { display: grid; gap: 0.5rem; max-width: 75ch; }
   .readings { min-width: 44rem; }
   .readings th:first-child, .readings thead td { width: 7.5rem; }
   .readings caption { padding-left: 7.5rem; }
+  .readings caption span { left: 7.5rem; }
   .page { padding: 1rem 1rem 3rem; }
+  .page .pairs { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .page .pairs dd { margin-bottom: 0.5rem; }
   .top { padding: 0.5rem 1rem; }
   .compare thead { display: none; }
   .compare tr { display: block; padding: 1rem 0; border-top: 1px solid var(--line); }

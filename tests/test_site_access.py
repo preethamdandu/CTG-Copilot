@@ -69,6 +69,8 @@ def test_text_has_enough_contrast(site: Site, tab: Browser, name: str, dark: boo
 def test_a_small_phone_never_scrolls_the_page_sideways(site: Site, phone: Browser, name: str) -> None:
     phone.open(site.url + TARGETS[name], READY)
     _open_details(phone)
+    # A wide font too: phones do not all have the same one.
+    phone.js("const s = document.createElement('style'); s.textContent = 'body { font-family: Verdana, \"DejaVu Sans\", sans-serif }'; document.head.append(s); true")
     assert phone.js("[innerWidth, document.documentElement.scrollWidth]") == [320, 320]
     small = phone.js(
         "[...document.querySelectorAll('.site a, summary, #choices button, input[type=file]')].filter(e => e.checkVisibility())"

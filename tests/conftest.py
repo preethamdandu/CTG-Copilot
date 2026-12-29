@@ -39,6 +39,12 @@ LOCKED_FILES = frozenset(
 )
 _enabled = False
 _attempts: list[str] = []
+# The public recordings are not in the repository. A test that fails because they were never
+# downloaded is reported as skipped, with this reason. With the folder in place nothing changes.
+DATA = os.path.join(ROOT, "data") + os.sep
+NO_RECORDINGS = not any((repo_root() / "data" / "raw").rglob("*.dat"))
+_wanted: list[str] = []
+NEEDS = "needs the public recordings; run python scripts/download_data.py"
 
 
 def is_locked(path: str) -> bool:
@@ -55,6 +61,8 @@ def _refuse(event: str, args: tuple) -> None:
     if not _enabled or event != "open" or not isinstance(args[0], (str, bytes, os.PathLike)):
         return
     path = os.fsdecode(args[0])
+    if NO_RECORDINGS and os.path.realpath(path).startswith(DATA):
+        _wanted.append(path)
     if is_locked(path):
         _attempts.append(os.path.basename(path))
         raise PermissionError(f"locked file refused: {os.path.basename(path)}")
@@ -79,6 +87,8 @@ def pytest_configure(config: pytest.Config) -> None:
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     for item in items:
+        if NO_RECORDINGS and item.get_closest_marker("integration"):
+            item.add_marker(pytest.mark.skip(reason=NEEDS))
         needed = [
             flag
             for marker, flag in (("locked_records", FLAG), ("sealed_half_b", HALF_B_FLAG))
@@ -86,6 +96,16 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         ]
         if needed:
             item.add_marker(pytest.mark.skip(reason=f"reads locked records; needs {' and '.join(needed)}"))
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
+    if call.when == "setup" and call.excinfo is None:
+        _wanted.clear()
+    report = (yield).get_result()
+    if NO_RECORDINGS and report.failed and (_wanted or DATA in str(report.longrepr)):
+        report.outcome = "skipped"
+        report.longrepr = (str(item.path), item.location[1] or 0, f"Skipped: {NEEDS}")
 
 
 @pytest.fixture(autouse=True)

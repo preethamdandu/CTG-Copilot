@@ -7,6 +7,7 @@ import base64
 import functools
 import http.server
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -62,7 +63,7 @@ class Browser:
         self.profile = tempfile.mkdtemp()
         self.process = subprocess.Popen(
             [CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--remote-debugging-port=0",
-             f"--user-data-dir={self.profile}", "about:blank"],
+             f"--user-data-dir={self.profile}", *os.environ.get("CHROME_FLAGS", "").split(), "about:blank"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         self.loop = asyncio.new_event_loop()

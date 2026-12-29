@@ -50,12 +50,13 @@ function readingCell(data, row, column, position) {
   const marks = value === null || !kind ? [] : data.marks.filter((mark) => mark.kind === kind && starts(mark));
   marks.push(...flags);
   const words = `${name.toLowerCase()}, ${spanWords(column)}`;
+  const note = flags.length && !value ? `possible prolonged deceleration, ${spanWords(column)}` : words;
   const said = range ? `${text} bpm, ${range} the FIGO normal range`.replace(/, (low|high) the FIGO normal range/, " the FIGO normal range, $1") : text;
   const heard = flags.length ? [value === 0 ? "" : said, FLAG].filter(Boolean).join(", ") : said;
   button.setAttribute("aria-label", `${title(words)}: ${heard}`);
   button.addEventListener("click", () => {
     const state = { field, column: position, start: (column.from + 60) * 60, end: (column.to + 60) * 60, marks, show: flags[0]?.start };
-    setHighlight(button.getAttribute("aria-pressed") === "true" ? null : state, words);
+    setHighlight(button.getAttribute("aria-pressed") === "true" ? null : state, note);
   });
   const cell = el("td");
   cell.append(button);
@@ -93,7 +94,8 @@ function showMore() {
 function drawReadings(data) {
   const columns = [...data.columns, data.hour];
   const table = el("table", undefined, "readings");
-  table.append(el("caption", "Minutes before the end of the hour"));
+  table.append(el("caption"));
+  table.caption.append(el("span", "Minutes before the end of the hour"));
   const head = el("tr");
   head.append(el("td"));
   columns.forEach((column, k) => {

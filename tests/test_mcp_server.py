@@ -33,6 +33,7 @@ def test_get_record_returns_metadata_and_downsampled_trace() -> None:
     assert "disclaimer" in result
 
 
+@pytest.mark.integration
 def test_compute_features_returns_window_features_without_a_reference_category() -> None:
     result = compute_features("1004")
     assert result["ok"] is True
@@ -127,6 +128,7 @@ def test_compute_features_includes_missing_figo_rule_inputs() -> None:
     assert "fired_rule" not in result
 
 
+@pytest.mark.integration
 def test_predict_risk_returns_probability_and_model_version() -> None:
     result = predict_risk("1004")
     assert result["ok"] is True

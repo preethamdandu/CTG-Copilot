@@ -17,7 +17,8 @@ STATE = "document.body.dataset.ready"
 EXAMPLES = [row["record_id"] for row in index() if row["v7"]]
 KEYS = ("columns", "hour", "marks", "possible_prolonged", "trace")
 
-needs_browser = pytest.mark.skipif(CHROME is None or not (RAW / "1417.dat").is_file(), reason="needs Chrome and the recordings")
+needs_browser = pytest.mark.skipif(CHROME is None, reason="needs Chrome")
+needs_recordings = pytest.mark.skipif(not (RAW / "1417.dat").is_file(), reason="needs the public recordings; run python scripts/download_data.py")
 
 
 @pytest.fixture(scope="module")
@@ -38,17 +39,31 @@ def _pair(record_id: str) -> list[Path]:
     return [RAW / f"{record_id}.hea", RAW / f"{record_id}.dat"]
 
 
+@pytest.fixture(scope="module")
+def csv_file(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """An invented hour, with two falls that have 10 seconds between them."""
+
+    def rate(second: float) -> float:
+        return 100 if 1000 <= second < 1100 or 1110 <= second < 1210 else 140 + second % 9
+
+    path = tmp_path_factory.mktemp("csv") / "invented.csv"
+    rows = (f"{k / 4},{rate(k / 4)},{10 + 40 * (k // 240 % 3 == 0)}" for k in range(14400))
+    path.write_text("time,heart rate,contractions\n" + "\n".join(rows))
+    return path
+
+
 def _choose(tab: Browser, paths: list[Path]) -> None:
     tab.js("document.body.dataset.ready = 'no'")
+    tab.js("document.getElementById('file').dispatchEvent(new MouseEvent('click', {cancelable: true}))")  # as a visitor does
     tab.choose_files("#file", paths)
     tab.wait(READY, 90)
 
 
 @needs_browser
-def test_the_engine_is_loaded_only_when_a_file_is_chosen_and_only_from_this_site(site: Site, tab: Browser) -> None:
+def test_the_engine_is_loaded_only_when_a_file_is_chosen_and_only_from_this_site(site: Site, tab: Browser, csv_file: Path) -> None:
     assert not [url for url in tab.requests() if "pyodide" in url or url.endswith(".py")]
     assert not tab.js("document.getElementById('reading').checkVisibility()")
-    _choose(tab, _pair("1417"))
+    _choose(tab, [csv_file])
     assert tab.js("document.getElementById('reading').checkVisibility()"), tab.js("document.getElementById('message').textContent")
     urls = [url for url in tab.requests() if not url.startswith(("data:", "about:"))]
     assert any(url.endswith("ctg/features.py") for url in urls) and any(url.endswith(".wasm") for url in urls)
@@ -57,9 +72,9 @@ def test_the_engine_is_loaded_only_when_a_file_is_chosen_and_only_from_this_site
 
 
 @needs_browser
-def test_opening_a_file_makes_no_request_and_the_reader_cannot_make_one(tab: Browser) -> None:
+def test_opening_a_file_makes_no_request_and_the_reader_cannot_make_one(tab: Browser, csv_file: Path) -> None:
     before = len(tab.requests())
-    _choose(tab, _pair("1488"))
+    _choose(tab, [csv_file])
     tab.js("new Promise(done => setTimeout(done, 300))")
     assert tab.requests()[before:] == []
     (worker,) = tab.workers
@@ -70,6 +85,7 @@ def test_opening_a_file_makes_no_request_and_the_reader_cannot_make_one(tab: Bro
 
 
 @needs_browser
+@needs_recordings
 @pytest.mark.parametrize("record_id", EXAMPLES)
 def test_the_ten_examples_give_exactly_the_readings_of_the_build(tab: Browser, record_id: str) -> None:
     _choose(tab, _pair(record_id))
@@ -80,12 +96,14 @@ def test_the_ten_examples_give_exactly_the_readings_of_the_build(tab: Browser, r
 
 
 @needs_browser
-def test_an_opened_recording_gets_the_possible_prolonged_flag(tab: Browser) -> None:
-    _choose(tab, _pair("1488"))
+def test_an_opened_recording_gets_the_possible_prolonged_flag(tab: Browser, csv_file: Path) -> None:
+    _choose(tab, [csv_file])
+    assert tab.js("shownData.possible_prolonged") == [{"start": 1000, "end": 1210}]
     assert "possible prolonged, check trace" in tab.js("document.querySelector(\"#readings button[data-field='prolonged'][data-column='6']\").innerText")
 
 
 @needs_browser
+@needs_recordings
 def test_an_opened_recording_has_no_category_and_says_why(tab: Browser) -> None:
     _choose(tab, _pair("1417"))
     text = tab.js("document.querySelector('main').innerText")

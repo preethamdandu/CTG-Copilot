@@ -6,6 +6,8 @@ import asyncio
 import json
 from typing import Any
 
+import pytest
+
 from agent.mcp_tools import allowed_model_fields, open_mcp_tools, sanitize_tool_result
 from ctg.config import repo_root
 from mcp_server.server import (
@@ -139,6 +141,7 @@ def test_allow_list_is_the_only_path_to_the_model() -> None:
     assert cleaned["baseline_bpm"] == 140.0
 
 
+@pytest.mark.integration
 def test_every_tool_result_and_error_is_allow_listed() -> None:
     async def collect() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
         async with open_mcp_tools() as client:
@@ -178,6 +181,7 @@ def test_every_tool_result_and_error_is_allow_listed() -> None:
         assert "traceback" not in blob
 
 
+@pytest.mark.integration
 def test_direct_server_payloads_are_sanitized_before_the_model() -> None:
     payloads = [
         sanitize_tool_result("get_record", get_record("1004")),

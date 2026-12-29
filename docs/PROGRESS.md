@@ -163,3 +163,4 @@ The viewer in `web/` became a static website: a readings table, a standard-scale
 - **Records:** 152 listed, 139 processed. 13 have no mark for the end of the first stage.
 - **Browser against build:** readings and marks are equal for all 139. In 5 of them, one drawn trace point of 3600 differs by 0.1 bpm, from rounding.
 - **New code:** `viewer/`, outside the folders that the v7 freeze covers.
+- **Possible prolonged, check trace:** a display check by the website, not a FIGO rule. Neighbouring decelerations with recoveries of 15 seconds or less, over 3 minutes together, and none already counted as prolonged. The 15 seconds were fixed before counting. 16 of 139 recordings get the flag, 1488 among them.

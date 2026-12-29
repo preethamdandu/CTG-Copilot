@@ -77,6 +77,7 @@ def test_feature_window_is_the_last_usable_window() -> None:
     assert start >= 0
 
 
+@pytest.mark.integration
 def test_sanitized_features_do_not_include_the_reference_label() -> None:
     cleaned = sanitize_tool_result("compute_features", compute_features_tool("1004"))
     assert "figo_category" not in cleaned

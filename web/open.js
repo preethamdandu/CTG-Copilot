@@ -63,6 +63,8 @@ async function open(files) {
   }
 }
 
+// Forget the last choice, so that the same file can be chosen again after it was corrected.
+byId("file").addEventListener("click", () => { byId("file").value = ""; });
 byId("file").addEventListener("change", () => {
   const files = [...byId("file").files];
   if (files.length) open(files);

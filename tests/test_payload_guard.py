@@ -32,6 +32,7 @@ def test_guard_rejects_blocked_fields_and_real_record_ids() -> None:
         check_payload({"record_id": "1004"}, record_id="1004", case_id=case_id)
 
 
+@pytest.mark.integration
 def test_preflight_accepts_an_eligible_dev_record() -> None:
     preflight_record("1004", public_case_id("1004"))
 

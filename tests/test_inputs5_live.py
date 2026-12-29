@@ -52,6 +52,7 @@ def test_the_old_floor_stays_reproducible() -> None:
     assert reference_for_record("1364", input_version="inputs-4") == "pathological"
 
 
+@pytest.mark.integration
 def test_dev_record_gets_its_out_of_fold_score() -> None:
     from mcp_server.server import predict_risk
 
@@ -63,6 +64,7 @@ def test_dev_record_gets_its_out_of_fold_score() -> None:
     assert result["model_version"] == "acidosis-logreg-inputs5-dev"
 
 
+@pytest.mark.integration
 def test_missing_recent_signal_gives_a_missing_score_not_an_error() -> None:
     from mcp_server.server import predict_risk
 

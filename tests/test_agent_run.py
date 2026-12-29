@@ -231,6 +231,7 @@ def test_timeout_stops_the_run(monkeypatch: pytest.MonkeyPatch) -> None:
         asyncio.run(assess_record("1004", complete=complete, tools_client=FakeTools()))
 
 
+@pytest.mark.integration
 def test_mcp_client_can_compute_features_for_1001() -> None:
     from agent.mcp_tools import open_mcp_tools
 

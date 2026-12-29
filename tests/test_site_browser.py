@@ -133,6 +133,7 @@ def test_the_possible_prolonged_flag_highlights_the_whole_low_part(site: Site, t
     assert FLAG in label and "0" not in label.split(":")[1]
     tab.click(button)
     assert tab.js("window.highlighted.marks") == [part]
+    assert "possible prolonged deceleration" in tab.js("document.getElementById('highlight-note').innerText")
     drawn = tab.js("document.getElementById('trace').layout.shapes.filter(s => s.name === 'highlight').map(s => [s.x0 * 60, s.x1 * 60])")
     assert any(abs(a + 3600 - part["start"]) < 0.01 and abs(b + 3600 - part["end"]) < 0.01 for a, b in drawn)
     seen = tab.js(
