@@ -36,6 +36,7 @@ SHARED_SECONDS = 5
 FILES = 66
 SITE = "This site"
 FOLDS, FOLD_SEED = 5, 20261230
+RESAMPLES, RESAMPLE_SEED = 10000, 20261231
 
 Event = tuple[float, float]  # seconds from the start of the recording
 
@@ -201,9 +202,25 @@ def folds(names: list[str]) -> list[list[str]]:
     return [sorted(str(name) for name in mixed[k::FOLDS]) for k in range(FOLDS)]
 
 
-def is_better(new: dict[str, float], old: dict[str, float]) -> bool:
-    """Both from held-out recordings and not rounded: a lower MADI, and an F1 for falls that is not lower."""
-    return new["madi"] < old["madi"] and new["falls_f1"] >= old["falls_f1"]
+def madi_difference(new: np.ndarray, old: np.ndarray) -> tuple[float, float, float]:
+    """The median MADI of the new version minus that of the old one, with its 95% interval. One value per recording, in the same order.
+
+    The recordings are drawn again with replacement, the same ones for both versions.
+    """
+    drawn = np.random.default_rng(RESAMPLE_SEED).integers(0, new.size, (RESAMPLES, new.size))
+    low, high = np.percentile(np.median(new[drawn], axis=1) - np.median(old[drawn], axis=1), [2.5, 97.5])
+    return float(np.median(new) - np.median(old)), float(low), float(high)
+
+
+def is_better(new_madi: np.ndarray, new: dict[str, float], old_madi: np.ndarray, old: dict[str, float]) -> bool:
+    """Part 2 of the rules. The MADI of each recording and the totals, held out and not rounded."""
+    difference, _low, high = madi_difference(new_madi, old_madi)
+    return (
+        difference < 0
+        and high < 0
+        and all(new[name] >= old[name] for name in ("falls_f1", "accelerations_f1", "long_matched"))
+        and new["long_unmatched"] < old["long_unmatched"]
+    )
 
 
 def measure() -> dict[str, Any]:

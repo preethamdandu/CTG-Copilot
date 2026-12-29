@@ -6,7 +6,7 @@ Written on 2026-12-29. Research only, not for clinical use.
 
 **Data.** The FHRMA dataset of Boudet and others, https://github.com/utsb-fmm/FHRMA at commit `407a279` (GPL-3.0), with baseline, accelerations and
 decelerations marked by an expert consensus. Only the 66 files in `FHRMAdataset/traindata` have expert marks. They were released for building
-methods, and come from one hospital group. The files in `testdata` are for a later blind test: `scripts/expert_check.py` refuses to read them. The dataset
+methods, by a research team in Lille, France. The recordings' exact origin was not checked. The files in `testdata` are for a later blind test: `scripts/expert_check.py` refuses to read them. The dataset
 stays in `data/external/`, which git ignores. None of its recordings, marks or code is in this repository, only totals.
 
 1. **File.** 4 bytes, then 6 bytes for each sample at 4 per second: two heart rates (16 bit, divided by 4; the larger is used), one contraction value (8 bit,
@@ -28,17 +28,28 @@ doi:10.1016/j.compbiomed.2019.103468 [5]. The numbers are those of FHRMA's READM
 
 ## Part 2. The rule for improving the readings
 
-Written on 2026-12-29, after the result of part 1 and before any other version was made or scored. Part 1 stays as it is for every version.
+Written on 2026-12-29, after the result of part 1. **Made stricter on 2026-12-29: no new version had been tried yet**, and no other version had been made or scored. The first text
+asked only for a lower MADI and an F1 for falls that is not lower. Part 1 stays as it is for every version.
 
 1. **Main measure:** MADI of the baseline (rule 7), the median over the 66 recordings.
-2. **Other measures:** F1 for falls and for accelerations with the matching of rule 5, and the number of falls over 3 minutes beside that of the experts. The
-   strict F1 is given as well.
+2. **Other measures:** F1 for falls and for accelerations with the matching of rule 5, and the falls over 3 minutes: how many match a long fall of the experts, and how many do not.
+   The strict F1 is given as well, but does not decide.
 3. **Cross-validation by recording,** with 5 fixed folds from seed 20261230 (`folds` in `scripts/expert_check.py`). Everything that a version chooses with
    the help of expert marks (a number, a limit, one rule in place of another) is chosen on four folds and scored on the fifth, five times. Only the held-out results
    count: the median MADI, and the events added up, over the 66 recordings, each scored once while it was held out.
-4. **Better** means both, before rounding: the MADI is lower than that of the present version, **and** the F1 for falls is not lower (`is_better`). If one of them fails, the
-   present version stays. The present version has nothing chosen on these recordings, so its numbers are those of part 1: MADI 11.70%, F1 for falls 0.708.
-5. F1 for accelerations and the falls over 3 minutes do not decide. If one of them gets worse, that is said beside the result, first.
-6. Every version that was scored is listed with its numbers, also the ones that failed. Folds, seed, scoring and this rule do not change after a result.
-7. The 90 files in `testdata` stay closed: not run, plotted or looked at. They are for one blind test of one frozen version, with its own written plan.
-8. A better version here is not yet shown to be better elsewhere: these are recordings of one hospital group, and the set released for building methods.
+4. **A new version is better only if all of this holds,** before rounding, on the held-out recordings (`is_better`):
+   - its MADI is lower, and the 95% interval of the paired difference is entirely below zero. The difference is the median MADI of the new version minus that of the present one. The interval comes from
+     a bootstrap by recording: 10000 resamples, seed 20261231, the same recordings for both versions, 2.5th to 97.5th percentile;
+   - its F1 for falls and its F1 for accelerations are not lower;
+   - of its falls over 3 minutes, at least as many match a long fall of the experts as now (28), and fewer are unmatched than now (52).
+
+   If one of them fails, the present version stays. The present version has nothing chosen on these recordings, so its numbers are those of part 1: MADI 11.70%, F1 0.708 for falls and 0.465 for
+   accelerations.
+5. **How settings are chosen.** The settings that a version may choose from are written down before it is scored. On the four training folds, the settings that meet the three conditions on F1 and
+   long falls there, against the present version on the same recordings, come first. Of these, the one with the lowest median MADI is taken. If none meets them, the lowest median MADI of all.
+6. **At most 8 versions** will be tried. Every version that was scored is listed with its numbers, also the ones that failed. A version is one method with its written list of settings. Folds,
+   seeds, scoring and this rule do not change after a result.
+7. If more than one version is better, the one with the lowest MADI is the winner.
+8. **What this can prove.** The versions are designed after seeing results on these 66 recordings, by the experts' marks too. Cross-validation does not remove that. So only the later blind test is independent proof.
+9. The 90 files in `testdata` stay closed: not run, plotted or looked at. They are for one blind test of one frozen version, with its own written plan.
+10. A better version here is not yet shown to be better elsewhere: the recordings were released by one team, as the set for building methods.

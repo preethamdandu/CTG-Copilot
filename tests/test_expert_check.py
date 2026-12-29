@@ -166,7 +166,8 @@ def test_the_results_page_shows_the_saved_numbers_weak_spots_first() -> None:
         f"{rises['found']} of {rises['experts']} found", f"{rises['marked'] - rises['found']} of its {rises['marked']} marks",
         f"marks {long['marked']}, the experts {long['experts']}", f"Only {long['found']} of the {long['marked']}",
         f"{falls['found']} of {falls['experts']} found", f"{falls['marked'] - falls['found']} of its {falls['marked']} marks",
-        f"{saved['baseline'][expert_check.SITE]['madi']:.2f}%", "released for building methods", "one hospital group", "expert consensus",
+        f"{saved['baseline'][expert_check.SITE]['madi']:.2f}%", "released for building methods", "expert consensus",
+        "released by a research team in Lille, France", "exact origin was not checked",
     ):
         assert words in part, words
     assert part.index("Accelerations are the weakest") < part.index("<table")
@@ -178,7 +179,8 @@ def test_the_readme_gives_the_same_numbers() -> None:
     site = saved["events"][expert_check.SITE]
     assert f"MADI {saved['baseline'][expert_check.SITE]['madi']:.2f}%" in text
     assert f"F1 {site['falls']['f1']} for falls and {site['accelerations']['f1']} for accelerations" in text
-    assert f"{site['long']['marked']} falls over 3 minutes, the experts {site['long']['experts']}" in text and "one hospital group" in text
+    assert f"{site['long']['marked']} falls over 3 minutes, the experts {site['long']['experts']}" in text
+    assert "released by a research team in Lille, France" in text and "exact origin was not checked" in text
 
 
 def test_the_folds_are_fixed_and_hold_every_recording_once() -> None:
@@ -190,9 +192,48 @@ def test_the_folds_are_fixed_and_hold_every_recording_once() -> None:
     assert f"seed {expert_check.FOLD_SEED}" in text and f"{expert_check.FOLDS} fixed folds" in text
 
 
+def _totals(falls: float = 0.708, rises: float = 0.465, matched: int = 28, unmatched: int = 52) -> dict[str, float]:
+    return {"falls_f1": falls, "accelerations_f1": rises, "long_matched": matched, "long_unmatched": unmatched}
+
+
+OLD_MADI = np.linspace(4.0, 30.0, 66)
+
+
+def test_the_interval_is_of_the_paired_difference_and_repeats() -> None:
+    lower = expert_check.madi_difference(OLD_MADI - 2, OLD_MADI)
+    assert lower == expert_check.madi_difference(OLD_MADI - 2, OLD_MADI) and lower == pytest.approx((-2, -2, -2))
+    middle, low, high = expert_check.madi_difference(OLD_MADI + np.tile([-6.0, 6.0], 33), OLD_MADI)
+    assert low < 0 < high and low <= middle <= high
+
+
 @pytest.mark.parametrize(
-    ("madi", "falls", "better"),
-    [(11.0, 0.708, True), (11.0, 0.75, True), (11.0, 0.7079, False), (11.7, 0.75, False), (12.0, 0.75, False)],
+    ("change", "totals", "better"),
+    [
+        (-2.0, _totals(unmatched=51), True),
+        (-2.0, _totals(0.75, 0.6, 30, 20), True),
+        (0.0, _totals(0.75, 0.6, 30, 20), False),
+        (2.0, _totals(0.75, 0.6, 30, 20), False),
+        (-2.0, _totals(falls=0.7079, unmatched=20), False),
+        (-2.0, _totals(rises=0.4649, unmatched=20), False),
+        (-2.0, _totals(matched=27, unmatched=20), False),
+        (-2.0, _totals(), False),  # fewer unmatched long falls, not as many
+    ],
 )
-def test_what_counts_as_better(madi: float, falls: float, better: bool) -> None:
-    assert expert_check.is_better({"madi": madi, "falls_f1": falls}, {"madi": 11.7, "falls_f1": 0.708}) is better
+def test_what_counts_as_better(change: float, totals: dict[str, float], better: bool) -> None:
+    assert expert_check.is_better(OLD_MADI + change, totals, OLD_MADI, _totals()) is better
+
+
+def test_a_lower_median_is_not_enough_when_the_interval_reaches_zero() -> None:
+    new = OLD_MADI + np.tile([-6.0, 5.0], 33)
+    assert np.median(new) < np.median(OLD_MADI)
+    assert not expert_check.is_better(new, _totals(unmatched=20), OLD_MADI, _totals())
+
+
+def test_the_rules_say_what_the_code_does() -> None:
+    text = _page("docs/expert_check_rules.md")
+    for words in (
+        "entirely below zero", "(28)", "(52)", "At most 8 versions", "only the later blind test is independent proof", "no new version had been tried yet",
+        f"{expert_check.RESAMPLES} resamples", f"seed {expert_check.RESAMPLE_SEED}", "exact origin was not checked",
+    ):
+        assert words in text, words
+    assert "hospital group" not in text
