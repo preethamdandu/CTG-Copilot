@@ -1,10 +1,18 @@
 # CTG Copilot
 
-Research and education only — not medical advice.
+**Research only, not for clinical use.** Nothing here is medical advice.
 
-CTG Copilot reads fetal heart-rate traces from the public [CTU-UHB](https://physionet.org/content/ctu-uhb-ctgdb/1.0.0/) intrapartum CTG database (PhysioNet, open data). It computes interpretable features, chooses a FIGO category with a simple model, and uses a language model to explain that choice. A separate logistic regression estimates acidosis risk (umbilical artery pH ≤ 7.15). It does not use institutional or Stony Brook patient data.
+CTG Copilot reads recordings of a baby's heart rate during labour and sorts each one as normal, suspicious or pathological. A simple model chooses the category, code states what moved it and whether the answer is doubtful, and a language model puts those reasons into plain words.
 
-Do not use this project for clinical decisions.
+**[Open the live demo](https://preethamdandu.github.io/CTG-Copilot/web/)**: saved results for ten recordings, in your browser.
+
+![The viewer: final test result, category, class scores and the 60-minute trace with detected decelerations shaded](docs/viewer-trace.png)
+
+**Final result (v7):** balanced accuracy 0.511 (95% interval 0.418 to 0.611) on 171 test recordings, below the typical expert (0.659); it found only 5 of 16 pathological recordings and raised 26 false alarms in the other 155, so it is not good enough to rely on.
+
+## About
+
+The recordings come from the public [CTU-UHB](https://physionet.org/content/ctu-uhb-ctgdb/1.0.0/) intrapartum CTG database (PhysioNet, open data). The categories are those of the FIGO guideline. A separate logistic regression estimates acidosis risk (umbilical artery pH ≤ 7.15). The project does not use institutional or Stony Brook patient data.
 
 ## Results so far
 
@@ -69,9 +77,7 @@ Full results are in [report_v7.md](report_v7.md), the test plan in [evals/HALF_B
 
 ## Viewer
 
-Open `web/index.html` in a browser. It needs no server, key or network, and makes no AI call. It shows saved results for ten development records. **Research only, not for clinical use.**
-
-![The viewer: final test result, category, class scores and the 60-minute trace with detected decelerations shaded](docs/viewer-trace.png)
+Use the [live demo](https://preethamdandu.github.io/CTG-Copilot/web/), or open `web/index.html` in a browser. It needs no server, key or network, and makes no AI call. It shows saved results for ten development records. **Research only, not for clinical use.**
 
 Code lists what moved the model. The language model puts the same list into plain words:
 
