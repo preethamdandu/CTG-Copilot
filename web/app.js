@@ -15,10 +15,15 @@ function el(tag, text, className) {
   return node;
 }
 
-function shown(value) {
+const SHARES = ["invalid_fraction", "deceleration_share"];
+
+// Table values: one decimal place, shares as percentages. The saved text is not changed.
+function shown(value, field) {
   if (value === null) return "not measured";
   if (typeof value === "boolean") return value ? "yes" : "no";
-  return String((Math.sign(value) * Math.round(Math.abs(value) * 100)) / 100);
+  const share = SHARES.includes(field);
+  const size = Number((Math.abs(value) * (share ? 100 : 1)).toFixed(6));
+  return `${(Math.sign(value) * Math.round(size * 10)) / 10}${share ? "%" : ""}`;
 }
 
 function drawScores(row) {
@@ -118,7 +123,7 @@ function reasonTable(rows, caption) {
     const line = body.insertRow();
     const name = el("th", r.name);
     name.scope = "row";
-    line.append(name, el("td", [shown(r.value), r.unit].filter(Boolean).join(" ")), el("td", shown(r.typical_value)));
+    line.append(name, el("td", [shown(r.value, r.field), r.unit].filter(Boolean).join(" ")), el("td", shown(r.typical_value, r.field)));
   }
   return table;
 }
@@ -151,7 +156,11 @@ function drawWords(row) {
   for (const item of [...row.explanation.towards, ...row.explanation.away]) {
     list.append(el("dt", names[item.field]), el("dd", item.plain_words));
   }
-  box.append(list);
+  const details = el("details");
+  const button = el("summary", "Show details");
+  details.addEventListener("toggle", () => { button.textContent = details.open ? "Hide details" : "Show details"; });
+  details.append(button, list);
+  box.append(details);
   for (const entry of row.guidelines) {
     const part = el("div", undefined, "guideline");
     part.append(el("strong", entry.pattern), el("p", `${entry.source}, section "${entry.section}" (${entry.id})`, "quiet"), el("p", entry.summary));

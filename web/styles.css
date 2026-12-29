@@ -43,7 +43,9 @@ h3 { font-size: 1.125rem; }
 
 nav { padding: 1.5rem; }
 nav ul { list-style: none; margin-top: 1rem; }
-nav a {
+.intro { margin: 0.5rem 0; font-size: 0.875rem; }
+.intro a { color: #1a5fae; }
+nav li a {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
@@ -53,10 +55,10 @@ nav a {
   text-decoration: none;
   font-variant-numeric: tabular-nums;
 }
-nav a:hover { background: #e6eaee; }
-nav a[aria-current] { background: var(--surface); font-weight: 600; }
-nav a span:last-child { color: var(--quiet); font-weight: 400; }
-a:focus-visible, select:focus-visible { outline: 2px solid var(--trace); outline-offset: 2px; }
+nav li a:hover { background: #e6eaee; }
+nav li a[aria-current] { background: var(--surface); font-weight: 600; }
+nav li a span:last-child { color: var(--quiet); font-weight: 400; }
+a:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--trace); outline-offset: 2px; }
 
 .pick { display: none; }
 .key { margin-top: 0.75rem; }
@@ -98,6 +100,10 @@ thead th:not(:first-child) { text-align: right; }
 
 #words p { margin-top: 0.75rem; max-width: 65ch; }
 #words .note { padding: 0.5rem 0.75rem; background: var(--ground); border-radius: 6px; font-size: 0.9375rem; }
+#words details { margin-top: 1rem; }
+#words summary { display: inline-block; padding: 0.5rem 0.875rem; border: 1px solid var(--quiet); border-radius: 6px; font-size: 0.9375rem; font-weight: 600; cursor: pointer; list-style: none; }
+#words summary::-webkit-details-marker { display: none; }
+#words summary:hover { background: var(--ground); }
 #words dl { margin: 1rem 0 0; }
 #words dt { margin-top: 0.75rem; font-weight: 600; font-size: 0.9375rem; }
 #words dd { margin: 0; max-width: 65ch; }

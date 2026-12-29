@@ -44,8 +44,11 @@ def test_half_b_is_refused() -> None:
 def test_the_page_carries_the_notice_and_loads_nothing_from_the_network() -> None:
     page = (WEB / "index.html").read_text()
     assert "Research only, not for clinical use." in page
+    link = '<a href="https://github.com/preethamdandu/CTG-Copilot">'
+    assert page.count(link) == 1
     for name in ("index.html", "app.js", "styles.css"):
-        assert not re.search(r"https?://|fetch\(|XMLHttpRequest|innerHTML", (WEB / name).read_text())
+        text = (WEB / name).read_text().replace(link, "")
+        assert not re.search(r"https?://|fetch\(|XMLHttpRequest|innerHTML", text)
 
 
 def test_the_saved_data_holds_ten_development_records_and_no_outcome() -> None:
