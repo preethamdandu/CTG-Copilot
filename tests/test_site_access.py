@@ -1,0 +1,103 @@
+"""Every page on a phone, by keyboard, and in light and dark mode."""
+
+from collections.abc import Iterator
+
+import pytest
+
+from tests.browser import CHROME, Browser, Site
+from tests.test_site_pages import PAGES
+
+pytestmark = pytest.mark.skipif(CHROME is None, reason="Chrome is not installed")
+TARGETS = {name: name for name in PAGES} | {"index.html": "index.html#1488"}
+READY = "document.readyState === 'complete' && (!document.getElementById('reading') || document.body.dataset.ready === 'yes')"
+
+# Text whose contrast with the nearest solid background is below 4.5 to 1.
+WEAK_TEXT = """(() => {
+  const parse = (c) => c.match(/[\\d.]+/g).map(Number);
+  const light = (c) => { const [r, g, b] = parse(c).map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const back = (e) => { for (; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if ((parse(c)[3] ?? 1) === 1) return c; } return "rgb(255, 255, 255)"; };
+  const weak = [];
+  let seen = 0;
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const e = walk.currentNode.parentElement;
+    if (!walk.currentNode.data.trim() || e.closest("script, style, option") || !e.checkVisibility()) continue;
+    seen += 1;
+    const style = getComputedStyle(e);
+    const [a, b] = [light(e.namespaceURI.endsWith("svg") ? style.fill : style.color), light(back(e))].sort((x, y) => y - x);
+    const ratio = (a + 0.05) / (b + 0.05);
+    if (ratio < 4.5) weak.push([walk.currentNode.data.trim().slice(0, 40), +ratio.toFixed(2)]);
+  }
+  return [seen, weak];
+})()"""
+
+
+@pytest.fixture(scope="module")
+def site() -> Iterator[Site]:
+    with Site() as running:
+        yield running
+
+
+@pytest.fixture(scope="module")
+def tab() -> Iterator[Browser]:
+    with Browser() as browser:
+        yield browser
+
+
+@pytest.fixture(scope="module")
+def phone() -> Iterator[Browser]:
+    with Browser(320, 700, phone=True) as browser:
+        yield browser
+
+
+def _open_details(tab: Browser) -> None:
+    tab.js("document.querySelectorAll('details').forEach(d => { d.open = true })")
+    tab.js("const r = document.getElementById('reading'); if (r) r.hidden = false; true")
+
+
+@pytest.mark.parametrize("name", PAGES)
+@pytest.mark.parametrize("dark", [False, True], ids=["light", "dark"])
+def test_text_has_enough_contrast(site: Site, tab: Browser, name: str, dark: bool) -> None:
+    tab.scheme(dark)
+    tab.open(site.url + TARGETS[name], READY)
+    _open_details(tab)
+    seen, weak = tab.js(WEAK_TEXT)
+    assert seen > 20 and weak == []
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_a_small_phone_never_scrolls_the_page_sideways(site: Site, phone: Browser, name: str) -> None:
+    phone.open(site.url + TARGETS[name], READY)
+    _open_details(phone)
+    assert phone.js("[innerWidth, document.documentElement.scrollWidth]") == [320, 320]
+    small = phone.js(
+        "[...document.querySelectorAll('.site a, summary, #choices button, input[type=file]')].filter(e => e.checkVisibility())"
+        ".map(e => [e.textContent.trim(), e.getBoundingClientRect().height]).filter(([, h]) => h < 24)"
+    )
+    assert small == []
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_the_keyboard_reaches_the_content_and_shows_where_it_is(site: Site, tab: Browser, name: str) -> None:
+    tab.open(site.url + TARGETS[name], READY)
+    where = "[document.activeElement.className, document.activeElement.textContent.trim(), getComputedStyle(document.activeElement).outlineStyle]"
+    tab.key("Tab", 9)
+    first = tab.js(where)
+    assert first[0] == "skip" and first[2] != "none"
+    assert tab.js("document.activeElement.getBoundingClientRect().left") == 0
+    names = []
+    for _ in range(5):
+        tab.key("Tab", 9)
+        _class, text, outline = tab.js(where)
+        names.append(text)
+        assert outline != "none"
+    assert names == ["Recordings", "Open your own", "Definitions", "Results", "How it works"]
+
+
+def test_the_skip_link_goes_past_the_list_and_keeps_the_recording(site: Site, tab: Browser) -> None:
+    tab.open(site.url + "index.html#1488", READY)
+    tab.key("Tab", 9)
+    tab.key("Enter", 13, "\r")
+    tab.key("Tab", 9)
+    assert tab.js("document.activeElement.id") == "self"
+    assert tab.js("document.getElementById('record-name').textContent") == "Record 1488"

@@ -253,5 +253,10 @@ byId("choices").addEventListener("click", (event) => {
   drawSelf(opened.get(current().record_id).v7);
 });
 byId("outcome").addEventListener("toggle", () => { byId("outcome").querySelector("summary").textContent = byId("outcome").open ? "Hide outcome" : "Show outcome"; });
+// The address holds the record number, so the skip link must not change it.
+document.querySelector(".skip").addEventListener("click", (event) => {
+  event.preventDefault();
+  byId("main").focus();
+});
 byId("pick").addEventListener("change", (event) => { location.hash = event.target.value; });
 window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });

@@ -4,9 +4,9 @@
 
 CTG Copilot reads recordings of a baby's heart rate during labour and sorts each one as normal, suspicious or pathological. A simple model chooses the category, code states what moved it and whether the answer is doubtful, and a language model puts those reasons into plain words.
 
-**[Open the live demo](https://preethamdandu.github.io/CTG-Copilot/web/)**: saved results for ten recordings, in your browser.
+**[Open the live demo](https://preethamdandu.github.io/CTG-Copilot/web/)**: readings of 139 recordings, saved v7 results for ten of them, and a page to open your own file, all in your browser.
 
-![The viewer: final test result, category, class scores and the 60-minute trace with detected decelerations shaded](docs/viewer-trace.png)
+![The readings table: six 10-minute columns and the full hour](docs/viewer-readings.png)
 
 **Final result (v7):** balanced accuracy 0.511 (95% interval 0.418 to 0.611) on 171 test recordings, below the typical expert (0.659); it found only 5 of 16 pathological recordings and raised 26 false alarms in the other 155, so it is not good enough to rely on.
 
@@ -75,9 +75,22 @@ A false-alarm rate of about 15% was accepted for a research prototype.
 
 Full results are in [report_v7.md](report_v7.md), the test plan in [evals/HALF_B_PLAN.md](evals/HALF_B_PLAN.md), and details of the model in [report_v6.md](report_v6.md).
 
-## Viewer
+## Website
 
-Use the [live demo](https://preethamdandu.github.io/CTG-Copilot/web/), or open `web/index.html` in a browser. It needs no server, key or network, and makes no AI call. It shows saved results for ten development records. **Research only, not for clinical use.**
+Use the [live demo](https://preethamdandu.github.io/CTG-Copilot/web/), or open `web/index.html` in a browser. It has no server, needs no key and makes no AI call. **Research only, not for clinical use.**
+
+- **Recordings:** the readings table, the trace, the background and, on request, the outcome. 152 development records are listed: the 150 in `evals/splits/dev_record_ids.txt`, plus 1382 and 1165 from half A, which became development data on 2026-12-27. 13 could not be processed, because their files do not mark the end of the first stage. Ten records show a saved v7 category. The others are readings only.
+- **Read it yourself first:** hides every answer until you choose a category. Nothing is saved or sent.
+- **Open your own:** a CSV file or a PhysioNet `.hea` and `.dat` pair, read by the code in `ctg/` inside your browser, with [Pyodide](https://pyodide.org/). The file is never sent. This page needs the website or a local server: run `python -m http.server` in this folder and open `http://localhost:8000/web/open.html`.
+- **Definitions, Results, How it works:** FIGO 2015, NICE NG229 and ACOG 2025 side by side, the final test with its misses first, and the limits.
+
+The trace at the standard scale, 1 cm/min and 20 bpm/cm:
+
+![One hour of heart rate and contractions on a centimetre grid, with decelerations marked](docs/viewer-trace.png)
+
+A recording opened from a file:
+
+![The page for an own recording: privacy notice, file choice, and the readings](docs/viewer-open.png)
 
 Code lists what moved the model. The language model puts the same list into plain words:
 
@@ -87,7 +100,7 @@ Each explanation shows the guideline entry it refers to:
 
 ![A guideline entry with its source and how the record compares with it](docs/viewer-guideline.png)
 
-To rebuild the viewer's data from the saved results, after downloading the records: `PYTHONPATH=. python scripts/build_demo.py`
+To rebuild the website's data, after downloading the records: `PYTHONPATH=. python scripts/build_demo.py`
 
 ## Setup
 
@@ -133,10 +146,12 @@ Before a tool result is shown to the model, outcome fields are removed: umbilica
 
 ## Data
 
-**CTG recordings.** 552 records, fetal heart rate and uterine contraction sampled at 4 Hz. This repository contains information from the [CTU-CHB Intrapartum Cardiotocography Database v1.0.0](https://physionet.org/content/ctu-uhb-ctgdb/1.0.0/), which is made available under the [Open Data Commons Attribution License v1.0](https://opendatacommons.org/licenses/by/1-0/). The raw recordings are not included. The one-hour traces of ten records in `web/demo_data.js`, the trace plots, and the values measured from the recordings in `evals/` are derived from that database, were changed by this project, and stay under the same license. Please cite:
+**CTG recordings.** 552 records, fetal heart rate and uterine contraction sampled at 4 Hz. This repository contains information from the [CTU-CHB Intrapartum Cardiotocography Database v1.0.0](https://physionet.org/content/ctu-uhb-ctgdb/1.0.0/), which is made available under the [Open Data Commons Attribution License v1.0](https://opendatacommons.org/licenses/by/1-0/). The raw recordings are not included. The one-hour traces, readings and header values in `web/records/`, the trace plots, and the values measured from the recordings in `evals/` are derived from that database, were changed by this project, and stay under the same license. Please cite:
 
 - V. Chudáček, J. Spilka, M. Burša, P. Janků, L. Hruban, M. Huptych, L. Lhotská. Open access intrapartum CTG database. *BMC Pregnancy and Childbirth*, 14:16, 2014.
 - T. Pollard, B. E. Moody, L. Lehman, B. Gow, C. Fernandes, C. Xie, A. Johnson, R. G. Mark, T. Heldt. PhysioNet as a global platform for biomedical research. *Nature Health*, 2026. https://doi.org/10.1038/s44360-026-00096-z
+
+**Libraries in `web/vendor/`.** Plotly.js (MIT). For the page that opens your own file: [Pyodide](https://github.com/pyodide/pyodide) 314.0.8 (Mozilla Public License 2.0), with NumPy 2.4.6 (BSD) and PyYAML 6.0.3 (MIT). They are unchanged copies of the published files.
 
 **Expert labels are not in this repository.** Their terms allow free non-commercial use with a citation, but do not say whether the labels may be republished. So everything that showed the expert label of a single record was removed, from the current files and from the whole history.
 

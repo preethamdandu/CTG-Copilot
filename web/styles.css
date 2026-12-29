@@ -66,6 +66,7 @@ h2 { font-size: 1.125rem; }
 }
 
 .skip { position: absolute; left: -100vw; z-index: 3; padding: 0.75rem 1rem; background: var(--surface); }
+main:focus { outline: none; }
 .skip:focus { left: 0; }
 .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; max-width: 82rem; margin: 0 auto; padding: 0.75rem 1.5rem; }
 .top > strong { font-size: 1.125rem; }

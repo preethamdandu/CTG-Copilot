@@ -155,3 +155,11 @@ Historical v1 and v2 checkpoints store only total `latency_ms`. Model time, tool
 ## Old reading desk
 
 The source files of the first viewer (`api/`, `web/index.html`, `web/app.js`, `web/styles.css`, `tests/test_api.py`) were lost in a reboot. The static viewer in `web/` replaces them. The API was not rebuilt.
+
+## Website for obstetricians and midwives (2026-12-28)
+
+The viewer in `web/` became a static website: a readings table, a standard-scale trace, background and outcome, a read-it-yourself mode, three pages of text, and a page that opens an own file with the project's Python in the browser. v7 and its saved results did not change.
+
+- **Records:** 152 listed, 139 processed. 13 have no mark for the end of the first stage.
+- **Browser against build:** readings and marks are equal for all 139. In 5 of them, one drawn trace point of 3600 differs by 0.1 bpm, from rounding.
+- **New code:** `viewer/`, outside the folders that the v7 freeze covers.

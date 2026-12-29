@@ -147,7 +147,7 @@ function drawScale(data) {
 
   const ruler = svg("svg", { width: 40, height, "aria-hidden": "true", class: "ruler" });
   for (let bpm = 60; bpm <= 200; bpm += 20) ruler.append(svg("text", { x: 34, y: y(bpm) + 4, "text-anchor": "end" }, bpm));
-  ruler.append(svg("text", { x: 34, y: 12, "text-anchor": "end" }, "bpm"));
+  ruler.append(svg("text", { x: 34, y: y(45) + 4, "text-anchor": "end" }, "bpm"));
   byId("scale-ruler").replaceChildren(ruler);
   byId("scale-scroll").replaceChildren(chart);
   byId("scale-text").textContent = `${speed()} cm/min · 20 bpm/cm`;
