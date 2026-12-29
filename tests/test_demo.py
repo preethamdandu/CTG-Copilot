@@ -8,8 +8,7 @@ import pytest
 from ctg.config import repo_root
 from ctg.sealed import HALF_B
 from scripts import build_demo
-
-WEB = repo_root() / "web"
+from tests.site_files import WEB, index, record
 
 
 def _row(**change) -> dict:
@@ -38,7 +37,7 @@ def test_only_a_checked_explanation_is_shown() -> None:
 
 def test_half_b_is_refused() -> None:
     with pytest.raises(PermissionError):
-        build_demo.build([_row(record_id=sorted(HALF_B)[0])])
+        build_demo.build_record(sorted(HALF_B)[0], _row())
 
 
 def test_the_page_carries_the_notice_and_loads_nothing_from_the_network() -> None:
@@ -46,18 +45,9 @@ def test_the_page_carries_the_notice_and_loads_nothing_from_the_network() -> Non
     assert "Research only, not for clinical use." in page
     link = '<a href="https://github.com/preethamdandu/CTG-Copilot">'
     assert page.count(link) == 1
-    for name in ("index.html", "app.js", "styles.css"):
+    for name in ("index.html", "app.js", "common.js", "trace.js", "styles.css"):
         text = (WEB / name).read_text().replace(link, "")
         assert not re.search(r"https?://|fetch\(|XMLHttpRequest|innerHTML", text)
-
-
-def test_the_saved_data_holds_ten_development_records_and_no_outcome() -> None:
-    text = (WEB / "demo_data.js").read_text()
-    rows = json.loads(text[text.index("=") + 1 :].rstrip().rstrip(";"))
-    assert len(rows) == 10
-    assert HALF_B.isdisjoint(row["record_id"] for row in rows)
-    allowed = {*build_demo.KEEP, "reasons_from_code", "explanation", "guidelines", "trace"}
-    assert all(set(row) == allowed and len(row["trace"]["fhr"]) == 3600 for row in rows)
 
 
 def test_the_final_result_is_above_the_category_and_equals_the_saved_scores() -> None:
@@ -82,7 +72,6 @@ def test_the_final_result_is_above_the_category_and_equals_the_saved_scores() ->
 
 
 def test_the_note_on_listed_inputs_gives_the_saved_number_of_inputs() -> None:
-    text = (WEB / "demo_data.js").read_text()
-    rows = json.loads(text[text.index("=") + 1 :].rstrip().rstrip(";"))
-    assert {len(row["reasons_from_code"]) for row in rows} == {6}
+    examples = [record(row["record_id"])["v7"] for row in index() if row["v7"]]
+    assert {len(v7["reasons_from_code"]) for v7 in examples} == {6}
     assert "Only the six strongest of 33 inputs are listed" in (WEB / "app.js").read_text()

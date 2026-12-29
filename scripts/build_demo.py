@@ -1,53 +1,49 @@
-"""Write web/demo_data.js for the local viewer from saved development results. No AI call.
+"""Write the recordings of the website, one small file each, into web/records/. No AI call.
 
-    python scripts/build_demo.py
+    PYTHONPATH=. python scripts/build_demo.py
 
+Uses the 150 ids in evals/splits/dev_record_ids.txt, and the ten records of the saved explanation
+trial with their saved v7 result. Two of those ten, 1382 and 1165, are from half A, which is
+development data since 2026-12-27 (evals/PROTOCOL.md). Half B is never used. No expert label is read or written.
 Research only, not for clinical use.
 """
 
 from __future__ import annotations
 
 import json
-import math
+import os
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-
 from agent.reasons import LABELS
 from ctg.config import load_config, repo_root
-from ctg.inputs5 import analysis_window
 from ctg.load import load_record
 from ctg.sealed import refuse_half_b
 from ctg.window import stage_two_end_sample
+from viewer.hour import read_hour
 
 TRIAL = repo_root() / "evals" / "results" / "explanations_v7_trial10.json"
-OUT = repo_root() / "web" / "demo_data.js"
-KEEP = ("record_id", "category", "class_probabilities", "doubtful", "doubt_reasons")
+SPLITS = repo_root() / "evals" / "splits"
+OUT = repo_root() / "web" / "records"
+KEEP = ("category", "class_probabilities", "doubtful", "doubt_reasons")
+RECORD_FIELDS = {"record_id", "v7", "trace"}
+HALF_A_EXAMPLES = {"1382", "1165"}
+NO_END = "The file does not mark the end of the first stage of labour, so the hour to read cannot be placed."
 
 
-def _series(values: np.ndarray, step: int) -> list[float | None]:
-    return [None if math.isnan(v) else round(float(v), 1) for v in values[::step]]
+def _ids(name: str) -> list[str]:
+    return (SPLITS / name).read_text().split()
 
 
-def trace(record_id: str) -> dict[str, Any]:
-    """The 60 minutes that the model used, one point per second, with detected decelerations."""
-    record = load_record(repo_root() / load_config()["data"]["raw_dir"] / record_id)
-    fs = int(record.fs)
-    window = analysis_window(record.fhr, record.uc, fs, stage_two_end_sample(record.metadata, int(record.fhr.size)))
-    uc = np.full(window.fhr.size, np.nan) if window.uc is None else window.uc
-    return {
-        "fhr": _series(window.fhr, fs),
-        "uc": _series(uc, fs),
-        "baseline": _series(window.baseline, fs * 15),
-        "decelerations": [
-            {"start": round(a / fs), "end": round(b / fs), "kind": kind} for a, b, kind in window.events()
-        ],
-    }
+def refuse_test_records(record_ids: list[str]) -> None:
+    refuse_half_b(record_ids)
+    if set(record_ids) - set(_ids("dev_record_ids.txt")) - HALF_A_EXAMPLES:
+        raise PermissionError("only development records may be shown")
 
 
 def demo_row(row: dict[str, Any]) -> dict[str, Any]:
-    """The agent's words are included only if every check passed."""
+    """The saved v7 result. The language model's words are included only if every check passed."""
     passed = row["status"] == "completed" and not row["problems"]
     return {
         **{key: row[key] for key in KEEP},
@@ -57,35 +53,52 @@ def demo_row(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def from_code(record_id: str) -> dict[str, Any]:
-    """For a record whose explanation failed: everything that code states."""
-    from agent.category_model import decide, load_category_model, model_values
-    from agent.reasons import reasons
-
-    decision = decide(model_values(record_id), load_category_model())
+def build_record(record_id: str, saved: dict[str, Any] | None) -> dict[str, Any]:
+    """Raises ValueError with a reason when the recording cannot be processed."""
+    refuse_test_records([record_id])
+    record = load_record(repo_root() / load_config()["data"]["raw_dir"] / record_id)
+    try:
+        end = stage_two_end_sample(record.metadata, int(record.fhr.size))
+    except ValueError as error:
+        raise ValueError(NO_END) from error
     return {
         "record_id": record_id,
-        "status": "failed",
-        "category": decision["category"],
-        "class_probabilities": decision["class_probabilities"],
-        "doubtful": decision["doubt_from_code"],
-        "doubt_reasons": decision["doubt_from_code_reasons"],
-        "reasons_from_code": reasons(decision),
+        "v7": demo_row(saved) if saved else None,
+        **read_hour(record.fhr, record.uc, record.fs, end),
     }
 
 
-def build(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    ids = [str(row["record_id"]) for row in rows]
-    refuse_half_b(ids)
-    full = [row if row["status"] == "completed" else from_code(str(row["record_id"])) for row in rows]
-    return [{**demo_row(row), "trace": trace(record_id)} for record_id, row in zip(ids, full, strict=True)]
+def _build(job: tuple[str, dict[str, Any] | None]) -> dict[str, Any] | str:
+    try:
+        return build_record(*job)
+    except ValueError as error:
+        return str(error)
 
 
-def write(rows: list[dict[str, Any]], out: Path) -> None:
-    body = json.dumps(build(rows), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-    out.write_text("// Written by scripts/build_demo.py. Development records only.\nwindow.DEMO = " + body + ";\n")
+def _write(path: Path, call: str, body: Any) -> None:
+    text = json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    path.write_text(f"// Written by scripts/build_demo.py. Development records only.\n{call}({text});\n")
+
+
+def main() -> None:
+    rows = {str(row["record_id"]): row for row in json.loads(TRIAL.read_text())["rows"]}
+    ids = [*rows, *sorted(set(_ids("dev_record_ids.txt")) - set(rows), key=int)]
+    refuse_test_records(ids)
+    OUT.mkdir(exist_ok=True)
+    with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
+        results = list(pool.map(_build, [(i, rows.get(i)) for i in ids], chunksize=8))
+    index = []
+    for record_id, result in zip(ids, results, strict=True):
+        problem = result if isinstance(result, str) else None
+        v7 = None if problem else result["v7"]
+        summary = {"category": v7["category"], "doubtful": v7["doubtful"]} if v7 else None
+        index.append({"record_id": record_id, "v7": summary, "problem": problem})
+        if not problem:
+            _write(OUT / f"{record_id}.js", "window.openRecord", result)
+    _write(OUT / "index.js", "window.setIndex", index)
+    failed = [row["record_id"] for row in index if row["problem"]]
+    print(f"{len(ids) - len(failed)} recordings written, {len(failed)} could not be processed: {' '.join(failed)}")
 
 
 if __name__ == "__main__":
-    write(json.loads(TRIAL.read_text())["rows"], OUT)
-    print(f"wrote {OUT.relative_to(repo_root())}")
+    main()

@@ -3,73 +3,88 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CTG Copilot demo</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Recordings · CTG Copilot</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <p class="notice" role="note"><strong>Research only, not for clinical use.</strong> Saved results from development records. Nothing on this page is medical advice.</p>
+  <p class="notice" role="note"><strong>Research only, not for clinical use.</strong> Nothing on this page is medical advice.</p>
 
   <div class="layout">
-    <nav aria-label="Records">
+    <nav aria-label="Recordings">
       <h1>CTG Copilot</h1>
-      <p class="intro">CTG records a baby's heart rate and the mother's contractions during labour. Here a simple model picks the category, and a language model explains it but cannot change it.</p>
+      <p class="intro">CTG records a baby's heart rate and the mother's contractions during labour. For ten recordings, a simple model picks the category, and a language model explains it but cannot change it.</p>
       <p class="intro"><a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>
-      <p class="quiet">Ten recordings of the last hour of the first stage of labour.</p>
-      <ul id="records"></ul>
+      <div id="records"></div>
       <label class="pick">Record <select id="pick"></select></label>
       <p class="quiet key">⚠ means code marked the answer as doubtful.</p>
     </nav>
 
     <main>
-      <p id="final-result"><strong>Final test:</strong> balanced accuracy 0.511 (0.418 to 0.611), 5 of 16 pathological records found, 26 false alarms in 155. Below the typical expert (0.659).</p>
-
-      <header class="verdict">
-        <div>
-          <p class="quiet" id="record-name"></p>
-          <h2 id="category"></h2>
-          <p class="doubt" id="doubt"></p>
-          <p class="quiet doubt-meaning">In the final test, unmarked answers were right 70% of the time and marked ones 40%.</p>
-        </div>
-        <div class="scores" id="scores" role="img"></div>
+      <header>
+        <h2 id="record-name"></h2>
+        <p class="quiet">The last hour of the first stage of labour.</p>
       </header>
+      <p id="message" role="status"></p>
 
-      <section aria-labelledby="trace-title">
-        <h3 id="trace-title">Trace</h3>
-        <p class="quiet" id="trace-note"></p>
-        <p class="quiet">Drag across the chart to zoom in and double-click to zoom back out. Click a name in the legend to hide or show its line.</p>
-        <div id="trace"></div>
-      </section>
+      <div id="reading" class="stack">
+        <p id="readings-only" class="note"><strong>Readings only.</strong> v7 was run and saved for ten example recordings. This one has no category.</p>
 
-      <div class="columns">
-        <section aria-labelledby="why-title">
-          <h3 id="why-title">What moved the model</h3>
-          <p class="quiet">The strongest inputs only, measured and written by code. The model used 33. "Typical" is the middle value in the training records, not a medical limit. Values are rounded.</p>
-          <div id="reasons"></div>
+        <section class="v7 stack" aria-labelledby="v7-title">
+          <h3 id="v7-title">Category from the simple model, v7</h3>
+          <p id="final-result"><strong>Final test:</strong> balanced accuracy 0.511 (0.418 to 0.611), 5 of 16 pathological records found, 26 false alarms in 155. Below the typical expert (0.659).</p>
+          <div class="verdict">
+            <div>
+              <p id="category"></p>
+              <p class="doubt" id="doubt"></p>
+              <p class="quiet doubt-meaning">In the final test, unmarked answers were right 70% of the time and marked ones 40%.</p>
+            </div>
+            <div class="scores" id="scores" role="img"></div>
+          </div>
         </section>
 
-        <section aria-labelledby="words-title">
-          <h3 id="words-title">In plain words</h3>
-          <p class="quiet">Written by a language model from that list. It cannot change the category, the directions or the doubt mark.</p>
-          <div id="words"></div>
+        <section aria-labelledby="trace-title">
+          <h3 id="trace-title">Trace</h3>
+          <p class="quiet" id="trace-note"></p>
+          <p class="quiet">Drag across the chart to zoom in and double-click to zoom back out. Click a name in the legend to hide or show its line.</p>
+          <div id="trace"></div>
         </section>
+
+        <div class="columns v7">
+          <section aria-labelledby="why-title">
+            <h3 id="why-title">What moved the model</h3>
+            <p class="quiet">The strongest inputs only, measured and written by code. The model used 33. "Typical" is the middle value in the training records, not a medical limit. Values are rounded.</p>
+            <div id="reasons"></div>
+          </section>
+
+          <section aria-labelledby="words-title">
+            <h3 id="words-title">In plain words</h3>
+            <p class="quiet">Written by a language model from that list. It cannot change the category, the directions or the doubt mark.</p>
+            <div id="words"></div>
+          </section>
+        </div>
+
+        <section class="v7" aria-labelledby="guide-title">
+          <h3 id="guide-title">Guideline sources</h3>
+          <p class="quiet">The model learned from expert ratings. It does not apply these rules, so a limit may not be met.</p>
+          <div id="guidelines"></div>
+        </section>
+
+        <footer class="quiet">
+          <div class="v7 stack-small">
+            <p>The model was trained on these ten records, so this page does not show how accurate it is.</p>
+            <p><strong>More on the final test:</strong> it used 171 other records, and 0.418 to 0.611 is the 95% interval. Always giving the same answer scores 0.333. The model called 3 of the 16 pathological records normal. The typical expert is the median of the experts, each scored against the others. On those same labels the model scored 0.555.</p>
+          </div>
+          <p>Recordings: CTU-UHB Intrapartum Cardiotocography Database, PhysioNet. Guideline text: this project's own summaries of the FIGO 2015 consensus.</p>
+        </footer>
       </div>
-
-      <section aria-labelledby="guide-title">
-        <h3 id="guide-title">Guideline sources</h3>
-        <p class="quiet">The model learned from expert ratings. It does not apply these rules, so a limit may not be met.</p>
-        <div id="guidelines"></div>
-      </section>
-
-      <footer class="quiet">
-        <p>The model was trained on these ten records, so this page does not show how accurate it is.</p>
-        <p><strong>More on the final test:</strong> it used 171 other records, and 0.418 to 0.611 is the 95% interval. Always giving the same answer scores 0.333. The model called 3 of the 16 pathological records normal. The typical expert is the median of the experts, each scored against the others. On those same labels the model scored 0.555.</p>
-        <p>Traces: CTU-UHB Intrapartum Cardiotocography Database, PhysioNet. Guideline text: this project's own summaries of the FIGO 2015 consensus.</p>
-      </footer>
     </main>
   </div>
 
   <script src="vendor/plotly.min.js"></script>
-  <script src="demo_data.js"></script>
+  <script src="common.js"></script>
+  <script src="trace.js"></script>
   <script src="app.js"></script>
+  <script src="records/index.js"></script>
 </body>
 </html>

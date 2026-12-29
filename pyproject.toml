@@ -27,7 +27,7 @@ dependencies = [
 dev = ["pytest==9.2.0", "httpx==0.28.1"]
 
 [tool.setuptools.packages.find]
-include = ["ctg*", "kb*", "mcp_server*", "agent*", "evals*", "api*"]
+include = ["ctg*", "kb*", "mcp_server*", "agent*", "evals*", "api*", "viewer*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
