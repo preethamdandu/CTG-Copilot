@@ -18,12 +18,16 @@ from ctg.features import (
 )
 from ctg.inputs5 import LOCAL_BASELINE_STEP_SECONDS, Inputs5Window, analysis_window, short_window_fields
 from ctg.preprocess import MIN_VALID_FRACTION
-from ctg.window import INPUTS4_MINUTES, INPUTS4_SHORT_MINUTES
+from ctg.window import INPUTS4_MINUTES, INPUTS4_PROLONGED_SECONDS, INPUTS4_SHORT_MINUTES
 
 HOUR = int(INPUTS4_MINUTES)
 COLUMN = int(INPUTS4_SHORT_MINUTES)
 # The FIGO 2015 normal ranges, as in ctg/figo.py. A test compares the two.
 NORMAL = {"baseline": (110.0, 160.0), "variability": (5.0, 25.0)}
+# The display check "possible prolonged". A choice of this site, not a rule of FIGO or ctg/.
+# Fixed on 2026-12-28 before any recording was counted: the shortest time that ctg/ calls an
+# event. A shorter recovery is not an event of its own. Not to be tuned by record.
+MAX_RECOVERY_SECONDS = MIN_EVENT_SECONDS
 COUNTS = {
     "accelerations": "acceleration",
     "variable": "variable",
@@ -66,6 +70,26 @@ def _marks(window: Inputs5Window, uc: np.ndarray, usable: np.ndarray) -> list[tu
             *((a, b, "contraction") for a, _peak, b in contractions_on_usable_uc(uc, window.fs, usable)),
         ]
     )
+
+
+def _possible_prolonged(falls: list[tuple[int, int, str]], fs: float) -> list[tuple[int, int]]:
+    """Neighbouring decelerations with only brief recoveries between them, over 3 minutes together.
+
+    A group with a deceleration that ctg/ already counts as prolonged is left out.
+    """
+    groups: list[list[tuple[int, int, str]]] = []
+    for fall in falls:
+        if groups and (fall[0] - groups[-1][-1][1]) / fs <= MAX_RECOVERY_SECONDS:
+            groups[-1].append(fall)
+        else:
+            groups.append([fall])
+    return [
+        (group[0][0], group[-1][1])
+        for group in groups
+        if len(group) > 1
+        and (group[-1][1] - group[0][0]) / fs > INPUTS4_PROLONGED_SECONDS
+        and all(kind != "prolonged" for _a, _b, kind in group)
+    ]
 
 
 def _readings(
@@ -128,11 +152,13 @@ def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> di
     spread = variability_bpm(window.leveled, fs, baseline=level)
     hour |= _levels(level, spread) if assessed else _levels(None, None)
 
+    falls = [mark for mark in marks if mark[2] not in ("acceleration", "contraction")]
     step = int(fs)
     return {
         "columns": columns,
         "hour": hour,
         "marks": [_seconds(a + before, b + before, fs) | {"kind": kind} for a, b, kind in marks],
+        "possible_prolonged": [_seconds(a + before, b + before, fs) for a, b in _possible_prolonged(falls, fs)],
         "trace": {
             "fhr": _series(window.fhr, step),
             "uc": _series(uc_hour, step),

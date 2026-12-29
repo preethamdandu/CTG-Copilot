@@ -208,3 +208,56 @@ def test_no_development_header_has_the_mothers_pulse_oxytocin_or_an_epidural() -
         assert [line.split()[-1] for line in lines[1:3]] == ["FHR", "UC"] and lines[0].split()[1] == "2"
         text = path.read_text().lower()
         assert not any(word in text for word in ("oxytocin", "syntocinon", "epidural", "analg", "anaesth", "pulse", "mhr"))
+
+
+# "Possible prolonged": a display check by this site, not a rule of FIGO or ctg/.
+
+
+def _falls(*parts: tuple[float, float]) -> np.ndarray:
+    """140 bpm with falls to 105 bpm. Each part is (start, end) in seconds of the hour."""
+    fhr = _signal()
+    for start, end in parts:
+        fhr[int(start * FS) : int(end * FS)] = 105
+    return fhr
+
+
+@pytest.mark.parametrize(
+    ("parts", "expected"),
+    [
+        ([(1000, 1100), (1010 + 100, 1210)], [(1000, 1210)]),  # 10 s of recovery, 210 s together
+        ([(1000, 1100), (1115, 1200)], [(1000, 1200)]),  # exactly 15 s is still brief
+        ([(1000, 1100), (1116, 1200)], []),  # 16 s is not
+        ([(1000, 1080), (1090, 1180)], []),  # 180 s together is not over 3 minutes
+        ([(1000, 1070), (1080, 1140), (1150, 1210)], [(1000, 1210)]),  # three in a row
+        ([(1000, 1170)], []),  # one alone
+        ([(1000, 1200), (1210, 1300)], []),  # already counted as prolonged
+        ([(600, 700), (710, 810), (2000, 2100), (2110, 2210)], [(600, 810), (2000, 2210)]),
+    ],
+)
+def test_neighbours_with_brief_recoveries_are_flagged(parts: list, expected: list) -> None:
+    data = _read(_falls(*parts))
+    assert [(p["start"], p["end"]) for p in data["possible_prolonged"]] == expected
+    if expected:
+        assert data["hour"]["prolonged"] == 0  # the count itself stays that of ctg/
+
+
+def test_the_flag_uses_one_fixed_gap_and_the_limit_in_ctg() -> None:
+    from ctg.features import MIN_EVENT_SECONDS
+    from ctg.window import INPUTS4_PROLONGED_SECONDS
+
+    assert hour.MAX_RECOVERY_SECONDS == 15 == MIN_EVENT_SECONDS
+    assert INPUTS4_PROLONGED_SECONDS == 180
+
+
+def test_record_1488_is_flagged_where_the_long_low_part_is() -> None:
+    parts = record("1488")["possible_prolonged"]
+    assert any(p["start"] <= 60 * 44.2 and p["end"] >= 60 * 50.4 for p in parts)
+
+
+def test_every_saved_flag_joins_neighbours_and_no_counted_prolonged_one() -> None:
+    for record_id in shown_ids():
+        data = record(record_id)
+        for part in data["possible_prolonged"]:
+            inside = [m for m in data["marks"] if m["kind"] in KINDS and part["start"] <= m["start"] < part["end"]]
+            assert len(inside) >= 2 and all(m["kind"] != "prolonged" for m in inside)
+            assert part["end"] - part["start"] > 180

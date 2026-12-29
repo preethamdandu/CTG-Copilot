@@ -12,6 +12,7 @@ from ctg.load import load_record
 from tests.site_files import record
 from viewer import open_file
 
+FIELDS = ("columns", "hour", "marks", "possible_prolonged", "trace")
 RAW = repo_root() / load_config()["data"]["raw_dir"]
 
 
@@ -39,10 +40,10 @@ def test_an_opened_pair_gives_the_same_readings_as_the_build() -> None:
     files = {"1417.hea": (RAW / "1417.hea").read_bytes(), "1417.dat": (RAW / "1417.dat").read_bytes()}
     data = json.loads(open_file.open_recording(files))
     saved = record("1417")
-    assert {key: data[key] for key in ("columns", "hour", "marks", "trace")} == {
-        key: saved[key] for key in ("columns", "hour", "marks", "trace")
+    assert {key: data[key] for key in FIELDS} == {
+        key: saved[key] for key in FIELDS
     }
-    assert data["ends"] == "the first stage" and set(data) == {"columns", "hour", "marks", "trace", "ends"}
+    assert data["ends"] == "the first stage" and set(data) == {*FIELDS, "ends"}
 
 
 def test_a_csv_gives_the_same_readings_as_the_same_signal_from_physionet() -> None:

@@ -15,7 +15,7 @@ RAW = repo_root() / load_config()["data"]["raw_dir"]
 READY = "document.body?.dataset.ready === 'yes'"
 STATE = "document.body.dataset.ready"
 EXAMPLES = [row["record_id"] for row in index() if row["v7"]]
-KEYS = ("columns", "hour", "marks", "trace")
+KEYS = ("columns", "hour", "marks", "possible_prolonged", "trace")
 
 needs_browser = pytest.mark.skipif(CHROME is None or not (RAW / "1417.dat").is_file(), reason="needs Chrome and the recordings")
 
