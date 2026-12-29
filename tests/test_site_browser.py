@@ -245,11 +245,12 @@ def test_each_kind_of_alert_highlights_exactly_its_part(site: Site, tab: Browser
 
 def test_alerts_are_in_three_groups_and_missing_signal_is_no_alert(site: Site, tab: Browser) -> None:
     wanted = {
+        "Look at first": lambda g: bool(g["first"]),
         "Heart rate and contractions": lambda g: bool(g["heart"]),
         "Just under a limit": lambda g: bool(g["limit"]),
         "Signal quality": lambda g: bool(g["signal"]),
     }
-    only_signal = next(i for i in shown_ids() if (g := record(i)["alert_groups"])["signal"] and not g["heart"] and not g["limit"])
+    only_signal = next(i for i in shown_ids() if (g := record(i)["alert_groups"])["signal"] and not g["first"] and not g["heart"] and not g["limit"])
     all_three = next(i for i in shown_ids() if all(record(i)["alert_groups"][name] for name in ("heart", "limit", "signal")))
     for record_id in (only_signal, all_three):
         _show(tab, site, record_id)
@@ -268,11 +269,13 @@ def test_details_have_a_visible_count(site: Site, tab: Browser) -> None:
 
 
 def test_alert_lines_are_short(site: Site, tab: Browser) -> None:
-    lengths = []
+    lines = []
     for record_id in shown_ids()[:40]:
         _show(tab, site, record_id)
-        lengths += tab.js("[...document.querySelectorAll('#alerts button .what')].map(e => e.textContent.split(' ').length)")
+        lines += tab.js("[...document.querySelectorAll('#alerts button .what')].map(e => e.textContent)")
+    lengths = [len(line.split(" ")) for line in lines if "short return" not in line]
     assert sum(n <= 13 for n in lengths) > len(lengths) / 2 and max(lengths) <= 18
+    assert max(len(line.split(" ")) for line in lines) <= 26  # a fall with returns needs more words
 
 
 def test_the_plain_count_of_falls_is_under_signal_quality(site: Site, tab: Browser) -> None:
@@ -365,7 +368,7 @@ def test_the_table_states_its_limits_in_words(site: Site, tab: Browser) -> None:
     text = _text(tab, "#readings-section")
     for part in ("half or more", "FIGO 2015", "Cannot separate contractions", "Not visible"):
         assert part in text
-    hidden = ("10th to 90th percentile", "lower than the eye", "more than 50 minutes", "true return")
+    hidden = ("10th to 90th percentile", "lower than the full height", "more than 50 minutes", "true return")
     assert not any(part in text for part in hidden)
     tab.click("#measured summary")
     assert all(part in _text(tab, "#readings-section") for part in hidden)

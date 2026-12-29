@@ -95,7 +95,8 @@ const PARTS = {
     <summary>What is checked</summary>
     <ul class="quiet">
       <li>Heart rate below 100 or above 160 bpm for more than 10 minutes.</li>
-      <li>A fall that lasts over 3 minutes, or over 5 minutes, from leaving the baseline to the return.</li>
+      <li>A fall that lasts over 3 minutes, or over 5 minutes, from leaving the baseline to the return. If the rate came back for 5 seconds or more in between, the alert says how often.</li>
+      <li>"Look at first" holds a fall over 5 minutes, a slow baseline, a fall over 3 minutes that has not recovered at the end, and low variability by the FIGO or NICE limit. The other alerts stay below it.</li>
       <li>Repeated falls: with more than half of the contractions in 30 minutes or longer, as FIGO defines it, and at least 3 falls.</li>
       <li>Variability below 5 bpm for more than 50 minutes (FIGO), for 30 to 50 minutes (NICE NG229 amber limit), or for more than 3 minutes inside a fall. Falls and accelerations are left out first, so that they do not hide it. Variability above 25 bpm for more than 30 minutes.</li>
       <li>More than 5 contractions in 10 minutes, twice in a row or on average over 30 minutes.</li>
@@ -122,7 +123,7 @@ const PARTS = {
     <summary>How these are measured</summary>
     <ul class="quiet">
       <li><strong>Baseline:</strong> it follows the trace, and is the dashed line. A new level counts when it holds for about 10 minutes. A shorter fall does not move it. In the first or last minutes of the hour, a new level shorter than that can be marked as a fall or a rise.</li>
-      <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it can read lower than the eye does. Falls and accelerations, with 10 seconds on each side, are left out.</li>
+      <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it reads lower than the full height that you see (on this site's recordings, about 60% of it), and a value just under 5 may be judged normal by eye. Falls and accelerations, with 10 seconds on each side, are left out.</li>
       <li><strong>Shallow falls</strong> of 10 to 15 bpm are marked only where variability is below 5 bpm and the hour has no accelerations. FIGO counts some such falls there too (see <a href="definitions.html">Definitions</a>). They are not in the count of decelerations.</li>
       <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
       <li><strong>Decelerations:</strong> a fall must reach 15 bpm or more below the baseline and last 15 seconds or longer in total, from leaving the baseline to the return to it (within 5 bpm). FIGO does not spell out how to time a fall, so this is our reading. If the rate is not back within a minute, the nearest point to the baseline in that minute is taken. Spikes and jumps of the signal are left out. A fall counts in the column where it starts. Neighbouring falls under a minute apart are one, unless there is a true return: 15 seconds within 5 bpm of the baseline.</li>

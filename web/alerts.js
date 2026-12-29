@@ -1,9 +1,14 @@
-// What stands out, in words. The checks and the groups are in viewer/measure.py.
+// What stands out, in words. The checks are in viewer/measure.py and the groups in viewer/display.py.
 "use strict";
 
 const minutesBefore = (seconds) => Math.round((HOUR_SECONDS - seconds) / 60);
 
-const fall = (a) => `Fall of ${lasting(a.seconds)} to ${a.lowest} bpm`;
+// The rate came back for a moment inside a long fall, so it is not called one fall.
+const withReturns = (a) => (a.returns ? ` in all, with ${a.returns} short ${a.returns === 1 ? "return" : "returns"} to the baseline` : "");
+const fall = (a) => (a.returns ? `Low for ${lasting(a.seconds)}${withReturns(a)}, lowest ${a.lowest} bpm` : `Fall of ${lasting(a.seconds)} to ${a.lowest} bpm`);
+const FIRST_NOTE = "This order is a choice of this site. It is not a diagnosis, and a recording without it is not shown to be normal.";
+const LOW_RULES = ["variability_low", "variability_30", "variability_columns", "variability_low_in_fall"];
+const LOW_NOTE = "Low variability is an estimate from the 10th to 90th percentile, so it reads lower than the full height that you see (on this site's recordings, about 60% of it). A value just under 5 may be judged normal by eye.";
 const SITE_RULES = ["close", "fall_near", "fall_open", "variability_columns"];
 const NICE_RULES = ["variability_30"];
 const withShallow = (a) => (a.shallow ? `, with ${a.shallow} shallow ${a.shallow === 1 ? "fall" : "falls"}` : "");
@@ -47,7 +52,7 @@ function countIn30(part) {
   return `${part.falls} ${part.falls === 1 ? "fall" : "falls"} ${when(part)}${missing}`;
 }
 
-const nowWords = (a) => `${a.now} bpm, low for ${lasting(a.seconds)}${a.lowest < a.now ? `, lowest ${a.lowest} bpm` : ""}`;
+const nowWords = (a) => `${a.now} bpm, low for ${lasting(a.seconds)}${withReturns(a)}${a.lowest < a.now ? `, lowest ${a.lowest} bpm` : ""}`;
 const alertWords = (alert) => (alert.now === undefined ? `${ALERTS[alert.kind](alert)}, ${place(alert)}` : `Happening now: ${nowWords(alert)}`);
 
 function alertButton(alert, position) {
@@ -117,18 +122,21 @@ function nothingWords(data) {
 }
 
 function drawAlerts(data) {
-  const { now, heart, limit, signal } = data.alert_groups;
+  const { now, first, heart, limit, signal } = data.alert_groups;
   const fact = (text, id) => { const item = el("li", text); item.id = id; return item; };
   const facts = signalFacts(data).map((row) => fact(NOT_CHECKED[row.check](row), `not-checked-${row.check}`));
   if (data.falls_in_30.length) facts.push(fact(`Falls, only counted because contractions cannot be judged throughout: ${data.falls_in_30.map(countIn30).join("; ")}.`, "falls-in-30"));
   byId("alerts").replaceChildren(
     ...alertGroup("Happening now", now.map((k) => alertLine(data, { main: k, details: [] })), "group now"),
+    ...alertGroup("Look at first", first.map((line) => alertLine(data, line)), "group first", FIRST_NOTE),
     ...alertGroup("Heart rate and contractions", heart.map((line) => alertLine(data, line))),
     ...alertGroup("Just under a limit", limit.map((line) => alertLine(data, line)), "group", "2.5 to 3 minutes long. Check the trace."),
     ...alertGroup("Signal quality", [...signal.map((k) => alertLine(data, { main: k, details: [] })), ...facts], "group signal"),
   );
+  const low = [...document.querySelectorAll("#alerts [data-alert]")].find((button) => LOW_RULES.includes(data.alerts[button.dataset.alert].kind));
+  low?.after(el("p", LOW_NOTE, "quiet low-note")); // once, beside the first of them
   byId("alert-times").hidden = !data.alerts.length;
   byId("no-alerts").textContent = nothingWords(data);
-  byId("no-alerts").hidden = now.length + heart.length + limit.length > 0;
+  byId("no-alerts").hidden = now.length + first.length + heart.length + limit.length > 0;
   byId("site-rule").hidden = !data.alerts.some((alert) => SITE_RULES.includes(alert.kind));
 }

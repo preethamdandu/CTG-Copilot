@@ -6,7 +6,8 @@ import pytest
 
 from tests.browser import CHROME, Browser, Site
 from tests.site_files import record, shown_ids
-from tests.test_measure import FS, bells, rate, read
+from tests.test_display import read
+from tests.test_measure import FS, bells, rate
 from tests.test_site_browser import _show, _text, site, tab  # noqa: F401 - fixtures
 from tests.test_site_variability import show
 
@@ -42,7 +43,7 @@ def test_a_short_gap_is_named_too(site: Site, tab: Browser) -> None:  # noqa: F8
 
 
 def test_every_saved_recording_without_an_alert_says_the_truth(site: Site, tab: Browser) -> None:  # noqa: F811
-    empty = [i for i in shown_ids() if not record(i)["alert_groups"]["heart"] and not record(i)["alert_groups"]["limit"]]
+    empty = [i for i in shown_ids() if not any(record(i)["alert_groups"][name] for name in ("first", "heart", "limit"))]
     _show(tab, site, empty[0])
     boxes = tab.js(f"(async () => {{ const out = {{}}; for (const id of {empty}) {{ draw(await recordData(id)); out[id] = byId('no-alerts').textContent }} return out }})()")
     assert set(boxes) == set(empty)

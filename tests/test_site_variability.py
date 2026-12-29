@@ -5,7 +5,8 @@ import json
 import numpy as np
 
 from tests.browser import CHROME, Browser, Site
-from tests.test_measure import FS, dips, rate, read
+from tests.test_display import read
+from tests.test_measure import FS, dips, rate
 from tests.test_site_browser import READY, _text, site, tab  # noqa: F401 - fixtures
 
 import pytest

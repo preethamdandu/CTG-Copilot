@@ -25,6 +25,11 @@ def both(fhr: np.ndarray, uc: np.ndarray | None = None, minutes: int = 60) -> tu
     return hour.read_so_far(fhr, uc, FS, fhr.size, minutes), display.read_so_far(fhr, uc, FS, fhr.size, minutes)
 
 
+def read(fhr: np.ndarray, uc: np.ndarray | None = None) -> dict[str, Any]:
+    """As the pages show it."""
+    return display.read_hour(fhr, uc, FS, fhr.size)
+
+
 def only_long(data: dict[str, Any]) -> dict[str, Any]:
     (alert,) = [a for a in data["alerts"] if a["kind"] in ("fall_3", "fall_5")]
     return alert

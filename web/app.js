@@ -251,7 +251,7 @@ function show() {
 }
 
 const FILTERS = [
-  ["all", "all recordings"], ["fast", "fast baseline"], ["low_variability", "low variability"], ["prolonged", "prolonged fall"],
+  ["all", "all recordings"], ["first", "look at first"], ["fast", "fast baseline"], ["low_variability", "low variability"], ["prolonged", "prolonged fall"],
   ["missing", "signal loss"], ["none", "no alerts"],
 ];
 

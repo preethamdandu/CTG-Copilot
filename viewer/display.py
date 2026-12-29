@@ -22,14 +22,14 @@ ENDS_SECONDS = 10  # of a fall, not searched for returns
 
 def count_returns(away: np.ndarray, fs: float, fall: measure.Fall) -> int:
     """``away`` is the rate minus the baseline, with signal jumps bridged."""
-    first, last = (int(round(second * fs)) for second in (fall.start + ENDS_SECONDS, fall.end - ENDS_SECONDS))
+    first, last = (round(second * fs) for second in (fall.start + ENDS_SECONDS, fall.end - ENDS_SECONDS))
     back = away[first:last] >= -measure.RETURN_BPM  # false where the signal is missing
     return sum((end - start) / fs >= SHORT_RETURN_SECONDS for start, end in _runs(back))
 
 
 def _returns(fhr: np.ndarray, fs: float, end: int, minutes: int) -> dict[int, int]:
     """The returns of each long fall, by its first second. The rate and the falls are those of ``read_so_far``."""
-    step, now = int(round(fs)), 60 * minutes
+    step, now = round(fs), 60 * minutes
     cut = max(0, end - (hour.SECONDS - now) * step)
     rate = hour._last_hour(np.r_[fill_short_gaps(np.asarray(fhr, dtype=float)[:cut], fs=fs), np.full(end - cut, np.nan)], fs, end)[: now * step]
     points = np.arange(0, now, measure.GRID_SECONDS)

@@ -215,7 +215,7 @@ def test_every_long_fall_has_an_alert_and_the_filters_follow_the_alerts() -> Non
         data = record(row["record_id"])
         long = [m["start"] for m in data["marks"] if m["kind"] == "fall" and m["seconds"] > 180]
         assert long == sorted(a["start"] for a in data["alerts"] if a["kind"] in ("fall_3", "fall_5"))
-        assert ("none" in row["filters"]) == (not data["alert_groups"]["heart"] and not data["alert_groups"]["limit"]) and ("prolonged" in row["filters"]) == bool(long)
+        assert ("none" in row["filters"]) == (not any(data["alert_groups"][name] for name in ("first", "heart", "limit"))) and ("prolonged" in row["filters"]) == bool(long)
 
 
 def test_the_second_stage_has_a_trace_and_no_reading() -> None:

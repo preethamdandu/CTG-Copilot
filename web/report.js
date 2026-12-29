@@ -53,23 +53,26 @@ function reportTable(data) {
 
 // What was found on the left, what the signal did not allow on the right.
 function reportAlerts(data) {
-  const { heart, limit, signal } = data.alert_groups;
+  const { first, heart, limit, signal } = data.alert_groups;
   const lines = (some) => some.flatMap((line) => [line.main, ...line.details]).map((k) => alertWords(data.alerts[k]) + (SITE_RULES.includes(data.alerts[k].kind) ? " (site rule)" : "") + (NICE_RULES.includes(data.alerts[k].kind) ? " (NICE NG229 amber limit)" : "") + (data.alerts[k].near_gap ? " *" : ""));
   const facts = [...signal.map((k) => alertWords(data.alerts[k])), ...signalFacts(data).map((row) => NOT_CHECKED[row.check](row))];
-  const part = (heading, words) => {
+  const part = (heading, words, note = "") => {
     if (!words.length) return [];
     const list = el("ul");
     list.append(...words.map((text) => el("li", text)));
-    return [el("h3", heading), list];
+    return [el("h3", heading), ...(note ? [el("p", note, "quiet")] : []), list];
   };
   const found = el("div");
-  if (!heart.length && !limit.length) found.append(el("p", nothingWords(data)));
+  if (!first.length && !heart.length && !limit.length) found.append(el("p", nothingWords(data)));
   found.append(...part("Heart rate and contractions", lines(heart)), ...part("Just under a limit", lines(limit)));
   const quality = el("div");
   quality.append(...part("Signal quality", facts));
+  if (data.alerts.some((alert) => LOW_RULES.includes(alert.kind))) quality.append(el("p", LOW_NOTE));
   const two = el("div", undefined, "two");
   two.append(found, quality);
-  return two;
+  const top = el("div", undefined, "report-first");
+  top.append(...part("Look at first", lines(first), FIRST_NOTE)); // over the whole width, so that its lines stay short
+  return first.length ? [top, two] : [two];
 }
 
 // Every fall in four columns of short text, so that the page stays one page.
@@ -97,18 +100,18 @@ function drawReport() {
     el("p", `The last hour before the end of ${data.ends}. Below: ${byId("report-part").selectedOptions[0].textContent} min at 1 cm/min and 20 bpm/cm, then the whole hour.`),
     reportTrace(data, from),
     reportOverview(data, from),
-    reportAlerts(data),
+    ...reportAlerts(data),
     reportTable(data),
     ...reportFalls(data),
     limits,
-    el("p", `Falls: start, length in min:s, lowest rate (depth) in bpm, seconds from the contraction's peak to the lowest point, or t? where the timing is not clear. * near missing signal, check trace.${data.hour.shallow ? " s: shallow fall." : ""} A: acceleration. Dashed line: baseline. Orange bars: contractions.${saved ? " Recording: CTU-UHB database, PhysioNet, ODC-BY 1.0." : ""} CTG Copilot.`, "quiet"),
+    el("p", `Falls: start, length in min:s, lowest rate (depth) in bpm, seconds from the contraction's peak to the lowest point, or t? where the timing is not clear. * near missing signal, check trace.${data.hour.shallow ? " s: shallow fall." : ""} A: acceleration. Dashed line: baseline. Orange bars: contractions.${saved ? " Recording: CTU-UHB database, PhysioNet, ODC-BY 1.0." : ""} CTG Copilot.`, "quiet small"),
   );
 }
 
 // The part that shows most of the first alert in the list. Without an alert, the part in view.
 function firstPart(data) {
   const starts = [...byId("report-part").options].map((option) => Number(option.value));
-  const [line] = [...data.alert_groups.heart, ...data.alert_groups.limit];
+  const [line] = [...data.alert_groups.first, ...data.alert_groups.heart, ...data.alert_groups.limit];
   if (line) {
     const alert = data.alerts[line.main];
     const shown = (start) => Math.min(alert.end, 60 * (start + REPORT_MINUTES)) - Math.max(alert.start, 60 * start);

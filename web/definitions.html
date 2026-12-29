@@ -57,7 +57,7 @@
             <td data-label="FIGO 2015">The average height of the band of oscillation in one-minute pieces.</td>
             <td data-label="NICE NG229">Highest minus lowest rate in one minute, between contractions and without accelerations and decelerations.</td>
             <td data-label="ACOG 2025">The height from peak to trough, judged by eye.</td>
-            <td data-label="This site's code">An estimate: in each minute, the spread from the 10th to the 90th percentile of the points within 20 bpm of the baseline, then the median of those minutes. Falls and accelerations are left out. It can read lower than the eye.</td>
+            <td data-label="This site's code">An estimate: in each minute, the spread from the 10th to the 90th percentile of the points within 20 bpm of the baseline, then the median of those minutes. Falls and accelerations are left out. It reads lower than the full height that you see: on this site's recordings, about 60% of it.</td>
           </tr>
           <tr>
             <th scope="row">Normal variability</th>
@@ -71,7 +71,7 @@
             <td data-label="FIGO 2015">Below 5 bpm for more than 50 minutes, or for more than 3 minutes within a deceleration.</td>
             <td data-label="NICE NG229">Amber: below 5 bpm for 30 to 50 minutes. Red: for more than 50 minutes.</td>
             <td data-label="ACOG 2025">"Minimal": visible, but 5 bpm or less. "Absent": no visible oscillation.</td>
-            <td data-label="This site's code">Says "outside, low" for each 10 minutes. It gives an alert for more than 50 minutes below 5 bpm outside falls and accelerations, for 30 to 50 minutes (labelled as the NICE limit), when every 10-minute part that can be measured is low, and for more than 3 minutes inside a deceleration.</td>
+            <td data-label="This site's code">Says "outside, low" for each 10 minutes. It gives an alert for more than 50 minutes below 5 bpm outside falls and accelerations, for 30 to 50 minutes (labelled as the NICE limit), when every 10-minute part that can be measured is low, and for more than 3 minutes inside a deceleration. The estimate uses the 10th to 90th percentile, so it reads lower than the full height that you see, and a value just under 5 may be judged normal by eye.</td>
           </tr>
           <tr>
             <th scope="row">High variability</th>
@@ -127,7 +127,7 @@
             <td data-label="FIGO 2015">Longer than 3 minutes. Longer than 5 minutes, below 80 bpm and with reduced variability is an emergency.</td>
             <td data-label="NICE NG229">A single one of 3 minutes or more is red.</td>
             <td data-label="ACOG 2025">2 minutes or more, but less than 10.</td>
-            <td data-label="This site's code">Longer than 3 minutes from leaving the baseline to the return, joined falls included. It gives an alert for each, and says when one is longer than 5 minutes. A fall of 2.5 to 3 minutes gets "check trace". That is a display choice of this site.</td>
+            <td data-label="This site's code">Longer than 3 minutes from leaving the baseline to the return, joined falls included. It gives an alert for each. If the rate came back within 5 bpm of the baseline, or above it, for 5 seconds or more in between, the alert does not call it one fall, for example: "Low for 3 min 1 s in all, with 2 short returns to the baseline". Falls longer than 5 minutes, and those over 3 minutes that have not recovered at the end, are under "Look at first", an order chosen by this site. A fall of 2.5 to 3 minutes gets "check trace". That is a display choice of this site.</td>
           </tr>
           <tr>
             <th scope="row">Repeated decelerations</th>

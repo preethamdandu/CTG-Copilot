@@ -110,7 +110,7 @@ def test_the_report_opens_on_the_part_with_the_first_alert_and_can_be_changed(si
     used = set()
     for record_id, start in opened.items():
         data = record(record_id)
-        lines = data["alert_groups"]["heart"] + data["alert_groups"]["limit"]
+        lines = data["alert_groups"]["first"] + data["alert_groups"]["heart"] + data["alert_groups"]["limit"]
         if not lines:
             continue
         alert = data["alerts"][lines[0]["main"]]

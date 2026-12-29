@@ -116,3 +116,11 @@ As in the first test, with these changes:
    such an alert although the built variability is never below 6 bpm.
 6. **Once.** The rules were frozen first, the test is run once on these seeds, and no display rule changes after it. The results file holds the
    checksums of the measuring code, and a test compares them.
+
+## Note after the results (2026-12-29)
+
+The results above did not change. In the clean set, 13 of 50 traces got an alert for low variability although their built variability was 6 bpm or more. These
+false alerts come mainly from the estimate itself on traces built near the 5 bpm limit: it takes the 10th to 90th percentile, so it reads lower than the full
+height that was built. On the site's 149 recordings, the estimate of a minute is 0.59 of the full height (the middle value of 5,490 minutes; the middle half is
+0.50 to 0.67), by `scripts/variability_share.py`. The rule stays as it is until clinicians' variability answers from the study can be compared with it. The pages now
+say that the estimate reads low.

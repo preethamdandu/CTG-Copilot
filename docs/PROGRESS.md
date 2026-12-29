@@ -248,3 +248,12 @@ The first accuracy results belong to the older rule. They are kept in accuracy_f
 6. **Clinician study, second version** (study_rules.md). One 10-minute window per recording, chosen by the presence of signal only. In these windows the code
    marks 47 falls and 65 contractions, so the planned time is about 32 minutes. It is not measured. There are no clinician results.
 7. **Small fixes.** The offer of the tour is in the page and covers nothing. The report opens on the part with the first alert (display_rules.md, section 14). Definitions, How it works and the study rules match the new rules.
+
+## m15: a study bug, returns inside long falls, "Look at first", and words about low variability (2026-12-29)
+
+No measurement, threshold, fall length or alert rule changed. `viewer/measure.py` and `viewer/hour.py` are the files that were scored; the additions are in `viewer/display.py`.
+
+1. **Study bug.** After the first answer, variability and overall impression could not be changed. Now they can, at any time. A refusal for falls or contractions is shown beside its question.
+2. **Returns inside long falls** (display_rules.md, section 15). Of the 104 falls over 3 minutes, 49 have at least one return of 5 seconds or more. Their alert no longer calls them one fall.
+3. **Look at first** (section 16). 39 of 149 recordings have something in this group: a fall over 5 minutes in 31, a fall over 3 minutes not recovered at the end in 7, the NICE limit for variability in 2.
+4. **Low variability.** The pages say that the estimate reads lower than the full height. accuracy_rules.md has a note on the 13 of 50 false alerts. The results did not change.
