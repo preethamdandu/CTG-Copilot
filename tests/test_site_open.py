@@ -80,6 +80,12 @@ def test_the_ten_examples_give_exactly_the_readings_of_the_build(tab: Browser, r
 
 
 @needs_browser
+def test_an_opened_recording_gets_the_possible_prolonged_flag(tab: Browser) -> None:
+    _choose(tab, _pair("1488"))
+    assert "possible prolonged, check trace" in tab.js("document.querySelector(\"#readings button[data-field='prolonged'][data-column='6']\").innerText")
+
+
+@needs_browser
 def test_an_opened_recording_has_no_category_and_says_why(tab: Browser) -> None:
     _choose(tab, _pair("1417"))
     text = tab.js("document.querySelector('main').innerText")

@@ -12,6 +12,7 @@ const ROWS = [
   ["contractions", "Contractions", "", "contraction"],
   ["missing", "Missing signal", "%"],
 ];
+const FLAG = "possible prolonged, check trace"; // a display check by this site, see viewer/hour.py
 const span = (column) => `${column.from === 0 ? "0" : `−${-column.from}`} to ${column.to === 0 ? "0" : `−${-column.to}`}`;
 const spanWords = (column) => `${-column.from} to ${-column.to} minutes before the end`;
 
@@ -38,13 +39,22 @@ function readingCell(data, row, column, position) {
   button.dataset.column = position;
   button.setAttribute("aria-pressed", "false");
   button.append(el("span", text, value === null ? "unknown" : "value"));
+  // Neighbouring decelerations that may be one long one. Never shown as a plain 0.
+  const starts = (mark) => mark.start >= (column.from + 60) * 60 && mark.start < (column.to + 60) * 60;
+  const flags = field === "prolonged" ? data.possible_prolonged.filter(starts) : [];
+  if (flags.length) {
+    if (value === 0) button.replaceChildren();
+    button.append(" ", el("span", FLAG, "flag"));
+  }
   if (range) button.append(" ", el("span", range, range === "inside" ? "range" : "range outside"));
-  const marks = value === null || !kind ? [] : data.marks.filter((mark) => mark.kind === kind && mark.start >= (column.from + 60) * 60 && mark.start < (column.to + 60) * 60);
+  const marks = value === null || !kind ? [] : data.marks.filter((mark) => mark.kind === kind && starts(mark));
+  marks.push(...flags);
   const words = `${name.toLowerCase()}, ${spanWords(column)}`;
   const said = range ? `${text} bpm, ${range} the FIGO normal range`.replace(/, (low|high) the FIGO normal range/, " the FIGO normal range, $1") : text;
-  button.setAttribute("aria-label", `${title(words)}: ${said}`);
+  const heard = flags.length ? [value === 0 ? "" : said, FLAG].filter(Boolean).join(", ") : said;
+  button.setAttribute("aria-label", `${title(words)}: ${heard}`);
   button.addEventListener("click", () => {
-    const state = { field, column: position, start: (column.from + 60) * 60, end: (column.to + 60) * 60, marks };
+    const state = { field, column: position, start: (column.from + 60) * 60, end: (column.to + 60) * 60, marks, show: flags[0]?.start };
     setHighlight(button.getAttribute("aria-pressed") === "true" ? null : state, words);
   });
   const cell = el("td");
@@ -72,6 +82,14 @@ function tableKeys(table) {
   });
 }
 
+// Say that the table goes on to the right, and shade that edge until its end is reached.
+function showMore() {
+  const box = byId("readings");
+  const hidden = box.scrollWidth - box.clientWidth;
+  byId("scroll-hint").hidden = hidden < 2;
+  box.parentElement.classList.toggle("more", hidden - box.scrollLeft > 2);
+}
+
 function drawReadings(data) {
   const columns = [...data.columns, data.hour];
   const table = el("table", undefined, "readings");
@@ -94,5 +112,9 @@ function drawReadings(data) {
   }
   tableKeys(table);
   byId("readings").replaceChildren(table);
+  showMore();
   setHighlight(null);
 }
+
+byId("readings").addEventListener("scroll", showMore, { passive: true });
+new ResizeObserver(showMore).observe(byId("readings"));

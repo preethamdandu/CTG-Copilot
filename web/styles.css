@@ -14,6 +14,7 @@
   --rise: #1b8a50;
   --warn: #fbb315;
   --warn-ground: #fff3d6;
+  --fade: rgb(25 25 25 / 0.28);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -32,6 +33,7 @@
     --rise: #4cc38a;
     --warn: #e0a21a;
     --warn-ground: #40330f;
+    --fade: rgb(255 255 255 / 0.28);
   }
 }
 
@@ -201,7 +203,7 @@ thead th:not(:first-child) { text-align: right; }
 .facts li { margin-top: 0.25rem; }
 .readings { min-width: 52rem; table-layout: fixed; }
 .readings caption { padding-left: 11rem; color: var(--quiet); font-size: 0.8125rem; font-weight: 400; }
-.readings th:first-child, .readings thead td { position: sticky; left: 0; width: 11rem; background: var(--surface); }
+.readings th:first-child, .readings thead td { position: sticky; left: 0; z-index: 1; width: 11rem; background: var(--surface); }
 .readings thead th { text-align: left; padding-left: 0.5rem; white-space: nowrap; }
 .readings th, .readings td { vertical-align: middle; }
 .readings tbody td { padding: 0; height: 1px; text-align: left; }
@@ -212,6 +214,16 @@ thead th:not(:first-child) { text-align: right; }
 .readings .value { font-variant-numeric: tabular-nums; }
 .readings .unknown, .readings .range { color: var(--quiet); font-size: 0.8125rem; }
 .readings .range { display: block; line-height: 1.2; }
+.readings .flag { display: block; color: var(--ink); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; white-space: normal; }
+.readings-frame { position: relative; }
+.readings-frame.more::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 1.75rem; background: linear-gradient(to right, transparent, var(--fade)); pointer-events: none; }
+#scroll-hint { margin-top: 0.5rem; color: var(--ink); font-weight: 600; }
+#measured { margin-top: 0.75rem; }
+#measured ul { margin-top: 0.75rem; padding-left: 1.125rem; max-width: 75ch; }
+#measured li { margin-top: 0.25rem; }
+button.link { padding: 0.25rem 0; border: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
+#v7-title { scroll-margin-top: 4rem; }
+#v7-title:focus { outline: none; }
 .readings .outside { color: var(--ink); font-weight: 600; }
 
 #words p { margin-top: 0.75rem; max-width: 65ch; }
@@ -244,7 +256,7 @@ footer { display: grid; gap: 0.5rem; max-width: 75ch; }
   .key { margin-top: 0.5rem; }
   .stack:not(.v7) { gap: 1.5rem; }
   main { gap: 1.5rem; padding: 1rem 1rem 3rem; }
-  .readings { min-width: 40rem; }
+  .readings { min-width: 44rem; }
   .readings th:first-child, .readings thead td { width: 7.5rem; }
   .readings caption { padding-left: 7.5rem; }
   .page { padding: 1rem 1rem 3rem; }

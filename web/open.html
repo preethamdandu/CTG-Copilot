@@ -55,15 +55,23 @@
       <section id="readings-section" aria-labelledby="readings-title">
           <h2 id="readings-title">Readings</h2>
           <p class="quiet">Measured by code. "Inside" and "outside" refer to the FIGO 2015 normal range: baseline 110 to 160 bpm, variability 5 to 25 bpm.</p>
-          <div id="readings" class="scroll-x"></div>
+          <p class="quiet" id="scroll-hint" hidden>Scroll the table sideways for more columns →</p>
+          <div class="readings-frame"><div id="readings" class="scroll-x"></div></div>
           <p class="quiet" id="highlight-note" role="status"></p>
           <ul class="quiet facts">
-            <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it can read lower than the eye does.</li>
-            <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
-            <li><strong>Cannot assess</strong> means that half or more of that signal is missing. Gaps shorter than 15 seconds are bridged first and do not count as missing. Contractions are judged on their own signal.</li>
-            <li>Accelerations and decelerations are measured from the baseline of the whole hour and counted in the column where they start. Early and late cannot be told apart without a contraction signal: the code then calls the deceleration variable.</li>
-            <li><strong>One long deceleration can be counted as several.</strong> The code ends a deceleration when the rate comes back to within 15 bpm of the baseline, even for a moment. Check the trace for a prolonged deceleration that the table shows as shorter ones.</li>
+            <li><strong>Possible prolonged, check trace</strong> is a display check by this site, not a FIGO rule. It appears when neighbouring decelerations, with recoveries of 15 seconds or less between them, last over 3 minutes together. The code itself counts them as separate, shorter ones.</li>
+            <li><strong>Cannot assess</strong> means that half or more of that signal is missing. Contractions are judged on their own signal.</li>
           </ul>
+          <details id="measured">
+            <summary>How these are measured</summary>
+            <ul class="quiet">
+              <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it can read lower than the eye does.</li>
+              <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
+              <li>Accelerations and decelerations are measured from the baseline of the whole hour and counted in the column where they start. A deceleration ends when the rate comes back to within 15 bpm of the baseline, even for a moment.</li>
+              <li>Early and late cannot be told apart without a contraction signal: the code then calls the deceleration variable.</li>
+              <li>Gaps shorter than 15 seconds are bridged first and do not count as missing.</li>
+            </ul>
+          </details>
         </section>
 
       <section aria-labelledby="trace-title">

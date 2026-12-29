@@ -258,5 +258,9 @@ document.querySelector(".skip").addEventListener("click", (event) => {
   event.preventDefault();
   byId("main").focus();
 });
+byId("v7-below").querySelector("button").addEventListener("click", () => {
+  byId("v7-title").focus({ preventScroll: true });
+  byId("v7-title").scrollIntoView({ block: "start" });
+});
 byId("pick").addEventListener("change", (event) => { location.hash = event.target.value; });
 window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });

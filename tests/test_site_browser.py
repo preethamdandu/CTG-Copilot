@@ -67,8 +67,14 @@ ROWS = {
 }
 
 
-def _expected(field: str, column: dict) -> str:
+FLAG = "possible prolonged, check trace"
+
+
+def _expected(field: str, column: dict, flags: list[dict]) -> str:
     value = column[field]
+    first, last = (60 * (column[side] + 60) for side in ("from", "to"))
+    if field == "prolonged" and any(first <= part["start"] < last for part in flags):
+        return FLAG if value == 0 else f"{'cannot assess' if value is None else value} {FLAG}"
     if value is None:
         return "cannot assess"
     text = f"{value:.1f}" if f"{field}_range" in column else f"{value:g}"
@@ -77,7 +83,7 @@ def _expected(field: str, column: dict) -> str:
     return f"{text} {column[f'{field}_range']}" if f"{field}_range" in column else text
 
 
-@pytest.mark.parametrize("record_id", ["1417", "1218", "1047", "1488"])
+@pytest.mark.parametrize("record_id", ["1417", "1218", "1047", "1488", "1077"])
 def test_the_readings_table_shows_the_saved_readings(site: Site, tab: Browser, record_id: str) -> None:
     _show(tab, site, record_id)
     data = record(record_id)
@@ -85,14 +91,21 @@ def test_the_readings_table_shows_the_saved_readings(site: Site, tab: Browser, r
     assert [row[0].removesuffix(" bpm") for row in rows] == list(ROWS)
     for row in rows:
         field = ROWS[row[0].removesuffix(" bpm")]
-        assert row[1:] == [_expected(field, column) for column in [*data["columns"], data["hour"]]]
+        assert row[1:] == [_expected(field, column, data["possible_prolonged"]) for column in [*data["columns"], data["hour"]]]
 
 
 def test_the_table_states_its_limits_in_words(site: Site, tab: Browser) -> None:
     _show(tab, site, "1417")
-    text = tab.js("document.getElementById('readings-section').innerText")
-    for part in ("10th to 90th percentile", "lower than the eye", "half or more", "FIGO 2015", "more than 50 minutes", "One long deceleration can be counted as several"):
+    read = "document.getElementById('readings-section').innerText"
+    # Only two notes are open: the possible prolonged deceleration and "cannot assess".
+    assert tab.js("document.querySelectorAll('#readings-section .facts > li').length") == 2
+    text = tab.js(read)
+    for part in ("half or more", "FIGO 2015", "display check by this site, not a FIGO rule", "15 seconds or less", "over 3 minutes"):
         assert part in text
+    hidden = ("10th to 90th percentile", "lower than the eye", "more than 50 minutes", "baseline of the whole hour")
+    assert not any(part in text for part in hidden)
+    tab.click("#measured summary")
+    assert "How these are measured" in tab.js(read) and all(part in tab.js(read) for part in hidden)
 
 
 def test_clicking_a_reading_highlights_that_part_of_the_trace(site: Site, tab: Browser) -> None:
@@ -109,6 +122,38 @@ def test_clicking_a_reading_highlights_that_part_of_the_trace(site: Site, tab: B
     assert "variable decelerations" in tab.js("document.getElementById('highlight-note').innerText").lower()
     tab.click(f"#readings button[data-field='variable'][data-column='{column}']")
     assert tab.js("window.highlighted") is None
+
+
+@pytest.mark.parametrize("position", [4, 6])
+def test_the_possible_prolonged_flag_highlights_the_whole_low_part(site: Site, tab: Browser, position: int) -> None:
+    _show(tab, site, "1488")
+    (part,) = record("1488")["possible_prolonged"]
+    button = f"#readings button[data-field='prolonged'][data-column='{position}']"
+    label = tab.js(f"document.querySelector(\"{button}\").getAttribute('aria-label')")
+    assert FLAG in label and "0" not in label.split(":")[1]
+    tab.click(button)
+    assert tab.js("window.highlighted.marks") == [part]
+    drawn = tab.js("document.getElementById('trace').layout.shapes.filter(s => s.name === 'highlight').map(s => [s.x0 * 60, s.x1 * 60])")
+    assert any(abs(a + 3600 - part["start"]) < 0.01 and abs(b + 3600 - part["end"]) < 0.01 for a, b in drawn)
+    seen = tab.js(
+        "(() => { const f = document.getElementById('scale-scroll').getBoundingClientRect();"
+        "return [...document.querySelectorAll('#scale-chart .chosen')].map(e => e.getBoundingClientRect())"
+        ".some(r => r.left >= f.left && r.left < f.right && r.width < f.width) })()"
+    )
+    assert seen
+
+
+def test_the_readings_and_traces_come_first_then_v7_then_background_and_outcome(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1488")
+    parts = ("self", "v7-below", "readings", "trace", "scale-scroll", "category", "reasons", "words", "background", "outcome")
+    tops = [tab.js(f"document.getElementById('{part}').getBoundingClientRect().top") for part in parts]
+    assert tops[:7] == sorted(tops[:7]) and tops[7] >= tops[5] and tops[8] > max(tops[6:8]) and tops[9] >= tops[8]
+    assert "further down" in tab.js("document.getElementById('v7-below').innerText")
+    tab.click("#v7-below button")
+    assert tab.js("location.hash") == "#1488" and tab.js("document.activeElement.id") == "v7-title"
+    assert 0 <= tab.js("document.getElementById('v7-title').getBoundingClientRect().top") < 400
+    _show(tab, site, "1004")
+    assert not tab.js("document.getElementById('v7-below').checkVisibility()")
 
 
 def test_the_table_works_with_the_keyboard(site: Site, tab: Browser) -> None:

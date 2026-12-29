@@ -94,6 +94,34 @@ def test_the_keyboard_reaches_the_content_and_shows_where_it_is(site: Site, tab:
     assert names == ["Recordings", "Open your own", "Definitions", "Results", "How it works"]
 
 
+@pytest.mark.parametrize("dark", [False, True], ids=["light", "dark"])
+def test_row_names_stay_fixed_while_the_table_scrolls_on_a_phone(site: Site, phone: Browser, dark: bool) -> None:
+    phone.scheme(dark)
+    phone.open(site.url + "index.html#1488", READY)
+    box = "document.getElementById('readings')"
+    hint = "document.getElementById('scroll-hint')"
+    more = "document.querySelector('.readings-frame').classList.contains('more')"
+    assert phone.js(f"{hint}.checkVisibility() && {hint}.textContent.includes('sideways')") and phone.js(more)
+    before = phone.js("[...document.querySelectorAll('#readings tbody th')].map(e => e.getBoundingClientRect().left)")
+    phone.js(f"{box}.scrollLeft = 150")
+    phone.wait(f"{box}.scrollLeft === 150")
+    after = phone.js("[...document.querySelectorAll('#readings tbody th')].map(e => e.getBoundingClientRect().left)")
+    assert before == after
+    # The name is on top of the cells that move under it.
+    assert phone.js(
+        "[...document.querySelectorAll('#readings tbody th')].every(e => { e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect();"
+        "return e.contains(document.elementFromPoint(r.right - 4, r.top + r.height / 2)) })"
+    )
+    phone.js(f"{box}.scrollLeft = 5000")
+    phone.wait(f"!{more}")
+    assert phone.js(f"{box}.clientWidth") > 2 * phone.js("document.querySelector('#readings tbody th').offsetWidth")
+
+
+def test_a_wide_screen_has_no_scroll_hint(site: Site, tab: Browser) -> None:
+    tab.open(site.url + "index.html#1488", READY)
+    assert not tab.js("document.getElementById('scroll-hint').checkVisibility()")
+
+
 def test_the_skip_link_goes_past_the_list_and_keeps_the_recording(site: Site, tab: Browser) -> None:
     tab.open(site.url + "index.html#1488", READY)
     tab.key("Tab", 9)

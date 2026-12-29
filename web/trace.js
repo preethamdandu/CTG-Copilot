@@ -178,7 +178,7 @@ function highlightTrace(state) {
     x: (part.start / 60) * minute, width: ((part.end - part.start) / 60) * minute, y: 0, height: UC_TOP + UC_HEIGHT, class: "chosen", opacity: part.opacity,
   })));
   if (!state) return;
-  const from = state.end - state.start === HOUR_SECONDS ? (state.marks[0] || state).start : state.start;
+  const from = state.show !== undefined ? state.show : state.end - state.start === HOUR_SECONDS ? (state.marks[0] || state).start : state.start;
   byId("scale-scroll").scrollLeft = Math.max(0, (from / 60) * minute - 20);
   plot.scrollIntoView({ block: "nearest" });
 }

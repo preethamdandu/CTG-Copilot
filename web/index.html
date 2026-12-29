@@ -61,31 +61,28 @@
       <div id="reading" class="stack">
         <p id="readings-only" class="note"><strong>Readings only.</strong> v7 was run and saved for ten example recordings. This one has no category.</p>
 
-        <section class="v7 stack" aria-labelledby="v7-title">
-          <h2 id="v7-title">Category from the simple model, v7</h2>
-          <p id="final-result"><strong>Final test:</strong> balanced accuracy 0.511 (0.418 to 0.611), 5 of 16 pathological records found, 26 false alarms in 155. Below the typical expert (0.659).</p>
-          <div class="verdict">
-            <div>
-              <p id="category"></p>
-              <p class="doubt" id="doubt"></p>
-              <p class="quiet doubt-meaning">In the final test, unmarked answers were right 70% of the time and marked ones 40%.</p>
-            </div>
-            <div class="scores" id="scores" role="img"></div>
-          </div>
-        </section>
+        <p class="note v7" id="v7-below">The readings come first. v7's category for this recording is further down, after the traces. <button type="button" class="link">Go to the category</button></p>
 
         <section id="readings-section" aria-labelledby="readings-title">
           <h2 id="readings-title">Readings</h2>
           <p class="quiet">Measured by code. "Inside" and "outside" refer to the FIGO 2015 normal range: baseline 110 to 160 bpm, variability 5 to 25 bpm.</p>
-          <div id="readings" class="scroll-x"></div>
+          <p class="quiet" id="scroll-hint" hidden>Scroll the table sideways for more columns →</p>
+          <div class="readings-frame"><div id="readings" class="scroll-x"></div></div>
           <p class="quiet" id="highlight-note" role="status"></p>
           <ul class="quiet facts">
-            <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it can read lower than the eye does.</li>
-            <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
-            <li><strong>Cannot assess</strong> means that half or more of that signal is missing. Gaps shorter than 15 seconds are bridged first and do not count as missing. Contractions are judged on their own signal.</li>
-            <li>Accelerations and decelerations are measured from the baseline of the whole hour and counted in the column where they start. Early and late cannot be told apart without a contraction signal: the code then calls the deceleration variable.</li>
-            <li><strong>One long deceleration can be counted as several.</strong> The code ends a deceleration when the rate comes back to within 15 bpm of the baseline, even for a moment. Check the trace for a prolonged deceleration that the table shows as shorter ones.</li>
+            <li><strong>Possible prolonged, check trace</strong> is a display check by this site, not a FIGO rule. It appears when neighbouring decelerations, with recoveries of 15 seconds or less between them, last over 3 minutes together. The code itself counts them as separate, shorter ones.</li>
+            <li><strong>Cannot assess</strong> means that half or more of that signal is missing. Contractions are judged on their own signal.</li>
           </ul>
+          <details id="measured">
+            <summary>How these are measured</summary>
+            <ul class="quiet">
+              <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it can read lower than the eye does.</li>
+              <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
+              <li>Accelerations and decelerations are measured from the baseline of the whole hour and counted in the column where they start. A deceleration ends when the rate comes back to within 15 bpm of the baseline, even for a moment.</li>
+              <li>Early and late cannot be told apart without a contraction signal: the code then calls the deceleration variable.</li>
+              <li>Gaps shorter than 15 seconds are bridged first and do not count as missing.</li>
+            </ul>
+          </details>
         </section>
 
         <section aria-labelledby="trace-title">
@@ -114,25 +111,18 @@
           <p class="quiet">Real centimetres depend on your screen and zoom, so read against the grid, not with a ruler. The proportions are always right. The line has one point per second.</p>
         </section>
 
-        <div class="columns">
-          <section id="background" aria-labelledby="background-title">
-            <h2 id="background-title">Background</h2>
-            <p class="quiet">From the public header of this record.</p>
-            <dl class="pairs" id="background-list"></dl>
-            <p class="quiet">The mother's pulse is not in the data, so nobody can check here whether part of the trace is her heart rate. The headers also have no entry for oxytocin or an epidural.</p>
-          </section>
-
-          <section class="answer" aria-labelledby="outcome-title">
-            <h2 id="outcome-title">Outcome</h2>
-            <p class="quiet">What was recorded at birth. Read the trace first.</p>
-            <details id="outcome">
-              <summary>Show outcome</summary>
-              <dl class="pairs" id="outcome-list"></dl>
-              <p class="quiet">A poor trace and a poor outcome often do not match. <a href="https://www.jsog.or.jp/news/pdf/CTG.pdf">FIGO 2015</a> says that many babies with a suspicious or pathological trace have no acidosis and no low Apgar score. This trace also stops at the end of the first stage, and the baby was born later. So the outcome does not show whether a reading of the trace was right.</p>
-              <p class="quiet">"Vaginal" includes births with forceps or a vacuum cup, because the header does not separate them.</p>
-            </details>
-          </section>
-        </div>
+        <section class="v7 stack" aria-labelledby="v7-title">
+          <h2 id="v7-title" tabindex="-1">Category from the simple model, v7</h2>
+          <p id="final-result"><strong>Final test:</strong> balanced accuracy 0.511 (0.418 to 0.611), 5 of 16 pathological records found, 26 false alarms in 155. Below the typical expert (0.659).</p>
+          <div class="verdict">
+            <div>
+              <p id="category"></p>
+              <p class="doubt" id="doubt"></p>
+              <p class="quiet doubt-meaning">In the final test, unmarked answers were right 70% of the time and marked ones 40%.</p>
+            </div>
+            <div class="scores" id="scores" role="img"></div>
+          </div>
+        </section>
 
         <div class="columns v7">
           <section aria-labelledby="why-title">
@@ -153,6 +143,26 @@
           <p class="quiet">The model learned from expert ratings. It does not apply these rules, so a limit may not be met.</p>
           <div id="guidelines"></div>
         </section>
+
+        <div class="columns">
+          <section id="background" aria-labelledby="background-title">
+            <h2 id="background-title">Background</h2>
+            <p class="quiet">From the public header of this record.</p>
+            <dl class="pairs" id="background-list"></dl>
+            <p class="quiet">The mother's pulse is not in the data, so nobody can check here whether part of the trace is her heart rate. The headers also have no entry for oxytocin or an epidural.</p>
+          </section>
+
+          <section class="answer" aria-labelledby="outcome-title">
+            <h2 id="outcome-title">Outcome</h2>
+            <p class="quiet">What was recorded at birth. Read the trace first.</p>
+            <details id="outcome">
+              <summary>Show outcome</summary>
+              <dl class="pairs" id="outcome-list"></dl>
+              <p class="quiet">A poor trace and a poor outcome often do not match. <a href="https://www.jsog.or.jp/news/pdf/CTG.pdf">FIGO 2015</a> says that many babies with a suspicious or pathological trace have no acidosis and no low Apgar score. This trace also stops at the end of the first stage, and the baby was born later. So the outcome does not show whether a reading of the trace was right.</p>
+              <p class="quiet">"Vaginal" includes births with forceps or a vacuum cup, because the header does not separate them.</p>
+            </details>
+          </section>
+        </div>
 
         <footer class="quiet">
           <div class="v7 stack-small">
