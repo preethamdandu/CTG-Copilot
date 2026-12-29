@@ -32,7 +32,8 @@ function draw(data) {
   message("");
   byId("reading").hidden = false;
   byId("which-hour").textContent = `The last hour before the end of ${data.ends}.`;
-  drawTrace(data, `Minutes before the end of ${data.ends}`);
+  drawTrace(data, data.ends);
+  drawAlerts(data);
   drawReadings(data);
 }
 

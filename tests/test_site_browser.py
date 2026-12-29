@@ -7,6 +7,9 @@ from tests.site_files import index, record, shown_ids
 
 pytestmark = pytest.mark.skipif(CHROME is None, reason="needs Google Chrome or Chromium")
 READY = "document.body?.dataset.ready === 'yes'"
+SEEN = "(s => { const e = document.querySelector(s); return Boolean(e && e.checkVisibility()); })"
+TOP = "(s => document.querySelector(s).getBoundingClientRect().top + scrollY)"
+NO_ALERT = "None of these checks was met. This does not mean the trace is normal."
 
 
 @pytest.fixture(scope="module")
@@ -21,13 +24,39 @@ def tab():
         yield running
 
 
+@pytest.fixture(scope="module")
+def phone():
+    with Browser(390, 844, phone=True) as running:
+        yield running
+
+
+def _open(tab: Browser, site: Site, record_id: str = "") -> None:
+    """As a new visitor finds it: "Read it yourself" is on."""
+    tab.open(f"{site.url}#{record_id}" if record_id else site.url, READY)
+
+
 def _show(tab: Browser, site: Site, record_id: str) -> None:
-    tab.open(f"{site.url}#{record_id}", READY)
+    """With "Read it yourself" turned off."""
+    _open(tab, site, record_id)
+    tab.click("#self")
 
 
-def test_only_the_opened_recording_is_loaded(site: Site, tab: Browser) -> None:
+def _text(tab: Browser, selector: str) -> str:
+    return tab.js(f"document.querySelector({selector!r}).innerText")
+
+
+def _go(tab: Browser, record_id: str) -> None:
+    tab.js(f"location.hash = '#{record_id}'")
+    tab.wait(f"document.getElementById('record-name')?.textContent.includes('{record_id}') && {READY}")
+
+
+# ---- the list
+
+
+def test_only_the_opened_recording_is_loaded_and_1417_is_first(site: Site, tab: Browser) -> None:
     before = len(tab.requests())
-    _show(tab, site, "1417")
+    _open(tab, site)
+    assert _text(tab, "#record-name") == "Record 1417"
     loaded = [url for url in tab.requests()[before:] if "/records/" in url]
     assert loaded == [f"{site.url}records/index.js", f"{site.url}records/1417.js"]
     tab.click("a[href='#1004']")
@@ -38,136 +67,60 @@ def test_only_the_opened_recording_is_loaded(site: Site, tab: Browser) -> None:
 def test_the_list_has_all_recordings_in_three_groups(site: Site, tab: Browser) -> None:
     _show(tab, site, "1417")
     ids = tab.js("[...document.querySelectorAll('#records a')].map(a => a.hash.slice(1))")
-    assert ids == [row["record_id"] for row in sorted(index(), key=lambda row: (row["problem"] is not None))]
+    assert sorted(ids) == sorted(shown_ids())
     assert tab.js("[...document.querySelectorAll('#records h2')].map(h => h.textContent)") == [
-        "With a v7 category (10)", "Readings only (129)", "Could not be processed (13)",
+        "With a model category (10)", "Readings only (129)", "End of the first stage not marked (10)",
     ]
 
 
-def test_a_recording_without_a_v7_category_says_readings_only(site: Site, tab: Browser) -> None:
-    _show(tab, site, "1004")
-    assert "Readings only" in tab.js("document.querySelector('main').innerText")
-    assert tab.js("[...document.querySelectorAll('.v7')].every(e => e.hidden)")
+@pytest.mark.parametrize("name", ["fast", "low_variability", "prolonged", "missing", "none"])
+def test_a_filter_lists_the_recordings_with_that_measurement(site: Site, tab: Browser, name: str) -> None:
     _show(tab, site, "1417")
-    assert tab.js("[...document.querySelectorAll('.v7')].every(e => !e.hidden)")
-    assert tab.js("document.getElementById('category').textContent.toLowerCase()") == record("1417")["v7"]["category"]
+    wanted = sorted(row["record_id"] for row in index() if name in row["filters"])
+    option = tab.js(f"document.querySelector('#filter option[value={name}]').textContent")
+    assert option.endswith(f"({len(wanted)})") and wanted
+    tab.js(f"(e => {{ e.value = '{name}'; e.dispatchEvent(new Event('change', {{bubbles: true}})) }})(document.getElementById('filter'))")
+    assert sorted(tab.js("[...document.querySelectorAll('#records a')].map(a => a.hash.slice(1))")) == wanted
+    assert _text(tab, "#record-name") == "Record 1417"
 
 
-def test_a_recording_that_could_not_be_processed_gives_the_reason(site: Site, tab: Browser) -> None:
-    row = next(row for row in index() if row["problem"])
-    _show(tab, site, row["record_id"])
-    assert row["problem"] in tab.js("document.querySelector('main').innerText")
-    assert tab.js("document.getElementById('reading').hidden")
+def test_an_unmarked_recording_says_which_hour_it_shows(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1356")
+    assert _text(tab, "#which-hour") == "End of the first stage not marked: this is the last hour of the recording."
+    assert "end of the recording" in _text(tab, "#trace-section")
+    _go(tab, "1004")
+    assert _text(tab, "#which-hour") == "The last hour of the first stage of labour."
 
 
-ROWS = {
-    "Baseline": "baseline", "Variability (estimate)": "variability", "Accelerations": "accelerations",
-    "Variable decelerations": "variable", "Early decelerations": "early", "Late decelerations": "late",
-    "Prolonged decelerations": "prolonged", "Contractions": "contractions", "Missing signal": "missing",
-}
+# ---- order
 
 
-FLAG = "possible prolonged, check trace"
-
-
-def _expected(field: str, column: dict, flags: list[dict]) -> str:
-    value = column[field]
-    first, last = (60 * (column[side] + 60) for side in ("from", "to"))
-    if field == "prolonged" and any(first <= part["start"] < last for part in flags):
-        return FLAG if value == 0 else f"{'cannot assess' if value is None else value} {FLAG}"
-    if value is None:
-        return "cannot assess"
-    text = f"{value:.1f}" if f"{field}_range" in column else f"{value:g}"
-    if field == "missing":
-        return f"{text}%"
-    return f"{text} {column[f'{field}_range']}" if f"{field}_range" in column else text
-
-
-@pytest.mark.parametrize("record_id", ["1417", "1218", "1047", "1488", "1077"])
-def test_the_readings_table_shows_the_saved_readings(site: Site, tab: Browser, record_id: str) -> None:
-    _show(tab, site, record_id)
-    data = record(record_id)
-    rows = tab.js("[...document.querySelectorAll('#readings tbody tr')].map(r => [...r.children].map(c => c.innerText.replace(/\\s+/g, ' ').trim()))")
-    assert [row[0].removesuffix(" bpm") for row in rows] == list(ROWS)
-    for row in rows:
-        field = ROWS[row[0].removesuffix(" bpm")]
-        assert row[1:] == [_expected(field, column, data["possible_prolonged"]) for column in [*data["columns"], data["hour"]]]
-
-
-def test_the_table_states_its_limits_in_words(site: Site, tab: Browser) -> None:
-    _show(tab, site, "1417")
-    read = "document.getElementById('readings-section').innerText"
-    # Only two notes are open: the possible prolonged deceleration and "cannot assess".
-    assert tab.js("document.querySelectorAll('#readings-section .facts > li').length") == 2
-    text = tab.js(read)
-    for part in ("half or more", "FIGO 2015", "display check by this site, not a FIGO rule", "15 seconds or less", "over 3 minutes"):
-        assert part in text
-    hidden = ("10th to 90th percentile", "lower than the eye", "more than 50 minutes", "baseline of the whole hour")
-    assert not any(part in text for part in hidden)
-    tab.click("#measured summary")
-    assert "How these are measured" in tab.js(read) and all(part in tab.js(read) for part in hidden)
-
-
-def test_clicking_a_reading_highlights_that_part_of_the_trace(site: Site, tab: Browser) -> None:
+def test_the_order_of_the_page(site: Site, tab: Browser) -> None:
     _show(tab, site, "1488")
-    data = record("1488")
-    column = next(k for k, c in enumerate(data["columns"]) if c["variable"])
-    tab.click(f"#readings button[data-field='variable'][data-column='{column}']")
-    state = tab.js("window.highlighted")
-    first = 600 * column
-    assert (state["start"], state["end"]) == (first, first + 600)
-    assert state["marks"] == [m for m in data["marks"] if m["kind"] == "variable" and first <= m["start"] < first + 600]
-    drawn = tab.js("document.getElementById('trace').layout.shapes.filter(s => s.name === 'highlight').map(s => [s.x0, s.x1])")
-    assert [first / 60 - 60, first / 60 - 50] in drawn and len(drawn) == 1 + len(state["marks"])
-    assert "variable decelerations" in tab.js("document.getElementById('highlight-note').innerText").lower()
-    tab.click(f"#readings button[data-field='variable'][data-column='{column}']")
-    assert tab.js("window.highlighted") is None
+    parts = ("#record-name", "#background-line", "#scale-scroll", "#overview", "#alerts", "#readings", "#category", "#outcome", "#second")
+    tops = [tab.js(f"{TOP}('{part}')") for part in parts]
+    assert tops == sorted(tops) and len(set(tops)) == len(tops)
+    line = _text(tab, "#background-line")
+    for word in ("weeks", "parity", "fever", "meconium", "induced", "other risks"):
+        assert word in line
+    assert "pH" not in line
 
 
-@pytest.mark.parametrize("position", [4, 6])
-def test_the_possible_prolonged_flag_highlights_the_whole_low_part(site: Site, tab: Browser, position: int) -> None:
-    _show(tab, site, "1488")
-    (part,) = record("1488")["possible_prolonged"]
-    button = f"#readings button[data-field='prolonged'][data-column='{position}']"
-    label = tab.js(f"document.querySelector(\"{button}\").getAttribute('aria-label')")
-    assert FLAG in label and "0" not in label.split(":")[1]
-    tab.click(button)
-    assert tab.js("window.highlighted.marks") == [part]
-    assert "possible prolonged deceleration" in tab.js("document.getElementById('highlight-note').innerText")
-    drawn = tab.js("document.getElementById('trace').layout.shapes.filter(s => s.name === 'highlight').map(s => [s.x0 * 60, s.x1 * 60])")
-    assert any(abs(a + 3600 - part["start"]) < 0.01 and abs(b + 3600 - part["end"]) < 0.01 for a, b in drawn)
-    seen = tab.js(
-        "(() => { const f = document.getElementById('scale-scroll').getBoundingClientRect();"
-        "return [...document.querySelectorAll('#scale-chart .chosen')].map(e => e.getBoundingClientRect())"
-        ".some(r => r.left >= f.left && r.left < f.right && r.width < f.width) })()"
-    )
-    assert seen
+def test_on_a_phone_the_trace_starts_within_a_screen_and_a_half(site: Site, phone: Browser) -> None:
+    for record_id in ("1417", "1356", "2042"):
+        _open(phone, site, record_id)
+        assert phone.js(f"{TOP}('#scale-chart')") < 1.5 * 844
 
 
-def test_the_readings_and_traces_come_first_then_v7_then_background_and_outcome(site: Site, tab: Browser) -> None:
-    _show(tab, site, "1488")
-    parts = ("self", "v7-below", "readings", "trace", "scale-scroll", "category", "reasons", "words", "background", "outcome")
-    tops = [tab.js(f"document.getElementById('{part}').getBoundingClientRect().top") for part in parts]
-    assert tops[:7] == sorted(tops[:7]) and tops[7] >= tops[5] and tops[8] > max(tops[6:8]) and tops[9] >= tops[8]
-    assert "further down" in tab.js("document.getElementById('v7-below').innerText")
-    tab.click("#v7-below button")
-    assert tab.js("location.hash") == "#1488" and tab.js("document.activeElement.id") == "v7-title"
-    assert 0 <= tab.js("document.getElementById('v7-title').getBoundingClientRect().top") < 400
-    _show(tab, site, "1004")
-    assert not tab.js("document.getElementById('v7-below').checkVisibility()")
+def test_a_phone_never_scrolls_sideways(site: Site, phone: Browser) -> None:
+    for record_id in ("1488", "1004", "1356"):
+        _open(phone, site, record_id)
+        assert phone.js("document.documentElement.scrollWidth") == 390
+        phone.click("#self")
+        assert phone.js("document.documentElement.scrollWidth") == 390
 
 
-def test_the_table_works_with_the_keyboard(site: Site, tab: Browser) -> None:
-    _show(tab, site, "1417")
-    assert tab.js("document.querySelectorAll('#readings button[tabindex=\"0\"]').length") == 1
-    tab.js("document.querySelector('#readings button[tabindex=\"0\"]').focus()")
-    tab.key("ArrowRight", 39)
-    tab.key("ArrowDown", 40)
-    assert tab.js("[document.activeElement.dataset.field, document.activeElement.dataset.column]") == ["variability", "1"]
-    tab.key("Enter", 13, "\r")
-    assert tab.js("window.highlighted.start") == 600
-    tab.key("Escape", 27)
-    assert tab.js("window.highlighted") is None
+# ---- the trace
 
 
 LINES = """(kind => [...document.querySelectorAll('#scale-chart line.' + kind)].map(l => l.getBoundingClientRect())
@@ -185,129 +138,333 @@ def test_the_standard_scale_keeps_its_ratio(site: Site, tab: Browser, speed: int
     twenty_bpm = abs(twenties[-1] - twenties[0]) / (len(twenties) - 1)
     assert minute == pytest.approx(speed * twenty_bpm, rel=1e-3)
     assert twenty_bpm == pytest.approx(96 / 2.54, rel=1e-3)
-    assert f"{speed} cm/min" in tab.js("document.getElementById('scale-text').innerText")
-    assert "20 bpm/cm" in tab.js("document.getElementById('scale-text').innerText")
+    assert _text(tab, "#scale-text") == f"{speed} cm/min · 20 bpm/cm"
 
 
-def test_the_heart_rate_is_drawn_on_the_grid(site: Site, tab: Browser) -> None:
+POINTS = """((path, k) => {
+    const at = document.querySelector('#scale-chart path.' + path).getAttribute('d').match(/[ML][^ML]+/g).map(p => p.slice(1).split(' ').map(Number))[k];
+    const y = [...document.querySelectorAll('#scale-chart line.twenty')].map(l => [+l.dataset.bpm, +l.getAttribute('y1')]);
+    const x = [...document.querySelectorAll('#scale-chart line.minute')].map(l => +l.getAttribute('x1'));
+    return [(at[0] - x[0]) / (x[1] - x[0]), y[0][0] + (at[1] - y[0][1]) / (y[1][1] - y[0][1]) * (y[1][0] - y[0][0])];
+})"""
+
+
+def test_the_heart_rate_and_the_baseline_are_drawn_on_the_grid(site: Site, tab: Browser) -> None:
     _show(tab, site, "1417")
-    fhr = record("1417")["trace"]["fhr"]
-    second = next(k for k, v in enumerate(fhr) if v is not None and k % 60 == 0 and k > 0)
-    point = tab.js(f"""(() => {{
-        const at = document.querySelector('#scale-chart path.rate').getAttribute('d').match(/[ML][^ML]+/g)
-            .map(p => p.slice(1).split(' ').map(Number));
-        const k = {sum(v is not None for v in fhr[:second])};
-        const x = +document.querySelectorAll('#scale-chart line.minute')[{second // 60}].getAttribute('x1');
-        const y = [...document.querySelectorAll('#scale-chart line.twenty')].map(l => [+l.dataset.bpm, +l.getAttribute('y1')]);
-        return [at[k][0] - x, y[0][0] + (at[k][1] - y[0][1]) / (y[1][1] - y[0][1]) * (y[1][0] - y[0][0])];
-    }})()""")
-    assert point[0] == pytest.approx(0, abs=0.1) and point[1] == pytest.approx(fhr[second], abs=0.3)
+    trace = record("1417")["trace"]
+    for path, values, seconds in (("rate", trace["fhr"], 1), ("base", trace["baseline"], 10)):
+        k = next(k for k, v in enumerate(values) if v is not None and k * seconds >= 1200)
+        minute, bpm = tab.js(f"{POINTS}('{path}', {sum(v is not None for v in values[:k])})")
+        assert minute == pytest.approx(k * seconds / 60, abs=0.01) and bpm == pytest.approx(values[k], abs=0.3)
 
 
-def test_the_standard_view_scrolls_sideways_and_marks_events(site: Site, tab: Browser) -> None:
-    _show(tab, site, "1488")
-    wide, seen = tab.js("(e => [e.scrollWidth, e.clientWidth])(document.getElementById('scale-scroll'))")
-    assert wide > 2 * seen
+def test_the_trace_marks_events_and_says_check_and_cannot_separate(site: Site, tab: Browser) -> None:
+    long = next(i for i in shown_ids() if any(m.get("check") for m in record(i)["marks"]) and record(i)["trace"]["uc_not_separable"])
+    _show(tab, site, long)
     drawn = tab.js("[...document.querySelectorAll('#scale-chart [data-kind]')].map(e => e.dataset.kind)")
-    assert sorted(drawn) == sorted(m["kind"] for m in record("1488")["marks"])
-    text = tab.js("document.getElementById('scale-section').innerText")
-    assert "timing only, not strength" in text and "depend" in text and "screen" in text
-    tab.click("#readings button[data-field='variable'][data-column='5']")
-    tab.wait("document.getElementById('scale-scroll').scrollLeft > 0")
-    assert tab.js("document.querySelectorAll('#scale-chart .chosen').length") == 1 + record("1488")["columns"][5]["variable"]
+    assert sorted(drawn) == sorted(m["kind"] for m in record(long)["marks"])
+    words = tab.js("[...document.querySelectorAll('#scale-chart text')].map(e => e.textContent)")
+    assert words.count("check") == sum(bool(m.get("check")) for m in record(long)["marks"])
+    assert words.count("cannot separate contractions") == len(record(long)["trace"]["uc_not_separable"])
+    text = _text(tab, "#trace-section")
+    assert "timing only, not strength" in text and "depend on your screen" in text
 
 
-def test_no_strength_is_shown_for_contractions(site: Site, tab: Browser) -> None:
+def test_the_overview_moves_the_standard_scale(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1417")
+    tab.js("document.getElementById('overview').scrollIntoView({block: 'center'})")
+    box = tab.js("(r => [r.x, r.y, r.width, r.height])(document.querySelector('#overview svg').getBoundingClientRect())")
+    for kind in ("mousePressed", "mouseReleased"):
+        tab.call("Input.dispatchMouseEvent", type=kind, x=box[0] + box[2] * 0.75, y=box[1] + 20, button="left", clickCount=1)
+    middle = "(e => (e.scrollLeft + e.clientWidth / 2) / e.scrollWidth)(document.getElementById('scale-scroll'))"
+    tab.wait(f"Math.abs({middle} - 0.75) < 0.03")
+    tab.js("new Promise(done => requestAnimationFrame(() => setTimeout(done, 50)))")  # the frame follows the scroll event
+    window = tab.js("(w => { const r = w.getBoundingClientRect(), s = document.querySelector('#overview svg').getBoundingClientRect(); return (r.x + r.width / 2 - s.x) / s.width })(document.querySelector('#overview .window'))")
+    assert window == pytest.approx(0.75, abs=0.03)
+    before = tab.js("document.getElementById('scale-scroll').scrollLeft")
+    tab.js("document.querySelector('#overview [role=slider]').focus()")
+    tab.key("ArrowLeft", 37)
+    tab.wait(f"document.getElementById('scale-scroll').scrollLeft < {before}")
+    assert "minutes" in tab.js("document.querySelector('#overview [role=slider]').getAttribute('aria-valuetext')")
+
+
+def test_the_second_stage_is_a_closed_trace_without_readings(site: Site, tab: Browser) -> None:
     _show(tab, site, "1488")
-    assert tab.js("document.getElementById('trace').layout.yaxis2.showticklabels") is False
-    assert tab.js("document.getElementById('trace').data.find(d => d.name === 'Contractions').hoverinfo") == "skip"
+    assert record("1488")["second_stage"] and tab.js("document.querySelector('#second details').open") is False
+    tab.click("#second summary")
+    tab.wait(f"{SEEN}('#second svg path.rate')")
+    assert tab.js("document.querySelectorAll('#second [data-kind], #second path.base, #second table').length") == 0
+    assert "trace only" in _text(tab, "#second").lower()
+    without = next(i for i in shown_ids() if record(i)["second_stage"] is None)
+    _go(tab, without)
+    assert not tab.js(f"{SEEN}('#second')")
 
 
-def test_background_is_shown_and_the_outcome_is_closed(site: Site, tab: Browser) -> None:
+# ---- alerts
+
+
+def test_alerts_say_what_and_when_and_highlight_the_trace(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1198")
+    alerts = record("1198")["alerts"]
+    assert tab.js("document.querySelectorAll('#alerts button').length") == len(alerts) > 1
+    long = next(k for k, a in enumerate(alerts) if a["kind"] == "fall_5")
+    words = tab.js(f"document.querySelectorAll('#alerts button')[{long}].innerText")
+    assert "over 5 minutes" in words and "min" in words and f"{alerts[long]['lowest']} bpm" in words
+    tab.click(f"#alerts li:nth-child({long + 1}) button")
+    assert tab.js("window.highlighted.start") == alerts[long]["start"]
+    assert tab.js("document.querySelectorAll('#scale-chart .chosen').length") >= 1
+    assert tab.js("document.querySelectorAll('#overview .chosen').length") >= 1
+    assert tab.js(
+        "(() => { const f = document.getElementById('scale-scroll').getBoundingClientRect();"
+        "return [...document.querySelectorAll('#scale-chart .chosen')].map(e => e.getBoundingClientRect()).some(r => r.left < f.right && r.right > f.left) })()"
+    )
+    assert tab.js(f"document.querySelectorAll('#alerts button')[{long}].getAttribute('aria-pressed')") == "true"
+    assert NO_ALERT not in _text(tab, "#alerts-section")
+
+
+def test_no_alert_has_a_warning_and_sinusoidal_is_always_named(site: Site, tab: Browser) -> None:
+    quiet = next(row["record_id"] for row in index() if "none" in row["filters"])
+    for record_id, empty in ((quiet, True), ("1198", False)):
+        _show(tab, site, record_id)
+        text = _text(tab, "#alerts-section")
+        assert (NO_ALERT in text) == empty and "Sinusoidal patterns are not looked for" in text
+
+
+def test_a_check_that_could_not_be_done_is_named(site: Site, tab: Browser) -> None:
+    record_id = next(i for i in shown_ids() if {p["check"] for p in record(i)["not_checked"]} == {"contractions", "variability"})
+    _show(tab, site, record_id)
+    text = _text(tab, "#not-checked")
+    assert "contractions" in text and "variability" in text
+
+
+# ---- readings
+
+
+ROWS = {
+    "Baseline": "baseline", "Variability (estimate)": "variability", "Accelerations": "accelerations",
+    "Variable decelerations": "variable", "Early decelerations": "early", "Late decelerations": "late",
+    "Prolonged decelerations": "prolonged", "Decelerations, type not clear": "unclear",
+    "Contractions": "contractions", "Missing signal": "missing",
+}
+LIMITS = {"baseline": (110, 160), "variability": (5, 25)}
+
+
+def _whole(value: float, field: str) -> str:
+    """A whole number that never hides on which side of a limit the value is."""
+    low, high = LIMITS[field]
+    whole = int(value + 0.5)
+    return f"<{low}" if value < low <= whole else f">{high}" if value > high >= whole else str(whole)
+
+
+def _expected(field: str, column: dict) -> str:
+    value = column[field]
+    if value is None:
+        return column.get(f"{field}_note") or "cannot assess"
+    if field not in LIMITS:
+        return f"{value:g}" + ("%" if field == "missing" else "")
+    text = _whole(value, field)
+    if field == "baseline" and "baseline_low" in column:
+        low, high = _whole(column["baseline_low"], field), _whole(column["baseline_high"], field)
+        text = low if low == high else f"{low} to {high}"
+    return f"{text} {column[f'{field}_range']}"
+
+
+@pytest.mark.parametrize("record_id", ["1417", "1218", "1047", "1488", "1021", "1109"])
+def test_the_readings_table_shows_the_saved_readings(site: Site, tab: Browser, record_id: str) -> None:
+    _show(tab, site, record_id)
+    data = record(record_id)
+    rows = tab.js("[...document.querySelectorAll('#readings tbody tr')].map(r => [...r.children].map(c => c.innerText.replace(/\\s+/g, ' ').trim()))")
+    assert [row[0].removesuffix(" bpm") for row in rows] == list(ROWS)
+    for row in rows:
+        field = ROWS[row[0].removesuffix(" bpm")]
+        assert row[1:] == [_expected(field, column) for column in [*data["columns"], data["hour"]]]
+
+
+def test_a_cell_outside_the_range_differs_in_words_and_weight(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1072")
+    seen = tab.js(
+        "[...document.querySelectorAll('#readings [data-field=baseline]')].filter(b => b.querySelector('.value')).map(b => [b.innerText.includes('outside'), +getComputedStyle(b.querySelector('.value')).fontWeight, parseFloat(getComputedStyle(b).borderLeftWidth)])"
+    )
+    assert any(outside for outside, *_ in seen)
+    assert all((weight >= 700 and edge >= 3) == outside for outside, weight, edge in seen)
+
+
+def test_the_table_states_its_limits_in_words(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1417")
+    text = _text(tab, "#readings-section")
+    for part in ("half or more", "FIGO 2015", "Cannot separate contractions", "Not visible"):
+        assert part in text
+    hidden = ("10th to 90th percentile", "lower than the eye", "more than 50 minutes", "true return")
+    assert not any(part in text for part in hidden)
+    tab.click("#measured summary")
+    assert all(part in _text(tab, "#readings-section") for part in hidden)
+
+
+def test_clicking_a_reading_highlights_that_part_of_the_trace(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1488")
+    data = record("1488")
+    column = next(k for k, c in enumerate(data["columns"]) if c["variable"])
+    button = f"#readings button[data-field='variable'][data-column='{column}']"
+    tab.click(button)
+    state = tab.js("window.highlighted")
+    first = 600 * column
+    assert (state["start"], state["end"]) == (first, first + 600)
+    marks = [m for m in data["marks"] if m["kind"] == "variable" and first <= m["start"] < first + 600]
+    assert state["marks"] == marks
+    assert tab.js("document.querySelectorAll('#scale-chart .chosen').length") == 1 + len(marks)
+    assert "variable decelerations" in _text(tab, "#highlight-note").lower()
+    tab.click(button)
+    assert tab.js("window.highlighted") is None
+
+
+def test_the_table_works_with_the_keyboard(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1417")
+    assert tab.js("document.querySelectorAll('#readings button[tabindex=\"0\"]').length") == 1
+    tab.js("document.querySelector('#readings button[tabindex=\"0\"]').focus()")
+    tab.key("ArrowRight", 39)
+    tab.key("ArrowDown", 40)
+    assert tab.js("[document.activeElement.dataset.field, document.activeElement.dataset.column]") == ["variability", "1"]
+    tab.key("Enter", 13, "\r")
+    assert tab.js("window.highlighted.start") == 600
+    tab.key("Escape", 27)
+    assert tab.js("window.highlighted") is None
+
+
+# ---- the research model and the outcome
+
+
+def test_the_model_has_its_full_name_and_its_reasons_are_folded(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1417")
+    assert "the research model (v7)" in _text(tab, "#v7-title")
+    assert _text(tab, "#category").lower() == record("1417")["v7"]["category"]
+    assert "older measurements" in _text(tab, "#model-section") and "can differ from the table" in _text(tab, "#model-section")
+    assert _text(tab, "#model-how summary") == "How the model got there"
+    assert not any(tab.js(f"{SEEN}('{part}')") for part in ("#reasons table", "#words p", "#guidelines .guideline"))
+    tab.click("#model-how summary")
+    assert all(tab.js(f"{SEEN}('{part}')") for part in ("#reasons table", "#words p", "#guidelines .guideline"))
+    assert "statistical links, not clinical reasoning" in _text(tab, "#model-how")
+
+
+def test_1382_is_explained_as_a_doubtful_answer(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1382")
+    note = _text(tab, "#example-note")
+    data = record("1382")
+    falls = sum(m["kind"] in ("variable", "early", "late", "prolonged", "unclear") for m in data["marks"])
+    assert "doubtful" in note and "the trace does not support" in note and f"{falls} decelerations" in note
+    _go(tab, "1417")
+    assert not tab.js(f"{SEEN}('#example-note')")
+
+
+def test_a_recording_without_a_category_shows_no_model_part(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1004")
+    assert "Readings only" in _text(tab, "main")
+    assert tab.js("[...document.querySelectorAll('.v7')].every(e => e.hidden)")
+
+
+def test_the_outcome_is_closed_until_it_is_asked_for(site: Site, tab: Browser) -> None:
     missing = next(i for i in shown_ids() if record(i)["outcome"]["base_deficit"] is None)
     for record_id in ("1488", missing):
         _show(tab, site, record_id)
-        background = tab.js("document.getElementById('background').innerText")
-        assert f"{record(record_id)['background']['gestation_weeks']} weeks" in background
-        assert "mother's pulse is not in the data" in background and "oxytocin" in background and "epidural" in background
         assert tab.js("document.getElementById('outcome').open") is False
-        assert "pH" not in background
         tab.click("#outcome summary")
-        outcome = tab.js("document.getElementById('outcome').innerText")
+        outcome = _text(tab, "#outcome")
         assert f"{record(record_id)['outcome']['cord_ph']:.2f}" in outcome and "often do not match" in outcome
         assert ("not recorded" in outcome) == (None in record(record_id)["outcome"].values())
-    tab.js("location.hash = '#1417'")
-    tab.wait("document.getElementById('record-name')?.textContent.includes('1417') && document.body?.dataset.ready === 'yes'")
+    _go(tab, "1417")
     assert tab.js("document.getElementById('outcome').open") is False
 
 
-HIDDEN_UNTIL_READ = ("#category", "#scores", "#doubt", "#reasons", "#words", "#guidelines", "#outcome")
-SEEN = "(s => { const e = document.querySelector(s); return Boolean(e && e.checkVisibility()); })"
-CATEGORIES = ("Normal", "Suspicious", "Pathological")
+# ---- read it yourself
 
 
-def test_read_it_yourself_hides_every_answer_until_a_choice(site: Site, tab: Browser) -> None:
-    _show(tab, site, "1488")
-    assert tab.js("document.getElementById('self').checked") is False
-    assert all(tab.js(f"{SEEN}('{part}')") for part in HIDDEN_UNTIL_READ)
+HIDDEN = ("#alerts", "#readings", "#category", "#model-how", "#outcome", "#filter")
+CATEGORIES = ("Normal", "Suspicious", "Pathological", "⚠")
+DRAWN = "document.querySelectorAll('#trace-section [data-kind], #trace-section path.base, #trace-section .chosen').length"
+
+
+def _answer(tab: Browser, category: str = "suspicious") -> None:
+    tab.js("document.getElementById('my-baseline').value = '135'")
+    tab.click("#ask input[name=variability][value=inside]")
+    tab.click("#ask input[name=decelerations][value=variable]")
+    tab.click(f"#ask input[name=category][value='{category}']")
+    tab.click("#ask button[type=submit]")
+
+
+def test_reading_it_yourself_is_on_at_first_and_hides_every_finding(site: Site, tab: Browser) -> None:
+    for record_id in ("1488", "1004"):
+        _open(tab, site, record_id)
+        assert tab.js("document.getElementById('self').checked") is True
+        assert not any(tab.js(f"{SEEN}('{part}')") for part in HIDDEN)
+        assert tab.js(DRAWN) == 0 and tab.js("document.querySelectorAll('#scale-chart path.rate').length") == 1
+        assert not any(word in _text(tab, "#trace-section").lower() for word in ("found", "baseline", "deceleration"))
+        listed = tab.js("document.querySelector('.side').innerText + document.getElementById('pick').innerText")
+        assert not any(word in listed for word in CATEGORIES)
+        assert tab.js(f"{SEEN}('#ask')") and tab.js(f"{SEEN}('#background-line')")
+
+
+def test_the_answers_stand_beside_the_readings_of_the_code(site: Site, tab: Browser) -> None:
+    _open(tab, site, "1488")
+    _answer(tab)
+    assert all(tab.js(f"{SEEN}('{part}')") for part in HIDDEN) and tab.js(DRAWN) > 0
+    rows = tab.js("[...document.querySelectorAll('#compare tbody tr')].map(r => [...r.children].map(c => c.innerText.trim()))")
+    assert [row[0] for row in rows] == ["Baseline", "Variability", "Decelerations", "Overall category"]
+    hour = record("1488")["hour"]
+    assert rows[0][1] == "135 bpm" and _whole(hour["baseline_low"], "baseline") in rows[0][2]
+    assert rows[1][1] == "5 to 25 bpm" and rows[2][1] == "variable" and f"{hour['variable']} variable" in rows[2][2]
+    assert rows[3][1] == "Suspicious" and rows[3][2].startswith("Research model (v7): Pathological")
+    assert tab.js("document.getElementById('outcome').open") is False
+    tab.click("#show-outcome")
+    assert tab.js("document.getElementById('outcome').open") is True
+
+
+def test_without_a_category_there_is_no_empty_model_answer(site: Site, tab: Browser) -> None:
+    _open(tab, site, "1004")
+    _answer(tab, "normal")
+    text = _text(tab, "#compare")
+    assert "model" not in text.lower() and "Your overall category: Normal" in text
+    assert tab.js("document.querySelectorAll('#compare tbody tr').length") == 3
+
+
+def test_an_empty_form_asks_for_an_answer(site: Site, tab: Browser) -> None:
+    _open(tab, site, "1488")
+    tab.click("#ask button[type=submit]")
+    assert not tab.js(f"{SEEN}('#readings')") and "at least one" in _text(tab, "#ask-message")
+
+
+def test_the_next_recording_asks_again_and_the_mode_can_be_left(site: Site, tab: Browser) -> None:
+    _open(tab, site, "1488")
+    _answer(tab)
+    _go(tab, "1004")
+    assert not tab.js(f"{SEEN}('#compare')") and not tab.js(f"{SEEN}('#readings')")
+    assert tab.js("[document.getElementById('my-baseline').value, document.querySelectorAll('#ask input:checked').length]") == ["", 0]
+    tab.click("#skip-self")
+    assert tab.js("document.getElementById('self').checked") is False and tab.js(f"{SEEN}('#readings')") and not tab.js(f"{SEEN}('#ask')")
+    _go(tab, "1488")
+    assert tab.js(f"{SEEN}('#category')")
     tab.click("#self")
-    assert not any(tab.js(f"{SEEN}('{part}')") for part in HIDDEN_UNTIL_READ)
-    assert tab.js(f"{SEEN}('#readings')") and tab.js(f"{SEEN}('#background')")
-    listed = tab.js("document.querySelector('.side').innerText + document.getElementById('pick').innerText")
-    assert not any(word in listed for word in (*CATEGORIES, "⚠"))
-    tab.click("#choices button[value='suspicious']")
-    assert all(tab.js(f"{SEEN}('{part}')") for part in HIDDEN_UNTIL_READ)
-    assert tab.js("document.getElementById('outcome').open") is False
-    both = tab.js("[...document.querySelectorAll('#compare dd')].map(e => e.innerText)")
-    assert both[0] == "Suspicious" and both[1].startswith("Pathological")
-    listed = tab.js("document.querySelector('.side').innerText + document.getElementById('pick').innerText")
-    assert not any(word in listed for word in (*CATEGORIES, "⚠"))
+    assert not tab.js(f"{SEEN}('#readings')") and tab.js(f"{SEEN}('#ask')")
+
+
+def test_an_active_filter_does_not_show_while_an_answer_is_awaited(site: Site, tab: Browser) -> None:
+    _show(tab, site, "1488")
+    tab.js("(e => { e.value = 'prolonged'; e.dispatchEvent(new Event('change', {bubbles: true})) })(document.getElementById('filter'))")
+    tab.click("#self")
+    assert tab.js("document.querySelectorAll('#records a').length") == len(shown_ids())
 
 
 def test_the_order_of_the_list_does_not_give_the_category_away(site: Site, tab: Browser) -> None:
-    # The ten examples are normally listed by category.
-    _show(tab, site, "1488")
-    tab.click("#self")
+    _open(tab, site, "1488")
     for part in ("#records ul:first-of-type a", "#pick optgroup:first-of-type option"):
         ids = tab.js(f"[...document.querySelectorAll('{part}')].map(e => +(e.value || e.hash.slice(1)))")
         assert len(ids) == 10 and ids == sorted(ids)
 
 
-def test_the_next_recording_is_hidden_again_and_the_mode_can_be_left(site: Site, tab: Browser) -> None:
-    _show(tab, site, "1488")
-    tab.click("#self")
-    tab.click("#choices button[value='cannot assess']")
-    tab.js("location.hash = '#1004'")
-    tab.wait(f"document.getElementById('record-name')?.textContent.includes('1004') && {READY}")
-    assert not tab.js(f"{SEEN}('#outcome')") and not tab.js(f"{SEEN}('#compare')")
-    tab.click("#choices button[value='normal']")
-    both = tab.js("[...document.querySelectorAll('#compare dd')].map(e => e.innerText)")
-    assert both[0] == "Normal" and "readings only" in both[1]
-    tab.click("#self")
-    assert tab.js(f"{SEEN}('#outcome')") and "Pathological" in tab.js("document.querySelector('.side').innerText")
-
-
-def test_a_choice_is_not_saved_or_sent(site: Site, tab: Browser) -> None:
-    _show(tab, site, "1488")
-    tab.click("#self")
+def test_an_answer_is_not_saved_or_sent(site: Site, tab: Browser) -> None:
+    _open(tab, site, "1488")
     before = len(tab.requests())
-    tab.click("#choices button[value='normal']")
+    _answer(tab)
     assert tab.requests()[before:] == []
-    assert tab.js("[localStorage.length, sessionStorage.length, document.cookie, location.search]") == [0, 0, "", ""]
-    _show(tab, site, "1488")
-    assert tab.js("document.getElementById('self').checked") is False
-
-
-@pytest.fixture(scope="module")
-def phone():
-    with Browser(390, 844, phone=True) as running:
-        yield running
-
-
-def test_a_phone_never_scrolls_sideways(site: Site, phone: Browser) -> None:
-    for record_id in ("1488", "1004", "1356"):
-        _show(phone, site, record_id)
-        assert phone.js("document.documentElement.scrollWidth") == 390
+    assert tab.js("[localStorage.length, sessionStorage.length, document.cookie, location.search, location.hash]") == [0, 0, "", "", "#1488"]
 
 
 def test_no_request_leaves_the_site(site: Site, tab: Browser, phone: Browser) -> None:

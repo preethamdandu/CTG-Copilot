@@ -45,7 +45,7 @@ def test_the_page_carries_the_notice_and_loads_nothing_from_the_network() -> Non
     assert "Research only, not for clinical use." in page
     link = '<a href="https://github.com/preethamdandu/CTG-Copilot">'
     assert page.count(link) == 1
-    for name in ("index.html", "app.js", "common.js", "trace.js", "readings.js", "styles.css"):
+    for name in ("index.html", "app.js", "common.js", "trace.js", "alerts.js", "readings.js", "styles.css"):
         text = (WEB / name).read_text()
         text = re.sub(r'<a href="https://[^"]+">', "", text)  # a link loads nothing until it is clicked
         text = text.replace('"http://www.w3.org/2000/svg"', "")  # the name of the SVG format, never loaded
@@ -73,7 +73,7 @@ def test_the_final_result_is_above_the_category_and_equals_the_saved_scores() ->
     assert f"scored {score['human']['system_median_on_the_same_labels']['v7']:.3f}" in page
 
 
-def test_the_note_on_listed_inputs_gives_the_saved_number_of_inputs() -> None:
+def test_the_page_gives_the_saved_number_of_inputs() -> None:
     examples = [record(row["record_id"])["v7"] for row in index() if row["v7"]]
     assert {len(v7["reasons_from_code"]) for v7 in examples} == {6}
-    assert "Only the six strongest of 33 inputs are listed" in (WEB / "app.js").read_text()
+    assert "The model used 33." in (WEB / "index.html").read_text()

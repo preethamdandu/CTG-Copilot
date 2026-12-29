@@ -1,10 +1,10 @@
-// The one-hour overview and the standard-scale view. Marks come from the Python code.
+// The trace at the standard scale, and the one-hour overview that moves it. Marks come from the Python code.
 "use strict";
 
 const TOP = 210; // edges of the heart-rate chart, in bpm
 const BOTTOM = 40;
 const HOUR_SECONDS = 3600;
-const DECELERATIONS = ["variable", "early", "late", "prolonged"];
+const BASELINE_SECONDS = 10; // one point of the baseline
 const SVG = "http://www.w3.org/2000/svg";
 const CM = 96 / 2.54; // CSS pixels in one CSS centimetre
 const BPM_PER_CM = 20;
@@ -12,68 +12,16 @@ const RATE_HEIGHT = ((TOP - BOTTOM) / BPM_PER_CM) * CM;
 const UC_TOP = RATE_HEIGHT + 0.9 * CM;
 const UC_HEIGHT = 2.5 * CM;
 const MINUTES_PER_LABEL = { 1: 5, 2: 2, 3: 1 };
+const LETTERS = { variable: "V", early: "E", late: "L", prolonged: "P", unclear: "?", acceleration: "A" };
+const OVERVIEW = { rate: 76, uc: 26, height: 124 };
 
-const colour = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
-const beforeEnd = (seconds) => seconds / 60 - 60;
 let shownData = null;
 let endWords = "";
+let bare = false; // true while the visitor reads the trace without the code's findings
+window.highlighted = null;
 
-function countWords(marks) {
-  const kinds = DECELERATIONS.map((kind) => [kind, marks.filter((mark) => mark.kind === kind).length]).filter(([, n]) => n);
-  return kinds.map(([kind, n]) => `${n} ${kind}`).join(", ") || "none";
-}
-
-function drawOverview(data) {
-  const { fhr, uc, baseline, uc_unusable: unusable } = data.trace;
-  const first = HOUR_SECONDS - fhr.length; // seconds of the hour before the recording starts
-  const x = fhr.map((_v, k) => beforeEnd(first + k));
-  const contractions = uc.map((v, k) => (unusable.some((part) => first + k >= part.start && first + k < part.end) ? null : v));
-  const high = fhr.map((v, k) => ({ v, x: x[k] })).filter((point) => point.v > TOP);
-  const some = (kind) => data.marks.some((mark) => mark.kind === kind);
-  byId("trace-note").textContent = [
-    `Blue areas: decelerations found by code (${countWords(data.marks)}).`,
-    some("acceleration") ? "Green bars at the top: accelerations." : "No accelerations found.",
-    some("contraction") ? "Orange bars at the bottom: contractions, timing only, not strength." : "",
-    "Gaps are missing signal.",
-    unusable.length ? "Grey areas: the contraction signal is missing or stayed flat for 5 minutes or more, so it is not drawn." : "",
-    high.length ? `▲ marks heart rate above the chart, up to ${Math.round(Math.max(...high.map((p) => p.v)))} bpm.` : "",
-  ].filter(Boolean).join(" ");
-
-  const ink = colour("ink");
-  const quiet = colour("quiet");
-  const axis = { gridcolor: colour("line"), zeroline: false, tickfont: { color: quiet, size: 12 }, fixedrange: true };
-  const area = (part, yref, y0, y1, fillcolor, opacity) => ({
-    type: "rect", xref: "x", yref, x0: beforeEnd(part.start), x1: beforeEnd(part.end), y0, y1, fillcolor, opacity, line: { width: 0 }, layer: "below",
-  });
-  Plotly.react(
-    "trace",
-    [
-      { x, y: fhr, name: "Heart rate", mode: "lines", line: { color: colour("trace"), width: 1.5 }, hovertemplate: "%{y:.0f} bpm" },
-      { x: baseline.map((_v, k) => beforeEnd(first + k * 15)), y: baseline, name: "Baseline", mode: "lines",
-        line: { color: quiet, width: 1.5, dash: "6px,4px" }, hoverinfo: "skip" },
-      { x, y: contractions, yaxis: "y2", name: "Contractions", mode: "lines", line: { color: colour("uc"), width: 1.5 }, hoverinfo: "skip" },
-      { x: high.map((p) => p.x), y: high.map(() => TOP), name: "Above the chart", mode: "markers", showlegend: false, cliponaxis: false,
-        marker: { symbol: "triangle-up", size: 10, color: ink }, hoverinfo: "skip" },
-    ],
-    {
-      margin: { l: 56, r: 8, t: 28, b: 44 },
-      font: { family: "system-ui, -apple-system, sans-serif", color: ink },
-      paper_bgcolor: colour("surface"), plot_bgcolor: colour("surface"),
-      hovermode: "x unified", hoverlabel: { bgcolor: colour("surface"), font: { color: ink } },
-      legend: { orientation: "h", x: 0, y: 1.02, yanchor: "bottom" },
-      xaxis: { ...axis, range: [-60, 0], dtick: 10, anchor: "y2", fixedrange: false, hoverformat: ".1f",
-        title: { text: endWords, font: { size: 13, color: quiet } } },
-      yaxis: { ...axis, domain: [0.36, 1], range: [BOTTOM, TOP], dtick: 40, tick0: 40, title: { text: "Heart rate (bpm)", font: { size: 13, color: quiet } } },
-      yaxis2: { ...axis, domain: [0, 0.28], range: [-12, 130], showticklabels: false, showgrid: false, title: { text: "Contractions", font: { size: 13, color: quiet } } },
-      shapes: data.marks.map((mark) => {
-        if (mark.kind === "acceleration") return area(mark, "y", TOP - 5, TOP, colour("rise"), 1);
-        if (mark.kind === "contraction") return area(mark, "y2", -12, -5, colour("uc"), 1);
-        return area(mark, "y", BOTTOM, TOP, colour("trace"), 0.14);
-      }).concat(unusable.map((part) => area(part, "y2", -12, 130, quiet, 0.16))),
-    },
-    { displayModeBar: false, responsive: true, showTips: false },
-  );
-}
+const isFall = (mark) => mark.kind !== "acceleration" && mark.kind !== "contraction";
+const speed = () => Number(document.querySelector("#speed input:checked").value);
 
 function svg(tag, attributes, text) {
   const node = document.createElementNS(SVG, tag);
@@ -81,8 +29,6 @@ function svg(tag, attributes, text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
-
-const speed = () => Number(document.querySelector("#speed input:checked").value);
 
 // A path that breaks where the signal is missing.
 function line(values, x, y) {
@@ -95,100 +41,242 @@ function line(values, x, y) {
   }).join("");
 }
 
-// The paper view: 1, 2 or 3 cm per minute, always 20 bpm per cm.
-function drawScale(data) {
-  const { fhr, uc, baseline, uc_unusable: unusable } = data.trace;
+const without = (values, parts) => values.map((v, k) => (parts.some((part) => k >= part.start && k < part.end) ? null : v));
+
+// Paper view: 1, 2 or 3 cm per minute, always 20 bpm per cm. ``label`` names a minute under the chart.
+function paper(trace, marks, label, attributes) {
   const minute = speed() * CM;
-  const width = 60 * minute;
-  const first = HOUR_SECONDS - fhr.length;
+  const minutes = trace.fhr.length / 60;
+  const width = minutes * minute;
   const x = (seconds) => (seconds / 60) * minute;
   const y = (bpm) => ((TOP - bpm) / BPM_PER_CM) * CM;
-  const ucY = (v) => UC_TOP + UC_HEIGHT * (1 - Math.min(v, 130) / 130);
+  const ucY = (v) => UC_TOP + UC_HEIGHT * (1 - Math.max(0, Math.min(v, 130)) / 130);
   const height = UC_TOP + UC_HEIGHT + 0.9 * CM;
-  const chart = svg("svg", { id: "scale-chart", width, height, role: "img",
-    "aria-label": `Heart rate and contractions for one hour at ${speed()} cm per minute and 20 bpm per cm. The readings table gives the same content as text.` });
-  const clip = svg("clipPath", { id: "rate-area" });
+  const chart = svg("svg", { width, height, role: "img", class: "paper", ...attributes });
+  const clip = svg("clipPath", { id: `${attributes.id}-area` });
   clip.append(svg("rect", { x: 0, y: 0, width, height: RATE_HEIGHT }));
   chart.append(clip);
 
-  for (const mark of data.marks) {
+  for (const mark of marks) {
     const at = { x: x(mark.start), width: x(mark.end - mark.start), "data-kind": mark.kind };
-    if (mark.kind === "contraction") chart.append(svg("rect", { ...at, y: UC_TOP + UC_HEIGHT + 3, height: 6, class: "contraction" }));
+    if (mark.kind === "contraction") chart.append(svg("rect", { ...at, y: UC_TOP + UC_HEIGHT + 3, height: 6, class: mark.check ? "contraction check" : "contraction" }));
     else if (mark.kind === "acceleration") chart.append(svg("rect", { ...at, y: 0, height: 6, class: "acceleration" }));
     else chart.append(svg("rect", { ...at, y: 0, height: RATE_HEIGHT, class: "deceleration" }));
   }
-  for (const part of unusable) chart.append(svg("rect", { x: x(part.start), y: UC_TOP, width: x(part.end - part.start), height: UC_HEIGHT, class: "unusable" }));
+  for (const part of trace.unusable) chart.append(svg("rect", { x: x(part.start), y: UC_TOP, width: x(part.end - part.start), height: UC_HEIGHT, class: "unusable" }));
 
-  for (let half = 1; half < 120 * speed(); half += 1) {
+  for (let half = 1; half < 2 * minutes * speed(); half += 1) {
     if (half % (2 * speed())) chart.append(svg("line", { x1: (half * CM) / 2, x2: (half * CM) / 2, y1: 0, y2: RATE_HEIGHT, class: "fine" }));
   }
   for (let bpm = BOTTOM; bpm <= TOP; bpm += 10) {
     chart.append(svg("line", { x1: 0, x2: width, y1: y(bpm), y2: y(bpm), class: bpm % 20 ? "fine" : "twenty", "data-bpm": bpm }));
   }
-  for (let k = 0; k <= 60; k += 1) {
+  for (let k = 0; k <= minutes; k += 1) {
     chart.append(svg("line", { x1: k * minute, x2: k * minute, y1: 0, y2: UC_TOP + UC_HEIGHT, class: "minute" }));
     if (k % MINUTES_PER_LABEL[speed()] === 0) {
-      const anchor = k === 0 ? "start" : k === 60 ? "end" : "middle";
-      chart.append(svg("text", { x: k * minute, y: height - 4, "text-anchor": anchor }, k === 60 ? "0" : `−${60 - k} min`));
+      const anchor = k === 0 ? "start" : k === minutes ? "end" : "middle";
+      chart.append(svg("text", { x: k * minute, y: height - 4, "text-anchor": anchor }, label(k)));
     }
   }
 
-  chart.append(svg("path", { d: line(baseline, (k) => x(first + k * 15), y), class: "base" }));
-  chart.append(svg("path", { d: line(fhr, (k) => x(first + k), y), class: "rate", "clip-path": "url(#rate-area)" }));
-  const drawn = uc.map((v, k) => (unusable.some((part) => first + k >= part.start && first + k < part.end) ? null : v));
-  chart.append(svg("path", { d: line(drawn, (k) => x(first + k), ucY), class: "uc" }));
-  for (const mark of data.marks) {
-    const letter = { variable: "V", early: "E", late: "L", prolonged: "P", acceleration: "A" }[mark.kind];
-    if (letter) chart.append(svg("text", { x: x((mark.start + mark.end) / 2), y: letter === "A" ? 20 : RATE_HEIGHT - 6, "text-anchor": "middle", class: "letter" }, letter));
+  if (trace.baseline) chart.append(svg("path", { d: line(trace.baseline, (k) => x(k * BASELINE_SECONDS), y), class: "base" }));
+  chart.append(svg("path", { d: line(trace.fhr, x, y), class: "rate", "clip-path": `url(#${attributes.id}-area)` }));
+  chart.append(svg("path", { d: line(without(trace.uc, trace.unusable), x, ucY), class: "uc" }));
+  for (const mark of marks) {
+    const middle = x((mark.start + mark.end) / 2);
+    if (mark.check) chart.append(svg("text", { x: middle, y: UC_TOP + UC_HEIGHT - 4, "text-anchor": "middle", class: "letter" }, "check"));
+    if (LETTERS[mark.kind]) chart.append(svg("text", { x: middle, y: mark.kind === "acceleration" ? 20 : RATE_HEIGHT - 6, "text-anchor": "middle", class: "letter" }, LETTERS[mark.kind]));
   }
-  fhr.forEach((v, k) => {
-    if (v > TOP && !(fhr[k - 1] > TOP)) chart.append(svg("text", { x: x(first + k), y: 12, "text-anchor": "middle", class: "letter" }, "▲"));
+  for (const part of trace.notSeparable) {
+    chart.append(svg("text", { x: x((part.start + part.end) / 2), y: UC_TOP + 12, "text-anchor": "middle", class: "letter" }, "cannot separate contractions"));
+  }
+  trace.fhr.forEach((v, k) => {
+    if (v > TOP && !(trace.fhr[k - 1] > TOP)) chart.append(svg("text", { x: x(k), y: 12, "text-anchor": "middle", class: "letter" }, "▲"));
   });
 
   const ruler = svg("svg", { width: 40, height, "aria-hidden": "true", class: "ruler" });
   for (let bpm = 60; bpm <= 200; bpm += 20) ruler.append(svg("text", { x: 34, y: y(bpm) + 4, "text-anchor": "end" }, bpm));
   ruler.append(svg("text", { x: 34, y: y(45) + 4, "text-anchor": "end" }, "bpm"));
+  return [ruler, chart];
+}
+
+// What may be drawn now: the plain signal, or the signal with the findings of the code.
+function hourTrace(data) {
+  const { fhr, uc, baseline, uc_unusable: unusable, uc_not_separable: notSeparable } = data.trace;
+  return bare ? { fhr, uc, unusable: [], notSeparable: [] } : { fhr, uc, baseline, unusable, notSeparable };
+}
+
+function drawScale(data) {
+  const label = (k) => (k === 60 ? "0" : `−${60 - k} min`);
+  const [ruler, chart] = paper(hourTrace(data), bare ? [] : data.marks, label, {
+    id: "scale-chart",
+    "aria-label": `Heart rate and contractions for one hour at ${speed()} cm per minute and 20 bpm per cm.${bare ? "" : " The alerts and the readings table give the findings as text."}`,
+  });
   byId("scale-ruler").replaceChildren(ruler);
   byId("scale-scroll").replaceChildren(chart);
   byId("scale-text").textContent = `${speed()} cm/min · 20 bpm/cm`;
 }
 
-function drawTrace(data, words) {
+function drawOverview(data) {
+  const box = byId("overview");
+  const width = box.clientWidth;
+  if (!width) return;
+  const trace = hourTrace(data);
+  const x = (seconds) => (seconds / HOUR_SECONDS) * width;
+  const y = (bpm) => ((TOP - Math.max(BOTTOM, Math.min(bpm, TOP))) / (TOP - BOTTOM)) * OVERVIEW.rate;
+  const ucY = (v) => OVERVIEW.rate + 4 + OVERVIEW.uc * (1 - Math.max(0, Math.min(v, 130)) / 130);
+  const bottom = OVERVIEW.rate + 4 + OVERVIEW.uc;
+  const chart = svg("svg", { width, height: OVERVIEW.height, class: "small" });
+  if (!bare) {
+    for (const mark of data.marks.filter(isFall)) chart.append(svg("rect", { x: x(mark.start), width: x(mark.end - mark.start), y: 0, height: OVERVIEW.rate, class: "deceleration" }));
+  }
+  for (let k = 0; k <= 60; k += 10) {
+    chart.append(svg("line", { x1: x(k * 60), x2: x(k * 60), y1: 0, y2: bottom, class: "minute" }));
+    chart.append(svg("text", { x: x(k * 60), y: OVERVIEW.height - 4, "text-anchor": k === 0 ? "start" : k === 60 ? "end" : "middle" }, k === 60 ? "0" : `−${60 - k}`));
+  }
+  for (const bpm of [110, 160]) chart.append(svg("line", { x1: 0, x2: width, y1: y(bpm), y2: y(bpm), class: "minute" }));
+  if (trace.baseline) chart.append(svg("path", { d: line(trace.baseline, (k) => x(k * BASELINE_SECONDS), y), class: "base" }));
+  chart.append(svg("path", { d: line(trace.fhr, x, y), class: "rate" }));
+  chart.append(svg("path", { d: line(without(trace.uc, trace.unusable), x, ucY), class: "uc" }));
+  chart.append(svg("rect", {
+    x: 0, y: 1, width: 0, height: bottom - 1, class: "window", tabindex: 0, role: "slider", "aria-label": "Part of the hour in the trace above",
+    "aria-valuemin": -60, "aria-valuemax": 0,
+  }));
+  box.replaceChildren(chart);
+  moveWindow();
+}
+
+// The frame in the overview shows which part of the hour the large trace shows.
+function moveWindow() {
+  const scroll = byId("scale-scroll");
+  const frame = document.querySelector("#overview .window");
+  if (!frame || !scroll.scrollWidth) return;
+  const width = byId("overview").clientWidth;
+  const from = scroll.scrollLeft / scroll.scrollWidth;
+  const share = Math.min(1, scroll.clientWidth / scroll.scrollWidth);
+  frame.setAttribute("x", from * width + 1);
+  frame.setAttribute("width", Math.max(2, share * width - 2));
+  const [first, last] = [from, from + share].map((part) => Math.round(60 - 60 * part));
+  frame.setAttribute("aria-valuenow", -first);
+  frame.setAttribute("aria-valuetext", `${first} to ${Math.max(0, last)} minutes before the end`);
+}
+
+function centreOn(share) {
+  const scroll = byId("scale-scroll");
+  scroll.scrollLeft = share * scroll.scrollWidth - scroll.clientWidth / 2;
+}
+
+function countWords(marks) {
+  const names = { variable: "variable", early: "early", late: "late", prolonged: "prolonged", unclear: "of unclear type" };
+  return Object.entries(names).map(([kind, name]) => [marks.filter((mark) => mark.kind === kind).length, name])
+    .filter(([n]) => n).map(([n, name]) => `${n} ${name}`).join(", ") || "none";
+}
+
+function traceNote(data) {
+  const high = Math.max(...data.trace.fhr.filter((v) => v !== null));
+  const words = [`Minutes before the end of ${endWords}. Gaps are missing signal.`];
+  if (high > TOP) words.push(`▲ marks heart rate above the chart, up to ${Math.round(high)} bpm.`);
+  if (!bare) {
+    words.push(`Dashed line: baseline. Blue areas: decelerations found by code (${countWords(data.marks)}): V variable, E early, L late, P prolonged, ? type not clear. Green bars at the top, A: accelerations.`);
+    words.push("Orange bars at the bottom: contractions, timing only, not strength. \"Check\": longer than 2 minutes, so it may be more than one.");
+    if (data.trace.uc_unusable.length) words.push("Grey areas: the contraction signal is missing or stayed flat for 5 minutes or more.");
+  }
+  return words.join(" ");
+}
+
+function drawSecondStage(data) {
+  const place = byId("second");
+  place.hidden = !data.second_stage;
+  byId("second-chart").replaceChildren();
+  byId("second-ruler").replaceChildren();
+  if (!data.second_stage || !place.querySelector("details").open) return;
+  const [ruler, chart] = paper({ ...data.second_stage, unusable: [], notSeparable: [] }, [], (k) => `${k} min`, {
+    id: "second-svg", "aria-label": "Heart rate and contractions after the start of the second stage. Trace only, without readings.",
+  });
+  byId("second-ruler").replaceChildren(ruler);
+  byId("second-chart").replaceChildren(chart);
+}
+
+function drawTrace(data, end, plain = false) {
+  const same = shownData === data;
   shownData = data;
-  endWords = words;
-  drawOverview(data);
+  endWords = end;
+  bare = plain;
+  window.highlighted = null;
+  if (!same) byId("second").querySelector("details").open = false;
+  byId("trace-note").textContent = traceNote(data);
   drawScale(data);
-  byId("scale-scroll").scrollLeft = 0;
+  drawOverview(data);
+  drawSecondStage(data);
+  if (!same) byId("scale-scroll").scrollLeft = 0;
+  moveWindow();
 }
 
 // Shade the chosen minutes and the chosen marks in both charts. null removes the shading.
+function shade(state) {
+  const parts = state ? [...state.marks.map((mark) => ({ ...mark, opacity: 0.45 })), { ...state, opacity: 0.2 }] : [];
+  const views = [[byId("scale-chart"), speed() * CM, UC_TOP + UC_HEIGHT], [document.querySelector("#overview svg"), byId("overview").clientWidth / 60, OVERVIEW.rate + 4 + OVERVIEW.uc]];
+  for (const [chart, minute, height] of views) {
+    if (!chart) continue;
+    for (const old of chart.querySelectorAll(".chosen")) old.remove();
+    for (const part of parts) {
+      chart.prepend(svg("rect", { x: (part.start / 60) * minute, width: ((part.end - part.start) / 60) * minute, y: 0, height, class: "chosen", opacity: part.opacity }));
+    }
+  }
+}
+
 function highlightTrace(state) {
-  const plot = byId("trace");
-  const parts = state ? [{ ...state, opacity: 0.16 }, ...state.marks.map((mark) => ({ ...mark, opacity: 0.45 }))] : [];
-  const shapes = plot.layout.shapes.filter((shape) => shape.name !== "highlight");
-  Plotly.relayout(plot, { shapes: [...shapes, ...parts.map((part) => ({
-    name: "highlight", type: "rect", xref: "x", yref: "paper", y0: 0, y1: 1, x0: beforeEnd(part.start), x1: beforeEnd(part.end),
-    fillcolor: colour("warn"), opacity: part.opacity, line: { width: 0 }, layer: "below",
-  }))] });
-
-  const chart = byId("scale-chart");
-  for (const old of chart.querySelectorAll(".chosen")) old.remove();
-  const minute = speed() * CM;
-  parts.reverse().forEach((part) => chart.prepend(svg("rect", {
-    x: (part.start / 60) * minute, width: ((part.end - part.start) / 60) * minute, y: 0, height: UC_TOP + UC_HEIGHT, class: "chosen", opacity: part.opacity,
-  })));
+  window.highlighted = state;
+  shade(state);
   if (!state) return;
-  const from = state.show !== undefined ? state.show : state.end - state.start === HOUR_SECONDS ? (state.marks[0] || state).start : state.start;
-  byId("scale-scroll").scrollLeft = Math.max(0, (from / 60) * minute - 20);
-  plot.scrollIntoView({ block: "nearest" });
+  const from = state.end - state.start === HOUR_SECONDS ? (state.marks[0] || state).start : state.start;
+  byId("scale-scroll").scrollLeft = Math.max(0, (from / 60) * speed() * CM - 40);
+  byId("scale-frame").scrollIntoView({ block: "nearest" });
 }
 
-function redraw() {
+// One highlight at a time, for the alerts and the readings together.
+function choose(button, state, words) {
+  const off = !button || button.getAttribute("aria-pressed") === "true";
+  for (const other of document.querySelectorAll("#readings button, #alerts button")) other.setAttribute("aria-pressed", String(!off && other === button));
+  byId("highlight-note").textContent = off ? "Click a reading to highlight that part of the trace." : `Highlighted on the trace: ${words}.`;
+  highlightTrace(off ? null : state);
+}
+
+byId("speed").addEventListener("change", () => {
   if (!shownData) return;
-  drawOverview(shownData);
+  const scroll = byId("scale-scroll");
+  const middle = (scroll.scrollLeft + scroll.clientWidth / 2) / scroll.scrollWidth;
   drawScale(shownData);
-  highlightTrace(window.highlighted);
-}
+  drawSecondStage(shownData);
+  shade(window.highlighted);
+  centreOn(middle);
+  moveWindow();
+});
+byId("scale-scroll").addEventListener("scroll", moveWindow, { passive: true });
+byId("second").querySelector("details").addEventListener("toggle", () => { if (shownData) drawSecondStage(shownData); });
 
-byId("speed").addEventListener("change", redraw);
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+const overview = byId("overview");
+const pointTo = (event) => {
+  const box = overview.getBoundingClientRect();
+  centreOn((event.clientX - box.left) / box.width);
+};
+overview.addEventListener("pointerdown", (event) => {
+  overview.setPointerCapture(event.pointerId);
+  pointTo(event);
+});
+overview.addEventListener("pointermove", (event) => { if (overview.hasPointerCapture(event.pointerId)) pointTo(event); });
+overview.addEventListener("keydown", (event) => {
+  const scroll = byId("scale-scroll");
+  const five = scroll.scrollWidth / 12;
+  const to = { ArrowLeft: scroll.scrollLeft - five, ArrowRight: scroll.scrollLeft + five, Home: 0, End: scroll.scrollWidth }[event.key];
+  if (to === undefined) return;
+  scroll.scrollLeft = to;
+  event.preventDefault();
+});
+let overviewWidth = 0;
+new ResizeObserver(() => {
+  if (!shownData || overview.clientWidth === overviewWidth) return;
+  overviewWidth = overview.clientWidth;
+  drawOverview(shownData);
+  shade(window.highlighted);
+}).observe(overview);

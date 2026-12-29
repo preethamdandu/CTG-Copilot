@@ -80,6 +80,9 @@ def phone() -> Iterator[Browser]:
 def _open_details(tab: Browser) -> None:
     tab.js("document.querySelectorAll('details').forEach(d => { d.open = true })")
     tab.js("const r = document.getElementById('reading'); if (r) r.hidden = false; true")
+    if tab.js("Boolean(document.getElementById('self'))"):
+        # Both the form and, after it is skipped, everything that the code found.
+        tab.js("document.getElementById('skip-self').click(); document.querySelectorAll('details').forEach(d => { d.open = true }); document.getElementById('ask').hidden = false; document.getElementById('compare').hidden = false; true")
 
 
 @pytest.mark.parametrize("name", PAGES)
@@ -97,10 +100,11 @@ def test_a_small_phone_never_scrolls_the_page_sideways(site: Site, phone: Browse
     phone.open(site.url + TARGETS[name], READY)
     _open_details(phone)
     # A wide font too: phones do not all have the same one.
+    phone.js("document.querySelectorAll('main [hidden]').forEach(e => { e.hidden = false }); true")
     phone.js("const s = document.createElement('style'); s.textContent = 'body { font-family: Verdana, \"DejaVu Sans\", sans-serif }'; document.head.append(s); true")
     assert phone.js("[innerWidth, document.documentElement.scrollWidth]") == [320, 320]
     small = phone.js(
-        "[...document.querySelectorAll('.site a, summary, #choices button, input[type=file]')].filter(e => e.checkVisibility())"
+        "[...document.querySelectorAll('.site a, summary, form button, #alerts button, input[type=file]')].filter(e => e.checkVisibility())"
         ".map(e => [e.textContent.trim(), e.getBoundingClientRect().height]).filter(([, h]) => h < 24)"
     )
     assert small == []
@@ -127,6 +131,7 @@ def test_the_keyboard_reaches_the_content_and_shows_where_it_is(site: Site, tab:
 def test_no_reading_runs_into_the_next_column_on_any_recording(site: Site, width: int) -> None:
     with Browser(width, 800, phone=width < 1000) as tab:
         tab.open(site.url + "index.html#1488", READY)
+        tab.click("#self")
         wide = tab.js(EVERY_RECORDING.replace("IDS", json.dumps(shown_ids())))
         assert wide == []
 
@@ -135,6 +140,7 @@ def test_no_reading_runs_into_the_next_column_on_any_recording(site: Site, width
 def test_row_names_stay_fixed_while_the_table_scrolls_on_a_phone(site: Site, phone: Browser, dark: bool) -> None:
     phone.scheme(dark)
     phone.open(site.url + "index.html#1488", READY)
+    phone.click("#self")
     box = "document.getElementById('readings')"
     hint = "document.getElementById('scroll-hint')"
     more = "document.querySelector('.readings-frame').classList.contains('more')"
@@ -156,6 +162,7 @@ def test_row_names_stay_fixed_while_the_table_scrolls_on_a_phone(site: Site, pho
 
 def test_a_wide_screen_has_no_scroll_hint(site: Site, tab: Browser) -> None:
     tab.open(site.url + "index.html#1488", READY)
+    tab.click("#self")
     assert not tab.js("document.getElementById('scroll-hint').checkVisibility()")
 
 
@@ -166,3 +173,21 @@ def test_the_skip_link_goes_past_the_list_and_keeps_the_recording(site: Site, ta
     tab.key("Tab", 9)
     assert tab.js("document.activeElement.id") == "self"
     assert tab.js("document.getElementById('record-name').textContent") == "Record 1488"
+
+
+def test_the_whole_page_can_be_used_with_the_keyboard(site: Site, tab: Browser) -> None:
+    """Tab goes from the switch through the trace and the form to the answers."""
+    tab.open(site.url + "index.html#1198", READY)
+    tab.js("document.getElementById('self').focus()")
+    seen = []
+    for _ in range(9):
+        tab.key("Tab", 9)
+        seen.append(tab.js("[document.activeElement.id || document.activeElement.name || document.activeElement.className.baseVal, getComputedStyle(document.activeElement).outlineStyle !== 'none']"))
+    assert [name for name, _ in seen][:5] == ["speed", "scale-scroll", "window", "my-baseline", "variability"]
+    assert all(outline for _name, outline in seen)
+    tab.js("document.querySelector('#ask input[name=category]').click(); document.querySelector('#ask button[type=submit]').focus()")
+    tab.key("Enter", 13, "\r")
+    assert tab.js("document.activeElement.id") == "compare-title"
+    tab.js("document.querySelector('#alerts button').focus()")
+    tab.key("Enter", 13, "\r")
+    assert tab.js("window.highlighted.start") >= 0

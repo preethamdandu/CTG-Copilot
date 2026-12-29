@@ -29,9 +29,9 @@
     <section>
       <h2>From the recording to the page</h2>
       <ol>
-        <li><strong>The hour.</strong> The code takes the last 60 minutes of the first stage of labour. Gaps shorter than 15 seconds are bridged. Longer gaps stay empty.</li>
-        <li><strong>The readings.</strong> Python code measures the baseline and variability, and finds accelerations, decelerations and contractions. No AI is used. What it measures is on the <a href="definitions.html">Definitions</a> page.</li>
-        <li><strong>The category, v7.</strong> A random forest, a simple statistical model, turns 33 measured values into normal, suspicious or pathological. It learned from the majority rating of nine obstetricians on 290 recordings.</li>
+        <li><strong>The hour.</strong> The code takes the last 60 minutes of the first stage of labour. If the file does not mark its end, it takes the last 60 minutes of the recording. Gaps shorter than 15 seconds are bridged. Longer gaps stay empty.</li>
+        <li><strong>The readings and the alerts.</strong> Python code draws a baseline that follows the trace, and finds accelerations, decelerations, contractions and what stands out. No AI is used. The <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/display_rules.md">rules</a> were written before they were run on the recordings. What they measure is on the <a href="definitions.html">Definitions</a> page.</li>
+        <li><strong>The category, from the research model (v7).</strong> A random forest, a simple statistical model, turns 33 measured values into normal, suspicious or pathological. It learned from the majority rating of nine obstetricians on 290 recordings. It uses this project's older measurements, with one baseline for the whole hour, so its numbers can differ from the readings.</li>
         <li><strong>The reasons and the doubt mark.</strong> Code states which values moved the model most and whether the answer is doubtful.</li>
         <li><strong>The words.</strong> A language model rewords those reasons. Code checked each saved text. The language model cannot change the category, the directions or the doubt mark.</li>
       </ol>
@@ -39,9 +39,10 @@
 
     <section>
       <h2>Which recordings are here</h2>
-      <p>The recordings come from the public <a href="https://physionet.org/content/ctu-uhb-ctgdb/1.0.0/">CTU-UHB database</a>: 552 births in Brno, Czech Republic. This site uses the 150 development recordings, plus 1382 and 1165, two older examples from a group that became development data after an earlier version was tested. No recording from the final test of v7 is shown.</p>
-      <p><strong>Ten recordings have a category.</strong> The others are readings only. v7 learned from most of these recordings, so more categories here would make it look better than it is.</p>
-      <p><strong>13 could not be processed:</strong> 1356, 2007, 2008, 2016, 2019, 2020, 2028, 2029, 2030, 2036, 2039, 2041 and 2045. Their files do not mark the end of the first stage, so the hour to read cannot be placed.</p>
+      <p>The recordings come from the public <a href="https://physionet.org/content/ctu-uhb-ctgdb/1.0.0/">CTU-UHB database</a>: 552 births in Brno, Czech Republic. This site uses the 150 development recordings, plus 1382 and 1165, two older examples from a group that became development data after an earlier version was tested. No recording from the final test of the model is shown.</p>
+      <p><strong>Ten recordings have a category.</strong> The others are readings only. The model learned from most of these recordings, so more categories here would make it look better than it is.</p>
+      <p><strong>Ten recordings do not mark the end of the first stage:</strong> 1356, 2007, 2016, 2019, 2020, 2029, 2030, 2036, 2041 and 2045. For them the site shows the last hour of the recording and says so.</p>
+      <p><strong>Three are left out:</strong> 2008 (49%), 2028 (49%) and 2039 (43%). They do not mark the end of the first stage either, and the number is the share of their last hour that has a heart rate. The site needs more than half.</p>
     </section>
 
     <section>
@@ -51,13 +52,14 @@
         <li><strong>Oxytocin and epidural.</strong> The record headers have no entry for them.</li>
         <li><strong>The strength of contractions.</strong> A belt on the abdomen shows when contractions come, not how strong they are.</li>
         <li><strong>The experts' ratings of single recordings.</strong> Their terms do not say whether they may be republished, so they are not on this site.</li>
-        <li><strong>Trends.</strong> A clinician looks at the whole labour. This site shows one hour.</li>
+        <li><strong>Trends.</strong> A clinician looks at the whole labour. This site reads one hour. After it, the second stage can be opened as a trace only, without readings.</li>
+        <li><strong>Sinusoidal patterns.</strong> The code does not look for them.</li>
       </ul>
     </section>
 
     <section>
       <h2>Privacy</h2>
-      <p>The site has no server, account, cookie or visitor count of its own, and makes no AI call. What you choose in "Read it yourself first" stays on the page and is gone when you leave. A file that you <a href="open.html">open yourself</a> is read in your browser by the same Python code. That part of the page loses its network access before it gets the file. GitHub hosts the site and, like any host, sees which files are requested.</p>
+      <p>The site has no server, account, cookie or visitor count of its own, and makes no AI call. What you choose in "Read it yourself" stays on the page and is gone when you leave. A file that you <a href="open.html">open yourself</a> is read in your browser by the same Python code. That part of the page loses its network access before it gets the file. GitHub hosts the site and, like any host, sees which files are requested.</p>
     </section>
 
     <section>
@@ -65,7 +67,7 @@
       <ul>
         <li>Recordings: V. Chudáček and others, Open access intrapartum CTG database, <em>BMC Pregnancy and Childbirth</em> 14:16, 2014, from PhysioNet, under the <a href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License 1.0</a>. The readings and traces are derived from it and were changed by this project.</li>
         <li>Ratings used for training and testing: L. Hruban and others, <em>Journal of Evaluation in Clinical Practice</em> 21(4):694-702, 2015.</li>
-        <li>Chart library: Plotly.js, MIT license. Python in the browser: <a href="https://pyodide.org/">Pyodide</a> 314.0.8, Mozilla Public License 2.0, with NumPy (BSD) and PyYAML (MIT).</li>
+        <li>Python in the browser: <a href="https://pyodide.org/">Pyodide</a> 314.0.8, Mozilla Public License 2.0, with NumPy (BSD) and PyYAML (MIT).</li>
       </ul>
     </section>
     <p class="quiet"><a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>

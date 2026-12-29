@@ -98,3 +98,6 @@ Offered as a trace only, when the file has at least 60 seconds of heart rate aft
 - **Rules 2.1 and 2.7, 2026-12-29.** Where the baseline steps to a new level, the slope between the two
   levels was marked as a fall or an acceleration. A mark that touches such a step must now be 15 bpm
   outside both levels.
+- **Rule 1.6, 2026-12-29.** The line is not drawn where there is no signal within 30 seconds. This
+  changes the drawing. A column shows the median of the line at the moments that have signal, so that the
+  table never shows a baseline that no signal supports.

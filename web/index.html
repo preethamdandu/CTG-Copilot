@@ -24,44 +24,105 @@
 
   <div class="layout">
     <nav class="side" aria-label="Recordings">
-      <p class="intro">CTG records a baby's heart rate and the mother's contractions during labour. For ten recordings, a simple model picks the category, and a language model explains it but cannot change it.</p>
+      <p class="intro">CTG records a baby's heart rate and the mother's contractions during labour. Read a trace, then compare your reading with what code measures.</p>
+      <label class="filter" id="filter-box">Show <select id="filter"></select></label>
       <div id="records"></div>
       <label class="pick">Record <select id="pick"></select></label>
-      <p class="quiet key" id="key">⚠ means code marked the answer as doubtful.</p>
+      <p class="quiet key" id="key">⚠ means code marked the model's answer as doubtful.</p>
     </nav>
 
     <main id="main" tabindex="-1">
       <header>
         <h1 id="record-name"></h1>
-        <p class="quiet">The last hour of the first stage of labour.</p>
+        <p class="quiet" id="which-hour"></p>
+        <p id="background-line"></p>
       </header>
       <p id="message" role="status"></p>
 
-      <section class="self" aria-labelledby="self-label">
-        <label><input type="checkbox" id="self"> <strong id="self-label">Read it yourself first</strong></label>
-        <p class="quiet">Hides the category, scores, reasons, explanation and outcome until you choose. Your choice is not saved or sent.</p>
-        <div id="ask" hidden>
-          <p id="ask-title">What do you call this hour?</p>
-          <div id="choices" role="group" aria-labelledby="ask-title">
-            <button type="button" value="normal">Normal</button>
-            <button type="button" value="suspicious">Suspicious</button>
-            <button type="button" value="pathological">Pathological</button>
-            <button type="button" value="cannot assess">Cannot assess</button>
-          </div>
-        </div>
-        <div id="compare" role="status" hidden>
-          <dl>
-            <div><dt>You</dt><dd id="your-choice"></dd></div>
-            <div><dt>v7</dt><dd id="model-choice"></dd></div>
-          </dl>
-          <p class="quiet">This page does not say who is right. v7 was wrong on 73 of 171 test recordings, and experts often disagree with each other.</p>
-        </div>
-      </section>
-
       <div id="reading" class="stack">
-        <p id="readings-only" class="note"><strong>Readings only.</strong> v7 was run and saved for ten example recordings. This one has no category.</p>
+        <div class="self">
+          <label><input type="checkbox" id="self" checked> <strong>Read it yourself</strong></label>
+          <span class="quiet" id="self-note"></span>
+        </div>
 
-        <p class="note v7" id="v7-below">The readings come first. v7's category for this recording is further down, after the traces. <button type="button" class="link">Go to the category</button></p>
+        <section id="trace-section" aria-labelledby="trace-title">
+          <div class="scale-bar">
+            <h2 id="trace-title">Trace</h2>
+            <fieldset id="speed">
+              <legend>Paper speed</legend>
+              <label><input type="radio" name="speed" value="1" checked> 1 cm/min</label>
+              <label><input type="radio" name="speed" value="2"> 2</label>
+              <label><input type="radio" name="speed" value="3"> 3</label>
+            </fieldset>
+            <strong id="scale-text"></strong>
+          </div>
+          <div class="scale-frame" id="scale-frame">
+            <div id="scale-ruler"></div>
+            <div id="scale-scroll" class="scroll-x" tabindex="0" role="region" aria-label="Trace at the standard scale, scrolls sideways"></div>
+          </div>
+          <p class="quiet" id="overview-hint">The whole hour. Drag or click to move the trace above.</p>
+          <div id="overview"></div>
+          <p class="quiet" id="trace-note"></p>
+          <p class="quiet">Each small square is half a centimetre: 10 bpm high. Real centimetres depend on your screen and zoom, so read against the grid, not with a ruler.</p>
+        </section>
+
+        <form id="ask" aria-labelledby="ask-title">
+          <h2 id="ask-title">Your reading of this hour</h2>
+          <p class="quiet">The code's findings are hidden until you answer. Your answers stay on this page: nothing is saved or sent.</p>
+          <p><label for="my-baseline">Baseline</label> <input type="number" id="my-baseline" min="40" max="240" step="1" inputmode="numeric"> bpm</p>
+          <fieldset>
+            <legend>Variability</legend>
+            <label><input type="radio" name="variability" value="below"> below 5 bpm</label>
+            <label><input type="radio" name="variability" value="inside"> 5 to 25 bpm</label>
+            <label><input type="radio" name="variability" value="above"> above 25 bpm</label>
+            <label><input type="radio" name="variability" value="cannot assess"> cannot assess</label>
+          </fieldset>
+          <fieldset>
+            <legend>Decelerations</legend>
+            <label><input type="checkbox" name="decelerations" value="none"> none</label>
+            <label><input type="checkbox" name="decelerations" value="variable"> variable</label>
+            <label><input type="checkbox" name="decelerations" value="early"> early</label>
+            <label><input type="checkbox" name="decelerations" value="late"> late</label>
+            <label><input type="checkbox" name="decelerations" value="prolonged"> prolonged</label>
+            <label><input type="checkbox" name="decelerations" value="cannot assess"> cannot assess</label>
+          </fieldset>
+          <fieldset>
+            <legend>Overall category</legend>
+            <label><input type="radio" name="category" value="normal"> normal</label>
+            <label><input type="radio" name="category" value="suspicious"> suspicious</label>
+            <label><input type="radio" name="category" value="pathological"> pathological</label>
+            <label><input type="radio" name="category" value="cannot assess"> cannot assess</label>
+          </fieldset>
+          <p id="ask-message" role="alert"></p>
+          <p class="actions"><button type="submit" class="main">Compare with the code</button> <button type="button" class="link" id="skip-self">Turn this off and show everything</button></p>
+        </form>
+
+        <section id="compare" aria-labelledby="compare-title" hidden>
+          <h2 id="compare-title" tabindex="-1">Your reading beside the code's</h2>
+          <div id="compare-table"></div>
+          <p id="compare-category"></p>
+          <p class="quiet">This page does not say who is right. The code can be wrong, and experts often disagree with each other.</p>
+          <p class="actions"><button type="button" id="show-outcome">Show the outcome</button></p>
+        </section>
+
+        <section id="alerts-section" aria-labelledby="alerts-title">
+          <h2 id="alerts-title">What stands out</h2>
+          <p class="quiet" id="alerts-hint">Found by code, by fixed rules. Click one to see it on the trace.</p>
+          <ul id="alerts"></ul>
+          <p id="no-alerts" class="note">None of these checks was met. This does not mean the trace is normal.</p>
+          <p id="not-checked"></p>
+          <p><strong>Sinusoidal patterns are not looked for.</strong></p>
+          <details class="checks">
+            <summary>What is checked</summary>
+            <ul class="quiet">
+              <li>Heart rate below 100 or above 160 bpm for more than 10 minutes.</li>
+              <li>A fall of 15 bpm or more that lasts over 3 minutes, or over 5 minutes.</li>
+              <li>Variability below 5 bpm for more than 50 minutes, or for more than 3 minutes inside a fall. Variability above 25 bpm for more than 30 minutes.</li>
+              <li>More than 5 contractions in 10 minutes, twice in a row or on average over 30 minutes.</li>
+              <li>Heart rate missing in half or more of a 10-minute column.</li>
+            </ul>
+          </details>
+        </section>
 
         <section id="readings-section" aria-labelledby="readings-title">
           <h2 id="readings-title">Readings</h2>
@@ -70,49 +131,27 @@
           <div class="readings-frame"><div id="readings" class="scroll-x"></div></div>
           <p class="quiet" id="highlight-note" role="status"></p>
           <ul class="quiet facts">
-            <li><strong>Possible prolonged, check trace</strong> is a display check by this site, not a FIGO rule. It appears when neighbouring decelerations, with recoveries of 15 seconds or less between them, last over 3 minutes together. The code itself counts them as separate, shorter ones.</li>
             <li><strong>Cannot assess</strong> means that half or more of that signal is missing. Contractions are judged on their own signal.</li>
+            <li><strong>Cannot separate contractions</strong> means that the signal has no clear single contractions there. Decelerations are then not called early or late.</li>
+            <li><strong>Not visible</strong> means that the heart rate is near its baseline for less than 2 of the 10 minutes.</li>
           </ul>
           <details id="measured">
             <summary>How these are measured</summary>
             <ul class="quiet">
+              <li><strong>Baseline:</strong> it follows the trace, and is the dashed line. A new level counts when it holds for about 10 minutes. A shorter fall does not move it. In the first or last minutes of the hour, a new level shorter than that can be marked as a fall or a rise.</li>
               <li><strong>Variability is an estimate.</strong> In each minute the code takes the spread from the 10th to 90th percentile of the heart rate, not the highest to the lowest point. So it can read lower than the eye does.</li>
               <li>A value outside the range for 10 minutes is not yet "reduced" or "increased" variability. FIGO needs more than 50 minutes below 5 bpm, or more than 30 minutes above 25 bpm.</li>
-              <li>Accelerations and decelerations are measured from the baseline of the whole hour and counted in the column where they start. A deceleration ends when the rate comes back to within 15 bpm of the baseline, even for a moment.</li>
-              <li>Early and late cannot be told apart without a contraction signal: the code then calls the deceleration variable.</li>
+              <li><strong>Decelerations:</strong> 15 bpm or more below the baseline for 15 seconds or longer, counted in the column where they start. Neighbouring falls under a minute apart are one, unless there is a true return: 15 seconds within 5 bpm of the baseline.</li>
+              <li><strong>Type not clear:</strong> a slow fall that matches no contraction, or where contractions cannot be judged.</li>
               <li>Gaps shorter than 15 seconds are bridged first and do not count as missing.</li>
             </ul>
           </details>
         </section>
 
-        <section aria-labelledby="trace-title">
-          <h2 id="trace-title">Trace, one hour</h2>
-          <p class="quiet" id="trace-note"></p>
-          <p class="quiet">Drag across the chart to zoom in and double-click to zoom back out. Click a name in the legend to hide or show its line.</p>
-          <div id="trace"></div>
-        </section>
+        <p id="readings-only" class="note"><strong>Readings only.</strong> The research model was run and saved for ten example recordings. This one has no category.</p>
 
-        <section id="scale-section" aria-labelledby="scale-title">
-          <h2 id="scale-title">Trace at the standard scale</h2>
-          <div class="scale-bar">
-            <fieldset id="speed">
-              <legend>Paper speed</legend>
-              <label><input type="radio" name="speed" value="1" checked> 1 cm/min</label>
-              <label><input type="radio" name="speed" value="2"> 2 cm/min</label>
-              <label><input type="radio" name="speed" value="3"> 3 cm/min</label>
-            </fieldset>
-            <strong id="scale-text"></strong>
-          </div>
-          <div class="scale-frame">
-            <div id="scale-ruler"></div>
-            <div id="scale-scroll" class="scroll-x" tabindex="0" role="region" aria-label="Trace at the standard scale, scrolls sideways"></div>
-          </div>
-          <p class="quiet">Scroll sideways. Each small square is half a centimetre: 10 bpm high. V variable, E early, L late and P prolonged deceleration, A acceleration. Bars under the contraction line mark contractions: timing only, not strength.</p>
-          <p class="quiet">Real centimetres depend on your screen and zoom, so read against the grid, not with a ruler. The proportions are always right. The line has one point per second.</p>
-        </section>
-
-        <section class="v7 stack" aria-labelledby="v7-title">
-          <h2 id="v7-title" tabindex="-1">Category from the simple model, v7</h2>
+        <section class="v7 stack" id="model-section" aria-labelledby="v7-title">
+          <h2 id="v7-title">Category from the research model (v7)</h2>
           <p id="final-result"><strong>Final test:</strong> balanced accuracy 0.511 (0.418 to 0.611), 5 of 16 pathological records found, 26 false alarms in 155. Below the typical expert (0.659).</p>
           <div class="verdict">
             <div>
@@ -122,53 +161,61 @@
             </div>
             <div class="scores" id="scores" role="img"></div>
           </div>
+          <p id="example-note" class="note"></p>
+          <p class="quiet">The model used this project's older measurements, with one baseline for the whole hour. So its numbers can differ from the table above.</p>
+          <details id="model-how">
+            <summary>How the model got there</summary>
+            <p>These are statistical links, not clinical reasoning. The model learned them from expert ratings of other traces.</p>
+            <div class="columns">
+              <section aria-labelledby="why-title">
+                <h3 id="why-title">What moved the model</h3>
+                <p class="quiet">The strongest inputs only, measured and written by code. The model used 33. "Typical" is the middle value in the training records, not a medical limit. Values are rounded.</p>
+                <div id="reasons"></div>
+              </section>
+              <section aria-labelledby="words-title">
+                <h3 id="words-title">In plain words</h3>
+                <p class="quiet">Written by a language model from that list. It cannot change the category, the directions or the doubt mark.</p>
+                <div id="words"></div>
+              </section>
+            </div>
+            <section aria-labelledby="guide-title">
+              <h3 id="guide-title">Guideline sources</h3>
+              <p class="quiet">The model does not apply these rules, so a limit may not be met.</p>
+              <div id="guidelines"></div>
+            </section>
+          </details>
         </section>
 
-        <div class="columns v7">
-          <section aria-labelledby="why-title">
-            <h2 id="why-title">What moved the model</h2>
-            <p class="quiet">The strongest inputs only, measured and written by code. The model used 33. "Typical" is the middle value in the training records, not a medical limit. Values are rounded.</p>
-            <div id="reasons"></div>
-          </section>
-
-          <section aria-labelledby="words-title">
-            <h2 id="words-title">In plain words</h2>
-            <p class="quiet">Written by a language model from that list. It cannot change the category, the directions or the doubt mark.</p>
-            <div id="words"></div>
-          </section>
-        </div>
-
-        <section class="v7" aria-labelledby="guide-title">
-          <h2 id="guide-title">Guideline sources</h2>
-          <p class="quiet">The model learned from expert ratings. It does not apply these rules, so a limit may not be met.</p>
-          <div id="guidelines"></div>
+        <section class="answer" aria-labelledby="outcome-title">
+          <h2 id="outcome-title">Outcome</h2>
+          <p class="quiet">What was recorded at birth. Read the trace first.</p>
+          <details id="outcome">
+            <summary>Show outcome</summary>
+            <dl class="pairs" id="outcome-list"></dl>
+            <p class="quiet">A poor trace and a poor outcome often do not match. <a href="https://www.jsog.or.jp/news/pdf/CTG.pdf">FIGO 2015</a> says that many babies with a suspicious or pathological trace have no acidosis and no low Apgar score. <span id="outcome-gap"></span> So the outcome does not show whether a reading of the trace was right.</p>
+            <p class="quiet">"Vaginal" includes births with forceps or a vacuum cup, because the header does not separate them.</p>
+          </details>
         </section>
 
-        <div class="columns">
-          <section id="background" aria-labelledby="background-title">
-            <h2 id="background-title">Background</h2>
-            <p class="quiet">From the public header of this record.</p>
-            <dl class="pairs" id="background-list"></dl>
-            <p class="quiet">The mother's pulse is not in the data, so nobody can check here whether part of the trace is her heart rate. The headers also have no entry for oxytocin or an epidural.</p>
-          </section>
-
-          <section class="answer" aria-labelledby="outcome-title">
-            <h2 id="outcome-title">Outcome</h2>
-            <p class="quiet">What was recorded at birth. Read the trace first.</p>
-            <details id="outcome">
-              <summary>Show outcome</summary>
-              <dl class="pairs" id="outcome-list"></dl>
-              <p class="quiet">A poor trace and a poor outcome often do not match. <a href="https://www.jsog.or.jp/news/pdf/CTG.pdf">FIGO 2015</a> says that many babies with a suspicious or pathological trace have no acidosis and no low Apgar score. This trace also stops at the end of the first stage, and the baby was born later. So the outcome does not show whether a reading of the trace was right.</p>
-              <p class="quiet">"Vaginal" includes births with forceps or a vacuum cup, because the header does not separate them.</p>
-            </details>
-          </section>
-        </div>
+        <section id="second" aria-labelledby="second-title" hidden>
+          <h2 id="second-title">After the start of the second stage</h2>
+          <p class="quiet">Trace only. Nothing is measured here, and the alerts and readings do not include it.</p>
+          <details>
+            <summary>Show the second-stage trace</summary>
+            <p class="quiet">Minutes from the start of the second stage, at the paper speed chosen above.</p>
+            <div class="scale-frame">
+              <div id="second-ruler"></div>
+              <div id="second-chart" class="scroll-x" tabindex="0" role="region" aria-label="Second-stage trace, scrolls sideways"></div>
+            </div>
+          </details>
+        </section>
 
         <footer class="quiet">
           <div class="v7 stack-small">
             <p>The model was trained on these ten records, so this page does not show how accurate it is.</p>
             <p><strong>More on the final test:</strong> it used 171 other records, and 0.418 to 0.611 is the 95% interval. Always giving the same answer scores 0.333. The model called 3 of the 16 pathological records normal. The typical expert is the median of the experts, each scored against the others. On those same labels the model scored 0.555.</p>
           </div>
+          <p>The mother's pulse is not in the data, so nobody can check here whether part of the trace is her heart rate. The files also have no entry for oxytocin or an epidural.</p>
           <p><a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>
           <p>Recordings: CTU-UHB Intrapartum Cardiotocography Database, PhysioNet. Guideline text: this project's own summaries of the FIGO 2015 consensus.</p>
         </footer>
@@ -176,9 +223,9 @@
     </main>
   </div>
 
-  <script src="vendor/plotly.min.js"></script>
   <script src="common.js"></script>
   <script src="trace.js"></script>
+  <script src="alerts.js"></script>
   <script src="readings.js"></script>
   <script src="app.js"></script>
   <script src="records/index.js"></script>

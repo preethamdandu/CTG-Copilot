@@ -5,7 +5,7 @@
 - V. Chudáček, J. Spilka, M. Burša, P. Janků, L. Hruban, M. Huptych, L. Lhotská. Open access intrapartum CTG database. *BMC Pregnancy and Childbirth*, 14:16, 2014.
 - T. Pollard, B. E. Moody, L. Lehman, B. Gow, C. Fernandes, C. Xie, A. Johnson, R. G. Mark, T. Heldt. PhysioNet as a global platform for biomedical research. *Nature Health*, 2026. https://doi.org/10.1038/s44360-026-00096-z
 
-**Libraries in `web/vendor/`.** Plotly.js (MIT). For the page that opens your own file: [Pyodide](https://github.com/pyodide/pyodide) 314.0.8 (Mozilla Public License 2.0), with NumPy 2.4.6 (BSD) and PyYAML 6.0.3 (MIT). They are unchanged copies of the published files.
+**Libraries in `web/vendor/`.** For the page that opens your own file: [Pyodide](https://github.com/pyodide/pyodide) 314.0.8 (Mozilla Public License 2.0), with NumPy 2.4.6 (BSD) and PyYAML 6.0.3 (MIT). They are unchanged copies of the published files.
 
 ## Expert labels
 

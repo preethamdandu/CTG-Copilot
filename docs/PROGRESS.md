@@ -164,3 +164,24 @@ The viewer in `web/` became a static website: a readings table, a standard-scale
 - **Browser against build:** readings and marks are equal for all 139. In 5 of them, one drawn trace point of 3600 differs by 0.1 bpm, from rounding.
 - **New code:** `viewer/`, outside the folders that the v7 freeze covers.
 - **Possible prolonged, check trace:** a display check by the website, not a FIGO rule. Neighbouring decelerations with recoveries of 15 seconds or less, over 3 minutes together, and none already counted as prolonged. The 15 seconds were fixed before counting. 16 of 139 recordings get the flag, 1488 among them.
+
+## Website after a clinical review (2026-12-29)
+
+The website now has its own measurements in `viewer/measure.py`, by the rules in [display_rules.md](display_rules.md). v7, its saved results and `ctg/` did not change, and v7 does not use these measurements. "Possible prolonged, check trace" is gone: neighbouring falls are now joined.
+
+Counts over the same 139 recordings, before and after:
+
+| | Before | After |
+| --- | ---: | ---: |
+| Recordings whose baseline moves by 10 bpm or more | 3 | 37 |
+| Decelerations marked | 1173 | 878 |
+| Decelerations over 3 minutes | 4, in 4 recordings | 41, in 33 recordings |
+| Recordings with the flag "possible prolonged" | 16 | removed |
+| Late decelerations | 105 | 46 |
+| Decelerations, type not clear | not used | 53 |
+| Contractions drawn | 1733 | 1992 |
+| Contractions over 2 minutes without "check" | 279 | 0 |
+| 10-minute columns that say "cannot separate contractions" | not used | 111, in 69 recordings |
+
+- **Recordings:** 149 are shown. 10 of them do not mark the end of the first stage and show their last hour. 2008, 2028 and 2039 have too little signal and are left out.
+- **Page:** trace first, alerts in words, and "Read it yourself" on at first. The chart library Plotly was replaced by the site's own drawing.

@@ -15,7 +15,7 @@ RAW = repo_root() / load_config()["data"]["raw_dir"]
 READY = "document.body?.dataset.ready === 'yes'"
 STATE = "document.body.dataset.ready"
 EXAMPLES = [row["record_id"] for row in index() if row["v7"]]
-KEYS = ("columns", "hour", "marks", "possible_prolonged", "trace")
+KEYS = ("columns", "hour", "marks", "alerts", "not_checked", "trace", "ends", "second_stage")
 
 needs_browser = pytest.mark.skipif(CHROME is None, reason="needs Chrome")
 needs_recordings = pytest.mark.skipif(not (RAW / "1417.dat").is_file(), reason="needs the public recordings; run python scripts/download_data.py")
@@ -96,10 +96,24 @@ def test_the_ten_examples_give_exactly_the_readings_of_the_build(tab: Browser, r
 
 
 @needs_browser
-def test_an_opened_recording_gets_the_possible_prolonged_flag(tab: Browser, csv_file: Path) -> None:
+def test_an_opened_recording_joins_neighbouring_falls_and_gives_the_alert(tab: Browser, csv_file: Path) -> None:
     _choose(tab, [csv_file])
-    assert tab.js("shownData.possible_prolonged") == [{"start": 1000, "end": 1210}]
-    assert "possible prolonged, check trace" in tab.js("document.querySelector(\"#readings button[data-field='prolonged'][data-column='6']\").innerText")
+    assert tab.js("shownData.alerts.map(a => [a.kind, a.start, a.end])") == [["fall_3", 1000, 1210], ["variability_low_in_fall", 1000, 1210]]
+    assert "over 3 minutes" in tab.js("document.getElementById('alerts').innerText")
+    tab.click("#alerts button")
+    assert tab.js("window.highlighted.start") == 1000
+
+
+@needs_browser
+def test_45_minutes_at_140_then_15_at_70_gives_a_clear_alert(tab: Browser, tmp_path: Path) -> None:
+    path = tmp_path / "slow.csv"
+    rows = (f"{k / 4},{(140 if k < 10800 else 70) + k % 9},{10 + 40 * (k // 240 % 3 == 0)}" for k in range(14400))
+    path.write_text("time,heart rate,contractions\n" + "\n".join(rows))
+    _choose(tab, [path])
+    text = tab.js("document.getElementById('alerts-section').innerText")
+    assert "Heart rate below 100 bpm for 15 min" in text and "15 to 0 minutes before the end" in text
+    assert "None of these checks was met" not in text
+    assert "outside, low" in tab.js("document.querySelector(\"#readings button[data-field='baseline'][data-column='5']\").innerText")
 
 
 @needs_browser
@@ -107,12 +121,12 @@ def test_an_opened_recording_gets_the_possible_prolonged_flag(tab: Browser, csv_
 def test_an_opened_recording_has_no_category_and_says_why(tab: Browser) -> None:
     _choose(tab, _pair("1417"))
     text = tab.js("document.querySelector('main').innerText")
-    assert "No v7 category" in text and "11 of 16" in text
+    assert "No category is shown" in text and "11 of 16" in text
     for word in ("Suspicious", "Pathological", "balanced accuracy"):
         assert word not in text
     assert "outcome" not in text.lower() and "Apgar" not in text
     assert "1417" not in text
-    assert tab.js("document.querySelectorAll('#readings button').length") == 63
+    assert tab.js("document.querySelectorAll('#readings button').length") == 70
     assert tab.js("document.querySelectorAll('#scale-scroll svg').length") == 1
 
 
@@ -146,7 +160,7 @@ def test_the_page_says_what_happens_to_the_file() -> None:
         assert part in page
 
 
-@pytest.mark.parametrize("part", ["readings-section", "scale-section"])
+@pytest.mark.parametrize("part", ["trace-section", "alerts-section", "readings-section", "second"])
 def test_both_pages_explain_the_readings_in_the_same_words(part: str) -> None:
     def section(name: str) -> str:
         page = (WEB / name).read_text()

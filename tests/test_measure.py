@@ -287,3 +287,10 @@ def test_missing_signal_is_listed_and_the_other_checks_say_what_they_could_not_d
     (alert,) = [a for a in data["alerts"] if a["kind"] == "missing"]
     assert (alert["start"], alert["end"]) == (1200, 1800)
     assert {part["check"] for part in data["not_checked"]} == {"contractions", "variability"}
+
+
+def test_no_baseline_is_drawn_through_a_long_gap() -> None:
+    fhr = rate((60, 140))
+    fhr[1200 * FS : 2400 * FS] = 0
+    line = read(fhr)["trace"]["baseline"]
+    assert line[125:235] == [None] * 110 and None not in line[:120] and None not in line[241:]

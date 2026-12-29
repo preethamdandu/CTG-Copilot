@@ -2,9 +2,10 @@
 "use strict";
 
 const CLASSES = ["normal", "suspicious", "pathological"];
+const FIRST = "1417";
 const opened = new Map();
 let index = [];
-let choice = null; // the visitor's own reading of the open recording, kept in memory only
+let answered = false; // whether the visitor has answered for the open recording, kept in memory only
 
 const SHARES = ["invalid_fraction", "deceleration_share"];
 
@@ -81,11 +82,7 @@ function drawWords(row) {
   for (const item of [...row.explanation.towards, ...row.explanation.away]) {
     list.append(el("dt", names[item.field]), el("dd", item.plain_words));
   }
-  const details = el("details");
-  const button = el("summary", "Show details");
-  details.addEventListener("toggle", () => { button.textContent = details.open ? "Hide details" : "Show details"; });
-  details.append(button, list);
-  box.append(details);
+  box.append(list);
   for (const entry of row.guidelines) {
     const part = el("div", undefined, "guideline");
     part.append(el("strong", entry.pattern), el("p", `${entry.source}, section "${entry.section}" (${entry.id})`, "quiet"), el("p", entry.summary));
@@ -96,23 +93,71 @@ function drawWords(row) {
   }
 }
 
-// "Read it yourself": nothing that answers the question is visible before a choice.
-function drawSelf(v7) {
+// Written after the clinical review. The numbers are filled in from the readings of the code.
+const EXAMPLE_NOTES = {
+  1382: (data) => {
+    const falls = data.marks.filter(isFall);
+    const deepest = Math.min(...data.trace.fhr.filter((v) => v !== null));
+    const shares = CLASSES.map((name) => Math.round(data.v7.class_probabilities[name] * 100)).sort((a, b) => b - a);
+    return `This example shows how the model can fail. It gives a doubtful answer that the trace does not support: normal, by ${shares[0]}% to ${shares[1]}%. The table above counts ${falls.length} decelerations in this hour, and the rate falls to ${Math.round(deepest)} bpm. The model adds up numbers and does not look at the trace as a clinician does. Go by the trace, not by this answer.`;
+  },
+};
+
+const waiting = () => byId("self").checked && !answered;
+
+// "Read it yourself": nothing that the code found is visible before an answer.
+function drawSelf(data) {
   const on = byId("self").checked;
-  const waiting = on && choice === null;
-  for (const part of document.querySelectorAll(".v7")) part.hidden = !v7 || waiting;
-  for (const part of document.querySelectorAll(".answer")) part.hidden = waiting;
-  byId("readings-only").hidden = Boolean(v7) || waiting;
-  byId("ask").hidden = !waiting;
-  byId("key").hidden = on;
-  byId("compare").hidden = !on || waiting;
-  if (choice === null) return;
-  byId("your-choice").textContent = title(choice);
-  byId("model-choice").textContent = v7 ? title(v7.category) + (v7.doubtful ? " (doubtful)" : "") : "No category: readings only";
+  const hide = waiting();
+  for (const part of document.querySelectorAll(".v7")) part.hidden = !data.v7 || hide;
+  for (const id of ["alerts-section", "readings-section"]) byId(id).hidden = hide;
+  for (const part of document.querySelectorAll(".answer")) part.hidden = hide;
+  byId("readings-only").hidden = Boolean(data.v7) || hide;
+  byId("ask").hidden = !hide;
+  byId("compare").hidden = !on || hide;
+  byId("self-note").textContent = hide ? "On: what the code found is hidden until you answer below the trace. Untick to show everything." : on ? "On: the next recording will ask you again." : "Off: everything is shown.";
 }
 
-function drawV7(v7) {
+const MY_VARIABILITY = { below: "below 5 bpm", inside: "5 to 25 bpm", above: "above 25 bpm", "cannot assess": "cannot assess" };
+
+function readForm() {
+  const picked = (name) => [...document.querySelectorAll(`#ask input[name=${name}]:checked`)].map((input) => input.value);
+  return { baseline: byId("my-baseline").value, variability: picked("variability")[0], decelerations: picked("decelerations"), category: picked("category")[0] };
+}
+
+function drawCompare(data, mine) {
+  const { hour, v7 } = data;
+  const level = (field) => (hour[field] === null ? hour[`${field}_note`] || "cannot assess" : `${levelText(hour, field)} bpm, ${hour[`${field}_range`]} the normal range`.replace(/, (low|high|low and high) the normal range/, " the normal range, $1"));
+  const rows = [
+    ["Baseline", mine.baseline && `${mine.baseline} bpm`, level("baseline")],
+    ["Variability", MY_VARIABILITY[mine.variability], level("variability")],
+    ["Decelerations", mine.decelerations.join(", "), hour.variable === null ? "cannot assess" : countWords(data.marks)],
+  ];
+  if (v7) rows.push(["Overall category", mine.category && title(mine.category), `Research model (v7): ${title(v7.category)}${v7.doubtful ? " (doubtful)" : ""}`]);
+  const table = el("table", undefined, "answers");
+  const head = table.createTHead().insertRow();
+  for (const name of ["", "You", "Code"]) {
+    const cell = el(name ? "th" : "td", name);
+    if (name) cell.scope = "col";
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const [name, you, code] of rows) {
+    const cell = el("th", name);
+    cell.scope = "row";
+    body.insertRow().append(cell, el("td", you || "no answer"), el("td", code));
+  }
+  byId("compare-table").replaceChildren(table);
+  byId("compare-category").hidden = Boolean(v7);
+  byId("compare-category").textContent = v7 ? "" : `Your overall category: ${mine.category ? title(mine.category) : "no answer"}. The code gives none for this recording, so there is nothing to compare it with.`;
+}
+
+function drawV7(data) {
+  const { v7 } = data;
   if (!v7) return;
+  const note = EXAMPLE_NOTES[data.record_id];
+  byId("example-note").hidden = !note;
+  byId("example-note").textContent = note ? note(data) : "";
   byId("category").textContent = title(v7.category);
   const doubt = byId("doubt");
   doubt.className = v7.doubtful ? "doubt marked" : "doubt quiet";
@@ -126,20 +171,22 @@ function pairs(box, rows) {
   box.replaceChildren(...rows.flatMap(([name, value]) => [el("dt", name), el("dd", value === null ? "not recorded" : value, value === null ? "quiet" : undefined)]));
 }
 
-function drawHeader(background, outcome) {
-  const yes = (value) => (value === null ? null : value ? "yes" : "no");
+function drawHeader(background, outcome, ends) {
+  const yes = (value) => (value === null ? "not recorded" : value ? "yes" : "no");
   const unit = (value, word) => (value === null ? null : `${value} ${word}`);
-  pairs(byId("background-list"), [
-    ["Gestation", unit(background.gestation_weeks, "weeks")],
-    ["Mother's age", unit(background.age, "years")],
-    ["Parity", background.parity],
-    ["Diabetes", yes(background.diabetes)],
-    ["Hypertension", yes(background.hypertension)],
-    ["Pre-eclampsia", yes(background.preeclampsia)],
-    ["Fever", yes(background.fever)],
-    ["Meconium", yes(background.meconium)],
-    ["Labour induced", yes(background.induced)],
-  ]);
+  const risks = [["diabetes", "diabetes"], ["hypertension", "hypertension"], ["preeclampsia", "pre-eclampsia"]];
+  const found = risks.filter(([field]) => background[field]).map(([, name]) => name);
+  const unknown = risks.some(([field]) => background[field] === null);
+  byId("background-line").textContent = [
+    unit(background.gestation_weeks, "weeks") || "gestation not recorded",
+    background.age === null ? "age not recorded" : `mother ${background.age} years`,
+    `parity ${background.parity ?? "not recorded"}`,
+    `fever: ${yes(background.fever)}`,
+    `meconium: ${yes(background.meconium)}`,
+    `induced: ${yes(background.induced)}`,
+    `other risks: ${found.join(", ") || (unknown ? "not recorded" : "none recorded")}`,
+  ].join(" · ");
+  byId("outcome-gap").textContent = ends === "the first stage" ? "The hour that is read also stops at the end of the first stage, and the baby was born later." : "This recording does not mark the end of the first stage.";
   pairs(byId("outcome-list"), [
     ["Cord artery pH", outcome.cord_ph === null ? null : outcome.cord_ph.toFixed(2)],
     ["Base deficit", unit(outcome.base_deficit, "mmol/L")],
@@ -155,20 +202,20 @@ function message(text) {
   byId("message").textContent = text;
   byId("message").hidden = !text;
   byId("reading").hidden = Boolean(text);
-  document.querySelector(".self").hidden = Boolean(text);
 }
 
 function draw(data) {
   message("");
-  drawV7(data.v7);
-  drawSelf(data.v7);
-  drawTrace(data, "Minutes before the end of the first stage");
+  drawSelf(data);
+  drawV7(data);
+  drawTrace(data, data.ends, waiting());
+  drawAlerts(data);
   drawReadings(data);
-  drawHeader(data.background, data.outcome);
+  drawHeader(data.background, data.outcome, data.ends);
   document.body.dataset.ready = "yes";
 }
 
-const current = () => index.find((row) => row.record_id === location.hash.slice(1)) || index[0];
+const current = () => index.find((row) => row.record_id === location.hash.slice(1)) || index.find((row) => row.record_id === FIRST);
 
 window.openRecord = (data) => {
   opened.set(data.record_id, data);
@@ -177,22 +224,17 @@ window.openRecord = (data) => {
 
 function show() {
   const row = current();
-  choice = null;
+  answered = false;
+  byId("ask").reset();
+  byId("ask-message").textContent = "";
   document.body.dataset.ready = "no";
-  for (const link of byId("records").querySelectorAll("a")) {
-    if (link.hash.slice(1) === row.record_id) {
-      link.setAttribute("aria-current", "page");
-      link.scrollIntoView({ block: "nearest" });
-    } else link.removeAttribute("aria-current");
-  }
-  byId("pick").value = row.record_id;
+  drawList();
   byId("record-name").textContent = `Record ${row.record_id}`;
-  if (row.problem) {
-    message(`This recording could not be processed. ${row.problem}`);
-    document.body.dataset.ready = "yes";
-  } else if (opened.has(row.record_id)) {
+  byId("which-hour").textContent = row.end_marked ? "The last hour of the first stage of labour." : "End of the first stage not marked: this is the last hour of the recording.";
+  if (opened.has(row.record_id)) {
     draw(opened.get(row.record_id));
   } else {
+    byId("background-line").textContent = "";
     message("Opening the recording…");
     const file = el("script");
     file.src = `records/${row.record_id}.js`;
@@ -202,65 +244,108 @@ function show() {
   }
 }
 
+const FILTERS = [
+  ["all", "all recordings"], ["fast", "fast baseline"], ["low_variability", "low variability"], ["prolonged", "prolonged fall"],
+  ["missing", "signal loss"], ["none", "no alerts"],
+];
+
+// The list follows the filter, but not while an answer is awaited: it would give findings away.
 function drawList() {
-  // The examples are ordered by category, so the order would give it away.
-  const examples = index.filter((row) => row.v7);
-  if (byId("self").checked) examples.sort((a, b) => a.record_id - b.record_id);
+  const hide = waiting();
+  const row = current();
+  const name = byId("filter").value || "all";
+  const rows = [...index].filter((some) => hide || name === "all" || some.filters.includes(name)).sort((a, b) => a.record_id - b.record_id);
+  byId("filter-box").hidden = hide;
+  byId("key").hidden = hide;
   const groups = [
-    ["With a v7 category", examples],
-    ["Readings only", index.filter((row) => !row.v7 && !row.problem)],
-    ["Could not be processed", index.filter((row) => row.problem)],
-  ];
+    ["With a model category", rows.filter((some) => some.v7)],
+    ["Readings only", rows.filter((some) => !some.v7 && some.end_marked)],
+    ["End of the first stage not marked", rows.filter((some) => !some.end_marked)],
+  ].filter(([, some]) => some.length);
   const place = byId("records").scrollTop;
   byId("records").replaceChildren();
   byId("pick").replaceChildren();
-  for (const [name, rows] of groups) {
-    const heading = `${name} (${rows.length})`;
+  if (!rows.includes(row)) {
+    const option = el("option", `${row.record_id} (not in this filter)`);
+    option.value = row.record_id;
+    byId("pick").append(option);
+  }
+  for (const [heading, some] of groups) {
     const list = el("ul");
     const options = el("optgroup");
-    options.label = heading;
-    for (const row of rows) {
-      const word = row.v7 && !byId("self").checked ? title(row.v7.category) + (row.v7.doubtful ? " ⚠" : "") : "";
+    options.label = `${heading} (${some.length})`;
+    for (const { record_id: id, v7 } of some) {
+      const word = v7 && !hide ? title(v7.category) + (v7.doubtful ? " ⚠" : "") : "";
       const link = el("a");
-      link.href = `#${row.record_id}`;
-      link.append(el("span", row.record_id), el("span", word));
+      link.href = `#${id}`;
+      link.append(el("span", id), el("span", word));
+      if (id === row.record_id) link.setAttribute("aria-current", "page");
       const item = el("li");
       item.append(link);
       list.append(item);
-      const option = el("option", [row.record_id, word].filter(Boolean).join(" · "));
-      option.value = row.record_id;
+      const option = el("option", [id, word].filter(Boolean).join(" · "));
+      option.value = id;
       options.append(option);
     }
-    byId("records").append(el("h2", heading), list);
+    byId("records").append(el("h2", options.label), list);
     byId("pick").append(options);
   }
+  byId("pick").value = row.record_id;
   byId("records").scrollTop = place;
+  const link = byId("records").querySelector("[aria-current]");
+  if (link) link.scrollIntoView({ block: "nearest" });
 }
 
 window.setIndex = (rows) => {
   index = rows;
-  drawList();
+  byId("filter").replaceChildren(...FILTERS.map(([name, words]) => {
+    const option = el("option", `${words} (${name === "all" ? rows.length : rows.filter((row) => row.filters.includes(name)).length})`);
+    option.value = name;
+    return option;
+  }));
   show();
 };
 
-byId("self").addEventListener("change", () => {
+function redraw() {
   drawList();
-  show();
+  const data = opened.get(current().record_id);
+  if (data) draw(data);
+}
+
+byId("self").checked = true; // a browser may restore an old state after a reload
+byId("filter").addEventListener("change", drawList);
+byId("self").addEventListener("change", () => {
+  answered = false;
+  redraw();
 });
-byId("choices").addEventListener("click", (event) => {
-  if (!event.target.value) return;
-  choice = event.target.value;
-  drawSelf(opened.get(current().record_id).v7);
+byId("skip-self").addEventListener("click", () => {
+  byId("self").checked = false;
+  redraw();
+  byId("self").focus();
+});
+byId("ask").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const mine = readForm();
+  if (!mine.baseline && !mine.variability && !mine.decelerations.length && !mine.category) {
+    byId("ask-message").textContent = "Give at least one answer, or turn this off.";
+    return;
+  }
+  answered = true;
+  redraw();
+  drawCompare(opened.get(current().record_id), mine);
+  byId("compare-title").focus({ preventScroll: true });
+  byId("compare").scrollIntoView({ block: "nearest" });
+});
+byId("show-outcome").addEventListener("click", () => {
+  byId("outcome").open = true;
+  byId("outcome-title").scrollIntoView({ block: "start" });
+  byId("outcome").querySelector("summary").focus({ preventScroll: true });
 });
 byId("outcome").addEventListener("toggle", () => { byId("outcome").querySelector("summary").textContent = byId("outcome").open ? "Hide outcome" : "Show outcome"; });
 // The address holds the record number, so the skip link must not change it.
 document.querySelector(".skip").addEventListener("click", (event) => {
   event.preventDefault();
   byId("main").focus();
-});
-byId("v7-below").querySelector("button").addEventListener("click", () => {
-  byId("v7-title").focus({ preventScroll: true });
-  byId("v7-title").scrollIntoView({ block: "start" });
 });
 byId("pick").addEventListener("change", (event) => { location.hash = event.target.value; });
 window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });

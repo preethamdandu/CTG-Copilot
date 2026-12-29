@@ -19,6 +19,7 @@ HOUR = int(INPUTS4_MINUTES)
 COLUMN = int(INPUTS4_SHORT_MINUTES)
 SECONDS = HOUR * 60
 SPANS = [(first, first + COLUMN * 60) for first in range(0, SECONDS, COLUMN * 60)]
+DRAWN_SECONDS = 30
 SECOND_STAGE_SECONDS = 60  # less heart rate than this is not offered as a trace
 # The FIGO 2015 normal ranges, as in ctg/figo.py. A test compares the two.
 NORMAL = {"baseline": (110.0, 160.0), "variability": (5.0, 25.0)}
@@ -55,7 +56,7 @@ def _levels(away: np.ndarray, line: np.ndarray, fs: float) -> dict[str, Any]:
     if near.sum() / fs < measure.VISIBLE_SECONDS:
         return {"baseline": None, "variability": None, "baseline_note": NOT_VISIBLE}
     return {
-        "baseline": round(float(np.median(line)), 1),
+        "baseline": round(float(np.median(line[np.isfinite(away)])), 1),
         "variability": round(variability_bpm(away, fs, baseline=0.0), 1),
         "baseline_note": None,
     }
@@ -159,6 +160,7 @@ def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> di
         *measure.contraction_alerts(contractions, counted),
         *({"kind": "missing", **part} for part in _spans([s for s, enough in zip(SPANS, enough_rate, strict=True) if not enough])),
     ]
+    alerts.sort(key=lambda alert: (alert["start"], alert["kind"]))
     not_checked: list[dict[str, Any]] = []
     uncounted = _spans([s for k, s in enumerate(SPANS) if not (enough_uc[k] and separable[k])])
     if uncounted:
@@ -167,9 +169,11 @@ def read_hour(fhr: np.ndarray, uc: np.ndarray | None, fs: float, end: int) -> di
     if measured <= measure.LOW_MINUTES:
         not_checked.append({"check": "variability", "minutes": measured})
 
-    recorded = np.flatnonzero(points >= SECONDS - min(end, rate.size) / fs - measure.GRID_SECONDS)
-    drawn = np.full(grid.size, np.nan)
-    drawn[recorded] = grid[recorded]
+    # The line is not drawn where there is no signal within 30 seconds.
+    seconds = np.flatnonzero(np.isfinite(slow_rate))
+    after = np.searchsorted(seconds, points)
+    gap = np.minimum(np.abs(seconds[np.minimum(after, seconds.size - 1)] - points), np.abs(seconds[np.maximum(after - 1, 0)] - points))
+    drawn = np.where(gap <= DRAWN_SECONDS, grid, np.nan)
     return {
         "columns": columns,
         "hour": hour,

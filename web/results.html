@@ -24,7 +24,7 @@
 
   <main id="main" class="page">
     <h1>Results of the final test</h1>
-    <p class="lead"><strong>v7 missed 11 of 16 pathological recordings.</strong> It is not good enough to rely on.</p>
+    <p class="lead"><strong>The research model (v7) missed 11 of 16 pathological recordings.</strong> It is not good enough to rely on.</p>
     <ul class="misses">
       <li>It called 3 of them normal, the most serious error, and 8 suspicious.</li>
       <li>It raised 26 false alarms in 155 recordings that the experts did not call pathological.</li>
@@ -34,10 +34,10 @@
 
     <section>
       <h2>Every answer</h2>
-      <p>v7 was frozen, then run once and scored once on 171 recordings that were not used to train it. "Experts" is the majority of nine obstetricians.</p>
+      <p>The model was frozen, then run once and scored once on 171 recordings that were not used to train it. "Experts" is the majority of nine obstetricians.</p>
       <div class="scroll-x" tabindex="0" role="region" aria-label="Table of every answer">
       <table class="counts">
-        <thead><tr><th scope="col">Experts said</th><th scope="col">v7: normal</th><th scope="col">v7: suspicious</th><th scope="col">v7: pathological</th></tr></thead>
+        <thead><tr><th scope="col">Experts said</th><th scope="col">Model: normal</th><th scope="col">Model: suspicious</th><th scope="col">Model: pathological</th></tr></thead>
         <tbody>
           <tr><th scope="row">Normal (69)</th><td class="count">49</td><td class="count">13</td><td class="count">7</td></tr>
           <tr><th scope="row">Suspicious (86)</th><td class="count">23</td><td class="count">44</td><td class="count">19</td></tr>
@@ -51,12 +51,12 @@
       <h2>Compared with experts</h2>
       <p>Balanced accuracy is the average share found in each of the three groups. Always giving the same answer scores 0.333, and a perfect reader scores 1.</p>
       <dl class="pairs">
-        <dt>v7, all 171</dt><dd>0.511 (0.418 to 0.611)</dd>
+        <dt>Model, all 171</dt><dd>0.511 (0.418 to 0.611)</dd>
         <dt>Typical expert</dt><dd>0.659, scored against the other experts</dd>
-        <dt>v7 on those same labels</dt><dd>0.555</dd>
+        <dt>Model on those same labels</dt><dd>0.555</dd>
         <dt>Coded FIGO rules</dt><dd>0.384, with 1 of 16 pathological found</dd>
       </dl>
-      <p>The range in brackets is the 95% interval. With only 16 pathological recordings, the share that v7 finds is very uncertain: 31%, with an interval from 11% to 59%.</p>
+      <p>The range in brackets is the 95% interval. With only 16 pathological recordings, the share that the model finds is very uncertain: 31%, with an interval from 11% to 59%.</p>
     </section>
 
     <section>
@@ -68,12 +68,12 @@
       <h2>Limits of this test</h2>
       <ul>
         <li>All recordings come from one hospital, and the same nine experts rated the training and test recordings.</li>
-        <li>The test compares v7 with expert opinion, not with what happened to the baby. Experts often disagree with each other.</li>
+        <li>The test compares the model with expert opinion, not with what happened to the baby. Experts often disagree with each other.</li>
         <li>Some early design choices were made after seeing results that included these recordings.</li>
         <li>The measured rate of false alarms was 16.8%. About 15% had been accepted before the test.</li>
         <li><a href="https://doi.org/10.1097/AOG.0000000000006049">ACOG 2025</a> advises against relying mainly on computer methods to read the fetal heart rate in labour.</li>
       </ul>
-      <p>The ten examples on the recordings page were used to train v7. They do not show how accurate it is.</p>
+      <p>The ten examples on the recordings page were used to train the model. They do not show how accurate it is.</p>
     </section>
     <p class="quiet"><a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>
   </main>

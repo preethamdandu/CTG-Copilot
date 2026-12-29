@@ -8,8 +8,8 @@ import pytest
 
 from ctg import features
 from ctg.config import repo_root
-from ctg.window import INPUTS4_PROLONGED_SECONDS
 from tests.site_files import WEB, index
+from viewer import measure
 
 PAGES = ("index.html", "open.html", "definitions.html", "results.html", "how.html")
 RESULT = json.loads((repo_root() / "evals" / "results" / "score_v7_half_b.json").read_text())
@@ -62,12 +62,22 @@ def test_the_definitions_name_the_three_guidelines_and_link_to_them() -> None:
 
 def test_the_limits_of_this_site_are_those_in_the_code() -> None:
     text = _text("definitions.html")
-    assert features.ACCEL_DECEL_BPM == 15 and "at least 15 bpm" in text
+    assert features.ACCEL_DECEL_BPM == 15 and "15 bpm or more below the baseline" in text
     assert features.MIN_EVENT_SECONDS == 15 and "15 seconds or longer" in text
-    assert features.ABRUPT_SECONDS == 30 and "under 30 seconds" in text
+    assert features.ABRUPT_SECONDS == 30 and "under 30 seconds after the start" in text
     assert features.NADIR_ALIGN_SECONDS == 15 and "within 15 seconds of the peak" in text
-    assert INPUTS4_PROLONGED_SECONDS == 180 and "3 minutes or longer" in text
-    assert features.BASELINE_CHANGE_SECONDS == 600 and "10 minutes or longer" in text
+    assert measure.PROLONGED_SECONDS == 180 and "Longer than 3 minutes" in text
+    assert measure.LEVEL_SECONDS == 600 and "holds for about 10 minutes" in text
+    assert measure.MAX_JOIN_SECONDS == 60 and "under a minute apart" in text
+    assert (measure.RETURN_SECONDS, measure.RETURN_BPM) == (15, 5) and "15 seconds within 5 bpm of the baseline" in text
+    assert measure.MAX_CONTRACTION_SECONDS == 120 and "longer than 2 minutes is marked \"check\"" in text
+    assert "possible prolonged" not in text.lower()
+
+
+def test_figo_on_shallow_late_decelerations_is_given() -> None:
+    text = _text("definitions.html")
+    assert "With no accelerations and reduced variability, falls of 10 to 15 bpm count too (section 4.1.4)" in text
+    assert "45 to 120 seconds" in text
 
 
 def test_the_results_start_with_the_misses_and_equal_the_saved_scores() -> None:
@@ -98,9 +108,15 @@ def test_the_results_start_with_the_misses_and_equal_the_saved_scores() -> None:
     assert cells == [counts[row][column] for row in names for column in names]
 
 
-def test_how_it_works_says_which_recordings_are_used_and_which_failed() -> None:
+def test_how_it_works_says_which_recordings_are_used_and_which_are_left_out() -> None:
     text = _text("how.html")
-    assert "1382 and 1165" in text
-    for row in index():
-        if row["problem"]:
-            assert row["record_id"] in text
+    assert "1382 and 1165" in text and "docs/display_rules.md" in (WEB / "how.html").read_text()
+    unmarked = [row["record_id"] for row in index() if not row["end_marked"]]
+    assert all(record_id in text for record_id in unmarked)
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_the_model_is_introduced_by_its_full_name(name: str) -> None:
+    text = _text(name)
+    first = text.find("v7")
+    assert first < 0 or text[:first].lower().endswith("the research model (")
