@@ -63,7 +63,7 @@ function reportAlerts(data) {
     return [el("h3", heading), list];
   };
   const found = el("div");
-  if (!heart.length && !limit.length) found.append(el("p", "None of these checks was met. This does not mean the trace is normal."));
+  if (!heart.length && !limit.length) found.append(el("p", nothingWords(data)));
   found.append(...part("Heart rate and contractions", lines(heart)), ...part("Just under a limit", lines(limit)));
   const quality = el("div");
   quality.append(...part("Signal quality", facts));

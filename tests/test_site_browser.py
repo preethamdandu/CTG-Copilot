@@ -9,7 +9,7 @@ pytestmark = pytest.mark.skipif(CHROME is None, reason="needs Google Chrome or C
 READY = "document.body?.dataset.ready === 'yes'"
 SEEN = "(s => { const e = document.querySelector(s); return Boolean(e && e.checkVisibility()); })"
 TOP = "(s => document.querySelector(s).getBoundingClientRect().top + scrollY)"
-NO_ALERT = "None of these checks was met. This does not mean the trace is normal."
+NO_ALERT = "This does not mean the trace is normal."
 
 
 @pytest.fixture(scope="module")

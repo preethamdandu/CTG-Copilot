@@ -96,6 +96,25 @@ function signalFacts(data) {
   return data.not_checked.filter((row) => row.check !== "rate" && (row.check !== "variability" || JSON.stringify(row.parts) !== rate));
 }
 
+// Everything in the hour that no check could see, as short names with their minutes.
+const UNSEEN = { rate: "heart rate", variability: "variability", contractions: "contractions and repeated falls" };
+function unseenParts(data) {
+  const parts = data.not_checked.map((row) => `${UNSEEN[row.check]} ${row.parts.map(when).join(" and ")}`);
+  const hidden = data.columns.filter((column) => column.baseline_note).map((column) => when({ start: 60 * (column.from + 60), end: 60 * (column.to + 60) }));
+  if (hidden.length) parts.push(`baseline ${hidden.join(" and ")}`);
+  const seen = data.whole ? replay.minute : 60;
+  const minutes = (data.hour.missing / 100) * seen;
+  if (minutes >= 1) parts.push(`${Math.round(minutes)} ${Math.round(minutes) === 1 ? "minute" : "minutes"} without heart rate in all`);
+  return parts;
+}
+
+function nothingWords(data) {
+  const parts = unseenParts(data);
+  const far = data.whole ? " so far" : "";
+  const found = parts.length ? `None met${far} in the parts that could be checked. Not checked: ${parts.join("; ")}.` : `None of these checks was met${far}.`;
+  return `${found} This does not mean the trace is normal.`;
+}
+
 function drawAlerts(data) {
   const { heart, limit, signal } = data.alert_groups;
   const fact = (text, id) => { const item = el("li", text); item.id = id; return item; };
@@ -107,7 +126,7 @@ function drawAlerts(data) {
     ...alertGroup("Signal quality", [...signal.map((k) => alertLine(data, { main: k, details: [] })), ...facts], "group signal"),
   );
   byId("alert-times").hidden = !data.alerts.length;
-  byId("no-alerts").textContent = `None of these checks was met${data.whole ? " so far" : ""}. This does not mean the trace is normal.`;
+  byId("no-alerts").textContent = nothingWords(data);
   byId("no-alerts").hidden = heart.length + limit.length > 0;
   byId("site-rule").hidden = !data.alerts.some((alert) => SITE_RULES.includes(alert.kind));
 }

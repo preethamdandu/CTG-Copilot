@@ -139,7 +139,7 @@ def test_45_minutes_at_140_then_15_at_70_gives_a_clear_alert(tab: Browser, tmp_p
     _choose(tab, [path])
     text = tab.js("document.getElementById('alerts-section').innerText")
     assert "Rate below 100 bpm for 15 min, −15 to 0 min" in text
-    assert "None of these checks was met" not in text
+    assert "does not mean the trace is normal" not in text
     assert "outside, low" in tab.js("document.querySelector(\"#readings button[data-field='baseline'][data-column='5']\").innerText")
 
 

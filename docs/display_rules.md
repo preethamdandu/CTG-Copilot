@@ -220,3 +220,11 @@ not change.
 8. **Not checked:** the page names the columns that have no variability, in place of the number of minutes.
 9. **Changed after the first count, 2026-12-29.** Rule 5 first gave its alert only when the NICE alert was not given either.
    The task asked for it as well as the NICE alert, so it now has its own line beside that one.
+
+## 12. When nothing is found
+
+Written on 2026-12-29. When groups 1 and 2 of section 8 are empty, the box says "None of these checks was met" only if every
+part could be checked. Otherwise it says "None met in the parts that could be checked" and names in the same box:
+columns without enough heart rate, a baseline that is not visible, columns without a variability, columns in which
+contractions cannot be judged (so that repeated falls and too many contractions are not checked there), and the minutes
+without heart rate in all, when that is a minute or more. Both boxes add that this does not mean the trace is normal.
