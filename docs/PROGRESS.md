@@ -204,3 +204,11 @@ New alerts by section 7 of [display_rules.md](display_rules.md), written before 
 | Too many contractions | 13 |
 | Much missing signal | 64 |
 | None | 28 |
+
+## Tools for clinicians (2026-12-29)
+
+- **Alerts:** same rules, now in three groups (section 8 of [display_rules.md](display_rules.md)). 86 of the 149 recordings have an alert in the group "Heart rate and contractions".
+- **Accuracy on 200 invented traces:** counts are in [accuracy.json](accuracy.json) and on the Results page. Weakest: only 94 of 749 early and late falls got the right type, and most were called variable. The rule was not changed.
+- **New:** replay without later signal, cursor, caliper, links to a moment, practice round, clinician study with a comparison script, one-page report and a short tour.
+- **No clinician has taken part yet**, so there are no clinician results.
+- v7 and its saved results did not change.

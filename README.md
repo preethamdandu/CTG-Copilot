@@ -18,6 +18,11 @@ A website where obstetricians and midwives can read recordings of a baby's heart
 
 - **Recordings:** traces, what stands out, readings, background and, on request, the outcome of 149 development recordings.
 - **Read it yourself:** on at first. It hides everything the code found until you give your own reading.
+- **Replay and trace tools:** the hour unfolds minute by minute from the signal so far, with a cursor, a caliper and links to a moment.
+- **Practice:** 10 recordings read one by one, then agreement with the code. It is not a score.
+- **Clinician study:** clinicians mark 20 fixed recordings and download their marks. `scripts/compare_marks.py` compares the files. There are no clinician results yet.
+- **One-page report:** an A4 page at the standard scale, made in the browser.
+- **Accuracy of the readings:** measured on [invented traces](docs/accuracy_rules.md), which are easier than real ones. The type of a fall is the weakest reading.
 - **Rules in writing:** how the baseline, decelerations, contractions and alerts are found is in [docs/display_rules.md](docs/display_rules.md). v7 does not use these measurements.
 - **Open your own:** reads a CSV file or a PhysioNet `.hea` and `.dat` pair inside your browser. The file is never sent.
 - **Definitions, Results, How it works:** FIGO 2015, NICE NG229 and ACOG 2025 side by side, the final test with its misses first, and the limits.

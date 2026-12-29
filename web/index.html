@@ -20,9 +20,14 @@
       <a href="definitions.html">Definitions</a>
       <a href="results.html">Results</a>
       <a href="how.html">How it works</a>
-      <a href="study.html">Clinician study</a>
+      <a href="study.html">Study</a>
     </nav>
   </header>
+
+  <section id="tour" aria-label="Tour of this page" hidden>
+    <p><span id="tour-count" class="quiet"></span> <span id="tour-text" tabindex="-1">New here? See the page in 30 seconds.</span></p>
+    <p class="actions"><button type="button" class="main" id="tour-next">Start the tour</button> <button type="button" id="tour-back" hidden>Back</button> <button type="button" id="tour-skip">Skip</button></p>
+  </section>
 
   <div class="layout">
     <nav class="side" aria-label="Recordings">
@@ -134,6 +139,7 @@
           </div>
           <p>The mother's pulse is not in the data, so nobody can check here whether part of the trace is her heart rate. The files also have no entry for oxytocin or an epidural.</p>
           <p><a href="https://github.com/preethamdandu/CTG-Copilot">Code and full results on GitHub</a></p>
+          <p><button type="button" class="link" id="tour-again">Show the tour</button></p>
           <p>Recordings: CTU-UHB Intrapartum Cardiotocography Database, PhysioNet. Guideline text: this project's own summaries of the FIGO 2015 consensus.</p>
         </footer>
       </div>
@@ -152,6 +158,7 @@
   <script src="report.js"></script>
   <script src="records.js"></script>
   <script src="app.js"></script>
+  <script src="tour.js"></script>
   <script src="records/index.js"></script>
 </body>
 </html>

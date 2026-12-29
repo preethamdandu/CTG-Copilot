@@ -73,6 +73,8 @@ function table(heads, rows, className) {
   return box;
 }
 
+const codeNumber = (hour, field) => (hour[field] === null ? "cannot assess" : `${levelText(hour, field)} bpm`);
+
 function summarise() {
   const records = ids.map((id) => opened.get(id));
   const agreed = CHECKS.map(([name, check]) => {
@@ -85,8 +87,8 @@ function summarise() {
     link.href = `index.html#${ids[k]}`;
     const you = mine[k];
     return [
-      link, you.baseline ? `${you.baseline} bpm` : "no answer", codeLevel(data.hour, "baseline"),
-      MY_VARIABILITY[you.variability] || "no answer", codeLevel(data.hour, "variability"),
+      link, you.baseline ? `${you.baseline} bpm` : "no answer", codeNumber(data.hour, "baseline"),
+      MY_VARIABILITY[you.variability] || "no answer", codeNumber(data.hour, "variability"),
       you.decelerations.join(", ") || "no answer", data.hour.variable === null ? "cannot assess" : countWords(data.marks),
     ];
   });
