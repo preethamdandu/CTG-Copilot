@@ -77,7 +77,7 @@ function reportFalls(data) {
   const falls = data.marks.filter(isFall);
   if (!falls.length) return [];
   const list = el("ul", undefined, "report-falls");
-  list.append(...falls.map((mark, k) => el("li", `${k + 1}${mark.near_gap ? "*" : ""} ${clock(mark.start)}: ${lasting(mark.seconds)}, ${mark.lowest} (−${mark.depth}), ${mark.lag === null ? "timing not clear" : `${mark.lag < 0 ? "−" : "+"}${Math.abs(mark.lag)} s`}`)));
+  list.append(...falls.map((mark, k) => el("li", `${k + 1}${mark.near_gap ? "*" : ""} ${clock(mark.start)}: ${Math.floor(mark.seconds / 60)}:${String(mark.seconds % 60).padStart(2, "0")}, ${mark.lowest} (−${mark.depth}), ${mark.lag === null ? "timing not clear" : `${mark.lag < 0 ? "−" : "+"}${Math.abs(mark.lag)} s`}`)));
   return [list];
 }
 
@@ -101,7 +101,7 @@ function drawReport() {
     reportTable(data),
     ...reportFalls(data),
     limits,
-    el("p", `Falls: start, length, lowest rate (depth) in bpm, seconds from the contraction's peak to the lowest point. * near missing signal, check trace. A: acceleration. Dashed line: baseline. Orange bars: contractions.${saved ? " Recording: CTU-UHB database, PhysioNet, ODC-BY 1.0." : ""} CTG Copilot.`, "quiet"),
+    el("p", `Falls: start, length in min:s, lowest rate (depth) in bpm, seconds from the contraction's peak to the lowest point. * near missing signal, check trace. A: acceleration. Dashed line: baseline. Orange bars: contractions.${saved ? " Recording: CTU-UHB database, PhysioNet, ODC-BY 1.0." : ""} CTG Copilot.`, "quiet"),
   );
 }
 

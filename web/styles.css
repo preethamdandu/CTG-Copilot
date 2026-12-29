@@ -371,7 +371,7 @@ footer { display: grid; gap: 0.5rem; max-width: 75ch; }
   color-scheme: light;
   --surface: #ffffff; --ground: #f3f5f7; --ink: #191919; --quiet: #5c6166; --line: #d9dde1; --minute: #aab2ba;
   --trace: #257de0; --uc: #e0601c; --rise: #1b8a50; --warn: #fbb315;
-  width: 19.2cm; padding: 0; background: #ffffff; color: var(--ink); font-size: 8.5pt; line-height: 1.3;
+  width: 19.2cm; padding: 0; font-family: Arial, "Liberation Sans", Helvetica, sans-serif; background: #ffffff; color: var(--ink); font-size: 8.5pt; line-height: 1.3;
 }
 #sheet > * + *, #sheet > p + p { margin-top: 0.12cm; }
 #sheet p, #sheet li { max-width: none; margin-top: 0; font-size: 8pt; line-height: 1.25; }
