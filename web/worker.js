@@ -10,7 +10,7 @@ const FILES = [
   "config.yaml",
   "evals/splits/test_half_b_record_ids.txt",
   ...["__init__", "config", "features", "figo", "inputs5", "preprocess", "sealed", "window"].map((name) => `ctg/${name}.py`),
-  ...["__init__", "measure", "hour", "open_file"].map((name) => `viewer/${name}.py`),
+  ...["__init__", "measure", "hour", "display", "open_file"].map((name) => `viewer/${name}.py`),
 ];
 const SENDERS = [
   "fetch", "XMLHttpRequest", "WebSocket", "WebSocketStream", "EventSource", "WebTransport", "RTCPeerConnection",

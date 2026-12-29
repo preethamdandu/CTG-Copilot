@@ -18,7 +18,8 @@ import numpy as np
 
 from ctg.preprocess import MIN_VALID_FRACTION
 from ctg.window import INPUTS4_MINUTES, stage_two_end_sample
-from viewer.hour import read_recording, read_so_far, signal_share
+from viewer.display import read_recording, read_so_far
+from viewer.hour import signal_share
 
 MIN_MINUTES = 20  # a limit of this site, not of a guideline
 MAX_RATE = 20  # samples per second

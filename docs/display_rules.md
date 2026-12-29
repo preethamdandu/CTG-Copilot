@@ -247,3 +247,30 @@ Written on 2026-12-29, before it was run on a recording.
 
 Written on 2026-12-29. The report has 18 minutes at the standard scale. It opens on the part that shows most of the first alert in the list
 (rule 7.6 and section 8), the earlier part if two show as much. Without an alert it opens on the part in view. The visitor can choose another part.
+
+## 15. Returns inside a long fall
+
+Written on 2026-12-29, before it was counted. This is a description only. No fall, length, count or alert changes by it.
+
+1. It is counted for a fall over 3 minutes (rules 4.1 and 10). The first and last 10 seconds of the fall are left out.
+2. A *return* is a stretch of at least 5 seconds in a row in which the rate is above the baseline or at most 5 bpm below it. Missing signal
+   ends a stretch. Each such stretch counts as one.
+3. The rate is the one after the bridging of signal jumps (rule 10.1), so a noise spike up to the baseline is not a return.
+4. With one or more returns, the alert says for example "Low for 3 min 1 s in all, with 2 short returns to the baseline", and does not
+   call it one fall. With none, it says "Fall of" as before. The same words are used in the list, the replay and the report.
+5. Such a stretch is shorter or less steady than the true return of rule 2.2, which is why the falls beside it are still joined.
+
+## 16. Look at first
+
+Written on 2026-12-29, before it was counted. It orders alerts that exist already. It is a choice of this site, not a guideline rule.
+
+1. The group **Look at first** stands above "Heart rate and contractions". It holds: a fall over 5 minutes, with or without returns; a slow
+   baseline or rate (rule 4.2); a fall over 3 minutes that has not recovered at the end of the hour (or of the signal seen, in a replay); and low variability by
+   the FIGO or the NICE limit (rules 11.3 and 11.4). A last fall after which the signal stops early is not "at the end": its alert says so and stays below.
+2. Each of these alerts has its own line there, and is never a detail of another line.
+3. Every other alert stays in its group of section 8. If it was a detail of a line that moved up, it gets a line of its own, or stays with another
+   such detail about the same minutes (rule 8.4).
+4. "Happening now" (section 13) stays above it. An alert that is happening now is not repeated below.
+5. The filter "look at first" lists the recordings with something in this group. "No alerts" means that this group and groups 1 and 2 of section 8 are empty.
+   The report and opened files use the same group, and "first alert" in section 14 counts from it.
+6. Under the heading the page says that the order is a choice of this site, is not a diagnosis, and that a recording without it is not shown to be normal.

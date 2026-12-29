@@ -22,8 +22,9 @@ from ctg.load import load_record
 from ctg.sealed import refuse_half_b
 from ctg.preprocess import MIN_VALID_FRACTION
 from ctg.window import stage_two_end_sample
+from viewer.display import filters, read_recording, read_so_far
 from viewer.header import background, outcome
-from viewer.hour import HOUR, filters, read_recording, read_so_far, signal_share
+from viewer.hour import HOUR, signal_share
 
 TRIAL = repo_root() / "evals" / "results" / "explanations_v7_trial10.json"
 SPLITS = repo_root() / "evals" / "splits"
