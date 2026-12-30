@@ -2,7 +2,14 @@
 
 Written on 2026-12-30, **before any of the 90 recordings was opened by this project's code**. Research only, not for clinical use.
 
-**Status: not run.** The check of the export (part 5) does not give the known 0.616 for the accelerations of version 5. The cause is known and is given there. The owner of the project decides whether the run goes on.
+**Status: approved, not run yet.**
+
+**Decision of the owner of the project, 2026-12-30, before the run.** The check of the export (part 5) gave 0.619 for the accelerations of version 5, not the known 0.616, so the run was stopped before any of the 90 was fetched. The owner accepts the explanation in part 5:
+
+- **0.616 was the wrong target for this check.** It is the cross-validated score, partly made with another setting. The export runs the one frozen version 5, and 0.619 is its score.
+- **0.616 stays the published number,** because it is the fair one.
+- Using the dataset's public parts of unreliable signal for the 90 (part 4, point 2) is approved.
+- No frozen code, setting or checksum changed after the check.
 
 ## 1. What is tested
 
