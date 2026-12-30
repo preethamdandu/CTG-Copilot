@@ -1,0 +1,789 @@
+{
+ "present": {
+  "seeds": 20270202,
+  "invented": {
+   "long": {
+    "all": {
+     "found": 392,
+     "true": 593
+    },
+    "3 to 5 minutes": {
+     "found": 143,
+     "true": 162
+    },
+    "5 to 10 minutes": {
+     "found": 167,
+     "true": 188
+    },
+    "over 5 minutes": {
+     "found": 249,
+     "true": 431
+    },
+    "over 10 minutes": {
+     "found": 82,
+     "true": 243
+    },
+    "not recovered": {
+     "found": 67,
+     "true": 150
+    }
+   },
+   "change": {
+    "change down": {
+     "near_percent": 96.8,
+     "long_falls": 0,
+     "traces": 100
+    },
+    "change up": {
+     "near_percent": 96.8,
+     "long_falls": 0,
+     "traces": 100
+    }
+   },
+   "accelerations": {
+    "true": 372,
+    "found": 301,
+    "invented": 50,
+    "traces": 250,
+    "invented_other_traces": 77,
+    "other_traces": 793
+   }
+  }
+ },
+ "5": {
+  "invented": {
+   "long": {
+    "all": {
+     "found": 392,
+     "true": 593
+    },
+    "3 to 5 minutes": {
+     "found": 143,
+     "true": 162
+    },
+    "5 to 10 minutes": {
+     "found": 167,
+     "true": 188
+    },
+    "over 5 minutes": {
+     "found": 249,
+     "true": 431
+    },
+    "over 10 minutes": {
+     "found": 82,
+     "true": 243
+    },
+    "not recovered": {
+     "found": 67,
+     "true": 150
+    }
+   },
+   "change": {
+    "change down": {
+     "near_percent": 96.8,
+     "long_falls": 0,
+     "traces": 100
+    },
+    "change up": {
+     "near_percent": 96.8,
+     "long_falls": 0,
+     "traces": 100
+    }
+   },
+   "accelerations": {
+    "true": 372,
+    "found": 366,
+    "invented": 15,
+    "traces": 250,
+    "invented_other_traces": 62,
+    "other_traces": 793
+   }
+  },
+  "recordings": {
+   "recordings": 149,
+   "alerts": {
+    "fall_5": {
+     "old": 31,
+     "new": 31,
+     "lost": 0,
+     "gained": 0
+    },
+    "fall_3": {
+     "old": 50,
+     "new": 50,
+     "lost": 0,
+     "gained": 0
+    },
+    "slow": {
+     "old": 0,
+     "new": 0,
+     "lost": 0,
+     "gained": 0
+    },
+    "fast": {
+     "old": 17,
+     "new": 17,
+     "lost": 0,
+     "gained": 0
+    },
+    "close": {
+     "old": 71,
+     "new": 71,
+     "lost": 0,
+     "gained": 0
+    },
+    "fall_near": {
+     "old": 26,
+     "new": 26,
+     "lost": 0,
+     "gained": 0
+    },
+    "fall_open": {
+     "old": 30,
+     "new": 30,
+     "lost": 0,
+     "gained": 0
+    },
+    "repeated": {
+     "old": 62,
+     "new": 62,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_low_in_fall": {
+     "old": 0,
+     "new": 0,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_low": {
+     "old": 0,
+     "new": 0,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_30": {
+     "old": 2,
+     "new": 2,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_columns": {
+     "old": 2,
+     "new": 2,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_high": {
+     "old": 0,
+     "new": 0,
+     "lost": 0,
+     "gained": 0
+    },
+    "contractions": {
+     "old": 13,
+     "new": 13,
+     "lost": 0,
+     "gained": 0
+    },
+    "missing": {
+     "old": 64,
+     "new": 64,
+     "lost": 0,
+     "gained": 0
+    }
+   },
+   "with_a_first_alert": [
+    39,
+    39
+   ],
+   "lost_first": [],
+   "lose_a_first_alert": 0,
+   "gain_a_first_alert": [],
+   "same_baseline_and_falls": 149
+  },
+  "verdict": {
+   "long falls, all": true,
+   "long falls, 3 to 5 minutes": true,
+   "long falls, 5 to 10 minutes": true,
+   "long falls, over 5 minutes": true,
+   "long falls, over 10 minutes": true,
+   "long falls, not recovered": true,
+   "change down followed": true,
+   "change up followed": true,
+   "no more false long falls when the baseline changes": true,
+   "accelerations invented per hour": true,
+   "no long fall lost in Look at first": true
+  }
+ },
+ "6": {
+  "invented": {
+   "long": {
+    "all": {
+     "found": 434,
+     "true": 593
+    },
+    "3 to 5 minutes": {
+     "found": 140,
+     "true": 162
+    },
+    "5 to 10 minutes": {
+     "found": 164,
+     "true": 188
+    },
+    "over 5 minutes": {
+     "found": 294,
+     "true": 431
+    },
+    "over 10 minutes": {
+     "found": 130,
+     "true": 243
+    },
+    "not recovered": {
+     "found": 99,
+     "true": 150
+    }
+   },
+   "change": {
+    "change down": {
+     "near_percent": 99.9,
+     "long_falls": 0,
+     "traces": 100
+    },
+    "change up": {
+     "near_percent": 100.0,
+     "long_falls": 0,
+     "traces": 100
+    }
+   },
+   "accelerations": {
+    "true": 372,
+    "found": 363,
+    "invented": 37,
+    "traces": 250,
+    "invented_other_traces": 8,
+    "other_traces": 793
+   }
+  },
+  "recordings": {
+   "recordings": 149,
+   "alerts": {
+    "fall_5": {
+     "old": 31,
+     "new": 47,
+     "lost": 1,
+     "gained": 17
+    },
+    "fall_3": {
+     "old": 50,
+     "new": 59,
+     "lost": 6,
+     "gained": 15
+    },
+    "slow": {
+     "old": 0,
+     "new": 0,
+     "lost": 0,
+     "gained": 0
+    },
+    "fast": {
+     "old": 17,
+     "new": 29,
+     "lost": 0,
+     "gained": 12
+    },
+    "close": {
+     "old": 71,
+     "new": 80,
+     "lost": 5,
+     "gained": 14
+    },
+    "fall_near": {
+     "old": 26,
+     "new": 31,
+     "lost": 8,
+     "gained": 13
+    },
+    "fall_open": {
+     "old": 30,
+     "new": 32,
+     "lost": 8,
+     "gained": 10
+    },
+    "repeated": {
+     "old": 62,
+     "new": 58,
+     "lost": 9,
+     "gained": 5
+    },
+    "variability_low_in_fall": {
+     "old": 0,
+     "new": 2,
+     "lost": 0,
+     "gained": 2
+    },
+    "variability_low": {
+     "old": 0,
+     "new": 0,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_30": {
+     "old": 2,
+     "new": 2,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_columns": {
+     "old": 2,
+     "new": 2,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_high": {
+     "old": 0,
+     "new": 0,
+     "lost": 0,
+     "gained": 0
+    },
+    "contractions": {
+     "old": 13,
+     "new": 13,
+     "lost": 0,
+     "gained": 0
+    },
+    "missing": {
+     "old": 64,
+     "new": 64,
+     "lost": 0,
+     "gained": 0
+    }
+   },
+   "with_a_first_alert": [
+    39,
+    54
+   ],
+   "lost_first": [
+    {
+     "record_id": "1211",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−20 to −10 min",
+     "size": 628,
+     "now": "4 falls there, the longest 206 s; baseline there 133, now 118 bpm"
+    },
+    {
+     "record_id": "1022",
+     "still_first": false,
+     "alert": "fall_3",
+     "when": "−4 to 0 min",
+     "size": 226,
+     "now": "2 falls there, the longest 141 s; baseline there 136, now 123 bpm"
+    }
+   ],
+   "lose_a_first_alert": 2,
+   "gain_a_first_alert": [
+    "1067",
+    "1325",
+    "1007",
+    "1008",
+    "1009",
+    "1059",
+    "1089",
+    "1118",
+    "1218",
+    "1246",
+    "1269",
+    "1304",
+    "1305",
+    "1359",
+    "1398",
+    "1432",
+    "1438",
+    "1446",
+    "1456",
+    "1464",
+    "2019"
+   ],
+   "same_baseline_and_falls": 0
+  },
+  "verdict": {
+   "long falls, all": true,
+   "long falls, 3 to 5 minutes": true,
+   "long falls, 5 to 10 minutes": true,
+   "long falls, over 5 minutes": true,
+   "long falls, over 10 minutes": true,
+   "long falls, not recovered": true,
+   "change down followed": true,
+   "change up followed": true,
+   "no more false long falls when the baseline changes": true,
+   "accelerations invented per hour": true,
+   "no long fall lost in Look at first": false
+  }
+ },
+ "7": {
+  "invented": {
+   "long": {
+    "all": {
+     "found": 433,
+     "true": 593
+    },
+    "3 to 5 minutes": {
+     "found": 140,
+     "true": 162
+    },
+    "5 to 10 minutes": {
+     "found": 162,
+     "true": 188
+    },
+    "over 5 minutes": {
+     "found": 293,
+     "true": 431
+    },
+    "over 10 minutes": {
+     "found": 131,
+     "true": 243
+    },
+    "not recovered": {
+     "found": 98,
+     "true": 150
+    }
+   },
+   "change": {
+    "change down": {
+     "near_percent": 100.0,
+     "long_falls": 0,
+     "traces": 100
+    },
+    "change up": {
+     "near_percent": 100.0,
+     "long_falls": 0,
+     "traces": 100
+    }
+   },
+   "accelerations": {
+    "true": 372,
+    "found": 366,
+    "invented": 31,
+    "traces": 250,
+    "invented_other_traces": 7,
+    "other_traces": 793
+   }
+  },
+  "recordings": {
+   "recordings": 149,
+   "alerts": {
+    "fall_5": {
+     "old": 31,
+     "new": 26,
+     "lost": 15,
+     "gained": 10
+    },
+    "fall_3": {
+     "old": 50,
+     "new": 46,
+     "lost": 16,
+     "gained": 12
+    },
+    "slow": {
+     "old": 0,
+     "new": 1,
+     "lost": 0,
+     "gained": 1
+    },
+    "fast": {
+     "old": 17,
+     "new": 28,
+     "lost": 0,
+     "gained": 11
+    },
+    "close": {
+     "old": 71,
+     "new": 75,
+     "lost": 7,
+     "gained": 11
+    },
+    "fall_near": {
+     "old": 26,
+     "new": 36,
+     "lost": 7,
+     "gained": 17
+    },
+    "fall_open": {
+     "old": 30,
+     "new": 24,
+     "lost": 10,
+     "gained": 4
+    },
+    "repeated": {
+     "old": 62,
+     "new": 56,
+     "lost": 8,
+     "gained": 2
+    },
+    "variability_low_in_fall": {
+     "old": 0,
+     "new": 0,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_low": {
+     "old": 0,
+     "new": 0,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_30": {
+     "old": 2,
+     "new": 2,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_columns": {
+     "old": 2,
+     "new": 2,
+     "lost": 0,
+     "gained": 0
+    },
+    "variability_high": {
+     "old": 0,
+     "new": 0,
+     "lost": 0,
+     "gained": 0
+    },
+    "contractions": {
+     "old": 13,
+     "new": 13,
+     "lost": 0,
+     "gained": 0
+    },
+    "missing": {
+     "old": 64,
+     "new": 64,
+     "lost": 0,
+     "gained": 0
+    }
+   },
+   "with_a_first_alert": [
+    39,
+    30
+   ],
+   "lost_first": [
+    {
+     "record_id": "1165",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−15 to 0 min",
+     "size": 923,
+     "now": "5 falls there, the longest 192 s; baseline there 148, now 119 bpm"
+    },
+    {
+     "record_id": "1014",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−37 to −29 min",
+     "size": 435,
+     "now": "2 falls there, the longest 236 s; baseline there 148, now 137 bpm"
+    },
+    {
+     "record_id": "1022",
+     "still_first": false,
+     "alert": "fall_3",
+     "when": "−4 to 0 min",
+     "size": 226,
+     "now": "2 falls there, the longest 111 s; baseline there 136, now 121 bpm"
+    },
+    {
+     "record_id": "1036",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−11 to −2 min",
+     "size": 557,
+     "now": "3 falls there, the longest 294 s; baseline there 169, now 144 bpm"
+    },
+    {
+     "record_id": "1042",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−5 to 0 min",
+     "size": 326,
+     "now": "2 falls there, the longest 76 s; baseline there 160, now 124 bpm"
+    },
+    {
+     "record_id": "1042",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−43 to −38 min",
+     "size": 305,
+     "now": "3 falls there, the longest 137 s; baseline there 158, now 152 bpm"
+    },
+    {
+     "record_id": "1066",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−11 to −4 min",
+     "size": 428,
+     "now": "2 falls there, the longest 53 s; baseline there 127, now 112 bpm"
+    },
+    {
+     "record_id": "1066",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−20 to −14 min",
+     "size": 349,
+     "now": "2 falls there, the longest 175 s; baseline there 127, now 118 bpm"
+    },
+    {
+     "record_id": "1089",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−44 to −32 min",
+     "size": 707,
+     "now": "4 falls there, the longest 192 s; baseline there 138, now 127 bpm"
+    },
+    {
+     "record_id": "1099",
+     "still_first": false,
+     "alert": "fall_3",
+     "when": "−4 to 0 min",
+     "size": 244,
+     "now": "one fall of 96 s; baseline there 138, now 124 bpm"
+    },
+    {
+     "record_id": "1181",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−18 to −12 min",
+     "size": 351,
+     "now": "no fall there; baseline there 141, now 92 bpm"
+    },
+    {
+     "record_id": "1191",
+     "still_first": false,
+     "alert": "fall_3",
+     "when": "−5 to 0 min",
+     "size": 272,
+     "now": "2 falls there, the longest 202 s; baseline there 130, now 126 bpm"
+    },
+    {
+     "record_id": "1193",
+     "still_first": false,
+     "alert": "fall_3",
+     "when": "−3 to 0 min",
+     "size": 196,
+     "now": "one fall of 179 s; baseline there 142, now 140 bpm"
+    },
+    {
+     "record_id": "1298",
+     "still_first": false,
+     "alert": "fall_3",
+     "when": "−5 to 0 min",
+     "size": 286,
+     "now": "one fall of 171 s; baseline there 146, now 137 bpm"
+    },
+    {
+     "record_id": "1345",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−30 to −23 min",
+     "size": 402,
+     "now": "3 falls there, the longest 113 s; baseline there 163, now 153 bpm"
+    },
+    {
+     "record_id": "1361",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−17 to −12 min",
+     "size": 321,
+     "now": "2 falls there, the longest 225 s; baseline there 133, now 130 bpm"
+    },
+    {
+     "record_id": "1394",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−60 to −55 min",
+     "size": 308,
+     "now": "one fall of 150 s; baseline there 158, now 132 bpm"
+    },
+    {
+     "record_id": "1395",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−16 to −8 min",
+     "size": 494,
+     "now": "3 falls there, the longest 156 s; baseline there 129, now 105 bpm"
+    },
+    {
+     "record_id": "1420",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−21 to −10 min",
+     "size": 654,
+     "now": "4 falls there, the longest 200 s; baseline there 158, now 145 bpm"
+    },
+    {
+     "record_id": "1420",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−6 to 0 min",
+     "size": 350,
+     "now": "3 falls there, the longest 73 s; baseline there 158, now 138 bpm"
+    },
+    {
+     "record_id": "1454",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−31 to −24 min",
+     "size": 381,
+     "now": "2 falls there, the longest 121 s; baseline there 135, now 124 bpm"
+    },
+    {
+     "record_id": "1457",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−17 to −11 min",
+     "size": 350,
+     "now": "3 falls there, the longest 172 s; baseline there 140, now 136 bpm"
+    },
+    {
+     "record_id": "2007",
+     "still_first": false,
+     "alert": "fall_5",
+     "when": "−38 to −22 min",
+     "size": 948,
+     "now": "6 falls there, the longest 129 s; baseline there 165, now 138 bpm"
+    }
+   ],
+   "lose_a_first_alert": 20,
+   "gain_a_first_alert": [
+    "1325",
+    "1007",
+    "1008",
+    "1118",
+    "1218",
+    "1246",
+    "1269",
+    "1278",
+    "1444",
+    "1446",
+    "1456",
+    "2019",
+    "2045"
+   ],
+   "same_baseline_and_falls": 0
+  },
+  "verdict": {
+   "long falls, all": true,
+   "long falls, 3 to 5 minutes": true,
+   "long falls, 5 to 10 minutes": false,
+   "long falls, over 5 minutes": true,
+   "long falls, over 10 minutes": true,
+   "long falls, not recovered": true,
+   "change down followed": true,
+   "change up followed": true,
+   "no more false long falls when the baseline changes": true,
+   "accelerations invented per hour": true,
+   "no long fall lost in Look at first": false
+  }
+ }
+}
