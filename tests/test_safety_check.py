@@ -1,6 +1,7 @@
 """The invented long falls and the safety rules, without any recording."""
 
 import copy
+import json
 
 import numpy as np
 import pytest
@@ -79,3 +80,13 @@ def test_one_lost_long_fall_is_enough_to_fail() -> None:
     assert not check.safe_verdict(old, old, {"lost_first": [{"alert": "fall_3"}]})["no long fall lost in Look at first"]
     more = _result() | {"accelerations": rises["accelerations"] | {"invented": 6}}
     assert not check.safe_verdict(more, old, fine)["accelerations invented per hour"]
+
+
+def test_the_document_has_the_saved_numbers() -> None:
+    saved = json.loads(check.OUT.read_text())
+    text = (repo_root() / "docs" / "safety_check.md").read_text()
+    for rows in check.tables(saved).values():
+        assert all(row in text for row in rows)
+    assert saved["present"]["seeds"] == traces.FINAL and [name for name in check.NEW if all(saved[name]["verdict"].values())] == ["5"]
+    shown = json.loads((repo_root() / "docs" / "rises_change.json").read_text())
+    assert shown["same_baseline_falls_and_alerts"] == 149 and f"Accelerations marked: {shown['accelerations'][0]} now, {shown['accelerations'][1]} then" in text

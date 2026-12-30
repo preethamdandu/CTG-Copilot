@@ -274,3 +274,11 @@ No measurement changed. Rules: expert_check_rules.md. Numbers: expert_check.json
 3. **Four versions** (expert_versions.md), held out. Only version 3 meets the rule: MADI 9.15% (now 11.70%), F1 0.715 for falls and 0.622 for accelerations, long falls 31 matched and 33 unmatched. Version 4, a small trained model, fails by one long fall.
 4. **Safety check** (next_reading_safety.md): version 3 finds 16 of 61 invented falls over 3 minutes (now 60), and 21 of 149 recordings lose an alert in "Look at first". So it stays switched off in `viewer/next_reading.py`.
 5. The live readings, v7 and all scored files are unchanged.
+
+## m18: safety rules, and versions 5 to 7 (2026-12-29)
+
+1. **Published:** the causes, versions 1 to 4, and why version 3 stays off, on the Results page and in the README.
+2. **Safety rules** (expert_check_rules.md, part 3), added after seeing versions 1 to 4, with 600 invented traces of long falls and 200 of lasting baseline changes.
+3. **Version 5, rises only, passes:** held-out F1 for accelerations 0.616 (now 0.465). Baseline, falls and alerts are the same in all 149 recordings. It is in `viewer/rises.py`, switched off.
+4. **Versions 6 and 7, a baseline held through long falls, fail.** Version 6 finds more invented long falls than now, but has 84 unmatched long falls against the experts (now 52). Version 7 loses a "Look at first" alert in 20 recordings. No more versions are tried.
+5. The live readings, v7 and all scored files are unchanged.

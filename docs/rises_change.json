@@ -1,0 +1,24 @@
+{
+ "recordings": 149,
+ "same_baseline_falls_and_alerts": 149,
+ "accelerations": [
+  438,
+  806
+ ],
+ "without_accelerations": [
+  49,
+  21
+ ],
+ "shallow": [
+  11,
+  7
+ ],
+ "shallow_changed_in": [
+  "1021",
+  "1077",
+  "1395",
+  "1437"
+ ],
+ "variability_of_the_hour_changed": 101,
+ "largest_change_of_variability": 3.8
+}

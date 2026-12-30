@@ -1,4 +1,4 @@
-"""Version 3 is in viewer/, switched off."""
+"""Versions 3 and 5 are in viewer/, switched off."""
 
 import json
 import re
@@ -6,15 +6,16 @@ import re
 import numpy as np
 
 from ctg.config import repo_root
-from scripts import expert_versions
+from scripts import candidates, expert_versions
 from scripts.invented_traces import invent
-from viewer import display, hour, measure, next_reading
+from viewer import display, hour, measure, next_reading, rises
 
 
 def test_nothing_live_uses_it() -> None:
     root = repo_root()
     live = [*(root / "web").glob("*.js"), *(root / "web").glob("*.html"), *(root / "viewer").glob("*.py"), root / "scripts" / "build_demo.py"]
-    users = [path.name for path in live if re.search(r"next_reading(?!_safety\.md)", path.read_text()) and path.name != "next_reading.py"]
+    off = {"next_reading.py", "rises.py"}
+    users = [path.name for path in live if re.search(r"next_reading(?!_safety\.md)|\brises\.py|viewer\.rises|import .*\brises\b", path.read_text()) and path.name not in off]
     assert users == []
 
 
@@ -40,3 +41,15 @@ def test_it_reads_flat_and_almost_empty_hours() -> None:
     assert not [m for m in next_reading.read_hour(flat, None, 4, flat.size)["marks"]]
     flat[4000:] = 0
     next_reading.read_hour(np.where(flat > 0, flat, np.nan), None, 4, flat.size)
+
+
+def test_version_5_is_the_scored_one_and_changes_only_accelerations() -> None:
+    line, falls, chosen = expert_versions.settings_of("5")
+    assert (line, falls, chosen) == ({}, {}, rises.RISES)
+    for number in range(4):
+        trace = invent("noisy", number, 7)
+        here = (trace.fhr, trace.uc, trace.fs, trace.fhr.size)
+        old, new = display.read_hour(*here), rises.read_hour(*here)
+        assert new["trace"] == old["trace"]
+        assert [m for m in new["marks"] if m["kind"] != "acceleration"] == [m for m in old["marks"] if m["kind"] != "acceleration"]
+        assert new["marks"] == candidates.read_hour(*here, line, falls, chosen)["marks"]

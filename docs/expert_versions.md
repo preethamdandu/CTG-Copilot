@@ -79,5 +79,20 @@ at 15 bpm or more below; accelerations as in version 2.
 with the settings chosen on all 66: several falls in 40 (present code 26), one fall in 24 (14), no fall in 31 (12). **The reason, in one sentence: a hold ends only when the rate is back at the old baseline,** so it runs on over a series of separate falls
 with part returns between them, and over a new lower level.
 
-**Version 7, the last one: version 6, but a hold also ends when the rate has come back half of the way** from the lowest point so far to the earlier baseline, for 30 seconds. After that, the signal counts as baseline again, at whatever level it is. Everything else, and the list
+**Version 7: version 6, but a hold also ends when the rate has come back half of the way** (the last version) from the lowest point so far to the earlier baseline, for 30 seconds. After that, the signal counts as baseline again, at whatever level it is. Everything else, and the list
 of settings, is that of version 6. On the development seeds, half of the way met every condition on invented traces with all three holds (438 to 446 of 588 long falls). Two thirds gave 1 or 2 false long falls with two of the three, and four fifths is almost version 6 again, so both were left out.
+
+**Version 7 fails** part 2 too: the interval of its MADI difference reaches above zero, its F1 for falls is 0.701 (now 0.708), and 76 long falls are unmatched (now 52). As the rules say, no further version is tried.
+
+### Results of versions 5 to 7
+
+Held out, on the same 66 recordings. "Better" is part 2 of the rules. Version 5 is not judged by it, because it keeps the present baseline.
+
+| Version | MADI | Difference of MADI | F1, falls | F1, accelerations | Long falls matched (experts: 44) | Long falls unmatched | Better by part 2 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | 11.70% (10.06 to 13.29) | 0.00 (0.00 to 0.00) | 0.708 (0.65 to 0.75) | 0.616 (0.54 to 0.68) | 28 (16 to 42) | 52 (35 to 71) | no |
+| 6 | 12.27% (9.14 to 17.85) | 0.57 (−1.49 to 5.73) | 0.640 (0.57 to 0.70) | 0.509 (0.44 to 0.57) | 31 (18 to 45) | 84 (61 to 111) | no |
+| 7 | 9.86% (8.58 to 13.08) | −1.84 (−2.96 to 0.88) | 0.701 (0.64 to 0.76) | 0.552 (0.48 to 0.61) | 36 (22 to 52) | 76 (57 to 96) | no |
+
+**Version 5 passes the rule for a rises-only version:** F1 for accelerations 0.616 (now 0.465), a paired difference of 0.151 (0.097 to 0.212). It is in `viewer/rises.py`, switched off. Frozen settings: return at 5 bpm, at least 5 seconds at 15 bpm or more, none joined.
+Every condition, the invented traces and the alerts are in [safety_check.md](safety_check.md).

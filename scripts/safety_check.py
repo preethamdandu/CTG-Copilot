@@ -196,6 +196,35 @@ def final(which: list[str]) -> None:
     print(json.dumps(saved, ensure_ascii=False))
 
 
+def tables(saved: dict[str, Any]) -> dict[str, list[str]]:
+    """The rows of docs/safety_check.md."""
+    old = saved["present"]["invented"]
+
+    def cells(get: Callable[[dict[str, Any]], Any]) -> str:
+        return " | ".join(str(get(saved[name]["invented"])) for name in ("present", *NEW))
+
+    def found(name: str) -> Callable[[dict[str, Any]], str]:
+        return lambda r: f"{r['long'][name]['found']} of {r['long'][name]['true']} ({percent(r['long'][name]):.1f}%)"
+
+    invented_rows = [f"| Long falls found, {name} | {cells(found(name))} |" for name in GROUPS]
+    for name in old["change"]:
+        invented_rows.append(f"| Baseline within 5 bpm, {name} | {cells(lambda r, name=name: str(r['change'][name]['near_percent']) + '%')} |")
+    invented_rows += [
+        f"| False long falls when the baseline changes | {cells(lambda r: sum(c['long_falls'] for c in r['change'].values()))} |",
+        f"| Accelerations found | {cells(lambda r: '{found} of {true}'.format(**r['accelerations']))} |",
+        f"| Accelerations invented | {cells(lambda r: r['accelerations']['invented'] + r['accelerations']['invented_other_traces'])} |",
+        f"| Accelerations invented per hour | {cells(lambda r: f'{rises_per_hour(r):.3f}')} |",
+    ]
+    alert_rows = []
+    for kind, words in safety.WORDS.items():
+        some = [saved[name]["recordings"]["alerts"][kind] for name in NEW]
+        alert_rows.append(f"| {words} | {some[0]['old']} | " + " | ".join(f"{a['new']} (−{a['lost']}, +{a['gained']})" for a in some) + " |")
+    lost_rows = [
+        f"| {name} | {a['record_id']} | {safety.WORDS[a['alert']]}, {a['size']} s, {a['when']} | {a['now']} |" for name in NEW for a in saved[name]["recordings"]["lost_first"]
+    ]
+    return {"invented": invented_rows, "alerts": alert_rows, "lost": lost_rows}
+
+
 def main(mode: str, which: list[str]) -> None:
     if mode == "final":
         return final(which)
