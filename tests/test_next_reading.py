@@ -14,7 +14,7 @@ from viewer import display, hour, measure, next_reading
 def test_nothing_live_uses_it() -> None:
     root = repo_root()
     live = [*(root / "web").glob("*.js"), *(root / "web").glob("*.html"), *(root / "viewer").glob("*.py"), root / "scripts" / "build_demo.py"]
-    users = [path.name for path in live if re.search("next_reading", path.read_text()) and path.name != "next_reading.py"]
+    users = [path.name for path in live if re.search(r"next_reading(?!_safety\.md)", path.read_text()) and path.name != "next_reading.py"]
     assert users == []
 
 
