@@ -53,3 +53,22 @@ asked only for a lower MADI and an F1 for falls that is not lower. Part 1 stays 
 8. **What this can prove.** The versions are designed after seeing results on these 66 recordings, by the experts' marks too. Cross-validation does not remove that. So only the later blind test is independent proof.
 9. The 90 files in `testdata` stay closed: not run, plotted or looked at. They are for one blind test of one frozen version, with its own written plan.
 10. A better version here is not yet shown to be better elsewhere: the recordings were released by one team, as the set for building methods.
+
+## Part 3. Safety, added after versions 1 to 4
+
+Written on 2026-12-29, **after seeing the results of versions 1 to 4** ([expert_versions.md](expert_versions.md)) and the safety check of version 3 ([next_reading_safety.md](next_reading_safety.md)). Version 3 met
+part 2, but lost long falls. So this part is an answer to a known result, not a rule made blind. Part 2 and the results of versions 1 to 4 stay as they are. No version after version 4 had been made or scored when this was written.
+
+1. **Safety, for every version.** Both must hold:
+   - **On fresh invented traces** (`scripts/safety_traces.py`): 600 one-hour traces with one fall over 3 minutes each, in equal parts 3 to 5, 5 to 10 and 10 to 20 minutes long, and not recovered before the end; clean, noisy, with gaps, and hard.
+     A long fall is found when a fall is shown there as over 3 minutes and at least half of the longer one is shared. The version finds no more than 2 percentage points fewer than the present code, overall and in each group: 3 to 5 minutes, 5 to 10 minutes, over 5 minutes,
+     over 10 minutes, not recovered. Falls with signal in half of their time or less are not counted.
+   - **On the 149 saved recordings:** no "Look at first" alert for a fall over 5 minutes, or for one over 3 minutes not recovered at the end, is lost. Lost: no alert for a fall is left in "Look at first" at an overlapping time.
+2. **A rises-only version** keeps the baseline and the falls of the present code, to the last digit. It passes if it is safe and
+   - its held-out F1 for accelerations is higher, and the 95% interval of the paired difference (bootstrap by recording, as in part 2) is entirely above zero;
+   - it invents no more accelerations per hour than the present code on the invented traces: the 250 of accuracy_rules.md with new seeds, and the 800 of this part, which have no true acceleration.
+3. **A new-baseline version** passes if it meets part 2 in full, is safe, and still follows a real slow change. For that: 200 invented traces whose baseline moves by 10 to 25 bpm within 5 to 20 minutes and stays there. The line is within 5 bpm of
+   the true one for no more than 2 percentage points less of the time than now, for changes down and for changes up, and no more falls over 3 minutes are shown there than now. This last condition was not asked for by the owner of the project; it was added with the others.
+4. **Seeds.** 20270201 while versions are made, 20270202 for the final check. The final check, with the saved recordings, is run once for each version, after its settings are frozen.
+5. **Settings.** A list of settings can be shortened before the experts' marks are used, by the results on the development seeds. That is written down first. The choice among the rest is that of part 2.
+6. At most three more versions (5, 6 and 7). Then no more, whatever the result.

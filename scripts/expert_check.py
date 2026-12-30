@@ -215,6 +215,18 @@ def madi_difference(new: np.ndarray, old: np.ndarray) -> tuple[float, float, flo
     return float(np.median(new) - np.median(old)), float(low), float(high)
 
 
+def f1_difference(new: np.ndarray, old: np.ndarray) -> tuple[float, float, float]:
+    """The pooled F1 of the new version minus that of the old one, with its 95% interval. One row (pairs, marked, true) per recording, drawn as above."""
+
+    def pooled(counts: np.ndarray) -> np.ndarray:
+        total = counts.sum(axis=-2)
+        return 2 * total[..., 0] / (total[..., 1] + total[..., 2])
+
+    drawn = np.random.default_rng(RESAMPLE_SEED).integers(0, len(new), (RESAMPLES, len(new)))
+    low, high = np.percentile(pooled(new[drawn]) - pooled(old[drawn]), [2.5, 97.5])
+    return float(pooled(new) - pooled(old)), float(low), float(high)
+
+
 def is_better(new_madi: np.ndarray, new: dict[str, float], old_madi: np.ndarray, old: dict[str, float]) -> bool:
     """Part 2 of the rules. The MADI of each recording and the totals, held out and not rounded."""
     difference, _low, high = madi_difference(new_madi, old_madi)
