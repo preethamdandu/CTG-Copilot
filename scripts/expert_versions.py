@@ -264,6 +264,13 @@ def report(result: dict[str, np.ndarray], old: dict[str, np.ndarray], picks: lis
     }
 
 
+def settings_of(name: str) -> tuple[Settings, Settings, Settings]:
+    """The frozen settings of a version, from their written form."""
+    version, chosen = VERSIONS[name], json.loads(OUT.read_text())[name]["chosen_on_all"]
+    line, falls, rises = (next(s for s in some if key(s) == text) for some, text in zip((version.lines, version.falls, version.rises), chosen, strict=True))
+    return line, falls, rises
+
+
 def run(work: Callable[[Any], Any], jobs: list[Any]) -> list[Any]:
     os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 2)) as pool:

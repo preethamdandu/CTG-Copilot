@@ -446,5 +446,77 @@
    "join=60 back_seconds=15 low=10",
    "back=5 high=0 join=15"
   ]
+ },
+ "7": {
+  "madi": 9.86,
+  "falls_f1": 0.701,
+  "accelerations_f1": 0.552,
+  "long_matched": 36,
+  "long_unmatched": 76,
+  "intervals": {
+   "madi": [
+    8.583,
+    13.083
+   ],
+   "falls_f1": [
+    0.636,
+    0.755
+   ],
+   "accelerations_f1": [
+    0.483,
+    0.615
+   ],
+   "long_matched": [
+    22.0,
+    52.0
+   ],
+   "long_unmatched": [
+    57.0,
+    96.0
+   ]
+  },
+  "madi_difference": [
+   -1.84,
+   -2.96,
+   0.88
+  ],
+  "accelerations_difference": [
+   0.086,
+   -0.019,
+   0.189
+  ],
+  "better": false,
+  "chosen": [
+   [
+    "accept=900 sudden=60 near=10 steady=15 window=900 trim=18 part_way=0.5",
+    "join=60 back_seconds=15 low=10",
+    "back=5 high=0 join=0"
+   ],
+   [
+    "accept=900 sudden=120 near=5 steady=15 window=600 trim=18 part_way=0.5",
+    "join=60 back_seconds=15 low=10",
+    "back=5 high=0 join=0"
+   ],
+   [
+    "accept=900 sudden=60 near=5 steady=15 window=600 trim=8 part_way=0.5",
+    "join=60 back_seconds=15 low=10",
+    "back=5 high=0 join=0"
+   ],
+   [
+    "accept=900 sudden=60 near=5 steady=15 window=900 trim=18 part_way=0.5",
+    "join=60 back_seconds=15 low=10",
+    "back=5 high=0 join=0"
+   ],
+   [
+    "accept=900 sudden=60 near=5 steady=15 window=600 trim=18 part_way=0.5",
+    "join=60 back_seconds=15 low=10",
+    "back=5 high=0 join=0"
+   ]
+  ],
+  "chosen_on_all": [
+   "accept=900 sudden=60 near=5 steady=15 window=600 trim=18 part_way=0.5",
+   "join=60 back_seconds=15 low=10",
+   "back=5 high=0 join=0"
+  ]
  }
 }

@@ -18,15 +18,22 @@ from typing import Any
 
 import numpy as np
 
-from ctg.config import repo_root
-from scripts import measure_accuracy
+from ctg.config import load_config, repo_root
+from ctg.load import load_record
+from ctg.window import stage_two_end_sample
+from scripts import candidates, measure_accuracy
+from scripts import next_reading_safety as safety
+from scripts.build_demo import refuse_test_records
+from scripts.expert_versions import settings_of
 from scripts.invented_traces import SETS
 from scripts.matching import pair
 from scripts.safety_traces import DEVELOP, FINAL, OPEN, SHAPES, LongTrace, invent_change, invent_long
-from viewer import hour, measure
+from viewer import display, hour, measure
 
 OUT = repo_root() / "docs" / "safety_check.json"
 LONG_TRACES, CHANGE_TRACES = 600, 200
+NEW = ("5", "6", "7")
+FAMILY = safety.FAMILY
 MOST_LOST = 2.0  # percentage points
 GROUPS = ("all", "3 to 5 minutes", "5 to 10 minutes", "over 5 minutes", "over 10 minutes", OPEN)
 Read = Callable[..., dict[str, Any]]
@@ -104,12 +111,95 @@ def invented_verdict(new: dict[str, Any], old: dict[str, Any]) -> dict[str, bool
 
 
 def readers() -> dict[str, Read]:
-    """How each version reads an hour. A version is added here when it is made."""
-    return {"present": hour.read_hour}
+    """How each version reads an hour, with the settings chosen on all 66 recordings."""
+    return {"present": hour.read_hour, **{name: partial(candidates.read_hour, **_rules(name)) for name in NEW}}
+
+
+def _rules(name: str) -> dict[str, Any]:
+    return dict(zip(("line", "falls", "rises"), settings_of(name), strict=True))
+
+
+# ---- the saved recordings
+
+
+def _falls(data: dict[str, Any]) -> list[Any]:
+    return [mark for mark in data["marks"] if mark["kind"] == "fall"]
+
+
+def recording(record_id: str, rules: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """The alerts of one recording now and with each version."""
+    refuse_test_records([record_id])
+    record = load_record(repo_root() / load_config()["data"]["raw_dir"] / record_id)
+    try:
+        stage_two = stage_two_end_sample(record.metadata, int(record.fhr.size))
+    except ValueError:
+        stage_two = None
+    old = display.read_recording(record.fhr, record.uc, record.fs, stage_two)
+    result: dict[str, Any] = {"record_id": record_id, "present": sorted({a["kind"] for a in old["alerts"]}), "present_first": any(map(display.looked_at_first, old["alerts"]))}
+    for name, settings in rules.items():
+        new = candidates.read_recording(record.fhr, record.uc, record.fs, stage_two, **settings)
+        lost = [
+            {"alert": a["kind"], "when": safety._span(a["start"], a["end"]), "size": a.get("seconds", a.get("minutes")), "now": safety._now(a, old, new)}
+            for a in safety.lost_first(old["alerts"], new["alerts"])
+        ]
+        result[name] = {
+            "kinds": sorted({a["kind"] for a in new["alerts"]}),
+            "first": any(map(display.looked_at_first, new["alerts"])),
+            "lost": lost,
+            "gained": len(safety.lost_first(new["alerts"], old["alerts"])),
+            "same_baseline_and_falls": new["trace"]["baseline"] == old["trace"]["baseline"] and _falls(new) == _falls(old),
+        }
+    return result
+
+
+def saved_recordings(names: list[str]) -> dict[str, Any]:
+    with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 2)) as pool:
+        rows = list(pool.map(partial(recording, rules={name: _rules(name) for name in names}), safety.saved_ids(), chunksize=4))
+    result = {}
+    for name in names:
+        lost = [{"record_id": r["record_id"], "still_first": r[name]["first"], **some} for r in rows for some in r[name]["lost"]]
+        result[name] = {
+            "recordings": len(rows),
+            "alerts": {
+                kind: {"old": len(a), "new": len(b), "lost": len(a - b), "gained": len(b - a)}
+                for kind in safety.WORDS
+                for a, b in [({r["record_id"] for r in rows if kind in r["present"]}, {r["record_id"] for r in rows if kind in r[name]["kinds"]})]
+            },
+            "with_a_first_alert": [sum(r["present_first"] for r in rows), sum(r[name]["first"] for r in rows)],
+            "lost_first": lost,
+            "lose_a_first_alert": len({some["record_id"] for some in lost}),
+            "gain_a_first_alert": [r["record_id"] for r in rows if r[name]["gained"]],
+            "same_baseline_and_falls": sum(r[name]["same_baseline_and_falls"] for r in rows),
+        }
+    return result
+
+
+def safe_verdict(new: dict[str, Any], old: dict[str, Any], alerts: dict[str, Any]) -> dict[str, bool]:
+    return invented_verdict(new, old) | {
+        "accelerations invented per hour": rises_per_hour(new) <= rises_per_hour(old),
+        "no long fall lost in Look at first": not any(FAMILY[some["alert"]] == "fall" for some in alerts["lost_first"]),
+    }
+
+
+def final(which: list[str]) -> None:
+    saved = json.loads(OUT.read_text()) if OUT.is_file() else {}
+    if done := [name for name in which if name in saved]:
+        raise SystemExit(f"already checked, once is enough: {done}")
+    read = readers()
+    if "present" not in saved:
+        saved["present"] = {"seeds": FINAL, "invented": invented(read["present"], FINAL)}
+    alerts = saved_recordings(which)
+    for name in which:
+        new = invented(read[name], FINAL)
+        saved[name] = {"invented": new, "recordings": alerts[name], "verdict": safe_verdict(new, saved["present"]["invented"], alerts[name])}
+    OUT.write_text(json.dumps(saved, indent=1, ensure_ascii=False) + "\n")
+    print(json.dumps(saved, ensure_ascii=False))
 
 
 def main(mode: str, which: list[str]) -> None:
-    seeds = {"develop": DEVELOP, "final": FINAL}[mode]
+    if mode == "final":
+        return final(which)
+    seeds = {"develop": DEVELOP}[mode]
     old = invented(readers()["present"], seeds)
     print("present", json.dumps(old), rises_per_hour(old))
     for name in which:

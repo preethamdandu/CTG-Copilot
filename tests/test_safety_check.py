@@ -69,3 +69,13 @@ def test_the_rules_are_in_writing() -> None:
     text = (repo_root() / "docs" / "expert_check_rules.md").read_text()
     for part in (f"{traces.DEVELOP} while", f"{traces.FINAL} for the final", "after seeing the results of versions 1 to 4", f"{check.LONG_TRACES} one-hour", f"{check.CHANGE_TRACES} invented", "Part 2 and the results of versions 1 to 4 stay"):
         assert part in text, part
+
+
+def test_one_lost_long_fall_is_enough_to_fail() -> None:
+    rises = {"accelerations": {"invented": 5, "invented_other_traces": 5, "traces": 50, "other_traces": 50}}
+    old = _result() | rises
+    fine = {"lost_first": [{"alert": "variability_30"}]}
+    assert all(check.safe_verdict(old, old, fine).values())
+    assert not check.safe_verdict(old, old, {"lost_first": [{"alert": "fall_3"}]})["no long fall lost in Look at first"]
+    more = _result() | {"accelerations": rises["accelerations"] | {"invented": 6}}
+    assert not check.safe_verdict(more, old, fine)["accelerations invented per hour"]

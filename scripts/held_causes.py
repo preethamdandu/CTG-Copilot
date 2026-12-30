@@ -22,13 +22,6 @@ from viewer import measure
 OUT = repo_root() / "docs" / "held_causes.json"
 
 
-def settings_of(name: str) -> tuple[ev.Settings, ev.Settings, ev.Settings]:
-    """The frozen settings of a version, from their written form."""
-    version, chosen = ev.VERSIONS[name], json.loads(ev.OUT.read_text())[name]["chosen_on_all"]
-    line, falls, rises = (next(s for s in some if ev.key(s) == text) for some, text in zip((version.lines, version.falls, version.rises), chosen, strict=True))
-    return line, falls, rises
-
-
 def inside(expert: Expert, line: ev.Settings, rule: ev.Settings) -> list[str]:
     """For each long fall without a long fall of the experts: how many falls the experts marked inside it."""
     raw, _uc = read_fhr(FOLDER / "traindata" / expert.name)
@@ -54,7 +47,7 @@ def inside(expert: Expert, line: ev.Settings, rule: ev.Settings) -> list[str]:
 def main() -> None:
     marks = experts()
     result = {}
-    for name, (line, falls, _rises) in {"present": ({}, {}, {}), "6": settings_of("6")}.items():
+    for name, (line, falls, _rises) in {"present": ({}, {}, {}), "6": ev.settings_of("6")}.items():
         result[name] = dict(sorted(Counter(word for expert in marks for word in inside(expert, line, falls)).items()))
     OUT.write_text(json.dumps(result, indent=1) + "\n")
     print(result)
