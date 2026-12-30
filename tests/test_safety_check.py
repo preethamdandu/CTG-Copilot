@@ -89,4 +89,5 @@ def test_the_document_has_the_saved_numbers() -> None:
         assert all(row in text for row in rows)
     assert saved["present"]["seeds"] == traces.FINAL and [name for name in check.NEW if all(saved[name]["verdict"].values())] == ["5"]
     shown = json.loads((repo_root() / "docs" / "rises_change.json").read_text())
+    assert shown["same_shallow_falls"] == shown["same_accelerations_as_scored"] == 149 and f"**Shallow falls** of 10 to 15 bpm: {shown['shallow'][0]} now, {shown['shallow'][1]} then" in text
     assert shown["same_baseline_falls_and_alerts"] == 149 and f"Accelerations marked: {shown['accelerations'][0]} now, {shown['accelerations'][1]} then" in text

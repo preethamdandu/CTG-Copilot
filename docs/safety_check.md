@@ -34,10 +34,14 @@ Each version was frozen, then checked once, with seed 20270202 and on the 149 sa
 In the 149 recordings ([rises_change.json](rises_change.json)), the baseline, every fall and every alert stay the same.
 
 - Accelerations marked: 438 now, 806 then. Recordings with none: 49 now, 21 then. There are no expert marks here, so this does not say which count is right. More accelerations can make a trace look more reassuring.
-- **Shallow falls** of 10 to 15 bpm are marked only when the hour has no acceleration. So their number goes from 11 to 7, in 1021, 1077, 1395, 1437. They give no alert of their own. The rule counts falls of 15 bpm or more, so it does not see this.
-- The variability of the hour changes in 101 recordings, by 3.8 bpm at most, because accelerations are left out of it. No variability alert changes.
+- **Shallow falls** of 10 to 15 bpm: 11 now, 11 then, the same ones. See the safety change below.
+- The variability of the hour changes in 99 recordings, by 3.8 bpm at most, because accelerations are left out of it. No variability alert changes.
 
-It was designed after seeing results on the 66 recordings, so only the later blind test is independent proof.
+**A safety change made after seeing the results, 2026-12-30.** Shallow falls are marked only when the hour has no acceleration. With its own accelerations, version 5 showed 7 of the 11 shallow falls: those in 1021, 1077, 1395 and 1437 were gone. They give no alert of their own, and the rules
+count only falls of 15 bpm or more, so the check above did not see it. Now version 5 decides these marks with the present accelerations, as the present code does. All 11 stay, in 149 of 149 recordings the same. Its accelerations are those that were scored in all 149, and the baseline, the
+falls of 15 bpm or more and all alerts are the present ones. No setting changed. The scores and the invented traces above do not count shallow falls, so they stay as they are. In the code this is two changed lines of a copy of `viewer/hour.py` (`SHALLOW_AS_NOW` in `viewer/rises.py`).
+
+Version 5 was designed after seeing results on the 66 recordings, so only the later blind test is independent proof.
 
 ## Invented traces, final seeds
 

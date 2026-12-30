@@ -1,13 +1,15 @@
 """Version 5 of the readings, SWITCHED OFF: no page and no live file in viewer/ uses it.
 
 Only accelerations change: they are measured like falls, from leaving the baseline to the return. The baseline and the falls are those of the
-present code. It passed the rules written for it (docs/expert_versions.md, docs/safety_check.md), on recordings that were seen while it was made.
+present code. So are the shallow falls that are shown: they are decided by the present accelerations (a safety change of 2026-12-30, made after
+seeing the results, docs/safety_check.md). It passed the rules written for it (docs/expert_versions.md, docs/safety_check.md), on recordings that were seen while it was made.
 The blind test has not been done. Needs only numpy and ctg/, like the present code. Research only, not for clinical use.
 """
 
 from __future__ import annotations
 
 import importlib.util
+from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
@@ -17,6 +19,11 @@ from ctg.features import MIN_EVENT_SECONDS
 from viewer import measure
 
 RISES: dict[str, Any] = {"back": 5, "high": 5, "join": 0}
+# Two lines of viewer/hour.py, and what version 5 has in their place: whether shallow falls are shown is decided as in the present code
+SHALLOW_AS_NOW = {
+    "if not accelerations and (some :=": "if not measure.present_accelerations(rate, line, fs) and (some :=",
+    "rest = measure.leave_out(quiet, fs, [": "rest = measure.leave_out(measure.leave_out(away, fs, [(f.start, f.end) for f in falls]), fs, [",
+}
 
 
 def curves(rate: np.ndarray, fs: float) -> tuple[np.ndarray, np.ndarray]:
@@ -47,22 +54,27 @@ def find_rises(rate: np.ndarray, line: np.ndarray, fs: float, back: float, high:
     return [(a / fs, b / fs) for a, b, _last, over in groups if MIN_EVENT_SECONDS <= (b - a) / fs < measure.LEVEL_SECONDS and over / fs >= high]
 
 
-def _copy(name: str, **changed: Any) -> ModuleType:
-    """A second copy of a module of viewer/ that uses other rules. The one that the pages use is not touched."""
+def _copy(name: str, lines: dict[str, str] | None = None, **changed: Any) -> ModuleType:
+    """A second copy of a module of viewer/ that uses other rules, and other ``lines``. The one that the pages use is not touched."""
     spec = importlib.util.find_spec(f"viewer.{name}")
-    if spec is None or spec.loader is None:
+    if spec is None or spec.origin is None:
         raise ImportError(name)
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    source = Path(spec.origin).read_text(encoding="utf-8")
+    for old, new in (lines or {}).items():
+        if source.count(old) != 1:
+            raise ImportError(f"viewer/{name}.py has changed: {old}")
+        source = source.replace(old, new)
+    exec(compile(source, spec.origin, "exec"), vars(module))
     vars(module).update(changed)
     return module
 
 
 RULES = SimpleNamespace(
     **{name: value for name, value in vars(measure).items() if not name.startswith("__")}
-    | {"find_accelerations": lambda rate, line, fs: find_rises(rate, line, fs, **RISES)}
+    | {"find_accelerations": lambda rate, line, fs: find_rises(rate, line, fs, **RISES), "present_accelerations": measure.find_accelerations}
 )
-_hour = _copy("hour", measure=RULES)
+_hour = _copy("hour", SHALLOW_AS_NOW, measure=RULES)
 _display = _copy("display", measure=RULES, hour=_hour)
 
 

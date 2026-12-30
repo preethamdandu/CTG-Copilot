@@ -282,3 +282,7 @@ No measurement changed. Rules: expert_check_rules.md. Numbers: expert_check.json
 3. **Version 5, rises only, passes:** held-out F1 for accelerations 0.616 (now 0.465). Baseline, falls and alerts are the same in all 149 recordings. It is in `viewer/rises.py`, switched off.
 4. **Versions 6 and 7, a baseline held through long falls, fail.** Version 6 finds more invented long falls than now, but has 84 unmatched long falls against the experts (now 52). Version 7 loses a "Look at first" alert in 20 recordings. No more versions are tried.
 5. The live readings, v7 and all scored files are unchanged.
+
+## m19: version 5 keeps every shallow fall, and the blind test (2026-12-30)
+
+1. **Safety change, made after seeing the results** (safety_check.md): version 5 hid 4 of the 11 shallow falls in the 149 recordings. Now they are decided by the present accelerations, and all 11 stay. Its accelerations, the baseline, the falls and the alerts did not change. It is still switched off.

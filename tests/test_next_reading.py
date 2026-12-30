@@ -52,4 +52,37 @@ def test_version_5_is_the_scored_one_and_changes_only_accelerations() -> None:
         old, new = display.read_hour(*here), rises.read_hour(*here)
         assert new["trace"] == old["trace"]
         assert [m for m in new["marks"] if m["kind"] != "acceleration"] == [m for m in old["marks"] if m["kind"] != "acceleration"]
-        assert new["marks"] == candidates.read_hour(*here, line, falls, chosen)["marks"]
+        scored = candidates.read_hour(*here, line, falls, chosen)
+        assert [m for m in new["marks"] if m["kind"] != "shallow"] == [m for m in scored["marks"] if m["kind"] != "shallow"]
+
+
+def test_version_5_shows_every_shallow_fall_of_the_present_code() -> None:
+    """A short acceleration that only version 5 counts must not hide the shallow falls, their number in the alert, or their part of the variability."""
+    checked = 0
+    for number in range(8):
+        trace = invent("low", number, 7)
+        plain = display.read_hour(trace.fhr, trace.uc, trace.fs, trace.fhr.size)
+        spans = [(m["start"], m["end"]) for m in plain["marks"]]
+        shallow = [m for m in plain["marks"] if m["kind"] == "shallow"]
+        free = [s for s in range(60, 3500, 10) if all(b < s - 40 or a > s + 70 for a, b in spans)]
+        if not shallow or not free:
+            continue
+        rate, first = trace.fhr.copy(), int(free[0] * trace.fs)
+        bump = 22 * np.bartlett(int(32 * trace.fs))  # 15 bpm or more for about 10 seconds
+        rate[first : first + bump.size] += bump
+        here = (rate, trace.uc, trace.fs, rate.size)
+        old, new = display.read_hour(*here), rises.read_hour(*here)
+        if any(m["kind"] == "acceleration" for m in old["marks"]) or not any(m["kind"] == "acceleration" for m in new["marks"]):
+            continue
+        checked += 1
+        assert [m for m in old["marks"] if m["kind"] == "shallow"]
+        assert [m for m in new["marks"] if m["kind"] != "acceleration"] == [m for m in old["marks"] if m["kind"] != "acceleration"]
+        for a, b in zip([*old["columns"], old["hour"]], [*new["columns"], new["hour"]], strict=True):
+            assert a["shallow"] == b["shallow"]
+        assert [(a["kind"], a.get("shallow")) for a in new["alerts"]] == [(a["kind"], a.get("shallow")) for a in old["alerts"]]
+    assert checked >= 3
+
+
+def test_the_two_changed_lines_of_version_5_are_in_the_present_code_once() -> None:
+    source = (repo_root() / "viewer" / "hour.py").read_text()
+    assert len(rises.SHALLOW_AS_NOW) == 2 and all(source.count(line) == 1 for line in rises.SHALLOW_AS_NOW)

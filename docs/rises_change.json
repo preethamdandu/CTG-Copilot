@@ -11,14 +11,11 @@
  ],
  "shallow": [
   11,
-  7
+  11
  ],
- "shallow_changed_in": [
-  "1021",
-  "1077",
-  "1395",
-  "1437"
- ],
- "variability_of_the_hour_changed": 101,
+ "same_shallow_falls": 149,
+ "same_accelerations_as_scored": 149,
+ "shallow_changed_in": [],
+ "variability_of_the_hour_changed": 99,
  "largest_change_of_variability": 3.8
 }
