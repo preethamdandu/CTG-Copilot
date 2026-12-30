@@ -64,6 +64,7 @@ VERSIONS = {
     "4": Version(TRAINED, FALLS, RISES),
     "5": Version(rises=RISES),
     "6": Version(HOLDS, WIDE_FALLS, RISES),
+    "7": Version([{**some, "part_way": 0.5} for some in HOLDS], WIDE_FALLS, RISES),
 }
 
 

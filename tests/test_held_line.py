@@ -49,3 +49,14 @@ def test_it_reads_hours_with_little_signal() -> None:
     rate = _rate(FLAT, (1500, 2220, 40))
     rate[1700:1900] = np.nan
     assert np.abs(held_line(rate, **HOLD) - 140).max() < 4
+
+
+def test_version_7_ends_the_hold_at_a_part_return() -> None:
+    """Falls of 40 bpm on a level that went down by 18 bpm: the rate never comes back to the old baseline."""
+    rate = _rate(FLAT, (1200, 1500, 40))
+    rate[T >= 1500] = _rate(FLAT - 18, (1800, 1900, 30), (2100, 2200, 30), (2400, 2500, 30))[T >= 1500]
+    late = GRID > 1900
+    six, seven = held_line(rate, **HOLD), held_line(rate, **HOLD, part_way=0.5)
+    assert np.abs(seven[late] - 122).max() < 6
+    assert np.abs(held_line(_rate(FLAT, (1500, 2220, 40)), **HOLD, part_way=0.5) - 140).max() < 4
+    assert np.isfinite(six).all()

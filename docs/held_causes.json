@@ -1,0 +1,12 @@
+{
+ "present": {
+  "no fall": 12,
+  "one fall": 14,
+  "several falls": 26
+ },
+ "6": {
+  "no fall": 31,
+  "one fall": 24,
+  "several falls": 40
+ }
+}

@@ -74,3 +74,10 @@ at 15 bpm or more below; accelerations as in version 2.
 
 **Left out before scoring, on the development seeds:** accepting a lower baseline after 10 minutes (27 to 36 of 235 falls over 10 minutes found, present code 91) or after 20 minutes (slow changes shown as 2 to 9 false long falls, present code 0); 120 seconds with 10 bpm
 (2 false long falls); joining falls only under 30 seconds (177 of 200 falls of 5 to 10 minutes, present code 184, because a gap in the signal splits them), and so also under 15 seconds, which was not run. With the settings that are left, the settings run on the development seeds met every condition on invented traces: 437 to 446 of 588 long falls found, present code 408.
+
+**Version 6 fails** part 2: MADI 12.27% (now 11.70%), F1 for falls 0.640 (now 0.708), 84 unmatched long falls (now 52). `scripts/held_causes.py` ([held_causes.json](held_causes.json)) looks at what the experts marked inside the unmatched long falls,
+with the settings chosen on all 66: several falls in 40 (present code 26), one fall in 24 (14), no fall in 31 (12). **The reason, in one sentence: a hold ends only when the rate is back at the old baseline,** so it runs on over a series of separate falls
+with part returns between them, and over a new lower level.
+
+**Version 7, the last one: version 6, but a hold also ends when the rate has come back half of the way** from the lowest point so far to the earlier baseline, for 30 seconds. After that, the signal counts as baseline again, at whatever level it is. Everything else, and the list
+of settings, is that of version 6. On the development seeds, half of the way met every condition on invented traces with all three holds (438 to 446 of 588 long falls). Two thirds gave 1 or 2 false long falls with two of the three, and four fifths is almost version 6 again, so both were left out.

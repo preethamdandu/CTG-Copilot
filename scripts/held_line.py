@@ -26,11 +26,11 @@ def _back_for(near: np.ndarray, start: int, points: int) -> int:
     return int(near.size)
 
 
-def low_stretches(slow: np.ndarray, sudden: float, accept: float, near: float) -> np.ndarray:
+def low_stretches(slow: np.ndarray, sudden: float, accept: float, near: float, part_way: float = 1.0) -> np.ndarray:
     """Points inside a sudden long fall, read from left to right. ``slow``: the rate every 10 seconds, NaN where it is not known.
 
     A stretch starts where the rate is 15 bpm below the earlier baseline and was near it at most ``sudden`` seconds before, and stays low for a minute. It lasts until the
-    rate is back within ``near`` bpm for 30 seconds. If it lasts ``accept`` seconds and is steady, it is a new baseline and not a fall.
+    rate is back within ``near`` bpm for 30 seconds, or (version 7) has come back ``part_way`` from the lowest point so far to the earlier baseline. If it lasts ``accept`` seconds and is steady, it is a new baseline and not a fall.
     """
     held = np.zeros(slow.size, dtype=bool)
     used: list[float] = []  # the signal that counts as baseline so far
@@ -44,7 +44,11 @@ def low_stretches(slow: np.ndarray, sudden: float, accept: float, near: float) -
             earlier = float(np.median(used[-BEFORE:]))
             recent = slow[max(0, k - int(sudden) // STEP) : k]
             if value <= earlier - DROP_BPM and np.nanmedian(slow[k : k + STAYS]) <= earlier - DROP_BPM and np.nanmax(np.r_[recent, -np.inf]) >= earlier - near:
-                end = _back_for(slow >= earlier - near, k, 3)
+                back = slow >= earlier - near
+                if part_way < 1:
+                    lowest = np.fmin.accumulate(slow[k:])
+                    back[k:] |= slow[k:] >= lowest + part_way * (earlier - lowest)
+                end = _back_for(back, k, 3)
                 part = slow[k:end]
                 low, high = np.nanpercentile(part, [25, 75])
                 if (end - k) * STEP >= accept and high - low <= STEADY_BPM:
@@ -58,11 +62,11 @@ def low_stretches(slow: np.ndarray, sudden: float, accept: float, near: float) -
     return held
 
 
-def held_line(rate: np.ndarray, window: float, steady: float, trim: float, sudden: float, accept: float, near: float) -> np.ndarray:
+def held_line(rate: np.ndarray, window: float, steady: float, trim: float, sudden: float, accept: float, near: float, part_way: float = 1.0) -> np.ndarray:
     """The baseline every 10 seconds. ``rate`` has one value per second."""
     points = np.arange(0, rate.size, STEP)
     slow = measure.moving_mean(rate, measure.SMOOTH_SECONDS)[points]
-    held = low_stretches(slow, sudden, accept, near) | low_stretches(slow[::-1], sudden, accept, near)[::-1]
+    held = low_stretches(slow, sudden, accept, near, part_way) | low_stretches(slow[::-1], sudden, accept, near, part_way)[::-1]
     rest = np.where(np.repeat(held, STEP)[: rate.size], np.nan, rate)
     if not np.isfinite(rest).any():
         return next_reading.median_line(rate, window, steady, trim)
