@@ -4,8 +4,10 @@ import json
 
 import numpy as np
 
+from ctg.config import repo_root
 from scripts import expert_versions as ev
 from scripts.expert_versions import PRESENT, Version, choose, held_out, key, report, totals
+from scripts.invented_traces import SETS
 
 NAMES = [f"train{k:02d}.fhr" for k in range(1, 67)]
 A, B = {"window": 1.0}, {"window": 2.0}
@@ -76,3 +78,20 @@ def test_the_table_lists_every_version_with_its_numbers() -> None:
     text = (ev.repo_root() / "docs" / "expert_versions.md").read_text()
     rows = ev.table_rows(json.loads(ev.OUT.read_text()))
     assert len(rows) == len(ev.VERSIONS) and all(row in text for row in rows)
+
+
+def test_the_results_page_and_the_readme_tell_what_was_tried() -> None:
+    root = repo_root()
+    saved = json.loads(ev.OUT.read_text())
+    invented = json.loads((root / "docs" / "next_reading_safety.json").read_text())["invented"]
+    found = {name: [sum(sets[s]["kinds"]["prolonged"][k] for s in SETS) for k in ("found", "true")] for name, sets in invented.items()}
+    page = (root / "web" / "results.html").read_text()
+    part = page[page.index('<section id="versions-tried">') : page.index('<section id="readings-accuracy">')]
+    for name in ("present", "1", "2", "3", "4"):
+        r = saved[name]
+        cells = [f"{r['madi']:.2f}%", f"{r['falls_f1']:.3f}", f"{r['accelerations_f1']:.3f}", r["long_matched"], r["long_unmatched"], "" if name == "present" else "yes" if r["better"] else "no"]
+        assert "".join(f"<td>{cell}</td>" for cell in cells) in part, name
+    readme = (root / "README.md").read_text()
+    for text in (part, readme):
+        assert f"{found['new'][0]} of {found['new'][1]}" in text and f"finds {found['old'][0]}" in text
+        assert "41 of" in text and "233 of" in text and "switched off" in text

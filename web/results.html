@@ -115,6 +115,29 @@
       <p class="quiet">MADI: lower is better, the median over the recordings. F1: 1 is perfect, 0 is nothing in common. An event counts as found when more than 5 seconds are shared; "strict" needs half of the longer one. "Own events": the method's own rule for falls and accelerations, in place of the common one of the dataset. The results of the published methods are those saved in the dataset, scored here in the same way. The <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/expert_check_rules.md">scoring rules</a> are in writing.</p>
       <p class="quiet">Sources: Houzé de l'Aulnoit and others, <a href="https://doi.org/10.1016/j.bspc.2018.10.002">comparison of 11 methods, 2019</a>; Boudet and others, <a href="https://doi.org/10.20944/preprints201907.0039.v1">dataset, 2019</a>, <a href="https://doi.org/10.1016/j.softx.2020.100428">toolbox, 2020</a> and <a href="https://doi.org/10.1016/j.compbiomed.2019.103468">WMFB method, 2019</a>. None of their recordings, marks or code is on this site.</p>
     </section>
+    <section id="versions-tried">
+      <h2>What we tried to improve</h2>
+      <p><strong>Nothing on this site changed.</strong> We looked for the causes of the differences above and tried four new versions of the readings. None is in use.</p>
+      <ul>
+        <li><strong>Long falls marked too often:</strong> in 41 of the 52 that fitted no long fall of the experts, the site's baseline was too high there. In 6, separate falls were joined.</li>
+        <li><strong>Accelerations missed:</strong> 233 of 342 were lost because the site counts only the time at 15 bpm or more, and 91 because the baseline was too high.</li>
+        <li><strong>Version 3 was better by the rule written before</strong> any version was tried. <strong>It stays switched off,</strong> because it loses long falls: on new invented traces it found 16 of 61 falls over 3 minutes. The present code finds 60. Its baseline goes down with a long fall.</li>
+      </ul>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="The four versions tried">
+      <table>
+        <caption>The present readings and the four versions tried, against the experts on the same 66 recordings</caption>
+        <thead><tr><th scope="col">Version</th><th scope="col">Baseline, MADI</th><th scope="col">Falls, F1</th><th scope="col">Accelerations, F1</th><th scope="col">Falls over 3 min that fit the experts</th><th scope="col">Falls over 3 min that do not</th><th scope="col">Met the rule</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Present readings</th><td>11.70%</td><td>0.708</td><td>0.465</td><td>28</td><td>52</td><td></td></tr>
+          <tr><th scope="row">1: baseline that gives less weight to falls and rises</th><td>9.59%</td><td>0.710</td><td>0.441</td><td>25</td><td>42</td><td>no</td></tr>
+          <tr><th scope="row">2: version 1, accelerations measured like falls</th><td>9.48%</td><td>0.703</td><td>0.618</td><td>28</td><td>47</td><td>no</td></tr>
+          <tr><th scope="row">3: version 2, new rules for joining falls</th><td>9.15%</td><td>0.715</td><td>0.622</td><td>31</td><td>33</td><td>yes</td></tr>
+          <tr><th scope="row">4: version 3, with a small trained model</th><td>8.21%</td><td>0.731</td><td>0.624</td><td>27</td><td>35</td><td>no</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="quiet">Each recording was scored with settings chosen on other recordings. But the versions were designed after seeing results on these 66, so this is not independent proof. More: <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/expert_causes.md">causes</a>, <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/expert_versions.md">versions with 95% intervals</a>, <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/next_reading_safety.md">safety check</a>.</p>
+    </section>
     <section id="readings-accuracy">
       <h2>How accurate are the readings on invented traces?</h2>
       <p>This is about the readings and marks on the trace, not about the model. They were tested on 250 invented one-hour traces in which every event is known: 50 each that are clean, noisy, with gaps, hard (gaps, weak or merged contractions, baseline steps), and with low variability.</p>
