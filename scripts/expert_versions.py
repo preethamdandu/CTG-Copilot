@@ -44,6 +44,11 @@ FALLS = grid(join=(15, 30, 60), back_seconds=(5, 15), low=(0, 5, 10))
 TRAINED = grid(window=(300, 600, 900), power=(1, 2), trim=(8, 12, 18))
 
 
+# The hold of version 6, after the list was shortened on the development seeds of the invented traces
+HOLDS = [{**hold, "steady": 15, "window": w, "trim": t} for w in (600, 900) for t in (8, 12, 18) for hold in ({"accept": 900, "sudden": 60, "near": 5}, {"accept": 900, "sudden": 60, "near": 10}, {"accept": 900, "sudden": 120, "near": 5})]
+WIDE_FALLS = grid(join=(60,), back_seconds=(5, 15), low=(0, 5, 10))
+
+
 @dataclass(frozen=True)
 class Version:
     lines: list[Settings] = field(default_factory=lambda: [PRESENT])
@@ -58,6 +63,7 @@ VERSIONS = {
     "3": Version(MEDIANS, FALLS, RISES),
     "4": Version(TRAINED, FALLS, RISES),
     "5": Version(rises=RISES),
+    "6": Version(HOLDS, WIDE_FALLS, RISES),
 }
 
 

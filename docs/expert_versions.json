@@ -32,6 +32,11 @@
    0.0,
    0.0
   ],
+  "accelerations_difference": [
+   0.0,
+   0.0,
+   0.0
+  ],
   "better": false,
   "chosen": []
  },
@@ -296,6 +301,78 @@
     "join=30 back_seconds=15 low=10",
     "back=5 high=0 join=0"
    ]
+  ]
+ },
+ "5": {
+  "madi": 11.7,
+  "falls_f1": 0.708,
+  "accelerations_f1": 0.616,
+  "long_matched": 28,
+  "long_unmatched": 52,
+  "intervals": {
+   "madi": [
+    10.061,
+    13.29
+   ],
+   "falls_f1": [
+    0.653,
+    0.75
+   ],
+   "accelerations_f1": [
+    0.544,
+    0.677
+   ],
+   "long_matched": [
+    16.0,
+    42.0
+   ],
+   "long_unmatched": [
+    35.0,
+    71.0
+   ]
+  },
+  "madi_difference": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "accelerations_difference": [
+   0.151,
+   0.097,
+   0.212
+  ],
+  "better": false,
+  "chosen": [
+   [
+    "present",
+    "present",
+    "back=5 high=5 join=0"
+   ],
+   [
+    "present",
+    "present",
+    "back=5 high=0 join=0"
+   ],
+   [
+    "present",
+    "present",
+    "back=5 high=5 join=0"
+   ],
+   [
+    "present",
+    "present",
+    "back=5 high=5 join=0"
+   ],
+   [
+    "present",
+    "present",
+    "back=5 high=5 join=0"
+   ]
+  ],
+  "chosen_on_all": [
+   "present",
+   "present",
+   "back=5 high=5 join=0"
   ]
  }
 }

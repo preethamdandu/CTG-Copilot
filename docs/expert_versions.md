@@ -58,3 +58,19 @@ These were made after seeing the results above, under [part 3 of the rules](expe
 
 **Version 5: rises only.** The baseline and the falls of the present code, with the rules for accelerations of version 2 and the same list of settings. On the development seeds, all 12 settings invent fewer accelerations per hour than the present code
 (0.046 to 0.076, now 0.082), so none was left out.
+
+**Version 6: a protected baseline.** Version 3, but the baseline is held through a sudden long fall. Why this way:
+
+- The median of version 3 looks at 15 minutes. A fall of 5 minutes or more fills enough of them that the median sinks into it. Trimming does not help, because the fall then looks like the steady part.
+- What separates a long fall from a new baseline is how it starts and how long it lasts. A fall starts within about a minute. A real change of the baseline is mostly slow, or it lasts.
+- So the rate is read from left to right, every 10 seconds (15-second mean), beside the **earlier baseline**: the median of the last 10 minutes that counted as baseline. A stretch is held when the rate is 15 bpm or more below the
+  earlier baseline, was near it at most 60 or 120 seconds before, and stays low for a minute. It ends when the rate is back within 5 or 10 bpm for 30 seconds.
+- **A lower baseline is accepted** when the stretch lasts 15 minutes and is steady (the middle half of its values within 10 bpm). FIGO estimates a baseline over 10 minutes; the present code also needs 10 minutes for a new level.
+- A slow change never starts a stretch, because the earlier baseline moves along with it.
+- The same is done from right to left, for a fall that is already there when the hour starts. The held signal is then left out of the median, and the line goes straight from before the fall to after it, or stays where it was if the fall does not end.
+
+This is our own rule, not taken from a paper. Settings: the hold above (60 seconds and 5 bpm, 60 and 10, or 120 and 5); W 600 or 900 seconds, R 15 bpm, last T 8, 12 or 18 bpm; falls join when less than 60 seconds apart, a return lasts 5 or 15 seconds, at least 0, 5 or 10 seconds
+at 15 bpm or more below; accelerations as in version 2.
+
+**Left out before scoring, on the development seeds:** accepting a lower baseline after 10 minutes (27 to 36 of 235 falls over 10 minutes found, present code 91) or after 20 minutes (slow changes shown as 2 to 9 false long falls, present code 0); 120 seconds with 10 bpm
+(2 false long falls); joining falls only under 30 seconds (177 of 200 falls of 5 to 10 minutes, present code 184, because a gap in the signal splits them), and so also under 15 seconds, which was not run. With the settings that are left, the settings run on the development seeds met every condition on invented traces: 437 to 446 of 588 long falls found, present code 408.

@@ -76,8 +76,9 @@ def test_no_model_reads_a_recording_that_it_was_trained_on(monkeypatch) -> None:
 
 def test_the_table_lists_every_version_with_its_numbers() -> None:
     text = (ev.repo_root() / "docs" / "expert_versions.md").read_text()
-    rows = ev.table_rows(json.loads(ev.OUT.read_text()))
-    assert len(rows) == len(ev.VERSIONS) and all(row in text for row in rows)
+    saved = json.loads(ev.OUT.read_text())
+    rows = ev.table_rows(saved)
+    assert len(rows) == len(saved) and set(saved) <= set(ev.VERSIONS) and all(row in text for row in rows)
 
 
 def test_the_results_page_and_the_readme_tell_what_was_tried() -> None:

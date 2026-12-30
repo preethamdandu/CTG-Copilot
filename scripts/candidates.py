@@ -11,10 +11,11 @@ from typing import Any
 import numpy as np
 
 from ctg.features import ACCEL_DECEL_BPM
+from scripts.held_line import held_line
 from viewer import measure, next_reading
 
 Settings = dict[str, Any]
-LINES: dict[str, Callable[..., np.ndarray]] = {"window": next_reading.median_line}  # by the first setting of a line
+LINES: dict[str, Callable[..., np.ndarray]] = {"window": next_reading.median_line, "accept": held_line}  # by the first setting of a line
 
 
 def line_points(rate: np.ndarray, settings: Settings) -> np.ndarray:
