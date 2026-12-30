@@ -2,7 +2,13 @@
 
 Written on 2026-12-30, **before any of the 90 recordings was opened by this project's code**. Research only, not for clinical use.
 
-**Status: approved, not run yet.**
+**Status: run, waiting for scores.** Run once on 2026-12-30, without a crash and without a change to any frozen file. The plan and the checksums were public before it (commit `01d59c0`). The 90 recordings were fetched after that, and equal the git tree of part 6.
+All 90 are in both files, and names, lengths, numbers, and starts before ends are valid. Baselines and falls are identical in both files. Nothing else was looked at. The files are not in this repository. Their checksums (SHA-256) are:
+
+```
+273a397be2aa0c071d585f320d9435e8538156deeeafcfce7549a9a5ed35eedc  CTGCopilot_present.mat
+18db95f29880de1556578ace379a6d6ca11c945d06c399bd66bf18a64a2c2727  CTGCopilot_version5.mat
+```
 
 **Decision of the owner of the project, 2026-12-30, before the run.** The check of the export (part 5) gave 0.619 for the accelerations of version 5, not the known 0.616, so the run was stopped before any of the 90 was fetched. The owner accepts the explanation in part 5:
 
