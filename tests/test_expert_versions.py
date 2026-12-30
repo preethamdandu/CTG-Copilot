@@ -88,11 +88,18 @@ def test_the_results_page_and_the_readme_tell_what_was_tried() -> None:
     found = {name: [sum(sets[s]["kinds"]["prolonged"][k] for s in SETS) for k in ("found", "true")] for name, sets in invented.items()}
     page = (root / "web" / "results.html").read_text()
     part = page[page.index('<section id="versions-tried">') : page.index('<section id="readings-accuracy">')]
-    for name in ("present", "1", "2", "3", "4"):
+    for name in ("present", "1", "2", "3", "4", "6", "7"):
         r = saved[name]
         cells = [f"{r['madi']:.2f}%", f"{r['falls_f1']:.3f}", f"{r['accelerations_f1']:.3f}", r["long_matched"], r["long_unmatched"], "" if name == "present" else "yes" if r["better"] else "no"]
         assert "".join(f"<td>{cell}</td>" for cell in cells) in part, name
+    five = saved["5"]
+    assert f"<td>{five['madi']:.2f}%</td><td>{five['falls_f1']:.3f}</td><td>{five['accelerations_f1']:.3f}</td><td>{five['long_matched']}</td><td>{five['long_unmatched']}</td><td>yes, the rule for accelerations</td>" in part
+    now, then = json.loads((root / "docs" / "rises_change.json").read_text())["accelerations"]
+    safety = json.loads((root / "docs" / "safety_check.json").read_text())
+    lost = len({row["record_id"] for row in safety["7"]["recordings"]["lost_first"]})
     readme = (root / "README.md").read_text()
     for text in (part, readme):
+        assert "off until the blind test" in text and str(now) in text and f"marks {then}" in text and "more reassuring" in text
+        assert f"marks {saved['6']['long_unmatched']} long falls" in text and f"in {lost} of" in text
         assert f"{found['new'][0]} of {found['new'][1]}" in text and f"finds {found['old'][0]}" in text
         assert "41 of" in text and "233 of" in text and "switched off" in text

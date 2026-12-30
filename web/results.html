@@ -117,15 +117,17 @@
     </section>
     <section id="versions-tried">
       <h2>What we tried to improve</h2>
-      <p><strong>Nothing on this site changed.</strong> We looked for the causes of the differences above and tried four new versions of the readings. None is in use.</p>
+      <p><strong>Nothing on this site changed.</strong> We looked for the causes of the differences above and tried seven new versions of the readings. None is in use.</p>
       <ul>
         <li><strong>Long falls marked too often:</strong> in 41 of the 52 that fitted no long fall of the experts, the site's baseline was too high there. In 6, separate falls were joined.</li>
         <li><strong>Accelerations missed:</strong> 233 of 342 were lost because the site counts only the time at 15 bpm or more, and 91 because the baseline was too high.</li>
         <li><strong>Version 3 was better by the rule written before</strong> any version was tried. <strong>It stays switched off,</strong> because it loses long falls: on new invented traces it found 16 of 61 falls over 3 minutes. The present code finds 60. Its baseline goes down with a long fall.</li>
+        <li><strong>Stricter safety rules were then written,</strong> after seeing versions 1 to 4. <strong>Versions 6 and 7 failed them.</strong> Version 6 marks 84 long falls that do not fit the experts, now 52. Version 7 loses a "Look at first" alert in 20 of the 149 recordings here.</li>
+        <li><strong>Version 5 passed, but it is off until the blind test</strong> on 90 other recordings. It changes only the accelerations: it marks 806 on the 149 recordings, and the present code 438. <strong>More accelerations can make a trace look more reassuring than it is.</strong></li>
       </ul>
-      <div class="scroll-x" tabindex="0" role="region" aria-label="The four versions tried">
+      <div class="scroll-x" tabindex="0" role="region" aria-label="The seven versions tried">
       <table>
-        <caption>The present readings and the four versions tried, against the experts on the same 66 recordings</caption>
+        <caption>The present readings and the seven versions tried, against the experts on the same 66 recordings</caption>
         <thead><tr><th scope="col">Version</th><th scope="col">Baseline, MADI</th><th scope="col">Falls, F1</th><th scope="col">Accelerations, F1</th><th scope="col">Falls over 3 min that fit the experts</th><th scope="col">Falls over 3 min that do not</th><th scope="col">Met the rule</th></tr></thead>
         <tbody>
           <tr><th scope="row">Present readings</th><td>11.70%</td><td>0.708</td><td>0.465</td><td>28</td><td>52</td><td></td></tr>
@@ -133,10 +135,13 @@
           <tr><th scope="row">2: version 1, accelerations measured like falls</th><td>9.48%</td><td>0.703</td><td>0.618</td><td>28</td><td>47</td><td>no</td></tr>
           <tr><th scope="row">3: version 2, new rules for joining falls</th><td>9.15%</td><td>0.715</td><td>0.622</td><td>31</td><td>33</td><td>yes</td></tr>
           <tr><th scope="row">4: version 3, with a small trained model</th><td>8.21%</td><td>0.731</td><td>0.624</td><td>27</td><td>35</td><td>no</td></tr>
+          <tr><th scope="row">5: present readings, accelerations measured like falls</th><td>11.70%</td><td>0.708</td><td>0.616</td><td>28</td><td>52</td><td>yes, the rule for accelerations</td></tr>
+          <tr><th scope="row">6: version 3, baseline held in long falls</th><td>12.27%</td><td>0.640</td><td>0.509</td><td>31</td><td>84</td><td>no</td></tr>
+          <tr><th scope="row">7: version 6, held for a shorter time</th><td>9.86%</td><td>0.701</td><td>0.552</td><td>36</td><td>76</td><td>no</td></tr>
         </tbody>
       </table>
       </div>
-      <p class="quiet">Each recording was scored with settings chosen on other recordings. But the versions were designed after seeing results on these 66, so this is not independent proof. More: <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/expert_causes.md">causes</a>, <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/expert_versions.md">versions with 95% intervals</a>, <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/next_reading_safety.md">safety check</a>.</p>
+      <p class="quiet">Each recording was scored with settings chosen on other recordings. But the versions were designed after seeing results on these 66, so this is not independent proof. More: <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/expert_causes.md">causes</a>, <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/expert_versions.md">versions with 95% intervals</a>, safety check of <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/next_reading_safety.md">version 3</a> and of <a href="https://github.com/preethamdandu/CTG-Copilot/blob/main/docs/safety_check.md">versions 5 to 7</a>.</p>
     </section>
     <section id="readings-accuracy">
       <h2>How accurate are the readings on invented traces?</h2>
