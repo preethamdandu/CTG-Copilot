@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 
 from ctg.config import repo_root
-from scripts import expert_check, new_reading
+from scripts import candidates, expert_check, new_reading
 from scripts.expert_causes import hours, site_line
 from scripts.expert_check import FOLDER, FS, RESAMPLE_SEED, RESAMPLES, Event, Expert, clean_rate, events_of_lists, experts, f1, match, read_fhr, seconds
 from scripts.expert_madi import madi, scored_rate
@@ -57,6 +57,7 @@ VERSIONS = {
     "2": Version(MEDIANS, rises=RISES),
     "3": Version(MEDIANS, FALLS, RISES),
     "4": Version(TRAINED, FALLS, RISES),
+    "5": Version(rises=RISES),
 }
 
 
@@ -74,7 +75,7 @@ def draw(hour: np.ndarray, start: int, settings: Settings, model: new_reading.Mo
         weight = np.maximum(model.chance(new_reading.features(rate)), new_reading.LEAST_WEIGHT) ** settings["power"]
         points = new_reading.median_line(rate, settings["window"], trim=settings["trim"], weight=weight)
     else:
-        points = new_reading.median_line(rate, **settings)
+        points = candidates.line_points(rate, settings)
     return np.interp(np.arange(hour.size) / FS, np.arange(0, SECONDS, measure.GRID_SECONDS), points)
 
 
@@ -227,7 +228,7 @@ def intervals(result: dict[str, np.ndarray]) -> dict[str, list[float]]:
 def table_rows(saved: dict[str, Any]) -> list[str]:
     """The table of docs/expert_versions.md. A test compares the two."""
     rows = []
-    for name in ("present", *(some for some in VERSIONS if some != "present")):
+    for name in ("present", *(some for some in VERSIONS if some != "present" and some in saved)):
         r = saved[name]
 
         def cell(value: str, sort: str, r: dict[str, Any] = r) -> str:
@@ -250,6 +251,7 @@ def report(result: dict[str, np.ndarray], old: dict[str, np.ndarray], picks: lis
         **{name: round(value, 3) for name, value in new_totals.items()},
         "intervals": intervals(result),
         "madi_difference": [round(v, 2) for v in expert_check.madi_difference(result["madi"], old["madi"])],
+        "accelerations_difference": [round(v, 3) for v in expert_check.f1_difference(result["counts"][:, 6:], old["counts"][:, 6:])],
         "better": expert_check.is_better(result["madi"], new_totals, old["madi"], old_totals),
         "chosen": picks,
     }

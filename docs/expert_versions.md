@@ -25,7 +25,7 @@ Exact form, written before it was scored: for each second, the 15-second mean mi
 how far the 15-second mean moves in 1 and in 5 minutes; and its change over 30 seconds. Penalty 1 for each weight on standardised values. While settings are chosen, a training recording gets its chance from a model that was not trained on its own fold either.
 Settings: W 300, 600 or 900 seconds; power 1 or 2; last T 8, 12 or 18 bpm; falls and accelerations as in version 3.
 
-Versions 5 to 8 were not used.
+**Versions 5 to 7** were made later, under part 3 of the rules. They are described below, after the results of versions 1 to 4. Version 8 was not used.
 
 ## Results
 
@@ -44,10 +44,17 @@ Held out, on 66 recordings, from `scripts/expert_versions.py` ([expert_versions.
 - **Version 4 fails, by one long fall:** 27 matched, not 28. It has the lowest MADI and the highest F1 for falls. The rule was written before, so it stays.
 - **Version 3 is the winner.** Its F1 for falls is hardly higher than now (0.715 and 0.708), and the intervals overlap. The clear gains are the baseline, the accelerations and fewer unmatched long falls. 33 of its 64 long falls still match none of the experts.
 
-No fifth version was tried. Version 3 meets the rule, and a version made to win back one long fall for version 4 would fit these 66 recordings, not heart rates in general. The settings W 900, R 15 and last T 18 of version 3
+No fifth version was tried at that time. Version 3 meets the rule, and a version made to win back one long fall for version 4 would fit these 66 recordings, not heart rates in general. The settings W 900, R 15 and last T 18 of version 3
 include the highest R and the highest T of the lists, so other values might do better. That was not tried.
 
 **It should not be switched on as it is.** The safety check, run after this table, found that it loses long falls: 16 of 61 on invented traces, against 60 of 61 now. See [next_reading_safety.md](next_reading_safety.md).
 
 **Version 3, frozen:** the same choice on all 66 recordings gives W 900 seconds, R 15 bpm, last T 18 bpm; falls join under 30 seconds, a return lasts 15 seconds, at least 10 seconds at 15 bpm or more; accelerations return at 5 bpm, at least 5 seconds
 at 15 bpm or more, none joined.
+
+## Versions 5 to 7, under the safety rules
+
+These were made after seeing the results above, under [part 3 of the rules](expert_check_rules.md). Each one is written here before it is scored against the experts' marks.
+
+**Version 5: rises only.** The baseline and the falls of the present code, with the rules for accelerations of version 2 and the same list of settings. On the development seeds, all 12 settings invent fewer accelerations per hour than the present code
+(0.046 to 0.076, now 0.082), so none was left out.
