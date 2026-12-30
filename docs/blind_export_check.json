@@ -1,0 +1,98 @@
+{
+ "present": {
+  "scored": {
+   "madi": 11.703298697828469,
+   "falls": 0.7078059071729957,
+   "accelerations": 0.4654471544715447,
+   "falls_counts": [
+    671,
+    1018,
+    878
+   ],
+   "accelerations_counts": [
+    229,
+    413,
+    571
+   ]
+  },
+  "known": {
+   "madi": 11.7,
+   "falls": 0.708,
+   "accelerations": 0.465
+  },
+  "matches": true,
+  "with_events_at_window_edges": {
+   "madi": 11.703298697828469,
+   "falls": 0.7151011935651271,
+   "accelerations": 0.4652567975830816,
+   "falls_counts": [
+    689,
+    1035,
+    892
+   ],
+   "accelerations_counts": [
+    231,
+    419,
+    574
+   ]
+  },
+  "form": [],
+  "falls_joined": 6,
+  "accelerations_joined": 0,
+  "cut_at_the_ends": 5,
+  "samples_without_baseline_percent": 0.66
+ },
+ "version5": {
+  "scored": {
+   "madi": 11.703298697828469,
+   "falls": 0.7078059071729957,
+   "accelerations": 0.6192,
+   "falls_counts": [
+    671,
+    1018,
+    878
+   ],
+   "accelerations_counts": [
+    387,
+    679,
+    571
+   ]
+  },
+  "known": {
+   "madi": 11.7,
+   "falls": 0.708,
+   "accelerations": 0.616
+  },
+  "matches": false,
+  "with_events_at_window_edges": {
+   "madi": 11.703298697828469,
+   "falls": 0.7151011935651271,
+   "accelerations": 0.6175771971496437,
+   "falls_counts": [
+    689,
+    1035,
+    892
+   ],
+   "accelerations_counts": [
+    390,
+    689,
+    574
+   ]
+  },
+  "form": [],
+  "falls_joined": 6,
+  "accelerations_joined": 1,
+  "cut_at_the_ends": 6,
+  "samples_without_baseline_percent": 0.66,
+  "earlier_program_with_the_frozen_setting": {
+   "accelerations": 0.6196957566052842,
+   "accelerations_counts": [
+    387,
+    678,
+    571
+   ],
+   "folds_with_this_setting": 4,
+   "folds": 5
+  }
+ }
+}

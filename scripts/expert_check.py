@@ -89,6 +89,11 @@ def read_fhr(path: Path) -> tuple[np.ndarray, np.ndarray]:
     """Heart rate (the larger of the two channels) and contractions, 4 per second."""
     if not path.name.startswith("train"):
         raise PermissionError("only the training files may be read")
+    return samples(path)
+
+
+def samples(path: Path) -> tuple[np.ndarray, np.ndarray]:
+    """For any file. Only ``read_fhr`` and scripts/blind_export.py call it."""
     sample = np.dtype([("one", "<u2"), ("two", "<u2"), ("uc", "u1"), ("unused", "u1")])
     data = np.fromfile(path, dtype=sample, offset=4)
     return np.maximum(data["one"], data["two"]) / 4.0, data["uc"] / 2.0
@@ -112,15 +117,15 @@ def window_edges(samples: int) -> list[float]:
     return sorted(first / FS for first in range(samples - SECONDS * FS, 0, -SECONDS * FS))
 
 
-def site_reading(rate: np.ndarray, uc: np.ndarray) -> tuple[np.ndarray, dict[str, list[Event]]]:
-    """The site's own reading, an hour at a time: the baseline for each sample, and the events."""
+def site_reading(rate: np.ndarray, uc: np.ndarray, read: Callable[..., dict[str, Any]] = read_hour) -> tuple[np.ndarray, dict[str, list[Event]]]:
+    """The site's own reading, an hour at a time: the baseline for each sample, and the events. ``read``: another version."""
     line = np.full(rate.size, np.nan)
     events: dict[str, list[Event]] = {"falls": [], "accelerations": [], "long": []}
     for end in range(rate.size, 0, -SECONDS * FS):
         start = end - SECONDS * FS  # below zero for the first, shorter part of a recording
         if not np.isfinite(rate[max(0, start) : end]).any():
             continue
-        data = read_hour(rate, uc, FS, end)
+        data = read(rate, uc, FS, end)
         drawn = np.array([np.nan if v is None else v for v in data["trace"]["baseline"]])
         hour = np.interp(np.arange(SECONDS * FS) / FS, np.arange(0, SECONDS, GRID_SECONDS), drawn)
         line[max(0, start) : end] = hour[max(0, -start) :]
@@ -135,13 +140,13 @@ def site_reading(rate: np.ndarray, uc: np.ndarray) -> tuple[np.ndarray, dict[str
     return line, {name: sorted(found) for name, found in events.items()}
 
 
-def keep_events(events: list[Event], rate: np.ndarray, not_to_analyse: np.ndarray) -> list[Event]:
-    """Without events that lie too much in missing signal or in parts not to analyse, or that a window edge cuts."""
-    edges = window_edges(rate.size)
+def keep_events(events: list[Event], rate: np.ndarray, not_to_analyse: np.ndarray, edges: bool = True) -> list[Event]:
+    """Without events that lie too much in missing signal or in parts not to analyse, or, with ``edges``, that a window edge cuts."""
+    cuts = window_edges(rate.size) if edges else []
     kept = []
     for start, end in events:
         here = rate[round(start * FS) : round(end * FS)]
-        if here.size == 0 or np.isnan(here).mean() > MAX_MISSING or any(start <= edge <= end for edge in edges):
+        if here.size == 0 or np.isnan(here).mean() > MAX_MISSING or any(start <= edge <= end for edge in cuts):
             continue
         away = sum(max(0.0, min(end, 60 * b) - max(start, 60 * a)) for a, b in not_to_analyse)
         if away <= MAX_NOT_TO_ANALYSE * (end - start):
@@ -176,9 +181,9 @@ def _long(events: list[Event]) -> list[Event]:
     return [(a, b) for a, b in events if b - a > PROLONGED_SECONDS]
 
 
-def events_of_lists(events: dict[str, list[Event]], rate: np.ndarray, not_to_analyse: np.ndarray) -> dict[str, list[Event]]:
+def events_of_lists(events: dict[str, list[Event]], rate: np.ndarray, not_to_analyse: np.ndarray, edges: bool = True) -> dict[str, list[Event]]:
     """The events that count. The falls over 3 minutes are taken from the falls when they are not given."""
-    return {sort: keep_events(some, rate, not_to_analyse) for sort, some in ({"long": _long(events["falls"])} | events).items()}
+    return {sort: keep_events(some, rate, not_to_analyse, edges) for sort, some in ({"long": _long(events["falls"])} | events).items()}
 
 
 def events_of(expert: Expert) -> dict[str, dict[str, list[Event]]]:
